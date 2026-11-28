@@ -823,7 +823,15 @@ requirements:
       TLS. Inter-core Raft traffic runs over mTLS on a private CA once
       `bin/bootstrap.js` has written `storages.engines.rqlite.tls`
       (default `tls: null`, plain TCP), separating the control plane
-      from the user-facing plane. Edge controls (WAF, firewall, rate
+      from the user-facing plane. From the release after open-pryv.io
+      2.0.0-rc.92 (merged to master `97f07aea`, not released; opt-in on
+      existing platforms, turned on for new installs made by
+      `bin/init.js`), the platform database HTTP API requires
+      credentials once `storages.engines.rqlite.auth.password` is set,
+      and `cluster.peerKey` with `cluster.peerAuth: signed` or
+      `signed-only` replaces the admin key on the calls between cores by
+      a signature bound to the destination, the route, the body and the
+      time (see `iso-27001.A.8.20`). Edge controls (WAF, firewall, rate
       limiting) sit in your reverse proxy by design, see
       context/rate-limiting-and-dos-protection.md.
     detail: |

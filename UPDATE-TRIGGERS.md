@@ -2362,6 +2362,148 @@ cooldown), keep them listed here for the identity-assurance claim if it is
 taken up. If the release is rolled back, remove the Art.8 sentence, the context
 bullet and the primitive sentence.
 
+### Cluster credentials: rqlite HTTP API credentials and signed core-to-core calls (the release after open-pryv.io 2.0.0-rc.92, merged to master `97f07aea`, not released; rows walked 2026-11-28)
+
+**Where the work lives**: open-pryv.io master `97f07aea` (merge of the
+cluster-credentials branch, 2026-11-28, after the 2.0.0-rc.92 tag); ships
+in the release after 2.0.0-rc.92. Opt-in on existing platforms (nothing
+changes until an operator sets the keys); `bin/init.js` turns both on for
+new installs. No `planned:` chip was queued and no proposal exists for
+this change: Section A discharges nothing.
+
+**Change 1, credentials on the rqlite HTTP API.**
+`storages.engines.rqlite.auth.{password,username,enforce}`: with the
+password set, the core sends HTTP basic credentials on every platform
+database call (`/db/execute`, `/db/query`, `/readyz` and `/status` probes,
+the CLI tools) and starts the embedded rqlited with `-auth` (a file
+`<dataDir>.auth.json`, `0600`, beside the data directory) and `-join-as`:
+a request without them gets `401`, `/readyz` stays open, a node without
+them cannot join. The password is the same on every core (a follower
+forwards a request, with its credentials, to the leader).
+`enforce: false` sends without requiring (the first rollout step); with
+`storages.engines.rqlite.external: true` the core only sends them. A plain
+`http:` `storages.engines.rqlite.url` to a host that is not loopback is
+warned at boot and by `bin/check-config.js`. Code
+`storages/engines/rqlite/src/auth.ts`, `rqliteProcess.ts`, `DBrqlite`.
+Tests `[RQAU1]`..`[RQAU9F]` (real one- and two-node runs `[RQAU4]`..`[RQAU7]`,
+the PlatformDB conformance suite on an rqlited that requires credentials
+`[RQAU8]`), `[RQAUA]`, `[RQAUB1]`..`[RQAUB5]`, `[RQAUC1]`..`[RQAUC6]`,
+`[RQAUD1]`.
+
+**Change 2, signed core-to-core calls.** `cluster.peerKey` +
+`cluster.peerAuth: adminKey | signed | signed-only` (default `adminKey`):
+with `signed`, `POST /system/delegation/invite`,
+`POST /system/delegation/create-account` and `POST /system/ext-id/holds`
+carry `Authorization: CorePeer v1;...`, an HMAC-SHA256 over destination
+host, method, path, time and body hash (60 s window, no nonce: a captured
+call is replayable for 60 s against the same core; a signed call with a
+query string is refused; the destination is checked against the core's own
+URLs, never the `Host` header) instead of the admin key. `signed-only`
+refuses the admin key on those three routes and on the forwarded
+registration, which is signed with the peer key over sender, client
+address, body and time (not bound to the destination or the route). A
+refused signed call is never retried with the admin key. `cluster.peerKey`
+must differ from `auth.adminAccessKey`, `auth.filesReadTokenSecret` and the
+rqlite password (boot refusal). A multi-core boot on `adminKey` logs a
+warning. The admin audit names the subject `core-peer` with the calling
+core. Code `components/business/src/auth/peerSignature.ts`,
+`components/middleware/src/adminAuth.ts`. Tests `[PRSG1]`..`[PRSG9]`,
+`[PRSGA]`..`[PRSGC]`, `[PRAU1]`..`[PRAU8]`, `[SYPM8]`, `[PR2C1]`..`[PR2C8]`
+(one process plays both cores), `[CV-PK1]`..`[CV-PK6]`, `[CKPA1]`.
+
+**Change 3, distribution and visibility.** Bootstrap bundle version 4
+carries both secrets to a core added later (version 3 still read)
+`[BV41]`..`[BV43]`; the `[platform-config-snapshot]` boot line shows a
+keyed fingerprint of each secret when set (hash unchanged otherwise);
+`GET /system/admin/config/effective` lists the keys, secrets redacted;
+`bin/init.js` generates both secrets and writes `cluster.peerAuth:
+signed-only` `[INWZC]`. Rollout (three rolling passes on a multi-core
+platform), rollback and rotation: open-pryv.io `CHANGELOG-v2.md` and
+`INSTALL.md`, "Turning on the cluster credentials (existing platforms)".
+
+**Walked 2026-11-28** (no tier change; `reviewed_at` unchanged; prose
+names "the release after open-pryv.io 2.0.0-rc.92, merged to master
+`97f07aea`, not released; opt-in on existing platforms"; prose only at the
+walk, config keys join `config_keys:` and test codes join `tests:` at the
+release):
+
+| Scope | Ref | What changed |
+|---|---|---|
+| hipaa-security | 164.312(d) | new paragraph "Cores and the platform database authenticate each other": both settings, the 60 s replay window, `signed-only`, the bootstrap bundle, rollout pointer |
+| hipaa-security | 164.312(e)(1) | overview: pointer to 164.312(d); detail: new paragraph "Credentials on the internal calls" (basic credentials protected by the channel only, the cleartext warning, signature is not encryption) |
+| iso-27001 | A.8.20 | new paragraph "Credentials on the internal services" (the full description for this scope) |
+| iso-27001 | A.8.22 | correction: rqlite's HTTP port is unauthenticated up to 2.0.0-rc.92, requires credentials once the password is set; keep it closed even then; `curl -u` for the manual commands |
+| iso-27001 | A.5.17 | new paragraph "Cluster credentials": two secrets for the key inventory, distinctness rule, `bin/init.js`, bundle v4, fingerprints, the credentials file on the data volume |
+| gdpr | Art.32 | encryption-in-transit bullet: both settings; §1(b) bullet: the "unauthenticated" clause dated; record-bound sign-in bullet: the holds check may be signed |
+| soc2 | CC6.6 | overview: both settings, pointer to `iso-27001.A.8.20` |
+
+Also updated: `docs/pryv-primitives.md` (`multi-core-mTLS`: new "Cluster
+credentials" bullet; `external-id-index`: the holds check may be signed),
+`context/core-affinity-architecture.md` (core-to-core calls may be
+signed).
+
+Rows walked without a change:
+- `hipaa-security.164.312(a)(2)(ii)` and `iso-27001.A.8.2` (the admin key
+  as break-glass and root credential): the admin key keeps every power it
+  had; the three core-to-core routes still accept it unless `signed-only`.
+- `hipaa-security.164.312(e)(2)(i)` / `(e)(2)(ii)`, `soc2.CC6.7`,
+  `diga.A1.2.1`, `hds.Activity.3.cryptography`: they claim TLS and Raft
+  mTLS; neither changes (the credentials authenticate, they encrypt
+  nothing).
+- `iso-27001.A.8.5`: user and token authentication; the cluster
+  credentials authenticate services, described on A.8.20 / A.5.17.
+- `iso-27001.A.8.21` (network services: rate limits and the external
+  surface): unchanged.
+- `hipaa-security.164.312(b)`, `iso-27001.A.8.15` (the holds answer "not
+  audited"): unchanged; the admin audit's `core-peer` subject names who
+  called, it records nothing the rows deny.
+- `gdpr.Art.32` "Pseudonymisation" bullet (keyed hashes derived from the
+  admin key): the peer key is a separate key; unchanged.
+- `context/code-security-review-2026.md`: it covers the report revisions
+  for 2.0.0-rc.40 to rc.51; the report revision for this change is
+  published with the release (see "At release").
+- Section C: no "Known gap" clause names the rqlite HTTP API or the admin
+  key on core-to-core calls.
+
+Section B:
+- **B.11** (new security-relevant config keys): the rows above.
+- **B.7** (architectural): bootstrap bundle version 4; the platform-config
+  snapshot gains fingerprints; no storage migration.
+- **B.1**: no new API method; three `/system` routes accept a `peer`
+  subject; `system.extIdHolds`, the delegation system routes and the
+  registration forward change only their authentication.
+- **B.4**: no new primitive; `multi-core-mTLS` gains the bullet above.
+- B.2, B.3, B.5, B.6, B.8, B.9, B.10: none.
+
+**At release** (to do when the tag exists; this walk leaves it open):
+replace "the release after open-pryv.io 2.0.0-rc.92, merged to master
+`97f07aea`, not released" (and the shortened "the release after
+open-pryv.io 2.0.0-rc.92" / "the release after 2.0.0-rc.92") with the tag
+in the seven rows, the two primitives and `context/core-affinity-architecture.md`
+(`grep -rn "97f07aea\|release after .*2.0.0-rc.92" scopes docs context`,
+leaving the entries of other changes that carry the same words, such as
+the delegation origin entry above, to their own step). Add to
+`config_keys:` `storages.engines.rqlite.auth.password`,
+`storages.engines.rqlite.auth.enforce`, `cluster.peerKey`,
+`cluster.peerAuth` on `hipaa-security.164.312(d)`, `164.312(e)(1)`,
+`iso-27001.A.8.20`, `gdpr.Art.32`, `soc2.CC6.6`;
+`storages.engines.rqlite.auth.password`, `cluster.peerKey`,
+`cluster.peerAuth` on `iso-27001.A.5.17`;
+`storages.engines.rqlite.auth.password` on `iso-27001.A.8.22`. Add to
+`tests:` (codes as in the test files): `RQAU4`..`RQAU8` on
+`hipaa-security.164.312(d)`, `iso-27001.A.8.20`, `A.8.22`, `gdpr.Art.32`,
+`soc2.CC6.6`; `PRSG1`..`PRSG9`, `PRSGA`..`PRSGC`, `PRAU1`..`PRAU8`,
+`PR2C1`..`PR2C8` on `hipaa-security.164.312(d)`, `iso-27001.A.8.20`,
+`gdpr.Art.32`, `soc2.CC6.6`; `BV41`..`BV43`, `INWZC`, `CKPA1` on
+`iso-27001.A.5.17`. Do not cite the snapshot test by `PCS1`: that code is
+also used by the profile compare-and-set test cited on
+`hipaa-security.164.312(d)`, so cite the snapshot test only once it has a
+code of its own. If the public `SECURITY-AUDIT.md` revision that records
+these items is published with the release, add it to
+`context/code-security-review-2026.md`. If the release is rolled back,
+remove the paragraphs above and restore the A.8.22 and Art.32 §1(b)
+sentence "it is unauthenticated".
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

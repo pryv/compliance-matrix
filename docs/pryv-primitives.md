@@ -144,7 +144,9 @@ seeing the identifier. Since open-pryv.io 2.0.0-rc.58
   refuses an id another account holds before anything is reserved
   `[XIDFR7]`..`[XIDFR9]`. Across cores the check asks the account's
   home core `POST /system/ext-id/holds` (`system.extIdHolds`, admin key,
-  a boolean, not audited) `[XIDH1]`..`[XIDH3]`, `[XIDFC1]`..`[XIDFC4]`.
+  or a call signed with `cluster.peerKey` from the release after
+  open-pryv.io 2.0.0-rc.92 when `cluster.peerAuth` is `signed` or
+  `signed-only`; a boolean, not audited) `[XIDH1]`..`[XIDH3]`, `[XIDFC1]`..`[XIDFC4]`.
 - **Admin release** (2.0.0-rc.60): `POST /system/admin/ext-id/release { namespace,
   blindedValue, reason }` (`system.extIdRelease`, admin key) frees an id
   claimed by the wrong account. The answer never names the account
@@ -894,6 +896,20 @@ certificates state their purpose (end entity, digital signature, TLS
 server and client authentication) `[CLCX1]`..`[CLCX3]`; existing CAs and
 certificates are unchanged.
 
+- **Cluster credentials** (the release after open-pryv.io 2.0.0-rc.92,
+  merged to master `97f07aea`, not released; opt-in on existing
+  platforms, turned on for new installs made by `bin/init.js`):
+  `storages.engines.rqlite.auth.{password,username,enforce}` puts HTTP
+  basic credentials on every platform database call and starts the
+  embedded rqlited with `-auth` / `-join-as` (`/readyz` stays open);
+  `cluster.peerKey` + `cluster.peerAuth: adminKey | signed | signed-only`
+  signs the calls between cores (delegation invite, controlled-account
+  creation, external-id holds check) with HMAC-SHA256 over destination
+  host, method, path, body and time instead of sending the admin key;
+  `signed-only` refuses the admin key on those routes and on the
+  forwarded registration, which is signed with the same key. Bootstrap
+  bundle version 4 carries both secrets to a core added later (version 3
+  still read).
 - **Compliance role**: high availability (GDPR Art.32 §1(b) "ongoing
   CIA"); inter-core authentication separate from end-user auth.
 
