@@ -2823,6 +2823,16 @@ Per-aspect:
     version of its own (Node.js defaults, a TLS 1.2 floor on Node
     24). Between cores, Raft runs over mTLS once `bin/bootstrap.js`
     has written `storages.engines.rqlite.tls` (default plain TCP).
+    From the release after open-pryv.io 2.0.0-rc.92 (merged to
+    master `97f07aea`, not released; opt-in on existing platforms,
+    turned on for new installs made by `bin/init.js`), the
+    platform database HTTP API requires credentials once
+    `storages.engines.rqlite.auth.password` is set, and with
+    `cluster.peerKey` and `cluster.peerAuth: signed` (or
+    `signed-only`) the calls between cores carry a signature bound
+    to the destination, the route, the body and the time instead
+    of the admin key (details in `hipaa-security.164.312(d)` and
+    `iso-27001.A.8.20`).
     Behind a proxy that terminates TLS, set
     `hostedSites.<name>.hsts: always` so the sites the core hosts
     (e.g. the account web app) still send
@@ -2911,7 +2921,10 @@ Per-aspect:
     that account `[XIDFF7]`; a check that cannot run answers
     `503 external-id-check-unavailable`, never a pass `[XIDFF9]`.
     When the account lives on another core, the cores ask each
-    other with the admin key (`POST /system/ext-id/holds`, a yes
+    other with the admin key, or from the release after
+    open-pryv.io 2.0.0-rc.92 with a call signed with
+    `cluster.peerKey` when `cluster.peerAuth` is `signed` or
+    `signed-only` (`POST /system/ext-id/holds`, a yes
     or no, not audited), over https unless
     `cluster.allowInsecurePeerUrl` `[XIDH1]`, `[XIDFC1]`,
     `[XIDFC4]`; tested end to end across two running cores
@@ -3164,7 +3177,11 @@ Per-aspect:
     10.x upgrade is one-way for the rqlite data directory: follow
     `open-pryv.io/INSTALL.md`, "Upgrading the bundled rqlite (9.x
     to 10.x)", and keep rqlite's HTTP port (4001) closed to the
-    outside, as it is unauthenticated.
+    outside: it is unauthenticated up to 2.0.0-rc.92, and from the
+    release after it only once
+    `storages.engines.rqlite.auth.password` is set (see the
+    encryption-in-transit bullet), which makes the credentials a
+    second layer, not a reason to open the port.
   - Restoration (§1(c)): IMPLEMENTED, `bin/backup.js --restore`
     per-user; single-node `peers.json` recovery restores cluster
     availability after a quorum loss. Operator backups carry

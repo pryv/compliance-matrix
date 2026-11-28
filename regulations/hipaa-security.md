@@ -1769,6 +1769,34 @@ granted through a delegation cannot pass for a genuine login
 either: it cannot detach the delegation `[DCH11]`. In
 open-pryv.io 2.0.0-rc.23.
 
+**Cores and the platform database authenticate each other (the
+release after open-pryv.io 2.0.0-rc.92, merged to master
+`97f07aea`, not released; opt-in on existing platforms, turned on
+for new installs made by `bin/init.js`).** Up to 2.0.0-rc.92 the
+platform database (rqlite) HTTP API answers any caller that
+reaches it, and a core authenticates to another core by sending
+the admin key. With `storages.engines.rqlite.auth.password` set,
+the core sends HTTP basic credentials on every platform database
+call and starts the embedded rqlited so that it refuses a request
+without them (`401`; `/readyz` stays open; a node without them
+cannot join); `storages.engines.rqlite.auth.enforce: false` sends
+them without requiring them, the first step of a multi-core
+rollout. With `cluster.peerKey` and `cluster.peerAuth: signed`,
+the three calls one core makes to another (delegation invite,
+controlled-account creation, external-id holds check) carry an
+HMAC-SHA256 signature bound to the destination host, the method,
+the path, the body and the time, instead of the admin key, which
+then no longer travels between cores. The window is 60 s and there
+is no nonce: a captured call can be replayed against the same core
+within it. `cluster.peerAuth: signed-only` also refuses the admin
+key on those three routes and on the forwarded registration, which
+is signed with the same key over the sender, the client address,
+the body and the time. Both secrets are the same on every core,
+reach a core added later through its bootstrap bundle (version 4),
+and `cluster.peerKey` must differ from the admin key. Rollout in
+rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,
+"Turning on the cluster credentials". Key handling: `iso-27001.A.5.17`.
+
 **Evidence**
 
 - tests: MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4
@@ -1802,7 +1830,11 @@ set. Without that configuration it serves plain HTTP (the default
 Raft traffic runs over mutual TLS on a cluster-private CA once
 `bin/bootstrap.js` has written `storages.engines.rqlite.tls`; with
 the default `tls: null` it is plain TCP (single core, or a
-VPN-protected cluster).
+VPN-protected cluster). From the release after open-pryv.io
+2.0.0-rc.92 (merged to master `97f07aea`, not released; opt-in on
+existing platforms), the platform database HTTP API can require
+credentials and the calls between cores can be signed instead of
+carrying the admin key: see 164.312(d).
 
 **Detail**
 
@@ -1816,6 +1848,18 @@ created cluster CA may sign end-entity certificates only
 end entity for TLS server and client authentication, so a core's
 key cannot vouch for another peer `[CLCX2]`, `[CLCX3]`; existing
 CAs and certificates are unchanged.
+
+**Credentials on the internal calls (the release after
+open-pryv.io 2.0.0-rc.92, merged to master `97f07aea`, not
+released; opt-in on existing platforms).** The platform database
+credentials (`storages.engines.rqlite.auth.password`) are HTTP
+basic: only the channel protects them. The core warns at boot, and
+`bin/check-config.js` lists, a plain `http:`
+`storages.engines.rqlite.url` to a host that is not loopback,
+since the credentials would then cross the network in clear. A
+signed call between cores (`cluster.peerKey`, `cluster.peerAuth`)
+no longer puts the admin key on the wire, but the signature does
+not encrypt the body: keep these calls on https.
 
 **Webhook delivery is signal-only.** Outbound webhook POSTs
 from Pryv carry a notification that something changed, not
