@@ -2495,10 +2495,9 @@ the delegation origin entry above, to their own step). Add to
 `soc2.CC6.6`; `PRSG1`..`PRSG9`, `PRSGA`..`PRSGC`, `PRAU1`..`PRAU8`,
 `PR2C1`..`PR2C8` on `hipaa-security.164.312(d)`, `iso-27001.A.8.20`,
 `gdpr.Art.32`, `soc2.CC6.6`; `BV41`..`BV43`, `INWZC`, `CKPA1` on
-`iso-27001.A.5.17`. Do not cite the snapshot test by `PCS1`: that code is
-also used by the profile compare-and-set test cited on
-`hipaa-security.164.312(d)`, so cite the snapshot test only once it has a
-code of its own. If the public `SECURITY-AUDIT.md` revision that records
+`iso-27001.A.5.17`; the configuration snapshot test is `PCSN1` (renamed
+from a code shared with the profile compare-and-set test `PCS1`, which
+stays cited on `hipaa-security.164.312(d)`). If the public `SECURITY-AUDIT.md` revision that records
 these items is published with the release, add it to
 `context/code-security-review-2026.md`. If the release is rolled back,
 remove the paragraphs above and restore the A.8.22 and Art.32 §1(b)
