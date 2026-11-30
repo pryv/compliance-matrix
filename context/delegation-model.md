@@ -140,6 +140,39 @@ recognised by the guards and the parent of a new or moved stream was not
 checked, so "no user create" held only for requests naming a
 `:_delegation:*` id directly in its canonical form.
 
+## Credentials the records keep, sealed at rest
+
+The plugin's records hold three credentials: on the controlled account's
+record, the notify endpoint (a token on the delegate's account, used for the
+teardown notice); on the delegate's record, the control endpoint (a token on
+the controlled account: whoever holds it can mint delegate tokens for that
+account) and, during an invite, the invite capability URL (removed at
+accept). No API result returns them; the read guards above keep the records
+themselves from clients.
+
+From the release after open-pryv.io 2.0.0-rc.93 (on master `13a7f00b`, not
+released) the three are also stored sealed in the record, under the
+access-token key (`auth.accessTokensKey`, else `auth.adminAccessKey`), bound to
+the account, the record and the field: a value copied to another record, field
+or account does not open. A record of an earlier release is sealed at its
+first read; `node bin/access-tokens.js seal-records`, run once after the
+upgrade (the core may be running), seals the others, and `status` reports
+`delegationRecords`. `rekey` re-seals them; `unprotect --yes` writes them back
+in clear before a rollback (a record it cannot process is listed, exit code 2).
+A value that no longer opens (tampered, or under a key not re-keyed) reads
+absent: that delegation is unusable until it is made again (detach and attach,
+or cancel and invite again); nothing fails at start. A backup carries the
+records sealed: they open when restored on the same core or one with the same
+key under the same account id; a restore that remaps the account id leaves
+them unreadable, and one under another key needs `rekey --previous-key-file`
+with the source core's key. Still in clear: on a core with
+`versioning.forceKeepHistory`, the history versions written before the
+upgrade (`status`: `historyClear`, not rewritten), and the deletion records of
+delegation records deleted before the upgrade and kept whole by
+`versioning.deletionMode: keep-everything` (the tokens behind them were
+revoked at the detach). Rows: `iso-27001.A.8.5`, `iso-27001.A.8.24`,
+`hipaa-security.164.312(a)(2)(iv)`, `hipaa-security.164.312(d)`.
+
 ## Per-delegate audit attribution
 
 Every delegate's actions are attributable on the **controlled account**: the

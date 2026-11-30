@@ -731,7 +731,12 @@ marker; the marker is forge-guarded on create and update). The
 `:_delegation:*` namespace is plugin-owned and guarded end to
 end (no user create/write/delete, internal subtree read-guarded
 and excluded from wildcard reads), and each delegate's actions
-are audited on the controlled account. See
+are audited on the controlled account. From the release after
+open-pryv.io 2.0.0-rc.93 (on master `13a7f00b`, not released) the
+credentials the plugin's records keep (the control endpoint with
+which delegate tokens are minted, the notify endpoint, the invite
+capability URL) are stored encrypted, bound to the account, the
+record and the field (see 164.312(a)(2)(iv)). See
 `context/delegation-model.md`.
 
 **Plugin-managed and account streams, by every spelling of an
@@ -1053,19 +1058,27 @@ encrypt them. Upgrade, rollback and what stays in clear:
 `iso-27001.A.8.5`.
 
 From the release after open-pryv.io 2.0.0-rc.93 (on master
-`51fb4d90`, `733d3e73`, not released), with nothing to configure:
-the tokens of the other account that a cross-account
-relationship keeps (its counterparty and back-channel endpoints)
-are encrypted the same way in a server-only property of the
-access, no longer in `clientData` and never returned; webhook
-signing secrets are encrypted at rest; and the credentials held by
-the CMC retry queue are encrypted while a record waits and dropped
-when it ends. Still in clear: a shared secret's payload until it
-is retrieved or expires (expired ones are now discarded by a
-periodic pass), the data-grant endpoint mirrored to the
-requester's inbox (by contract), an invite's own capability URL,
-the endpoints kept on delegation records, and `bin/backup.js`
-backups. Details: `iso-27001.A.8.5`.
+`51fb4d90`, `733d3e73`, `13a7f00b`, not released), with nothing
+to configure: the tokens of the other account that a
+cross-account relationship keeps (its counterparty and
+back-channel endpoints) are encrypted the same way in a
+server-only property of the access, bound to that access, no
+longer in `clientData` and never returned; webhook signing
+secrets are encrypted at rest; the credentials held by the CMC
+retry queue are encrypted while a record waits and dropped when it
+ends; and the credentials the account-delegation records keep (the
+control and notify endpoints, the invite capability URL) are
+encrypted, bound to the account, the record and the field (run
+`node bin/access-tokens.js seal-records` once after the upgrade).
+Still in clear: a shared secret's payload until it is retrieved or
+expires (expired ones are now discarded by a periodic pass), the
+data-grant endpoint mirrored to the requester's inbox (by
+contract), an invite's own capability URL, earlier versions and
+whole deletion records of delegation records written before the
+upgrade (on a core with `versioning.forceKeepHistory` or
+`versioning.deletionMode: keep-everything`), and `bin/backup.js`
+backups (peer endpoints and webhook secrets in clear; delegation
+records travel sealed). Details: `iso-27001.A.8.5`.
 
 Longer-term direction: end-to-end encryption where the server never
 holds plaintext, research direction tracked under internal backlog
@@ -1099,6 +1112,12 @@ release after 2.0.0-rc.93, not released):
 `open-pryv.io/components/cmc/src/retryQueue.ts`, PostgreSQL
 migrations `20261128_120000` and `20261128_120100`; expired
 shared secrets `open-pryv.io/components/shared-secrets/src/expiry.ts`.
+Peer endpoints bound to their access and delegation records
+(same release, on master `13a7f00b`):
+`open-pryv.io/components/delegation/src/recordSeal.ts`,
+`open-pryv.io/components/delegation/src/recordWalk.ts`, PostgreSQL
+migrations `20261130_120000` (rebind) and `20261130_120100`
+(partial index for the start probe), SQLite walk marker `v4`.
 
 **Evidence**
 
@@ -1531,18 +1550,18 @@ a one-shot pass on SQLite), rewriting a row only when it holds the
 previous form's value; anything else is left for
 `bin/integrity-check.js` to report `[AIWR]`, `[AIWS]`, `[AIWU]`.
 From the release after open-pryv.io 2.0.0-rc.93 (on master
-`51fb4d90`, not released) the token-bearing endpoints of a
-cross-account relationship access leave `clientData.cmc` for a
-sealed server-only property that the checksum does not cover; the
-checksum of each relationship access and of its history rows is
-recomputed once, in place (`modified` unchanged), and then
+`51fb4d90`, `13a7f00b`, not released) the token-bearing endpoints
+of a cross-account relationship access leave `clientData.cmc` for
+a sealed server-only property that the checksum does not cover;
+the checksum of each relationship access and of its history rows
+is recomputed once, in place (`modified` unchanged), and then
 verifies on the form any caller receives, a delegate and an
 access reading itself included. The sealed value is bound to the
-account, not to the access: a value copied by a database writer
-onto another relationship of the account is refused when it names
-another endpoint than the access's `clientData.cmc` (which the
-checksum covers), not when both relationships have the same peer
-endpoint.
+account and to the access row that holds it: a value copied by a
+database writer onto another access does not open there, whatever
+endpoint it names. What the checksum leaves: a database writer can
+put back an older value of the same access (same relationship,
+same peer).
 The owner-only `usage` counters are not part of it: a client
 strips them before hashing, as it does `lastUsed` `[AIWW]`. The
 storage-layer event checksum and every check by
@@ -1705,10 +1724,12 @@ yields no value to test a guessed token against. Short chosen
 tokens remain weak against online guessing: replace them. Backups
 written by `bin/backup.js` still hold tokens in clear. Details in
 `iso-27001.A.8.5`. From the release after 2.0.0-rc.93 (on master
-`51fb4d90`, `733d3e73`, not released) the same holds for the
-tokens of other accounts that a cross-account relationship and the
-CMC retry queue keep: they are stored sealed, and no API returns
-them.
+`51fb4d90`, `733d3e73`, `13a7f00b`, not released) the same holds
+for the tokens of other accounts that a cross-account
+relationship, the CMC retry queue and the account-delegation
+records keep (a delegate's record holds the control endpoint with
+which delegate tokens are minted): they are stored sealed, and no
+API returns them.
 
 **A second authentication path, OAuth2.** Beyond the token +
 MFA stack above, Pryv can authenticate delegated apps through a
