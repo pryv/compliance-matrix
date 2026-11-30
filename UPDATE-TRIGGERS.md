@@ -2251,11 +2251,13 @@ is rolled back (`bin/access-tokens.js unprotect` writes the integrity
 values and notice endpoints back in clear; dropped tokens stay dropped),
 restore the residual wording of the entry above.
 
-### Delegation `origin` in the listings; resend cooldown in `account.get` (the release after open-pryv.io 2.0.0-rc.92, merged to master `26d17c9b`, not released; rows walked 2026-11-28)
+### Delegation `origin` in the listings; resend cooldown in `account.get` (open-pryv.io 2.0.0-rc.93; rows walked 2026-11-28)
+
+**Merged 2026-11-28** to open-pryv.io master (`26d17c9b`); **released
+2026-11-30** in open-pryv.io 2.0.0-rc.93 (tag on `4dff9cb0`).
 
 **Where the work lives**: open-pryv.io master `26d17c9b` (merged
-2026-11-28, after the 2.0.0-rc.92 tag); ships in the release after
-2.0.0-rc.92. Public issue: https://github.com/pryv/open-pryv.io/issues/174
+2026-11-28, after the 2.0.0-rc.92 tag); shipped in 2.0.0-rc.93. Public issue: https://github.com/pryv/open-pryv.io/issues/174
 (the `origin` half). No `planned:` chip was queued and no proposal exists
 for these changes.
 
@@ -2292,9 +2294,10 @@ distinct addresses (`account-address-limit`) is not reflected. Code
 `[EMCD2]`.
 
 **Walked 2026-11-28** (no tier change; `reviewed_at` unchanged; prose
-names "the release after open-pryv.io 2.0.0-rc.92, merged to master
-`26d17c9b`, not released"; prose only at the walk, test codes join
-`tests:` at the release):
+named "the release after open-pryv.io 2.0.0-rc.92, merged to master
+`26d17c9b`, not released", and names "open-pryv.io 2.0.0-rc.93" since
+the release; prose only at the walk, test codes joined `tests:` at the
+release):
 
 | Scope | Ref | What changed |
 |---|---|---|
@@ -2352,21 +2355,25 @@ Section B:
   row); no platform DB change.
 - B.2, B.3, B.5, B.6, B.9, B.10: none.
 
-At release: replace "the release after open-pryv.io 2.0.0-rc.92, merged to
-master `26d17c9b`, not released" with the tag in `gdpr.Art.8`, the
-`delegation` primitive and `context/delegation-model.md`; add to `tests:`
-of `gdpr.Art.8` the codes `DLOR1`..`DLOR4` and `DLOI1`..`DLOI4` (as they
-appear in the test files, `[DLOR1]`..`[DLOR4]`, `[DLOI1]`..`[DLOI4]`);
-`EMCD1`, `EMCD2` (`[EMCD1]`, `[EMCD2]`) join no row (no row cites the
-cooldown), keep them listed here for the identity-assurance claim if it is
-taken up. If the release is rolled back, remove the Art.8 sentence, the context
-bullet and the primitive sentence.
+Released in open-pryv.io 2.0.0-rc.93 (2026-11-30): `gdpr.Art.8`, the
+`delegation` primitive and `context/delegation-model.md` name that
+release; merge SHA `26d17c9b`. Test codes added to the `tests:` of
+`gdpr.Art.8` (full codes as in the test files): `DLOR1`..`DLOR4`,
+`DLOI1`..`DLOI4`. `EMCD1`, `EMCD2` (`[EMCD1]`, `[EMCD2]`) join no row (no
+row cites the cooldown); they stay listed here for the identity-assurance
+claim if it is taken up. If the release is rolled back, remove the Art.8
+sentence, the context bullet and the primitive sentence.
 
-### Cluster credentials: rqlite HTTP API credentials and signed core-to-core calls (the release after open-pryv.io 2.0.0-rc.92, merged to master `97f07aea`, not released; rows walked 2026-11-28)
+### Cluster credentials: rqlite HTTP API credentials and signed core-to-core calls (open-pryv.io 2.0.0-rc.93, opt-in; rows walked 2026-11-28)
+
+**Merged 2026-11-28** to open-pryv.io master (`97f07aea`, test code
+follow-up `e26ba2c7`); **released 2026-11-30** in open-pryv.io
+2.0.0-rc.93 (tag on `4dff9cb0`). The release makes the settings
+available; it switches nothing on for an existing platform.
 
 **Where the work lives**: open-pryv.io master `97f07aea` (merge of the
-cluster-credentials branch, 2026-11-28, after the 2.0.0-rc.92 tag); ships
-in the release after 2.0.0-rc.92. Opt-in on existing platforms (nothing
+cluster-credentials branch, 2026-11-28, after the 2.0.0-rc.92 tag);
+shipped in 2.0.0-rc.93. Opt-in on existing platforms (nothing
 changes until an operator sets the keys); `bin/init.js` turns both on for
 new installs. No `planned:` chip was queued and no proposal exists for
 this change: Section A discharges nothing.
@@ -2422,10 +2429,11 @@ platform), rollback and rotation: open-pryv.io `CHANGELOG-v2.md` and
 `INSTALL.md`, "Turning on the cluster credentials (existing platforms)".
 
 **Walked 2026-11-28** (no tier change; `reviewed_at` unchanged; prose
-names "the release after open-pryv.io 2.0.0-rc.92, merged to master
-`97f07aea`, not released; opt-in on existing platforms"; prose only at the
-walk, config keys join `config_keys:` and test codes join `tests:` at the
-release):
+named "the release after open-pryv.io 2.0.0-rc.92, merged to master
+`97f07aea`, not released; opt-in on existing platforms", and names
+"open-pryv.io 2.0.0-rc.93; opt-in on existing platforms" since the
+release; prose only at the walk, config keys joined `config_keys:` and
+test codes joined `tests:` at the release):
 
 | Scope | Ref | What changed |
 |---|---|---|
@@ -2460,8 +2468,8 @@ Rows walked without a change:
 - `gdpr.Art.32` "Pseudonymisation" bullet (keyed hashes derived from the
   admin key): the peer key is a separate key; unchanged.
 - `context/code-security-review-2026.md`: it covers the report revisions
-  for 2.0.0-rc.40 to rc.51; the report revision for this change is
-  published with the release (see "At release").
+  for 2.0.0-rc.40 to rc.51; no `SECURITY-AUDIT.md` revision recording this
+  change was published with 2.0.0-rc.93 (see "Released" below).
 - Section C: no "Known gap" clause names the rqlite HTTP API or the admin
   key on core-to-core calls.
 
@@ -2475,33 +2483,42 @@ Section B:
 - **B.4**: no new primitive; `multi-core-mTLS` gains the bullet above.
 - B.2, B.3, B.5, B.6, B.8, B.9, B.10: none.
 
-**At release** (to do when the tag exists; this walk leaves it open):
-replace "the release after open-pryv.io 2.0.0-rc.92, merged to master
-`97f07aea`, not released" (and the shortened "the release after
-open-pryv.io 2.0.0-rc.92" / "the release after 2.0.0-rc.92") with the tag
-in the seven rows, the two primitives and `context/core-affinity-architecture.md`
-(`grep -rn "97f07aea\|release after .*2.0.0-rc.92" scopes docs context`,
-leaving the entries of other changes that carry the same words, such as
-the delegation origin entry above, to their own step). Add to
-`config_keys:` `storages.engines.rqlite.auth.password`,
+Released in open-pryv.io 2.0.0-rc.93 (2026-11-30): the seven rows, the
+two primitives and `context/core-affinity-architecture.md` name that
+release, still worded "opt-in on existing platforms"; where the prose
+dated a state "up to 2.0.0-rc.92" (`hipaa-security.164.312(d)`,
+`iso-27001.A.8.20`, `A.8.22`, `gdpr.Art.32` §1(b)), it now also says
+that a platform which has not set the keys stays in that state. Merge SHA
+`97f07aea` (test code follow-up `e26ba2c7`). Config keys added to
+`config_keys:`: `storages.engines.rqlite.auth.password`,
 `storages.engines.rqlite.auth.enforce`, `cluster.peerKey`,
 `cluster.peerAuth` on `hipaa-security.164.312(d)`, `164.312(e)(1)`,
 `iso-27001.A.8.20`, `gdpr.Art.32`, `soc2.CC6.6`;
 `storages.engines.rqlite.auth.password`, `cluster.peerKey`,
 `cluster.peerAuth` on `iso-27001.A.5.17`;
-`storages.engines.rqlite.auth.password` on `iso-27001.A.8.22`. Add to
-`tests:` (codes as in the test files): `RQAU4`..`RQAU8` on
+`storages.engines.rqlite.auth.password` on `iso-27001.A.8.22`. Test codes
+added to `tests:` (full codes as in the test files): `RQAU4`..`RQAU8` on
 `hipaa-security.164.312(d)`, `iso-27001.A.8.20`, `A.8.22`, `gdpr.Art.32`,
 `soc2.CC6.6`; `PRSG1`..`PRSG9`, `PRSGA`..`PRSGC`, `PRAU1`..`PRAU8`,
 `PR2C1`..`PR2C8` on `hipaa-security.164.312(d)`, `iso-27001.A.8.20`,
-`gdpr.Art.32`, `soc2.CC6.6`; `BV41`..`BV43`, `INWZC`, `CKPA1` on
-`iso-27001.A.5.17`; the configuration snapshot test is `PCSN1` (renamed
-from a code shared with the profile compare-and-set test `PCS1`, which
-stays cited on `hipaa-security.164.312(d)`). If the public `SECURITY-AUDIT.md` revision that records
-these items is published with the release, add it to
-`context/code-security-review-2026.md`. If the release is rolled back,
-remove the paragraphs above and restore the A.8.22 and Art.32 §1(b)
-sentence "it is unauthenticated".
+`gdpr.Art.32`, `soc2.CC6.6`; `BV41`..`BV43`, `INWZC`, `CKPA1` and the
+configuration snapshot test `PCSN1` (the fingerprints, renamed from a
+code shared with the profile compare-and-set test `PCS1`, which stays
+cited on `hipaa-security.164.312(d)`) on `iso-27001.A.5.17`.
+
+Still open:
+- No public `SECURITY-AUDIT.md` revision recording these items was
+  published with 2.0.0-rc.93 (the report at the tag ends at the revision
+  for 2.0.0-rc.92 and still lists rqlite HTTP API authentication and a
+  core-to-core credential distinct from the admin key as planned work).
+  When a revision that records them is published, add it
+  to `context/code-security-review-2026.md`.
+- The rows describe what the release makes available. Whether a given
+  deployment has turned the settings on is the operator's configuration;
+  no row states that any deployment runs with them.
+
+If the release is rolled back, remove the paragraphs above and restore
+the A.8.22 and Art.32 §1(b) sentence "it is unauthenticated".
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

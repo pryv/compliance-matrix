@@ -144,8 +144,8 @@ seeing the identifier. Since open-pryv.io 2.0.0-rc.58
   refuses an id another account holds before anything is reserved
   `[XIDFR7]`..`[XIDFR9]`. Across cores the check asks the account's
   home core `POST /system/ext-id/holds` (`system.extIdHolds`, admin key,
-  or a call signed with `cluster.peerKey` from the release after
-  open-pryv.io 2.0.0-rc.92 when `cluster.peerAuth` is `signed` or
+  or a call signed with `cluster.peerKey` from open-pryv.io
+  2.0.0-rc.93 when `cluster.peerAuth` is `signed` or
   `signed-only`; a boolean, not audited) `[XIDH1]`..`[XIDH3]`, `[XIDFC1]`..`[XIDFC4]`.
 - **Admin release** (2.0.0-rc.60): `POST /system/admin/ext-id/release { namespace,
   blindedValue, reason }` (`system.extIdRelease`, admin key) frees an id
@@ -896,8 +896,7 @@ certificates state their purpose (end entity, digital signature, TLS
 server and client authentication) `[CLCX1]`..`[CLCX3]`; existing CAs and
 certificates are unchanged.
 
-- **Cluster credentials** (the release after open-pryv.io 2.0.0-rc.92,
-  merged to master `97f07aea`, not released; opt-in on existing
+- **Cluster credentials** (open-pryv.io 2.0.0-rc.93; opt-in on existing
   platforms, turned on for new installs made by `bin/init.js`):
   `storages.engines.rqlite.auth.{password,username,enforce}` puts HTTP
   basic credentials on every platform database call and starts the
@@ -1066,8 +1065,7 @@ lives in the controlled account's standard per-user storage.
   the only no-credential step is the operator-admin-key-gated invite, everything
   after rides forge-protected marker accesses. Create-from-delegate provisions a
   fresh controlled account (optional email/password seed). Same-core and
-  cross-core (same platform). From the release after open-pryv.io
-  2.0.0-rc.92 (merged to master `26d17c9b`, not released) both listings
+  cross-core (same platform). From open-pryv.io 2.0.0-rc.93 both listings
   (`delegations.listDelegates`, `delegations.listControlled`) name how each
   relationship was made: a read-only `origin`, `created` or `attached`, set
   by the core (derived from the timestamps for relationships made earlier).

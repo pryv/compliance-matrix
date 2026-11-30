@@ -71,9 +71,8 @@ keyed across the cluster:
   since 2.0.0-rc.59, a forced-mode sign-in accepted on one core asks
   the account's home core whether that account holds the id
   (`POST /system/ext-id/holds`, admin key, the answer a boolean, not
-  audited; https only unless `cluster.allowInsecurePeerUrl`). From the
-  release after open-pryv.io 2.0.0-rc.92 (merged to master `97f07aea`,
-  not released; opt-in on existing platforms), this call and the other
+  audited; https only unless `cluster.allowInsecurePeerUrl`). From
+  open-pryv.io 2.0.0-rc.93 (opt-in on existing platforms), this call and the other
   core-to-core calls (delegation invite, controlled-account creation)
   carry a signature made with `cluster.peerKey` instead of the admin key
   when `cluster.peerAuth` is `signed` or `signed-only`. The
