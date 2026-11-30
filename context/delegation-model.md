@@ -75,9 +75,8 @@ oversight by removing a co-delegate.
   email/password so the subject can later log in genuinely (and thus retain the
   power to detach). Useful for a guardian setting up an account on a
   dependant's behalf.
-- **How a relationship was made, shown in the listings.** From the release
-  after open-pryv.io 2.0.0-rc.92 (merged to master `26d17c9b`, not
-  released), each item of `delegations.listDelegates` (the controlled
+- **How a relationship was made, shown in the listings.** From
+  open-pryv.io 2.0.0-rc.93, each item of `delegations.listDelegates` (the controlled
   account's view of its delegates) and of `delegations.listControlled` (the
   accounts a delegate manages) carries a read-only `origin`: `created` when
   the delegate created the account (create-from-delegate), `attached` when

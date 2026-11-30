@@ -173,7 +173,15 @@ every update, including `clientData`. So:
 - `permissions` = legally enforced scope at each version
 - `clientData` = relationship metadata (counterparty, app, originating
   `consent/request-cmc` event id, optionally a copy of the consent text
-  shown, by convention)
+  shown, by convention). From the release after open-pryv.io
+  2.0.0-rc.93 (on master `51fb4d90`, not released) `clientData.cmc`
+  names the counterparty and back-channel endpoints without their
+  token, for every caller; the token-bearing URLs the core calls the
+  other account with are a sealed server-only property of the access
+  (`peerEndpoints`), never returned, dropped when the access is
+  deleted. An app that read the token from `clientData.cmc` takes the
+  data-grant endpoint from the accept in its `:_cmc:inbox` instead
+  (see "Who can read the grants an account received" below).
 - `serial` chain = full audit of scope changes
 
 `accesses.update` via composite-id (per `access-versioning.md`) is what

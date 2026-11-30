@@ -396,10 +396,15 @@ atomic single-winner semantics under concurrent redemption),
 mandatory TTL, only the SHA-256 of the key's random half stored
 server-side, payload scrubbed when the item leaves the pending
 state (on redemption, on a signature mismatch, and on the first
-retrieval attempt after the TTL; expiry is enforced on access,
-not by a background sweeper, so an untouched expired secret keeps
-its payload until something reaches it or you delete it),
-optional passphrase / HMAC signature on redemption. Browser history, referrer headers, and access logs
+retrieval attempt after the TTL; up to open-pryv.io 2.0.0-rc.93
+expiry is enforced on access only, so an untouched expired secret
+keeps its payload until something reaches it or you delete it;
+from the release after 2.0.0-rc.93, on master `733d3e73`, not
+released, the core also discards expired pending items after each
+pass of the account auto-deletion sweep, 6 h by default),
+optional passphrase / HMAC signature on redemption. From that
+same release an events read never returns a pending secret's
+payload, signature value or key hash, for any reader. Browser history, referrer headers, and access logs
 therefore stop carrying live credentials. A
 `secretSharing: forbidden` feature permission, inherited by
 child accesses and not strippable via `accesses.update`, lets
@@ -416,7 +421,13 @@ otherwise be tested offline, is sealed too, audit records of
 access creations no longer copy it, and deleted accesses keep no
 token. What stays in clear (backups written by `bin/backup.js`,
 cross-account credential URLs in an access's `clientData`) and
-the operator steps are on `iso-27001.A.8.5`.
+the operator steps are on `iso-27001.A.8.5`. From the release
+after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not
+released) the cross-account credential URLs leave `clientData`
+for a sealed server-only property of the access, never returned,
+and webhook signing secrets and the credentials of the CMC retry
+queue are sealed too; what remains in clear is listed on the same
+row.
 
 **Delegate-account access path.** Account delegation
 (`open-pryv.io/components/delegation/`) lets one account hold an
@@ -821,9 +832,8 @@ integration issuing, renewing and replicating certificates when
 TLS. Inter-core Raft traffic runs over mTLS on a private CA once
 `bin/bootstrap.js` has written `storages.engines.rqlite.tls`
 (default `tls: null`, plain TCP), separating the control plane
-from the user-facing plane. From the release after open-pryv.io
-2.0.0-rc.92 (merged to master `97f07aea`, not released; opt-in on
-existing platforms, turned on for new installs made by
+from the user-facing plane. From open-pryv.io 2.0.0-rc.93 (opt-in
+on existing platforms, turned on for new installs made by
 `bin/init.js`), the platform database HTTP API requires
 credentials once `storages.engines.rqlite.auth.password` is set,
 and `cluster.peerKey` with `cluster.peerAuth: signed` or
@@ -859,6 +869,9 @@ so the receiving systems can refuse calls from anyone else
 `webhooks.update` (another app's access and a delegate barred
 from the webhook's full URL are refused) `[WHSR2]`, `[WHSR3]`;
 webhooks created earlier stay unsigned until rotated `[WHSG6]`.
+From the release after 2.0.0-rc.93 (on master `51fb4d90`, not
+released) the secret is stored sealed, bound to the account; a
+webhook whose secret does not open makes no call until rotated.
 
 Inbound, adapter routes (open-pryv.io 2.0.0-rc.73, off unless
 `adapterRoutes` is set) open `/adapter/<name>/…` on every host the
@@ -874,9 +887,9 @@ removed) or answers `421` for an account of another core
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, BUNDLEENC, PFR1, PFR2, PFR3, PFR5, CO22, OCMD03B, OCMD03G, OCMD03H, ADRI03, ADRI06, ADRI09, ADRU3, ADRU4, WHSG2, WHSG6, WHSR1, WHSR2, WHSR3
+- tests: ACMEINT, ACMEORCH, BUNDLEENC, PFR1, PFR2, PFR3, PFR5, CO22, OCMD03B, OCMD03G, OCMD03H, ADRI03, ADRI06, ADRI09, ADRU3, ADRU4, WHSG2, WHSG6, WHSR1, WHSR2, WHSR3, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8
 - docs: customer-resources/adapter-routes.md
-- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cmc.allowedPrivateHosts, adapterRoutes
+- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
 - derives from: iso-27001.A.8.20, hipaa-security.164.312(e)(1)
 - primitives: letsEncrypt-integration, multi-core-mTLS, access
 - context notes: rate-limiting-and-dos-protection

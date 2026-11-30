@@ -242,7 +242,13 @@ Per-principle breakdown, what Pryv does for you, what you do:
   an app cannot access streams outside its granted permissions.
 - Data minimisation (§1(c)), FACILITATED. Permissions + stream
   design let apps see only what's in their scope; the rest is
-  invisible to them.
+  invisible to them. From the release after open-pryv.io
+  2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not released)
+  credentials no caller needs are no longer returned: a
+  cross-account relationship access names the other account's
+  endpoints without their token, for every caller, and an events
+  read never returns a pending shared secret's payload (see
+  Art.32).
 - Accuracy (§1(d)), FACILITATED + IMPLEMENTER-OWNED.
   Pryv enforces **structural** accuracy at ingest: every
   `events.create` and `events.update` of a type in the
@@ -291,7 +297,13 @@ Per-principle breakdown, what Pryv does for you, what you do:
   built-in purge exists since open-pryv.io 2.0.0-rc.56: the
   deletion records of accesses, opt-in with
   `accesses.deletionRecords.retentionDays` (default 0, kept
-  until the account is deleted).
+  until the account is deleted). A second one, from the release
+  after open-pryv.io 2.0.0-rc.93 (on master `733d3e73`, not
+  released), with nothing to configure: the payload of a shared
+  secret nobody retrieved before its expiry is dropped after each
+  pass of the account auto-deletion sweep (6 h by default), where
+  it used to stay until something reached the item (see Art.32,
+  "Credential hand-off").
 
   Account auto-deletion, since open-pryv.io 2.0.0-rc.66
   (`8521c8d5`): an account is deleted at a date its holder
@@ -1094,9 +1106,8 @@ intervention required. `create-from-delegate` (with an
 optional email/password seed) covers the "guardian sets up
 the account first" flow while still leaving the child a
 genuine login for later reclaim. The child can also see how
-each guardian came to manage the account: from the release
-after open-pryv.io 2.0.0-rc.92 (merged to master `26d17c9b`,
-not released), each entry of the child's
+each guardian came to manage the account: from open-pryv.io
+2.0.0-rc.93, each entry of the child's
 `delegations.listDelegates` carries a read-only `origin`,
 `created` when the guardian created the account, `attached`
 when the account invited the guardian, set by the core and not
@@ -1216,7 +1227,7 @@ mechanisms).
 
 **Evidence**
 
-- tests: DCH01, DCH02, DCH05, DCH12, DCH15, DCH16, DCH18, DCH21, DCH22, DCH23, DCH24, DDK07, RCI1, RAM01, RAM02, RAM03
+- tests: DCH01, DCH02, DCH05, DCH12, DCH15, DCH16, DCH18, DCH21, DCH22, DCH23, DCH24, DDK07, RCI1, RAM01, RAM02, RAM03, DLOR1, DLOR2, DLOR3, DLOR4, DLOI1, DLOI2, DLOI3, DLOI4
 - primitives: access, permissions, delegation, clientData, event
 - context notes: client-data-conventions, delegation-model
 
@@ -2823,8 +2834,7 @@ Per-aspect:
     version of its own (Node.js defaults, a TLS 1.2 floor on Node
     24). Between cores, Raft runs over mTLS once `bin/bootstrap.js`
     has written `storages.engines.rqlite.tls` (default plain TCP).
-    From the release after open-pryv.io 2.0.0-rc.92 (merged to
-    master `97f07aea`, not released; opt-in on existing platforms,
+    From open-pryv.io 2.0.0-rc.93 (opt-in on existing platforms,
     turned on for new installs made by `bin/init.js`), the
     platform database HTTP API requires credentials once
     `storages.engines.rqlite.auth.password` is set, and with
@@ -2921,8 +2931,8 @@ Per-aspect:
     that account `[XIDFF7]`; a check that cannot run answers
     `503 external-id-check-unavailable`, never a pass `[XIDFF9]`.
     When the account lives on another core, the cores ask each
-    other with the admin key, or from the release after
-    open-pryv.io 2.0.0-rc.92 with a call signed with
+    other with the admin key, or from open-pryv.io 2.0.0-rc.93
+    with a call signed with
     `cluster.peerKey` when `cluster.peerAuth` is `signed` or
     `signed-only` (`POST /system/ext-id/holds`, a yes
     or no, not audited), over https unless
@@ -3118,11 +3128,19 @@ Per-aspect:
     scrubbed (including from event history) when the secret
     leaves the pending state: on redemption, on a signature
     mismatch, and on the first retrieval attempt after the TTL
-    has passed. Expiry is enforced when someone reaches for the
-    secret rather than by a background sweeper, so an expired
-    secret nobody touches again keeps its stored payload until
-    something reaches it or you delete it; schedule that
-    deletion yourself if your retention policy needs a deadline.
+    has passed. Up to open-pryv.io 2.0.0-rc.93 expiry is
+    enforced only when someone reaches for the secret, so an
+    expired secret nobody touches again keeps its stored payload
+    until something reaches it or you delete it. From the release
+    after 2.0.0-rc.93 (on master `733d3e73`, not released) the
+    core also discards every expired pending item after each pass
+    of the account auto-deletion sweep (6 h by default, whatever
+    `account.autoDeletion.enabled` says), dropping the payload,
+    and an events read never returns a shared secret's payload,
+    signature value or key hash, for any reader (before, the
+    account's personal token and the creating access could read a
+    pending secret through `events.get` without consuming it);
+    content query conditions that could test them are refused.
     An optional signature (passphrase or client-computed HMAC
     whose verifier secret never reaches the server) adds a
     second factor to the redemption.
@@ -3154,8 +3172,20 @@ Per-aspect:
     elsewhere in the stores (CMC credential URLs in an access's
     `clientData`, the retry queue of an account's CMC deliveries
     for up to about 30 hours, a token handed over through a
-    one-time shared secret until it is consumed). Upgrade, key
-    change and rollback: see `iso-27001.A.8.5`.
+    one-time shared secret until it is consumed). From the
+    release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`,
+    not released) the first two are sealed too: the token-bearing
+    endpoints of a cross-account relationship move out of
+    `clientData` into a server-only sealed property of the access,
+    never returned, the CMC retry queue keeps its credentials
+    sealed and an ended record keeps none, and webhook signing
+    secrets are sealed; a shared secret's payload stays in clear
+    until it is retrieved or expires (now discarded by the sweep,
+    see the hand-off bullet), as do the accept mirrored to the
+    requester's inbox (its data-grant endpoint, by contract), an
+    invite's own capability URL and the endpoints kept on
+    delegation records. Upgrade, key change and rollback: see
+    `iso-27001.A.8.5`.
   - Data residency: CONFIGURABLE, multi-hosting puts data where
     your subjects (or your policy) require, bounding exposure
     surface.
@@ -3177,8 +3207,8 @@ Per-aspect:
     10.x upgrade is one-way for the rqlite data directory: follow
     `open-pryv.io/INSTALL.md`, "Upgrading the bundled rqlite (9.x
     to 10.x)", and keep rqlite's HTTP port (4001) closed to the
-    outside: it is unauthenticated up to 2.0.0-rc.92, and from the
-    release after it only once
+    outside: it is unauthenticated up to 2.0.0-rc.92, and from
+    2.0.0-rc.93 it stays so until
     `storages.engines.rqlite.auth.password` is set (see the
     encryption-in-transit bullet), which makes the credentials a
     second layer, not a reason to open the port.
@@ -3243,7 +3273,11 @@ Per-aspect:
     your platform without a secret in the webhook URL `[WHSG2]`,
     `[WHSG5]`; `webhooks.rotateSecret` replaces the secret
     `[WHSR1]`; webhooks created earlier stay unsigned
-    (`signed: false`) until rotated `[WHSG6]`.
+    (`signed: false`) until rotated `[WHSG6]`. From the release
+    after 2.0.0-rc.93 (on master `51fb4d90`, not released) the
+    secret is stored sealed, bound to the account, instead of in
+    clear; a webhook whose secret does not open makes no call
+    until the secret is rotated.
   - Adapter routes: CONFIGURABLE, off by default. With
     `adapterRoutes` set (open-pryv.io 2.0.0-rc.73) the core
     forwards `/adapter/<name>/…` to a sidecar you run without
@@ -3335,9 +3369,9 @@ Per-aspect:
 
 **Evidence**
 
-- tests: HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
+- tests: HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md
-- config keys: hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes
+- config keys: hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks
 - context notes: workforce-access-patterns, delegation-model, webhooks-signal-only, code-security-review-2026
 
