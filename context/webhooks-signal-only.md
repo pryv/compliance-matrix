@@ -110,7 +110,10 @@ secret placed in the webhook URL. From open-pryv.io 2.0.0-rc.90 each webhook can
   `[WHSG5]`, `[WHSG8]`. It is stored in clear with the webhook in the account's
   database (as access tokens are up to 2.0.0-rc.91; from 2.0.0-rc.92,
   access tokens are stored as a keyed hash plus an encrypted copy, the webhook
-  secret is not), and travels with a server backup, so a
+  secret is not; from the release after 2.0.0-rc.93, on master `51fb4d90`, not
+  released, it is stored sealed, bound to the account, and a webhook whose
+  secret does not open reads `inactive`, unsigned, and makes no call until the
+  secret is rotated), and travels with a server backup (in clear), so a
   restore keeps signing with the same value `[WHSR5]`; a deleted webhook keeps
   no secret `[WHSR4]`. It never enters the messages the API processes exchange
   to start or reload a webhook `[WHSG7]`, `[WHSM1]`.

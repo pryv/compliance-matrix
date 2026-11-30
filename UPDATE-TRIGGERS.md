@@ -2520,6 +2520,188 @@ Still open:
 If the release is rolled back, remove the paragraphs above and restore
 the A.8.22 and Art.32 §1(b) sentence "it is unauthenticated".
 
+### Peer credentials, webhook secrets and the CMC retry queue sealed at rest; expired shared secrets scrubbed, shared secrets not readable through events reads (the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90` and `733d3e73`, not released; rows walked 2026-11-30)
+
+**Where the work lives**: open-pryv.io master, two merges after the
+2.0.0-rc.93 tag: `51fb4d90` (peer endpoints of consent relationships in
+a sealed server-only access property, webhook signing secrets sealed)
+and `733d3e73` (CMC retry queue sealed, expired shared secrets scrubbed,
+shared secrets withheld from events reads); ships in the release after
+2.0.0-rc.93. No `planned:` chip was queued and no proposal exists for
+these changes: Section A discharges nothing. The token and key-handling
+hardening they belong to is not complete: the endpoints kept on
+delegation records are the next step (see the residuals below).
+
+**Change 1, peer endpoints of consent (CMC) relationships.** The
+token-bearing URLs the core calls the other account with
+(`clientData.cmc.counterparty.apiEndpoint`,
+`clientData.cmc.backChannelApiEndpoint`) leave `clientData.cmc` for a
+server-only access property `peerEndpoints`, sealed as one value
+(context `access-peer-endpoints:<userId>`, label
+`outbound-credential-enc-v1`, same key root as the access tokens, no new
+key), never returned by any API result, not covered by the access
+integrity, refused as a query condition, dropped on deletion and from the
+history of a deleted access. `clientData.cmc` names the endpoints without
+their user part, for every caller (BREAKING on paper; no published reader
+known; the requester's app keeps the data-grant endpoint from the accept
+in its `:_cmc:inbox`). The integrity of every relationship access and of
+its history rows is recomputed once, in place, `modified` unchanged.
+App-written `clientData` is stored and returned as given. Conversion: the
+PostgreSQL migration `20261128_120000` (column `accesses.peer_endpoints`)
+or the SQLite start-up walk (marker `v3`), again at any start that finds
+tokens in clear. Code `storages/interfaces/_shared/peerEndpoints.ts`,
+`components/cmc/src/peerEndpoints.ts`, both engines' `AccessesPG` /
+`AccessesSQLite` and `tokensAtRest.ts`.
+
+**Change 2, webhook signing secrets** stored sealed (context
+`webhook-secret:<userId>`, PostgreSQL migration `20261128_120100`, SQLite
+at the walk and at a user database's first use). Clients see no change. A
+secret that does not open makes the webhook read `inactive`, unsigned,
+with no call made and one error line logged; `webhooks.update` to
+`active` is refused (`invalid-operation`) and `webhooks.test` answers as
+a failed call until `webhooks.rotateSecret`.
+
+**Change 3, operator tool.** `node bin/access-tokens.js status` reports
+`accessPeerEndpoints` and `webhookSecrets`; `rekey` re-seals both and
+lists what does not open (exit 2); `unprotect --yes` writes the peer
+endpoints back into `clientData.cmc` (integrity re-hashed) and the
+webhook secrets back in clear, required before a rollback. A backup taken
+by the release does not restore on an earlier one.
+
+**Change 4, CMC retry queue.** The credential strings of a pending record
+(a counterparty endpoint with its token, the account's own back-channel
+endpoint, an invite's capability URL) are sealed under the token key
+(context `cmc-retry:<userId>:<eventId>`); a record that ends keeps no
+credential URL (a trigger failed for good, kept 30 days, no longer keeps
+the capability URL). Records of an earlier release are sealed at their
+next write, ended ones holding a clear credential are scrubbed at the
+first loop pass; with the retry loop off nothing rewrites them. A pending
+record whose credential does not open is retired `failed-permanent`
+(`cmc-retry-credential-unreadable`), the counterparty never told;
+`rekey` / `unprotect` do not rewrite these records. Code
+`storages/interfaces/_shared/credentialStrings.ts`,
+`components/cmc/src/retryQueue.ts`.
+
+**Change 5, shared secrets.** After each pass of the account
+auto-deletion sweep (every `account.autoDeletion.sweepIntervalMs`, 6 h
+by default, whatever `account.autoDeletion.enabled` says) every pending
+item past its expiry moves to `discarded` (info `expired`), secret and
+signature value dropped (at most 1000 items a pass); a status read
+reports `expired: true`. `events.get`, `events.getOne` (history
+included), the `events.delete` result and scoped notifications return an
+item without `content.secret`, the signature `value` and
+`content.keyHash`, without `integrity`, for every reader, personal tokens
+included (before, the personal token and the creating access could read
+a pending secret without consuming it). An `events.get` whose streams can
+reach shared-secret items may carry `content` conditions on readable
+metadata only, else `invalid-operation` (`shared-secret-content-query`);
+same rule for socket.io and webhook scopes. Code
+`components/shared-secrets/src/{expiry,guards}.ts`,
+`components/api-server/src/methods/helpers/sharedSecretsExpiry.ts`.
+
+**Residuals, named on the rows**: the payload of a shared secret
+(including the sign-in hand-off) until it is retrieved or expires; the
+accept mirrored to the requester's `:_cmc:inbox` (by contract); an
+invite's own capability URL on its request event (the account's own
+capability); the endpoints kept on delegation records (next step); the
+seal binds the account (and, in the retry queue, the record), not the
+access or the field path that holds the value, so a sealed peer-endpoint
+value copied onto another relationship of the same account is refused
+only when it names another endpoint than the access's `clientData.cmc`;
+`bin/backup.js` backups carry peer endpoints, webhook secrets and pending
+shared-secret payloads in clear; dumps taken before the upgrade and free
+database pages until vacuum.
+
+**Walked 2026-11-30** (no tier change; `reviewed_at` unchanged; prose
+names "the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90`
+/ `733d3e73`, not released"; prose only at the walk, test codes join
+`tests:` at the release):
+
+| Scope | Ref | What changed |
+|---|---|---|
+| iso-27001 | A.8.5 | new paragraph "Peer credentials, webhook secrets, the CMC retry queue and expired shared secrets": the full operator record (moves, seals, conversion, `status` / `rekey` / `unprotect`, rollback, what stays in clear, the binding limit); other rows point here |
+| iso-27001 | A.8.24 | webhook sentence points to the seal; new paragraph "Changes in the release after open-pryv.io 2.0.0-rc.93" (no new key, envelope contexts, consequences of a lost key) |
+| iso-27001 | A.5.17 | shared-secret hand-off: expiry scrub and events-read redaction; key root also seals peer endpoints, webhook secrets, retry queue |
+| iso-27001 | A.8.12 | overview: two API side doors closed (pending secret through events reads, peer token in `clientData.cmc`) |
+| gdpr | Art.32 | "Credential hand-off": expiry scrub, events-read redaction; "Access tokens at rest": what the release seals, what stays in clear; "Webhook calls": secret stored sealed |
+| gdpr | Art.5 | §1(c): credentials no caller needs are no longer returned; §1(e): second narrow built-in purge (expired shared-secret payloads) |
+| hipaa-security | 164.312(a)(2)(iv) | detail: peer endpoints, webhook secrets, retry queue encrypted, what stays in clear; technical: code paths and migrations |
+| hipaa-security | 164.312(c)(2) | access paragraph: peer endpoints outside the checksum, checksum recomputed once, binding limit |
+| hipaa-security | 164.312(d) | stored-token paragraph: other accounts' tokens kept by relationships and the retry queue sealed, never returned |
+| hipaa-security | 164.312(e)(1) | webhook secret stored encrypted; credential hand-off: expiry scrub and events-read redaction |
+| soc2 | CC6.1 | "Credential transmission": expiry scrub, events-read redaction; "Credentials at rest": what the release seals |
+| soc2 | CC6.6 | webhook secret stored sealed |
+
+Also updated: `docs/pryv-primitives.md` (`access`: server-only peer
+endpoints; `clientData`: `clientData.cmc` without credential;
+`shared-secrets`: expiry scrub, not readable through the events API;
+`webhooks`: secret sealed; `encryption-at-rest-secrets`: the envelope
+also holds peer endpoints, webhook secrets, retry-queue credentials),
+`context/cmc-consent-primitives.md` (what the access carries),
+`context/webhooks-signal-only.md` (secret sealed, still in clear in
+backups), `context/operator-backup-coverage.md` (accesses, webhooks and
+CMC rows), `context/account-backup-coverage.md` (CMC row),
+`context/encrypted-offhost-backups.md` (backup contents),
+`context/data-retention-operator-owned.md` (the scrub as a built-in
+loop).
+
+Rows walked without a change:
+- Access-control rows (`iso-27001.A.8.3`, `A.5.15`,
+  `hipaa-security.164.312(a)(1)`, `soc2.CC6.3`): the events-read
+  redaction withholds the payload from every reader, owner included; no
+  access gains or loses data it was granted, and the shared-secrets
+  namespace isolation is unchanged. The credential side is recorded on
+  A.5.17 and the hand-off rows.
+- `gdpr.Art.25` (its by-default catalogue does not list credential
+  storage; recorded on Art.32), `iso-27001.A.8.10` (information deletion:
+  the scrub drops a payload, the item event stays; recorded on
+  `gdpr.Art.5` §1(e) and the primitive).
+- Backup rows (`hipaa-security.164.308(a)(7)(ii)(A)`, `iso-27001.A.8.13`,
+  the `backup-restore` primitive): `bin/backup.js` still writes the
+  credentials in clear; the context notes above say so.
+- `context/core-affinity-architecture.md`, delegation rows and
+  `context/delegation-model.md`: the delegation records' endpoints are
+  unchanged (next step).
+- Section C: no "Known gap" clause named these copies.
+
+Section B:
+- **B.11** (storage and backup behaviour of credentials; no new config
+  key, `account.autoDeletion.sweepIntervalMs` now also paces the
+  shared-secret scrub): the rows above.
+- **B.1**: no new API method; `clientData.cmc` loses the tokens on every
+  access method result (BREAKING on paper), `events.get` gains the
+  refusal `shared-secret-content-query`, `webhooks.update` refuses
+  activating a webhook whose secret does not open. Cited where the rows
+  need them.
+- **B.4**: no new primitive; five primitive entries updated (above).
+- B.2, B.3, B.5 to B.10: none.
+
+At release: replace "the release after open-pryv.io 2.0.0-rc.93" and
+every "on master `51fb4d90`", "on master `733d3e73`" or "on master
+`51fb4d90`, `733d3e73`" with ", not released" by the release tag (e.g.
+"open-pryv.io 2.0.0-rc.94") in the twelve rows of the table above, the
+five primitive entries and the six context notes; rename this entry's
+heading to name the release, and record the tag and its date at the top
+of the entry. Add to `tests:` (full codes as they appear in the test
+files): `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15` (no `PCCD6`), `PCHS1`,
+`PCWH1`..`PCWH9`, `PCRQ1`..`PCRQ12`, `PCST1`..`PCST6` on
+`iso-27001.A.8.5`, `iso-27001.A.8.24`,
+`hipaa-security.164.312(a)(2)(iv)`; `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15`,
+`PCHS1` also on `hipaa-security.164.312(d)`; `SSRU1`..`SSRU3`,
+`SSRD1`..`SSRD6`, `SSXP1`..`SSXP4`, `SSXS1`, `SSXS2` on `gdpr.Art.32`,
+`iso-27001.A.5.17`, `hipaa-security.164.312(e)(1)`, `soc2.CC6.1`;
+`SSRD1`..`SSRD6` also on `iso-27001.A.8.12`; `SSXP1`..`SSXP4`, `SSXS1`,
+`SSXS2` also on `gdpr.Art.5`. Before adding, check each code against the
+released tag's test files (`npm run validate` resolves them). No
+`config_keys:` change (no new key). If the release is rolled back
+(`bin/access-tokens.js unprotect` writes the peer endpoints and webhook
+secrets back in clear; the retry-queue records of the release are then
+unreadable to the earlier one), remove the paragraphs and sentences added
+by this walk and restore the earlier wording ("expiry is enforced on
+access, not by a background sweeper"; "stored in clear with the
+webhook"; CMC credential URLs in `clientData` and the retry queue in
+clear).
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

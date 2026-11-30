@@ -38,6 +38,13 @@ A grant of permission to act on a user's data.
   `bin/backup.js` keep tokens in clear. Operator tool
   `bin/access-tokens.js` (`status`, `rekey`, `unprotect`). See
   `iso-27001.A.8.5`.
+- **Server-only peer endpoints** (the release after open-pryv.io
+  2.0.0-rc.93, on master `51fb4d90`, not released): on a cross-account
+  (CMC) relationship access, the URLs the core calls the other account
+  with, token included, are a sealed server-only property
+  (`peerEndpoints`), never returned by any API and not covered by the
+  `integrity` checksum; `clientData.cmc` names those endpoints without
+  their token. See `iso-27001.A.8.5`.
 - **Compliance role**: the access IS the durable, versioned consent /
   authorization contract. `clientData` can carry the consent text shown +
   the lawful-basis + the purposes + retention metadata. Permissions enforce
@@ -242,7 +249,11 @@ events.
   and sessions (including `clientData.oauth.client`, the app's name and
   origin, on every operator-registered client's since open-pryv.io
   2.0.0-rc.80 `[OCMP22]`, `[OCMDE15]`), the CMC member stamp `clientData.cmc` and the delegation
-  marker `clientData.delegation`.
+  marker `clientData.delegation`. From the release after open-pryv.io
+  2.0.0-rc.93 (on master `51fb4d90`, not released) `clientData.cmc`
+  carries no credential: the token-bearing peer endpoints are a sealed
+  server-only property of the access (see `access`); `clientData` an
+  app wrote itself is stored and returned as given.
 - **Versioned**: on accesses, included in every version snapshot (see
   `access`). On events, included in event version history.
 - **Compliance role**: the carrier for legally-binding metadata that the
@@ -458,12 +469,29 @@ key instead of embedding the credential in a URL
   state: on redemption, on a signature mismatch, and on the first
   retrieval attempt made after the TTL has passed. Scrubbing covers
   event history too, so what remains is a payload-free record of the
-  hand-off. Note what expiry does and does not do for you: it is
-  enforced when someone reaches for the item, not by a background
-  sweeper, so an expired secret that nobody touches again keeps its
+  hand-off. Note what expiry does and does not do for you: up to
+  open-pryv.io 2.0.0-rc.93 it is enforced only when someone reaches for
+  the item, so an expired secret that nobody touches again keeps its
   stored payload until something reaches it or you remove it with
-  `events.delete`. If your retention policy needs expired payloads
-  gone by a deadline, schedule that deletion yourself.
+  `events.delete`. From the release after 2.0.0-rc.93 (on master
+  `733d3e73`, not released) the core also moves every expired pending
+  item to `discarded` (info `expired`) after each pass of the account
+  auto-deletion sweep (every `account.autoDeletion.sweepIntervalMs`,
+  6 h by default, whatever `account.autoDeletion.enabled` says; at
+  most 1000 items a pass), dropping the secret and the signature
+  value. Schedule your own deletion only if your retention policy needs
+  a shorter deadline.
+- **Not readable through the events API** (the release after
+  2.0.0-rc.93, on master `733d3e73`, not released): `events.get`,
+  `events.getOne` (history included), the `events.delete` result and
+  scoped notifications return an item without `content.secret`, the
+  signature value or `content.keyHash`, for every reader, personal
+  tokens included (before, the account's personal token and the
+  creating access could read a pending secret this way without
+  consuming it); `content` query conditions other than on readable
+  metadata are refused (`shared-secret-content-query`), in socket.io
+  and webhook scopes too. `sharedSecrets.retrieve` is the only way to
+  the secret. An operator backup still holds pending payloads.
 - **Optional signature gate on retrieval**: `secret` (recipient must
   present a passphrase; a mismatch discards the secret for good) or
   `hmac-sha256` (recipient proves possession of a verifier secret that
@@ -524,7 +552,11 @@ flow.
   the body>`, and `webhooks.rotateSecret` replaces the secret. The
   read-only `signed` property shows webhooks created before the
   release, unsigned until rotated `[WHSG2]`, `[WHSG5]`, `[WHSR1]`,
-  `[WHSG6]`.
+  `[WHSG6]`. From the release after 2.0.0-rc.93 (on master `51fb4d90`,
+  not released) the secret is stored sealed (see
+  `encryption-at-rest-secrets`); a webhook whose secret does not open
+  reads `inactive`, unsigned, and makes no call until
+  `webhooks.rotateSecret`.
 - **Compliance role**: notification primitive for any row about
   "real-time change detection" / event-driven integrations
   (GDPR Art.32, HIPAA-Security 164.312(e)(1) transmission security,
@@ -764,7 +796,12 @@ per-key purpose label (TLS certificate and ACME account keys: from
   `auth.adminAccessKey`). See `access`. In the same release it also
   holds each access's stored `integrity` value (bound to the account)
   and the endpoint of a pending revoke notice to a peer platform (bound
-  to the notice), under two more keys derived from the same root.
+  to the notice), under two more keys derived from the same root. From
+  the release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not
+  released), with no new key, it also holds the token-bearing peer
+  endpoints of each cross-account relationship access and each webhook
+  signing secret (bound to the account), and the credential strings of
+  a pending CMC retry record (bound to the account and the record).
 
 ### `encryption-at-rest-user-data`
 

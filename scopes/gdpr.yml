@@ -246,7 +246,13 @@ requirements:
         an app cannot access streams outside its granted permissions.
       - Data minimisation (§1(c)), FACILITATED. Permissions + stream
         design let apps see only what's in their scope; the rest is
-        invisible to them.
+        invisible to them. From the release after open-pryv.io
+        2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not released)
+        credentials no caller needs are no longer returned: a
+        cross-account relationship access names the other account's
+        endpoints without their token, for every caller, and an events
+        read never returns a pending shared secret's payload (see
+        Art.32).
       - Accuracy (§1(d)), FACILITATED + IMPLEMENTER-OWNED.
         Pryv enforces **structural** accuracy at ingest: every
         `events.create` and `events.update` of a type in the
@@ -295,7 +301,13 @@ requirements:
         built-in purge exists since open-pryv.io 2.0.0-rc.56: the
         deletion records of accesses, opt-in with
         `accesses.deletionRecords.retentionDays` (default 0, kept
-        until the account is deleted).
+        until the account is deleted). A second one, from the release
+        after open-pryv.io 2.0.0-rc.93 (on master `733d3e73`, not
+        released), with nothing to configure: the payload of a shared
+        secret nobody retrieved before its expiry is dropped after each
+        pass of the account auto-deletion sweep (6 h by default), where
+        it used to stay until something reached the item (see Art.32,
+        "Credential hand-off").
 
         Account auto-deletion, since open-pryv.io 2.0.0-rc.66
         (`8521c8d5`): an account is deleted at a date its holder
@@ -3022,11 +3034,19 @@ requirements:
           scrubbed (including from event history) when the secret
           leaves the pending state: on redemption, on a signature
           mismatch, and on the first retrieval attempt after the TTL
-          has passed. Expiry is enforced when someone reaches for the
-          secret rather than by a background sweeper, so an expired
-          secret nobody touches again keeps its stored payload until
-          something reaches it or you delete it; schedule that
-          deletion yourself if your retention policy needs a deadline.
+          has passed. Up to open-pryv.io 2.0.0-rc.93 expiry is
+          enforced only when someone reaches for the secret, so an
+          expired secret nobody touches again keeps its stored payload
+          until something reaches it or you delete it. From the release
+          after 2.0.0-rc.93 (on master `733d3e73`, not released) the
+          core also discards every expired pending item after each pass
+          of the account auto-deletion sweep (6 h by default, whatever
+          `account.autoDeletion.enabled` says), dropping the payload,
+          and an events read never returns a shared secret's payload,
+          signature value or key hash, for any reader (before, the
+          account's personal token and the creating access could read a
+          pending secret through `events.get` without consuming it);
+          content query conditions that could test them are refused.
           An optional signature (passphrase or client-computed HMAC
           whose verifier secret never reaches the server) adds a
           second factor to the redemption.
@@ -3058,8 +3078,20 @@ requirements:
           elsewhere in the stores (CMC credential URLs in an access's
           `clientData`, the retry queue of an account's CMC deliveries
           for up to about 30 hours, a token handed over through a
-          one-time shared secret until it is consumed). Upgrade, key
-          change and rollback: see `iso-27001.A.8.5`.
+          one-time shared secret until it is consumed). From the
+          release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`,
+          not released) the first two are sealed too: the token-bearing
+          endpoints of a cross-account relationship move out of
+          `clientData` into a server-only sealed property of the access,
+          never returned, the CMC retry queue keeps its credentials
+          sealed and an ended record keeps none, and webhook signing
+          secrets are sealed; a shared secret's payload stays in clear
+          until it is retrieved or expires (now discarded by the sweep,
+          see the hand-off bullet), as do the accept mirrored to the
+          requester's inbox (its data-grant endpoint, by contract), an
+          invite's own capability URL and the endpoints kept on
+          delegation records. Upgrade, key change and rollback: see
+          `iso-27001.A.8.5`.
         - Data residency: CONFIGURABLE, multi-hosting puts data where
           your subjects (or your policy) require, bounding exposure
           surface.
@@ -3147,7 +3179,11 @@ requirements:
           your platform without a secret in the webhook URL `[WHSG2]`,
           `[WHSG5]`; `webhooks.rotateSecret` replaces the secret
           `[WHSR1]`; webhooks created earlier stay unsigned
-          (`signed: false`) until rotated `[WHSG6]`.
+          (`signed: false`) until rotated `[WHSG6]`. From the release
+          after 2.0.0-rc.93 (on master `51fb4d90`, not released) the
+          secret is stored sealed, bound to the account, instead of in
+          clear; a webhook whose secret does not open makes no call
+          until the secret is rotated.
         - Adapter routes: CONFIGURABLE, off by default. With
           `adapterRoutes` set (open-pryv.io 2.0.0-rc.73) the core
           forwards `/adapter/<name>/…` to a sidecar you run without

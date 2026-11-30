@@ -1006,6 +1006,21 @@ requirements:
       encrypt them. Upgrade, rollback and what stays in clear:
       `iso-27001.A.8.5`.
 
+      From the release after open-pryv.io 2.0.0-rc.93 (on master
+      `51fb4d90`, `733d3e73`, not released), with nothing to configure:
+      the tokens of the other account that a cross-account
+      relationship keeps (its counterparty and back-channel endpoints)
+      are encrypted the same way in a server-only property of the
+      access, no longer in `clientData` and never returned; webhook
+      signing secrets are encrypted at rest; and the credentials held by
+      the CMC retry queue are encrypted while a record waits and dropped
+      when it ends. Still in clear: a shared secret's payload until it
+      is retrieved or expires (expired ones are now discarded by a
+      periodic pass), the data-grant endpoint mirrored to the
+      requester's inbox (by contract), an invite's own capability URL,
+      the endpoints kept on delegation records, and `bin/backup.js`
+      backups. Details: `iso-27001.A.8.5`.
+
       Longer-term direction: end-to-end encryption where the server never
       holds plaintext, research direction tracked under internal backlog
       slug `E2E-ENCRYPTION` (proxy re-encryption); per-row impact in
@@ -1029,6 +1044,13 @@ requirements:
       pending revoke-notice endpoints (same release):
       the same module, `open-pryv.io/storages/interfaces/_shared/deletionNoticeSeal.ts`,
       PostgreSQL migrations `20261127_120400` and `20261127_120500`.
+      Peer endpoints, webhook secrets and the CMC retry queue (the
+      release after 2.0.0-rc.93, not released):
+      `open-pryv.io/storages/interfaces/_shared/peerEndpoints.ts`,
+      `open-pryv.io/storages/interfaces/_shared/credentialStrings.ts`,
+      `open-pryv.io/components/cmc/src/retryQueue.ts`, PostgreSQL
+      migrations `20261128_120000` and `20261128_120100`; expired
+      shared secrets `open-pryv.io/components/shared-secrets/src/expiry.ts`.
 
   - ref: 164.312(b)
     title: Audit controls, standard
@@ -1455,6 +1477,19 @@ requirements:
       a one-shot pass on SQLite), rewriting a row only when it holds the
       previous form's value; anything else is left for
       `bin/integrity-check.js` to report `[AIWR]`, `[AIWS]`, `[AIWU]`.
+      From the release after open-pryv.io 2.0.0-rc.93 (on master
+      `51fb4d90`, not released) the token-bearing endpoints of a
+      cross-account relationship access leave `clientData.cmc` for a
+      sealed server-only property that the checksum does not cover; the
+      checksum of each relationship access and of its history rows is
+      recomputed once, in place (`modified` unchanged), and then
+      verifies on the form any caller receives, a delegate and an
+      access reading itself included. The sealed value is bound to the
+      account, not to the access: a value copied by a database writer
+      onto another relationship of the account is refused when it names
+      another endpoint than the access's `clientData.cmc` (which the
+      checksum covers), not when both relationships have the same peer
+      endpoint.
       The owner-only `usage` counters are not part of it: a client
       strips them before hashing, as it does `lastUsed` `[AIWW]`. The
       storage-layer event checksum and every check by
@@ -1614,7 +1649,11 @@ requirements:
       yields no value to test a guessed token against. Short chosen
       tokens remain weak against online guessing: replace them. Backups
       written by `bin/backup.js` still hold tokens in clear. Details in
-      `iso-27001.A.8.5`.
+      `iso-27001.A.8.5`. From the release after 2.0.0-rc.93 (on master
+      `51fb4d90`, `733d3e73`, not released) the same holds for the
+      tokens of other accounts that a cross-account relationship and the
+      CMC retry queue keep: they are stored sealed, and no API returns
+      them.
 
       **A second authentication path, OAuth2.** Beyond the token +
       MFA stack above, Pryv can authenticate delegated apps through a
@@ -1817,7 +1856,10 @@ requirements:
       exact body `[WHSG2]`, `[WHSG3]`, and `webhooks.rotateSecret`
       replaces the secret `[WHSR1]`. Webhooks created before that
       release send unsigned calls (`signed: false`) until rotated
-      `[WHSG6]`.
+      `[WHSG6]`. From the release after 2.0.0-rc.93 (on master
+      `51fb4d90`, not released) the secret is stored encrypted, bound
+      to the account; a webhook whose secret does not open makes no
+      call until it is rotated.
 
       **Calls to a counterparty** (open-pryv.io 2.0.0-rc.56).
       Cross-account consent deliveries, which carry the endpoint of a
@@ -1850,10 +1892,17 @@ requirements:
       storage (the SHA-256 of the key's random half), optional
       passphrase / HMAC gate on redemption. An intercepted or logged
       link therefore never carries a live, replayable credential to
-      ePHI. Expiry is enforced when someone reaches for the secret
-      rather than by a background sweeper, so plan your own deletion
-      pass if ePHI retention rules require expired payloads to be gone
-      by a fixed deadline.
+      ePHI. Up to open-pryv.io 2.0.0-rc.93 expiry is enforced only when
+      someone reaches for the secret, so an untouched expired payload
+      stays stored. From the release after 2.0.0-rc.93 (on master
+      `733d3e73`, not released) the core discards expired pending items
+      after each pass of the account auto-deletion sweep (every 6 h by
+      default; at most 1000 items a pass, the rest at the next), so an
+      expired payload is normally gone within that interval (plan your
+      own pass only if your rules need a shorter deadline),
+      and an events read never returns a pending secret's payload,
+      signature value or key hash to any reader, the account's
+      personal token and the creating access included.
 
   - ref: 164.312(e)(2)(i)
     title: Integrity controls, Addressable
