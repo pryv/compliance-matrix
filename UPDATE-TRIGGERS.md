@@ -2520,17 +2520,21 @@ Still open:
 If the release is rolled back, remove the paragraphs above and restore
 the A.8.22 and Art.32 §1(b) sentence "it is unauthenticated".
 
-### Peer credentials, webhook secrets and the CMC retry queue sealed at rest; expired shared secrets scrubbed, shared secrets not readable through events reads (the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90` and `733d3e73`, not released; rows walked 2026-11-30)
+### Peer credentials, webhook secrets, the CMC retry queue and delegation records sealed at rest; peer endpoints bound to their access; expired shared secrets scrubbed, shared secrets not readable through events reads (the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90`, `733d3e73` and `13a7f00b`, not released; rows walked 2026-11-30, twice)
 
-**Where the work lives**: open-pryv.io master, two merges after the
+**Where the work lives**: open-pryv.io master, three merges after the
 2.0.0-rc.93 tag: `51fb4d90` (peer endpoints of consent relationships in
-a sealed server-only access property, webhook signing secrets sealed)
-and `733d3e73` (CMC retry queue sealed, expired shared secrets scrubbed,
-shared secrets withheld from events reads); ships in the release after
-2.0.0-rc.93. No `planned:` chip was queued and no proposal exists for
-these changes: Section A discharges nothing. The token and key-handling
-hardening they belong to is not complete: the endpoints kept on
-delegation records are the next step (see the residuals below).
+a sealed server-only access property, webhook signing secrets sealed),
+`733d3e73` (CMC retry queue sealed, expired shared secrets scrubbed,
+shared secrets withheld from events reads) and `13a7f00b` (delegation
+records' credentials sealed, sealed peer endpoints bound to their
+access, partial index for the start probe; see Change 6); all ship
+together in the release after 2.0.0-rc.93. `13a7f00b` is the local merge
+commit that will land on master; if it lands under another SHA, the
+citations are fixed at release. No `planned:` chip was queued and no
+proposal exists for these changes: Section A discharges nothing. With
+`13a7f00b` the delegation-record endpoints and the account-level binding
+of the peer endpoints, named as open by the first walk, are closed.
 
 **Change 1, peer endpoints of consent (CMC) relationships.** The
 token-bearing URLs the core calls the other account with
@@ -2599,18 +2603,59 @@ same rule for socket.io and webhook scopes. Code
 `components/shared-secrets/src/{expiry,guards}.ts`,
 `components/api-server/src/methods/helpers/sharedSecretsExpiry.ts`.
 
-**Residuals, named on the rows**: the payload of a shared secret
-(including the sign-in hand-off) until it is retrieved or expires; the
-accept mirrored to the requester's `:_cmc:inbox` (by contract); an
-invite's own capability URL on its request event (the account's own
-capability); the endpoints kept on delegation records (next step); the
-seal binds the account (and, in the retry queue, the record), not the
-access or the field path that holds the value, so a sealed peer-endpoint
-value copied onto another relationship of the same account is refused
-only when it names another endpoint than the access's `clientData.cmc`;
-`bin/backup.js` backups carry peer endpoints, webhook secrets and pending
-shared-secret payloads in clear; dumps taken before the upgrade and free
-database pages until vacuum.
+**Change 6 (`13a7f00b`), delegation records, per-access binding, start
+probe.** (a) The account-delegation records keep their credentials
+(`notifyApiEndpoint` on the controlled account's anchor,
+`controlApiEndpoint` and, during an invite, `capabilityUrl` on the
+delegate's mirror) sealed in the event content under the same key and
+label, context `delegation-record:<userId>:<eventId>:<field>` (bound to
+the account, the record and the field). No API change (no result ever
+returned them). A record of an earlier release is sealed at its first
+read (`modified` untouched, no history version); `node
+bin/access-tokens.js seal-records` (may run with the core started) seals
+the others; `status` reports `delegationRecords` (`historyClear` for
+history versions in clear), `rekey` re-seals them, `unprotect --yes`
+writes them back in clear (a record it cannot process is listed, exit
+code 2, the rest of the rollback still runs). A value that does not open
+reads absent: that delegation is made again; nothing fails at start.
+Backups hold the records sealed, as stored: they open restored on the
+same core or one with the same key under the same account id; a restore
+that remaps the account id leaves them unreadable; under another key
+`rekey --previous-key-file` with the source core's key. Code
+`components/delegation/src/{recordSeal,recordWalk,store}.ts`. (b) The
+sealed `peerEndpoints` value is bound to the account and the access row
+(context `access-peer-endpoints-v2:<userId>:<accessId>`, a history row
+to its own id): a value copied onto another access does not open there,
+whatever endpoint it names. Values of the first form (written only by
+unreleased builds of master between `51fb4d90` and `13a7f00b`) are
+rebound once: PostgreSQL migration `20261130_120000` (compare-and-set
+on the stored value), SQLite walk marker `v4`; `status` adds
+`accessPeerEndpoints.notOpening`. An image built from master between the
+two merges is not a rollback target. (c) The PostgreSQL start probe for
+peer endpoints left in clear reads a partial index
+(`idx_access_peer_clear`, migration `20261130_120100`), empty in steady
+state, instead of the whole table. Code
+`storages/interfaces/_shared/peerEndpoints.ts`, `AccessesPG` /
+`AccessesSQLite`, `tokensAtRest.ts`.
+
+**Residuals, named on the rows** (after `13a7f00b`): the payload of a
+shared secret (including the sign-in hand-off) until it is retrieved or
+expires; the accept mirrored to the requester's `:_cmc:inbox` (by
+contract); an invite's own capability URL on its request event (the
+account's own capability); on a core with `versioning.forceKeepHistory`,
+the history versions of delegation records written before the upgrade
+(`historyClear`, not rewritten), and the deletion records of delegation
+records deleted before the upgrade kept whole by
+`versioning.deletionMode: keep-everything` (the tokens behind them were
+revoked at the detach); the access integrity does not cover the sealed
+peer endpoints, so a database writer can put back an older value of the
+same access (same relationship, same peer); `bin/backup.js` backups
+carry peer endpoints, webhook secrets and pending shared-secret payloads
+in clear (delegation records travel sealed); dumps taken before the
+upgrade and free database pages until vacuum. Closed by `13a7f00b`, no
+longer named: the endpoints kept on delegation records, and the
+account-level binding of the sealed peer endpoints (a copy between two
+relationships with the same peer endpoint went undetected).
 
 **Walked 2026-11-30** (no tier change; `reviewed_at` unchanged; prose
 names "the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90`
@@ -2661,7 +2706,7 @@ Rows walked without a change:
   credentials in clear; the context notes above say so.
 - `context/core-affinity-architecture.md`, delegation rows and
   `context/delegation-model.md`: the delegation records' endpoints are
-  unchanged (next step).
+  unchanged (next step; done by the second walk below).
 - Section C: no "Known gap" clause named these copies.
 
 Section B:
@@ -2676,31 +2721,93 @@ Section B:
 - **B.4**: no new primitive; five primitive entries updated (above).
 - B.2, B.3, B.5 to B.10: none.
 
-At release: replace "the release after open-pryv.io 2.0.0-rc.93" and
-every "on master `51fb4d90`", "on master `733d3e73`" or "on master
-`51fb4d90`, `733d3e73`" with ", not released" by the release tag (e.g.
-"open-pryv.io 2.0.0-rc.94") in the twelve rows of the table above, the
-five primitive entries and the six context notes; rename this entry's
-heading to name the release, and record the tag and its date at the top
-of the entry. Add to `tests:` (full codes as they appear in the test
-files): `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15` (no `PCCD6`), `PCHS1`,
-`PCWH1`..`PCWH9`, `PCRQ1`..`PCRQ12`, `PCST1`..`PCST6` on
-`iso-27001.A.8.5`, `iso-27001.A.8.24`,
+**Walked again 2026-11-30 for `13a7f00b`** (no tier change;
+`reviewed_at` unchanged; the release is the same, so the prose keeps
+"the release after open-pryv.io 2.0.0-rc.93" and adds `13a7f00b` to the
+"on master" list, or names "on master `13a7f00b`" alone where only
+Change 6 is described):
+
+| Scope | Ref | What changed |
+|---|---|---|
+| iso-27001 | A.8.5 | the paragraph names delegation records; peer endpoints bound to their access row; new bullet on delegation records; "Operating it": rebind, partial index, walk `v4`, `seal-records`, `delegationRecords`, `notOpening`, rollback and backups of delegation records; "What stays in clear": residual (f) and the account-level binding limit removed, history versions and `keep-everything` deletion records of delegation records added, the remaining binding limit (older value of the same access) |
+| iso-27001 | A.8.24 | "Changes in the release after 2.0.0-rc.93": four kinds of value, per-access context, delegation-record context, lost-key consequence, `rekey` coverage |
+| iso-27001 | A.5.17 | key root also seals the delegation records' credentials; peer endpoints bound to their access |
+| iso-27001 | A.5.15 | delegate-token paragraph: the records' credentials sealed |
+| gdpr | Art.32 | "Access tokens at rest": delegation records sealed, per-access binding, residual (f) replaced by the history / deletion-record residual; "Delegate-account control": records' credentials sealed |
+| hipaa-security | 164.312(a)(2)(iv) | detail: delegation records encrypted, `seal-records`, residuals; technical: delegation code paths, migrations `20261130_120000` / `20261130_120100`, walk `v4` |
+| hipaa-security | 164.312(c)(2) | binding limit replaced: bound to the access row; what the checksum leaves |
+| hipaa-security | 164.312(d) | tokens kept by delegation records sealed |
+| hipaa-security | 164.312(a)(1) | delegate-token paragraph: the records' credentials encrypted |
+| soc2 | CC6.1 | "Credentials at rest": per-access binding, delegation records; "Delegate-account access path": records' credentials sealed |
+
+Also updated: `docs/pryv-primitives.md` (`access`: bound to the access
+row; `encryption-at-rest-secrets`: per-access binding, delegation
+records; `delegation`: new bullet "Credentials of the records sealed at
+rest"), `context/delegation-model.md` (new section "Credentials the
+records keep, sealed at rest"), `context/cmc-consent-primitives.md`
+(bound to the access), `context/operator-backup-coverage.md` (events
+row: delegation records sealed in the operator backup),
+`context/encrypted-offhost-backups.md` (backup contents).
+
+Walked without a change: `iso-27001.A.8.12`, `gdpr.Art.5`,
+`hipaa-security.164.312(e)(1)`, `soc2.CC6.6` (nothing returned or
+transmitted changes); `gdpr.Art.8`, `hipaa-privacy.164.502(g)` (the
+delegation mechanism the rows rely on is unchanged); backup rows and
+`context/account-backup-coverage.md` (the subject backup never reads the
+plugin-internal records); `context/webhooks-signal-only.md`,
+`context/data-retention-operator-owned.md`. Section B: **B.11** (storage
+and backup behaviour of credentials; no new config key, one new operator
+command `seal-records`): the rows above; B.1 none (no API change); B.4
+none (two primitive entries extended, one bullet added).
+
+At release (covers both walks; the three merges ship in one release):
+replace "the release after open-pryv.io 2.0.0-rc.93" and every "on
+master" citation with ", not released" (any combination of `51fb4d90`,
+`733d3e73`, `13a7f00b`, alone or listed) by the release tag (e.g.
+"open-pryv.io 2.0.0-rc.94") in the rows of both tables above (fourteen
+rows: the twelve of the first walk plus `iso-27001.A.5.15` and
+`hipaa-security.164.312(a)(1)`; the delegation paragraphs of
+`gdpr.Art.32` and `soc2.CC6.1` sit in rows already counted), the six primitive
+entries (`access`, `clientData`, `shared-secrets`, `webhooks`,
+`encryption-at-rest-secrets`, `delegation`) and the seven context notes
+(the six of the first walk plus `context/delegation-model.md`); if
+`13a7f00b` landed on master under another SHA, the tag replaces it all
+the same, and this entry's citations of it are corrected. Rename this
+entry's heading to name the release, and record the tag and its date at
+the top of the entry. Add to `tests:` (full codes as they appear in the
+test files): first walk, `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15` (no
+`PCCD6`), `PCHS1`, `PCWH1`..`PCWH9`, `PCRQ1`..`PCRQ12`, `PCST1`..`PCST6`
+on `iso-27001.A.8.5`, `iso-27001.A.8.24`,
 `hipaa-security.164.312(a)(2)(iv)`; `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15`,
 `PCHS1` also on `hipaa-security.164.312(d)`; `SSRU1`..`SSRU3`,
 `SSRD1`..`SSRD6`, `SSXP1`..`SSXP4`, `SSXS1`, `SSXS2` on `gdpr.Art.32`,
 `iso-27001.A.5.17`, `hipaa-security.164.312(e)(1)`, `soc2.CC6.1`;
 `SSRD1`..`SSRD6` also on `iso-27001.A.8.12`; `SSXP1`..`SSXP4`, `SSXS1`,
-`SSXS2` also on `gdpr.Art.5`. Before adding, check each code against the
-released tag's test files (`npm run validate` resolves them). No
-`config_keys:` change (no new key). If the release is rolled back
-(`bin/access-tokens.js unprotect` writes the peer endpoints and webhook
-secrets back in clear; the retry-queue records of the release are then
-unreadable to the earlier one), remove the paragraphs and sentences added
-by this walk and restore the earlier wording ("expiry is enforced on
-access, not by a background sweeper"; "stored in clear with the
-webhook"; CMC credential URLs in `clientData` and the retry queue in
-clear).
+`SSXS2` also on `gdpr.Art.5`. Second walk (`13a7f00b`; codes checked by
+grep on the merge's test files
+`components/delegation/test/recordSeal.test.js`,
+`components/api-server/test/delegation-records-at-rest.test.js`,
+`components/storage/test/unit/accessPeerEndpointsAtRest.test.js`,
+`components/api-server/test/cmc-handshake.test.js`): `PCDR1`..`PCDR8`,
+`PCDR10`..`PCDR14` (no `PCDR9`), `PCSB1`..`PCSB10`, `PCPB1`, `PCPB2` on
+`iso-27001.A.8.5`, `iso-27001.A.8.24`,
+`hipaa-security.164.312(a)(2)(iv)`; `PCDR1`..`PCDR8`,
+`PCDR10`..`PCDR14` also on `hipaa-security.164.312(d)`;
+`PCSB1`..`PCSB10` also on `hipaa-security.164.312(c)(2)`. Before
+adding, check each code against the released tag's test files (`npm run
+validate` resolves them). No `config_keys:` change (no new key). If the
+release is rolled back (`bin/access-tokens.js unprotect` writes the
+peer endpoints, webhook secrets and delegation records' credentials
+back in clear; the retry-queue records of the release are then
+unreadable to the earlier one), remove the paragraphs and sentences
+added by both walks and restore the earlier wording ("expiry is
+enforced on access, not by a background sweeper"; "stored in clear with
+the webhook"; CMC credential URLs in `clientData` and the retry queue in
+clear). If only `13a7f00b` is withdrawn, restore the first walk's
+wording (residual "the endpoints kept on delegation records (a later
+step)", binding limit "the seal binds the account (and, in the retry
+queue, the record), not the access") and remove the second walk's
+sentences.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

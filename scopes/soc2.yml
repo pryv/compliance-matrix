@@ -450,12 +450,13 @@ requirements:
       token. What stays in clear (backups written by `bin/backup.js`,
       cross-account credential URLs in an access's `clientData`) and
       the operator steps are on `iso-27001.A.8.5`. From the release
-      after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not
-      released) the cross-account credential URLs leave `clientData`
-      for a sealed server-only property of the access, never returned,
-      and webhook signing secrets and the credentials of the CMC retry
-      queue are sealed too; what remains in clear is listed on the same
-      row.
+      after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, `13a7f00b`,
+      not released) the cross-account credential URLs leave `clientData`
+      for a sealed server-only property of the access, bound to that
+      access, never returned, and webhook signing secrets, the
+      credentials of the CMC retry queue and those of the
+      account-delegation records are sealed too; what remains in clear
+      is listed on the same row.
 
       **Delegate-account access path.** Account delegation
       (`open-pryv.io/components/delegation/`) lets one account hold an
@@ -468,7 +469,12 @@ requirements:
       namespace is plugin-owned and guarded (no user create/write/
       delete; internal subtree read-guarded and excluded from wildcard
       reads); each delegate's actions are audited on the controlled
-      account. See `context/delegation-model.md`.
+      account. From the release after open-pryv.io 2.0.0-rc.93 (on
+      master `13a7f00b`, not released) the credentials the plugin's
+      records keep (the control endpoint with which delegate tokens are
+      minted, the notify endpoint, the invite capability URL) are stored
+      sealed, bound to the account, the record and the field. See
+      `context/delegation-model.md`.
 
       **Privileged streams, by every spelling of an id** (open-pryv.io
       2.0.0-rc.56). The guards that isolate the account fields (the

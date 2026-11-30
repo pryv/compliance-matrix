@@ -39,12 +39,14 @@ A grant of permission to act on a user's data.
   `bin/access-tokens.js` (`status`, `rekey`, `unprotect`). See
   `iso-27001.A.8.5`.
 - **Server-only peer endpoints** (the release after open-pryv.io
-  2.0.0-rc.93, on master `51fb4d90`, not released): on a cross-account
-  (CMC) relationship access, the URLs the core calls the other account
-  with, token included, are a sealed server-only property
-  (`peerEndpoints`), never returned by any API and not covered by the
-  `integrity` checksum; `clientData.cmc` names those endpoints without
-  their token. See `iso-27001.A.8.5`.
+  2.0.0-rc.93, on master `51fb4d90`, `13a7f00b`, not released): on a
+  cross-account (CMC) relationship access, the URLs the core calls the
+  other account with, token included, are a sealed server-only property
+  (`peerEndpoints`), bound to the account and the access row that holds
+  it (a value copied onto another access does not open there), never
+  returned by any API and not covered by the `integrity` checksum;
+  `clientData.cmc` names those endpoints without their token. See
+  `iso-27001.A.8.5`.
 - **Compliance role**: the access IS the durable, versioned consent /
   authorization contract. `clientData` can carry the consent text shown +
   the lawful-basis + the purposes + retention metadata. Permissions enforce
@@ -797,11 +799,14 @@ per-key purpose label (TLS certificate and ACME account keys: from
   holds each access's stored `integrity` value (bound to the account)
   and the endpoint of a pending revoke notice to a peer platform (bound
   to the notice), under two more keys derived from the same root. From
-  the release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not
-  released), with no new key, it also holds the token-bearing peer
-  endpoints of each cross-account relationship access and each webhook
-  signing secret (bound to the account), and the credential strings of
-  a pending CMC retry record (bound to the account and the record).
+  the release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`,
+  `13a7f00b`, not released), with no new key, it also holds the
+  token-bearing peer endpoints of each cross-account relationship
+  access (bound to the account and the access row), each webhook
+  signing secret (bound to the account), the credential strings of a
+  pending CMC retry record (bound to the account and the record), and
+  the credentials of the account-delegation records (bound to the
+  account, the record and the field).
 
 ### `encryption-at-rest-user-data`
 
@@ -1106,6 +1111,20 @@ lives in the controlled account's standard per-user storage.
   (`delegations.listDelegates`, `delegations.listControlled`) name how each
   relationship was made: a read-only `origin`, `created` or `attached`, set
   by the core (derived from the timestamps for relationships made earlier).
+- **Credentials of the records sealed at rest** (the release after
+  open-pryv.io 2.0.0-rc.93, on master `13a7f00b`, not released): the
+  notify endpoint on the controlled account's record, the control
+  endpoint (it mints delegate tokens) and, during an invite, the invite
+  capability URL on the delegate's record are stored sealed with the
+  access-token key, bound to the account, the record and the field; no
+  API result ever returned them. Records of an earlier release are
+  sealed at their first read or by `node bin/access-tokens.js
+  seal-records`; `status`, `rekey` and `unprotect` cover them. A value
+  that does not open reads absent and that delegation is made again.
+  Backups carry them sealed. Still in clear: earlier versions
+  (`versioning.forceKeepHistory`) and whole deletion records
+  (`versioning.deletionMode: keep-everything`) written before the
+  upgrade. See `iso-27001.A.8.5`.
 - **Attribution**: audit on the controlled account stamps `content.delegation`
   and attributes each delegate's actions under its own delegate-token stream
   (same-core + cross-core parity). `accessInfo` exposes an additive `delegation`

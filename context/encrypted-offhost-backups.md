@@ -96,8 +96,10 @@ open-pryv.io 2.0.0-rc.92, where the core itself stores
 them as a keyed hash plus an encrypted copy), webhook signing
 secrets, the token-bearing peer endpoints of cross-account
 relationships (both in clear, also from the release after 2.0.0-rc.93,
-on master `51fb4d90`, not released, where the core stores them sealed)
-and encrypted second-factor secrets (see
+on master `51fb4d90`, not released, where the core stores them sealed),
+the credentials of account-delegation records (sealed, as stored, from
+that same release, on master `13a7f00b`; restoring them under another
+key needs the source core's key) and encrypted second-factor secrets (see
 `context/operator-backup-coverage.md`).
 
 ### Use Case 1 conditions, one by one

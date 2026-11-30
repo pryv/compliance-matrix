@@ -123,7 +123,12 @@ requirements:
       namespace is plugin-owned and guarded end to end (no user
       create/write/delete; internal subtree read-guarded and excluded
       from wildcard reads); each delegate's actions are audited on the
-      controlled account. See `context/delegation-model.md`.
+      controlled account. From the release after open-pryv.io
+      2.0.0-rc.93 (on master `13a7f00b`, not released) the credentials
+      the plugin's records keep (the notify and control endpoints, the
+      invite capability URL) are also stored sealed, bound to the
+      account, the record and the field (see A.8.5). See
+      `context/delegation-model.md`.
 
       **Plugin-managed and account streams, by every spelling of an id**
       (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -532,15 +537,19 @@ requirements:
       after 2.0.0-rc.93 seals the first two and bounds the third, see the
       next paragraph.
 
-      **Peer credentials, webhook secrets, the CMC retry queue and
-      expired shared secrets (the release after open-pryv.io
-      2.0.0-rc.93, on master `51fb4d90`, `733d3e73`, not released).**
+      **Peer credentials, webhook secrets, the CMC retry queue,
+      delegation records and expired shared secrets (the release after
+      open-pryv.io 2.0.0-rc.93, on master `51fb4d90`, `733d3e73`,
+      `13a7f00b`, not released).**
       - On a cross-account (CMC) relationship access, the URLs the core
         calls the other account with (the counterparty endpoint and the
         back-channel endpoint, each carrying a token) leave
         `clientData.cmc` for a server-only property of the access,
         stored as one value sealed like the tokens (same key root, label
-        `outbound-credential-enc-v1`, no new key), never returned by any
+        `outbound-credential-enc-v1`, no new key) and bound to the
+        account and to the access row that holds it (a history row to
+        its own id), so a value copied onto another access does not open
+        there; never returned by any
         API, not covered by the access integrity, and dropped with the
         access and its history rows when it is deleted. `clientData.cmc`
         names the endpoint without its user part, for every caller, the
@@ -566,6 +575,19 @@ requirements:
         (`cmc-retry-credential-unreadable`): change the key or roll back
         while the queue is quiet. `rekey` and `unprotect` do not rewrite
         these records.
+      - The account-delegation records keep their credentials sealed
+        under the same key, bound to the account, the record and the
+        field: the notify endpoint on the controlled account's record,
+        the control endpoint (whoever holds it can mint delegate tokens
+        for that account) and, during an invite, the invite capability
+        URL on the delegate's record. No API result ever returned them;
+        nothing changes in the API. A record of an earlier release is
+        sealed at its first read; `node bin/access-tokens.js
+        seal-records`, run once after the upgrade (the core may be
+        running), seals the others. A value that no longer opens
+        (tampered, or under a key not re-keyed) reads absent: that
+        delegation is unusable until it is made again (detach and
+        attach, or cancel and invite again); nothing fails at start.
       - A shared secret nobody retrieves before its expiry no longer
         keeps its payload: after each pass of the account auto-deletion
         sweep (every `account.autoDeletion.sweepIntervalMs`, 6 h by
@@ -579,35 +601,54 @@ requirements:
         pending secret this way without consuming it. Content query
         conditions that could test those values are refused
         (`shared-secret-content-query`).
-      - Operating it: the PostgreSQL migration of that release (column
-        `accesses.peer_endpoints`) or the SQLite start-up walk converts
-        existing rows, again at any start that finds tokens in clear.
-        `node bin/access-tokens.js status` reports `accessPeerEndpoints`
-        and `webhookSecrets`; `rekey` re-seals both and lists the values
-        that do not open (exit code 2). Going back to an earlier image
-        needs `unprotect --yes` first (it writes the peer endpoints back
-        into `clientData.cmc` and the webhook secrets back in clear);
-        without it the earlier release cannot call the peers and every
-        webhook receiver refuses its signatures. A backup taken by that
-        release does not restore on an earlier one.
+      - Operating it: the PostgreSQL migrations of that release (column
+        `accesses.peer_endpoints`, a one-time rebind to their access row
+        of peer endpoints sealed by unreleased builds of master bound to
+        the account only, and a partial index, empty in
+        steady state, that the start probe for peer endpoints left in
+        clear reads instead of the whole table) or the SQLite start-up
+        walk (marker `v4`) convert existing rows, again at any start
+        that finds tokens in clear. `node bin/access-tokens.js status`
+        reports `accessPeerEndpoints` (with `notOpening`: values under
+        the configured key that do not open bound to their access,
+        copied or tampered), `webhookSecrets` and `delegationRecords` (it
+        reads every account's delegation records: slower on a large
+        core); `rekey` re-seals all three and lists the values that do
+        not open (exit code 2). Going back to an earlier image needs
+        `unprotect --yes` first (it writes the peer endpoints back into
+        `clientData.cmc`, the webhook secrets and the delegation
+        records' credentials back in clear; a delegation record it cannot
+        process is listed, exit code 2, and the rest still runs); without
+        it the earlier release cannot call the peers, every webhook
+        receiver refuses its signatures and delegated logins fail. A
+        backup taken by that release does not restore on an earlier one.
+        A backup holds the delegation records' credentials sealed (events
+        are exported as stored): they open when restored on the same
+        core or one with the same key under the same account id; a
+        restore that remaps the account id leaves them unreadable (each
+        delegation is made again); under another key they need `rekey
+        --previous-key-file` with the source core's key.
       What stays in clear, named: the payload of a shared secret
       (including the sign-in hand-off) until it is retrieved or expires;
       the accept mirrored to the requester's `:_cmc:inbox` (the data
       grant's endpoint with its token, delivered to the requester's app
       by contract); an invite's own capability URL on its request event;
-      the endpoints kept on delegation records (a later step); the
-      backups written by `bin/backup.js` (peer endpoints and webhook
+      on a core with `versioning.forceKeepHistory`, the history versions
+      of delegation records written before the upgrade (reported by
+      `status` as `historyClear`, not rewritten), and the deletion
+      records of delegation records deleted before the upgrade and kept
+      whole by `versioning.deletionMode: keep-everything` (not counted
+      by `status`; the tokens behind them were revoked at the detach);
+      the backups written by `bin/backup.js` (peer endpoints and webhook
       secrets in clear, like the tokens), dumps taken before the upgrade
-      and free database pages until vacuum. The limit of the seal: it
-      binds the account (and, in the retry queue, the record), not the
-      access or the field that holds the value, so a database writer
-      can copy a sealed peer-endpoint value
-      from one relationship of the account onto another; the copy is
-      refused when it names another endpoint than the access's
-      `clientData.cmc` (which the integrity covers), and is not detected
-      between two relationships with the same peer endpoint (same
-      recipient). Binding the value to the access is left for a later
-      release.
+      and free database pages until vacuum. The limit of the seal: each
+      sealed value is bound to where it is kept (a peer-endpoint value to
+      the account and its access row, a delegation-record value to the
+      account, the record and the field, a retry-queue value to the
+      account and the record), so a value copied elsewhere does not
+      open. What it leaves: the access integrity does not cover the
+      sealed peer endpoints, so a writer of the database can put back an
+      older value of the same access (same relationship, same peer).
 
   - ref: A.8.10
     title: A.8.10 Information deletion
@@ -1303,19 +1344,23 @@ requirements:
       it) and gives up the pending notices unsent.
 
       **Changes in the release after open-pryv.io 2.0.0-rc.93 (on master
-      `51fb4d90`, `733d3e73`, not released).** No new key: the same key
-      root seals three more kinds of value in the version 2 envelope:
-      the token-bearing endpoints of a cross-account relationship access
-      (label `outbound-credential-enc-v1`, context binding the account
-      id), the webhook signing secret (context binding the account id),
-      and the credential strings of a pending CMC retry record (context
-      binding the account id and the record id). A lost or changed key
-      (without `rekey`) then also leaves a relationship unable to call
-      its peer (the endpoint is read without the value and the failure
-      logged), makes each webhook `inactive` and unsigned until its
-      secret is rotated, and retires the pending retry records unsent.
-      `rekey` covers the peer endpoints and webhook secrets, not the
-      retry records. Operator steps and residuals: A.8.5.
+      `51fb4d90`, `733d3e73`, `13a7f00b`, not released).** No new key:
+      the same key root seals four more kinds of value in the version 2
+      envelope: the token-bearing endpoints of a cross-account
+      relationship access (label `outbound-credential-enc-v1`, context
+      binding the account id and the access row id), the webhook signing
+      secret (context binding the account id), the credential strings of
+      a pending CMC retry record (context binding the account id and the
+      record id), and the credentials of the account-delegation records
+      (context binding the account id, the record id and the field). A
+      lost or changed key (without `rekey`) then also leaves a
+      relationship unable to call its peer (the endpoint is read without
+      the value and the failure logged), makes each webhook `inactive`
+      and unsigned until its secret is rotated, retires the pending
+      retry records unsent, and leaves each delegation unusable until it
+      is made again. `rekey` covers the peer endpoints, webhook secrets
+      and delegation records, not the retry records. Operator steps and
+      residuals: A.8.5.
 
   - ref: A.8.25
     title: A.8.25 Secure development lifecycle
@@ -2051,12 +2096,15 @@ requirements:
       `node bin/access-tokens.js rekey` with the previous key, or the
       core refuses to start. Backups written by `bin/backup.js` still
       carry tokens in clear. See A.8.5. From the release after
-      2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not released) the
-      same key root also seals the tokens of other accounts that a
-      cross-account relationship keeps (no longer in `clientData.cmc`,
-      never returned), the webhook signing secrets and the credentials
-      of the CMC retry queue: same key, same `rekey` step (the retry
-      records excepted), see A.8.5 and A.8.24.
+      2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, `13a7f00b`, not
+      released) the same key root also seals the tokens of other
+      accounts that a cross-account relationship keeps (no longer in
+      `clientData.cmc`, never returned, bound to the access that holds
+      them), the webhook signing secrets, the credentials of the CMC
+      retry queue and those the account-delegation records keep (the
+      control endpoint, with which delegate tokens are minted, the
+      notify endpoint and the invite capability URL): same key, same
+      `rekey` step (the retry records excepted), see A.8.5 and A.8.24.
 
       **Cluster credentials (open-pryv.io 2.0.0-rc.93; opt-in on
       existing platforms).** Two more secrets for your key inventory
