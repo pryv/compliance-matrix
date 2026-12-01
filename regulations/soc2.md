@@ -357,9 +357,25 @@ mandatory (S256 only); presented redirect URIs are validated by
 exact string match with a single loopback-port carve-out
 (RFC 8252 / 9700) and fragment-bearing redirect URIs are rejected
 (`open-pryv.io/components/oauth2/src/clientRegistry.ts`). Client
-registration is curated-only, the operator promotes an account
-to an OAuth client via `bin/oauth-client.js`; open self-service
-registration (`POST /oauth2/register`) is deliberately disabled.
+registration is the operator's by default
+(`oauth.clientRegistration.mode: curated`: the operator registers
+each client via `bin/oauth-client.js`); from open-pryv.io
+2.0.0-rc.91 the operator may choose `delegated`, where
+authenticated Pryv accounts register their own clients under its
+policy (see CC6.2). Anonymous self-service registration
+(`POST /oauth2/register`) stays disabled in every mode `[OCVL4]`.
+
+**Administrators** (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
+Platform administration no longer rests on the shared admin key
+alone: administrators are Pryv accounts holding scoped roles,
+authenticated by an administrator session opened from their own
+sign-in (second factor when MFA is on, step-up for sensitive acts,
+a hash stored, checked on every request) `[ADMS8]`, `[ADMS9]`,
+`[ADMS10]`; a delegate token opens none (2.0.0-rc.95) `[ADDG1]`;
+browser calls come only from the platform's portal origin
+`[ADMS17]`. The admin key can be restricted to break-glass use
+(`auth.adminAccessKeyScope: break-glass`; default `full`,
+unchanged on upgrade). Detail on `iso-27001.A.8.2`.
 
 **The OAuth2 surface since open-pryv.io 2.0.0-rc.64.** Added and
 tested: token revocation (`POST /oauth2/revoke`, RFC 7009) and
@@ -462,11 +478,11 @@ through the events API.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
-- docs: customer-resources/auth-oauth2.md
-- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
+- docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
+- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
-- primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation
+- primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators
 - context notes: delegation-model
 
 **Planned changes**
@@ -495,20 +511,51 @@ appropriate) is your policy; the mechanism is shipped.
 
 **Detail**
 
-**OAuth2 client credential issuance is curated.** For
-delegated-app credentials, Pryv issues OAuth2 client identities
-only through the operator CLI (`bin/oauth-client.js`, register /
-rotate-secret / list), not through open dynamic registration: the
-discovery document advertises no registration endpoint and
-`POST /oauth2/register` (RFC 7591 open mode) is intentionally
-deferred, `oauth.clientRegistration.mode: curated` is the only
-supported value and `open` is rejected. Each client carries an
-exact-match set of registered redirect URIs and, for confidential
-clients, a rotatable `client_secret`. The authorization decision
-(who becomes a client, which redirect URIs + scopes are
-appropriate) stays your policy; the issuance + rotation mechanism
-is shipped (`open-pryv.io/components/oauth2/`, open-pryv.io
-2.0.0-rc.8).
+**OAuth2 client credential issuance: curated by default, or
+delegated under your policy.** For delegated-app credentials,
+Pryv never offers open dynamic registration: the discovery
+document advertises no registration endpoint, `POST
+/oauth2/register` (RFC 7591 open mode) is not shipped and
+`oauth.clientRegistration.mode: open` is refused at boot `[OCVL4]`.
+Under `curated` (the default, and the only mode up to
+open-pryv.io 2.0.0-rc.90) client identities are issued only
+through the operator CLI (`bin/oauth-client.js`, register /
+rotate-secret / list). Each client carries an exact-match set of
+registered redirect URIs and, for confidential clients, a
+rotatable `client_secret`. The authorization decision (who
+becomes a client, which redirect URIs + scopes are appropriate)
+stays your policy; the issuance + rotation mechanism is shipped
+(`open-pryv.io/components/oauth2/`, open-pryv.io 2.0.0-rc.8).
+
+**Delegated registration** (mode `delegated`, open-pryv.io
+2.0.0-rc.91; developer API from 2.0.0-rc.94). You may let Pryv
+accounts register registry clients themselves, through the
+developer API, with their personal token or a delegate's only
+`[OAPP2]`: validated publishers only by default
+(`whoMayRegister: validatedPublishers`, `anyAccount` logs a
+warning) `[OCVL3]`, `[OAPP6]`; the secret is answered once and
+only its hash is stored `[OAPP3]`; redirect URIs and audiences
+are checked against your list (`oauth.clientRegistration.audiences`,
+empty by default: nothing can be registered until you fill it)
+`[OAPP8]`; per-account limits answer 429 `[OAPP5]`. Each client
+gets a validation level, decided by the server, shown on the
+consent screen (App Validated, Publisher Validated,
+Non-Validated) `[OCVL5]`, and your per-level policy decides what
+it may do: refuse consent, admit only the app's testers, cap the
+reach (`scopeTemplate`) and the number of accounts (`maxGrants`)
+`[OCVL12]`..`[OCVL15]`. `refuse` also stops the refresh of grants
+already given `[OCVL20]`. Review is done by administrators holding
+`oauthClients:review` (role `app-reviewer`), scoped by region and
+recorded in the platform trail `[ADMO2]`, `[ADMO3]`; a change
+submitted for an app whose review stands waits for a reviewer
+(the approved version keeps serving), while a change to an app
+without a standing review is applied at submit, at that app's
+level. A client's
+credentials end with its owner's account `[OAPP7]`. Back in
+`curated`, a developer's client is not served (rows and grants
+kept) `[OCVL19]`. Guides: "OAuth control levels and app review",
+"Review apps and publishers" and "Publish an app" on the developer
+site.
 
 **Operator-registered clients and their vetting (open-pryv.io
 2.0.0-rc.68 and 2.0.0-rc.71).** `bin/oauth-client.js
@@ -531,7 +578,9 @@ hosts listed in `oauth.logoHosts` `[ORF4]`.
 by an https URL whose JSON document Pryv fetches: identity and
 display come from the document, reach comes only from your
 `client` template (scope, audiences, subject type, lifetimes),
-never from the document. Such a client can never hold a secret,
+never from the document; its validation level is Publisher
+Validated for a listed host under `allowList`, Non-Validated under
+`any` (open-pryv.io 2.0.0-rc.91) `[OCVL21]`. Such a client can never hold a secret,
 introspection, token exchange, allowed features or "any audience",
 and authenticates with `none` or `private_key_jwt` only
 `[OCMD01]`, `[OCMD05]`, `[OCMDE03]`, `[OCMDE06]`. The fetch is a
@@ -540,9 +589,19 @@ the audit trail without the document body (`oauth.client.
 metadata_fetched` / `metadata_refused`) `[OCMDE13]`, and the
 consent screen must show the client's host next to its name.
 `mode: any` lets any party present a client to your users' consent
-screen: prefer `allowList`, keep `deniedHosts` current. Open
-registration (`POST /oauth2/register`) stays disabled in every
-mode.
+screen: prefer `allowList`, keep `deniedHosts` current, and set
+`nonValidated.consent` to `testers` or `refuse` if such clients
+must not reach your users. Open registration (`POST
+/oauth2/register`) stays disabled in every mode.
+
+**Administrators' credentials** (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96). An administrator is registered as an ordinary Pryv
+account and authorized by a role grant from a platform owner or a
+one-time claim code `[ADMS13]`, `[ADMR2]`; the session credential
+is issued per sign-in and stored as a hash `[ADMS8]`; a revocation
+removes the access at the next request on every core `[ADMS15]`,
+and deleting the account deletes its role `[ADMS24]`. See
+`iso-27001.A.8.2`.
 
 **Access requests outside OAuth2 name themselves, unverified
 (since open-pryv.io 2.0.0-rc.94).** The
@@ -604,11 +663,11 @@ credentials on every patient account and records the outcome
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO
-- docs: customer-resources/auth-oauth2.md
-- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay
+- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO
+- docs: customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md
+- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits
 - derives from: iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)
-- primitives: access, system-streams, audit, delegation, CMC
+- primitives: access, system-streams, audit, delegation, CMC, oauth-control-levels, platform-administrators
 - context notes: delegation-model, workforce-access-patterns
 
 ## SOC 2 CC6.3: CC6.3 Role-based access, least privilege, segregation of duties
@@ -630,10 +689,36 @@ data. Segregation of duties is expressed by issuing distinct
 narrow accesses per role, with system streams isolating privileged
 functions. accesses.update / .delete cover modify + remove; access
 version history is the review-evidence layer. Role definitions
-live in your IdP / policy; Pryv records and enforces the resulting
-access state.
+for data access live in your IdP / policy; Pryv records and
+enforces the resulting access state. Platform administration is
+the exception: since open-pryv.io 2.0.0-rc.91 (six roles from
+2.0.0-rc.92) Pryv holds administrator roles itself, as fixed
+permission bundles at a scope (below).
 
 **Detail**
+
+**Administrator roles, least privilege and segregation of duties**
+(open-pryv.io 2.0.0-rc.92 to 2.0.0-rc.96). Six fixed roles:
+`owner` (everything, the only one granting roles and minting claim
+codes), `operator` (day-2 operations, no role management),
+`support` (account administration), `auditor` (read-only plus the
+audit trail), `app-reviewer` (OAuth review), `viewer` (read-only
+operational state) `[ADRO1]`, `[ADRO2]`. A grant's scope narrows
+it to a region, zone, hosting or core `[ADRO4]`, `[ADRO5]`;
+platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`;
+a core's local policy can withhold named permissions from
+replicated grants (e.g. `audit:read` from a platform owner)
+`[ADRO10]`, `[ADRO11]`. Separation of duties: an administrator
+does not decide about OAuth applications of its own account or of
+an account it is an active delegate of (2.0.0-rc.96, `403
+review-conflict-of-interest`, refusals recorded; `suspend` stays
+open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`; an account with a delegate
+holds no administrator grant (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`;
+account erasure from a session is an owner permission
+(`users:erase`) `[ADER4]`. Not covered: the rule compares accounts
+and direct delegations only (one person holding two accounts is
+not seen), the admin key holds no account, and who receives which
+role is yours. See `iso-27001.A.8.2`.
 
 For workforce / role-scale deployments, Pryv composes with an
 external IdP / IGA system rather than implementing roles + groups
@@ -767,10 +852,11 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
-- config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
+- docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
+- config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3
-- primitives: access, permissions, system-streams, audit, delegation, CMC
+- primitives: access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model
 
 ## SOC 2 CC6.4: CC6.4 Physical access to facilities and protected assets

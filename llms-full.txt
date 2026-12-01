@@ -2181,6 +2181,35 @@ consent `[OCMP22]`, `[OREG12]`, `[OCMDE15]`. Demonstrability
 rests on that data-grant + the signed offer material (the access
 + its version history), not on a separate event log.
 
+Who vouches for the app (§2 intelligible request, open-pryv.io
+2.0.0-rc.91 to 2.0.0-rc.96). The consent offer
+(`POST /oauth2/authorize/offer`) answers, for every registry
+client and in every registration mode, the app's validation level
+decided by the server: App Validated (registered by you, or a
+developer's app whose review stands), Publisher Validated (its
+owner is a publisher you validated, or an allow-listed metadata
+document host), Non-Validated otherwise `[OCVL5]`, `[OCVL11]`.
+The reference account app shows it as a badge on the consent
+screen from app-web-user-account 0.38.0, and since 0.39.0 the
+current level beside the level at consent on each connected app
+(`POST /oauth2/clients/validation`). The level at consent is
+stamped on the grant (`clientData.oauth.client.validation.level`),
+server-written like the rest of the stamp, so the record shows
+which assurance the person saw `[OCVL9]`. A reviewed app loses
+App Validated when a reviewed field changes `[OCVL6]`. Under
+`oauth.clientRegistration.mode: delegated` your per-level policy
+decides which apps may ask at all: `consent: refuse` (also stops
+the refresh of grants already given), `testers`, a `scopeTemplate`
+capping what an unreviewed app may request, and `maxGrants`
+`[OCVL12]`..`[OCVL15]`, `[OCVL20]`; under the default `curated`
+mode a developer's app is not served `[OCVL19]`. Since
+2.0.0-rc.96 an administrator cannot review the apps of its own
+account or of an account it is a delegate of `[ASEP1]`,
+`[ASEP2]`. The badge says who vouches for the app's identity, not
+that its processing is lawful; the consent text and the choice of
+policy remain yours. Guide: "OAuth control levels and app review"
+on the developer site.
+
 Delegate-account authorization (withdrawability, §3): where a
 delegate holds an owner-equivalent token over an account
 (account delegation, `open-pryv.io/components/delegation/`), the
@@ -2303,10 +2332,10 @@ text names the members' access is yours to write. See
 
 **Evidence**
 
-- tests: AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK
-- docs: guides/consent.md, customer-resources/auth-oauth2.md
-- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts
-- primitives: access, permissions, clientData, CMC, event, delegation
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK
+- docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
+- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels
+- primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
 - samples: who-has-access-to-my-data, cross-account-share
 - context notes: cmc-consent-primitives, delegation-model, access-versioning
 
@@ -4116,7 +4145,7 @@ ends with `account.deleted` (who, the erasure ledger's trigger)
 (open-pryv.io 2.0.0-rc.90, `21fd8085`):
 the description of technical security measures can be emitted
 per core as a redacted machine-readable document.
-`GET /system/admin/config/effective` (admin key; developer site,
+`GET /system/admin/config/effective` (admin key, or from open-pryv.io 2.0.0-rc.91 an administrator holding `configEffective:read`; developer site,
 system reference, "Get the effective configuration") answers
 the configuration the answering core runs with, one entry per
 key with the layer that set it (`default-file`,
@@ -4140,8 +4169,24 @@ key exists), dates, trigger and core, no account content;
 purpose: proof of erasure and refusing to restore an erased
 account; retention: `accountErasure.ledger.retentionDays`
 (default 1825 days; the shortest value set on any core applies,
-so set the same everywhere); recipients: holders of the admin key
+so set the same everywhere); recipients: holders of the admin key and, from open-pryv.io 2.0.0-rc.91, administrators holding `erasures:read` (roles `owner`, `auditor`)
 `[ERLG4]`, `[ERLT4]`. See Art.17.
+
+A second one (since open-pryv.io 2.0.0-rc.92): the platform trail,
+each core's record of the administration acts done on it (who
+acted: the administrator's account id, role and scope, or the
+admin key; on what: account ids and keyed hashes of usernames,
+never a name, a body or a token; the result) `[SYAU3]`,
+`[SYAU9]`, `[ADMR9]`. Purpose: accountability of administrators
+(Art.5 §2, Art.32); data subjects: the administrators and the
+accounts acted on; recipients: administrators holding
+`audit:read` on that core (every read of it is recorded since
+2.0.0-rc.96 `[SYAU20]`); retention: none set by Pryv (kept like
+every audit trail, outside the accounts' erasure); export:
+`bin/admin.js audit tail`. It records your administrators' acts on
+accounts, which also documents the processing they carry out
+(support, erasure, OAuth review). See Art.32 and the developer
+site guide "Administration audit trail".
 
 **Technical**
 
@@ -4168,9 +4213,9 @@ not the subject's data. See
 
 **Evidence**
 
-- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5
-- docs: customer-resources/audit-setup.md, guides/audit-logs.md
-- primitives: access, clientData, audit, CMC, data-residency
+- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md, customer-resources/admin-audit.md
+- primitives: access, clientData, audit, CMC, data-residency, platform-administrators
 - context notes: content-query-audit-semantics
 
 **Planned changes**
@@ -4397,8 +4442,12 @@ Per-aspect:
     (`open-pryv.io/components/oauth2/`, open-pryv.io 2.0.0-rc.8)
     hardens third-party access with mandatory PKCE (S256 only),
     exact-match redirect-URI validation (single loopback-port
-    carve-out; fragment URIs rejected), curated-only client
-    registration, and short-TTL access tokens paired with
+    carve-out; fragment URIs rejected), client registration
+    by you (`oauth.clientRegistration.mode: curated`, the
+    default) or, from open-pryv.io 2.0.0-rc.91, by authenticated
+    accounts under your per-level policy (`delegated`; anonymous
+    registration refused in every mode `[OCVL4]`, see
+    `soc2.CC6.2`), and short-TTL access tokens paired with
     single-use rotating refresh tokens. Since open-pryv.io
     2.0.0-rc.64 to 2.0.0-rc.77: withdrawing or narrowing a
     consent reaches the app's live tokens and the accesses it
@@ -4418,10 +4467,27 @@ Per-aspect:
     signed with a per-core `oauth.stateKey`; and an authorization
     for an account address, or at a per-user issuer
     (`oauth.perUserIssuer`, opt-in), is bound to the account the
-    address names `[OPUE2]`, `[OPIU3]`. "Curated-only" holds while
-    `oauth.clientMetadataDocuments.mode` is `off` (the default):
-    with it on, a client may identify itself by a URL whose reach
-    your template sets (see `soc2.CC6.2`).
+    address names `[OPUE2]`, `[OPIU3]`. "Every client registered
+    by you" holds while the mode is `curated` and
+    `oauth.clientMetadataDocuments.mode` is `off` (both defaults):
+    with metadata documents on, a client may identify itself by a
+    URL whose reach your template sets (see `soc2.CC6.2`).
+  - Administrator access: IMPLEMENTED from open-pryv.io
+    2.0.0-rc.91 (roles from 2.0.0-rc.92). Administration acts are
+    done by named Pryv accounts holding a role at a scope, through
+    a session opened from their own sign-in, with the second
+    factor when MFA is on and a step-up for sensitive acts; a core
+    may require its own local grant for named permissions; a
+    delegate token never administers (2.0.0-rc.95) `[ADMS8]`,
+    `[ADMS10]`, `[ADRO10]`, `[ADDG1]`. Each core records the
+    administration acts done on it, by account, role and scope, or
+    as `admin-key` (the platform trail, see Art.30) `[SYAU3]`.
+    The shared admin key remains; `auth.adminAccessKeyScope:
+    break-glass` restricts it to recovery and core-to-core routes
+    (default `full`: unchanged). Configuration held in the platform
+    store and `admin.lockdown` (per core, binding the admin key
+    too) let you keep administration where you manage it
+    `[SYPC1]`, `[SL20]`. Details on `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
     (`open-pryv.io/components/delegation/`) issues a delegate an
     owner-equivalent personal token over another account while
@@ -4669,7 +4735,7 @@ Per-aspect:
   - Configured safeguards, readable per core: IMPLEMENTED, from
     open-pryv.io 2.0.0-rc.90 (`21fd8085`).
     Operator-readable evidence of the configured safeguards: the
-    admin route `GET /system/admin/config/effective` (admin key,
+    admin route `GET /system/admin/config/effective` (admin key or, from open-pryv.io 2.0.0-rc.91, an administrator holding `configEffective:read`,
     `404` without it `[CFE2]`) answers the configuration the
     answering core runs with, each key with the layer that set
     it and its scope, so the settings this row cites (TLS, MFA
@@ -4748,10 +4814,10 @@ Per-aspect:
 
 **Evidence**
 
-- tests: HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
-- docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md
-- config keys: hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
-- primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
+- docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
+- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
+- primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model, webhooks-signal-only, code-security-review-2026
 
 **Planned changes**
@@ -4943,7 +5009,7 @@ deployment.
     each core, the DPIA safeguards inventory can cite a dated,
     digest-stamped per-core snapshot (open-pryv.io
     2.0.0-rc.90, `21fd8085`):
-    `GET /system/admin/config/effective` (admin key) answers the
+    `GET /system/admin/config/effective` (admin key, or an administrator holding `configEffective:read` from open-pryv.io 2.0.0-rc.91) answers the
     configuration a core runs with, secrets redacted, stamped
     with `coreId`, `snapshotAt` and two SHA-256 digests (`full`
     for that core, `platform` for the keys every core should
@@ -5054,7 +5120,12 @@ Practical DPO-monitoring patterns:
   use `auth.adminAccessKey` style admin auth, OR run a
   side-process that exports audit events into the DPO's
   observability / SIEM stack (Q23 observability-provider
-  primitive, pluggable façade).
+  primitive, pluggable façade). Since open-pryv.io
+  2.0.0-rc.92 a DPO can hold the `auditor` administrator role
+  (read-only, `audit:read`): it reads each core's platform
+  trail, the record of the administrators' acts on accounts
+  (`GET /system/admin/audit`), not the accounts' own audit
+  trails, which stay per-user `[SYAU6]`.
 - **Compliance matrix as evidence trail**: this
   compliance-matrix repository itself is the structured
   artefact the DPO references for "what does the platform
@@ -7291,11 +7362,26 @@ stays yours. Code: `open-pryv.io/components/cmc/src/memberSweep.ts`,
 unit tests `[CMCMR]`. See `context/workforce-access-patterns.md`,
 Pattern 3.
 
+**Platform administrators** (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96). Workforce members who administer the platform hold
+a role on their own Pryv account. Their access ends with a
+revocation (`DELETE /system/admin/roles/:userId`, `bin/admin.js
+roles revoke`), at the grant's `expiresAt`, or with the account's
+deletion; every core refuses the account's sessions at the next
+request, and a session opened before a revocation stays refused
+even if a role is granted again `[ADMS15]`, `[ADMS23]`,
+`[ADMS24]`. `bin/admin.js sessions revoke` ends open sessions at
+once. The last lasting `owner` cannot be revoked, so the platform
+is never left without one `[ADMR3]`. If staff also knew the
+shared admin key, rotate it, or run with
+`auth.adminAccessKeyScope: break-glass` so that it reaches few
+routes (see 164.312(a)(2)(ii)).
+
 **Evidence**
 
-- tests: AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23
-- config keys: cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs
-- primitives: access, permissions, audit, CMC
+- tests: ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23
+- config keys: cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs, auth.adminAccessKeyScope
+- primitives: access, permissions, audit, CMC, platform-administrators
 - context notes: workforce-access-patterns
 
 ### HIPAA-Security 164.308(a)(4)(ii)(B): Access authorization, Addressable
@@ -7346,10 +7432,29 @@ account is issued only through that membership and within the
 patient's consent (see 164.312(a)(1)). See
 `context/workforce-access-patterns.md`, Pattern 3.
 
+**Platform administrators** (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96). Administrative access (account administration,
+audit reads, configuration, OAuth review) is granted as a role on
+the person's own Pryv account, at a scope, by a platform owner
+with a recent second factor, or through a one-time claim code
+the owner mints for a fixed role and scope `[ADMR2]`, `[ADMS13]`,
+`[ADRO16]`. Each role is a fixed permission bundle, and a scope
+limits it to a region, zone, hosting or core `[ADRO1]`,
+`[ADRO4]`. A core may require its own local grant for named
+permissions (e.g. `audit:read`, `users:erase`) so that a
+platform-wide grant does not reach its ePHI-bearing acts
+`[ADRO10]`, `[ADRO21]`. An account with a delegate is refused a
+grant (2.0.0-rc.95) `[ADDG7]`. Grants are recorded in the
+platform trail with who granted them `[ADMR7]`. Your policy
+decides who is given which role. Guide: "Roles, scopes and local
+policy" on the developer site.
+
 **Evidence**
 
-- tests: AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34
-- primitives: access, permissions, clientData, stream, CMC
+- tests: AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7
+- docs: customer-resources/admin-roles.md
+- config keys: admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants
+- primitives: access, permissions, clientData, stream, CMC, platform-administrators
 - context notes: workforce-access-patterns
 
 ### HIPAA-Security 164.308(a)(4)(ii)(C): Access establishment and modification, Addressable
@@ -7395,10 +7500,21 @@ patient and any residual) each name the member. A member cannot
 change or delete these records; the owner can `[GA42]`. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
+**Platform administrators** (open-pryv.io 2.0.0-rc.92). A role is
+established or modified with `PUT /system/admin/roles/:userId`
+(role, scope, optional expiry) `[ADMR1]` and reviewed with
+`GET /system/admin/roles` (every grant with `scopeState`, `ok` or
+`orphan`: an orphan grant gives nothing) or per account on its
+home core `[ADMR4]`, `[ADRO9]`. Each grant, revocation, claim code
+and claim is recorded in the platform trail with the acting
+administrator, the account, the role and the scope, also when
+refused, and in the grantee's own trail `[ADMR7]`, `[ADMR9]`,
+`[ADMR11]`.
+
 **Evidence**
 
-- tests: AA01, AA02, ACCP, GF33, CMCMR, GA01, GA22, GA41, GA42, MR27, MR33
-- primitives: access, permissions, audit, CMC
+- tests: AA01, AA02, ACCP, GF33, CMCMR, GA01, GA22, GA41, GA42, MR27, MR33, ADMR1, ADMR4, ADRO9, ADMR7, ADMR9, ADMR11
+- primitives: access, permissions, audit, CMC, platform-administrators
 - context notes: workforce-access-patterns
 
 ### HIPAA-Security 164.308(a)(5)(ii)(D): Password management, Addressable
@@ -8035,17 +8151,27 @@ while `cmc.memberAccess.allowNameOnly` is `true` (the default for
 now) `[GA13]`; set it to `false` to refuse such mints. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
-**Technical**
-
-Account model: see `open-pryv.io/components/business/src/users/`.
+**Administrators** (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
+Administration acts are no longer attributable only to "whoever
+holds the admin key": an administrator acts through a session
+opened from their own Pryv account, and each act is recorded in
+the core's platform trail with that account's id, the role and
+scope used and the session's id `[ADMS8]`, `[SYAU3]`, `[ADMR8]`;
+acts done with the shared admin key are recorded as
+`subject: admin-key`, the setup session's as `setup`, and those of
+`bin/admin.js` with the OS user `[SYAU1]`. A delegate token cannot
+act as an administrator (2.0.0-rc.95) `[ADDG1]`. Where the admin
+key stays in scope `full`, acts done with it identify no person:
+restrict it with `auth.adminAccessKeyScope: break-glass` and keep
+day-to-day administration on named accounts.
 Access ids are cuids; composite ids `<cuid>:<serial>` appear once
 `accesses.update` is exercised (see `context/access-versioning.md`).
 
 **Evidence**
 
-- tests: AA01, UZEV, GA10, GA13, MB10, MB11, MB12
-- config keys: cmc.memberAccess.allowNameOnly
-- primitives: access, audit, system-streams, CMC
+- tests: AA01, UZEV, GA10, GA13, MB10, MB11, MB12, ADMS8, SYAU1, SYAU3, ADMR8, ADDG1
+- config keys: cmc.memberAccess.allowNameOnly, auth.adminAccessKeyScope
+- primitives: access, audit, system-streams, CMC, platform-administrators
 - context notes: workforce-access-patterns, access-versioning
 
 ### HIPAA-Security 164.312(a)(2)(ii): Emergency access procedure, Required
@@ -8058,8 +8184,13 @@ necessary ePHI during an emergency.
 **What Pryv does for you**
 
 The operator-held admin access key (`auth.adminAccessKey`) is the
-break-glass mechanism: it grants administrative reads not
-requiring an ordinary user's consent. You document the
+break-glass mechanism: it grants administrative acts not
+requiring an ordinary user's consent. From open-pryv.io
+2.0.0-rc.91, `auth.adminAccessKeyScope: break-glass` makes that
+formal: day-to-day administration goes through named
+administrator accounts (see 164.312(a)(2)(i)), and the key keeps
+only what an emergency or a lost administrator needs. The default
+`full` leaves the key's powers unchanged. You document the
 circumstances under which it may be exercised and the audit-trail
 review that must follow.
 
@@ -8067,15 +8198,37 @@ review that must follow.
 
 The admin access key is operator-side and rotates only at
 operator-supplied cadence, treat it as a privileged credential
-under custody controls equivalent to a root password. Every API
-call made under the admin key is audited like any other, so
-post-emergency review is concrete.
+under custody controls equivalent to a root password. It cannot
+be retired: it is the derivation root of other keys.
+
+**Break-glass scope** (open-pryv.io 2.0.0-rc.91). With
+`auth.adminAccessKeyScope: break-glass` the key is accepted only
+on the calls between cores, the setup code, claim codes, role
+listing and revocation, and status routes; any other `/system`
+path is refused (404), and outside `/system` it no longer deletes
+accounts nor reaches `/reg/records` and `/reg/admin/*`. What it
+keeps is how administration is recovered: mint a claim code for a
+role and scope, or revoke a role `[ADMS13]`. A full account
+erasure then needs an owner's session (`users:erase`,
+2.0.0-rc.96); in `full` scope the key still erases with
+`DELETE /users/:username` `[ADER9]`. `bin/init.js` offers
+`break-glass` from 2.0.0-rc.93. Guide: "First boot and
+administrators", "The admin key", on the developer site.
+
+**Review after use.** From open-pryv.io 2.0.0-rc.92 every
+administration act made with the key, on `/system` and on the
+`/reg` admin writes, is stored in the core's platform trail as
+`subject: admin-key`, done or refused (no body, no token)
+`[SYAU1]`, `[SYAU12]`, readable per core with `GET
+/system/admin/audit` (see 164.312(b)). Up to 2.0.0-rc.91 those
+calls reached the syslog mirror only.
 
 **Evidence**
 
-- tests: LG20, GF33
-- config keys: auth.adminAccessKey
-- primitives: access, system-streams
+- tests: LG20, GF33, SYAU1, SYAU12, ADMS7, ADMS13, ADMR2, ADER9
+- docs: customer-resources/administrators.md
+- config keys: auth.adminAccessKey, auth.adminAccessKeyScope
+- primitives: access, system-streams, platform-administrators
 
 ### HIPAA-Security 164.312(a)(2)(iii): Automatic logoff, Addressable
 
@@ -8489,7 +8642,40 @@ account's own trail with what was pending, what is now and the
 administrator's reason, never an address, when audit is active
 `[ADCLI]`; also when the call completes a transfer the claimant
 already controls `[ADCLW]`. A call that changes nothing writes no
-trail entry `[ADCL8]`.
+trail entry `[ADCL8]`. (For both: from open-pryv.io 2.0.0-rc.92
+the admin call is also stored in the core's platform trail, next
+paragraph.)
+
+**Platform trail of administration acts** (open-pryv.io
+2.0.0-rc.92; reads of it recorded from 2.0.0-rc.96). Each core
+stores the administration acts done or refused on it (the
+audited calls without an account of the core whose method starts
+with `system.`, the `/reg` admin writes, account erasure by the
+admin key, the acts of `bin/admin.js`) in its own audit storage
+under the reserved id `platform-trail` `[SYAU1]`, `[SYAU2]`,
+`[SYAU3]`, `[SYAU9]`, `[SYAU12]`. A record names who acted
+(`admin-key`, an administrator session with the account, role and
+scope used, the setup session, the CLI with the OS user), on what,
+and the result; never a request body, a token, a code or a
+username in clear (accounts by id and keyed hash; a mail template
+by size and digest) `[SYAU4]`, `[SYAU5]`, `[ADMR9]`. The routes
+that had no audited method (certificates, mail templates, users
+validate / update / delete, delegation invite) have one since
+that release. An administrator's act is also written to the
+administrator's own trail, and a read of an account's data
+(`account.readByAdmin`) or a role change to the account's
+`[ADMR7]`, `[SYAU13]`. `audit.platformTrail.filter` decides what
+is kept (default: administration acts only; public traffic
+without an account stays in syslog unless named) `[SYAU8]`. Read
+with `GET /system/admin/audit` (`audit:read`; a search by
+username also needs `users:read`) per core, no aggregation
+across cores `[SYAU6]`, `[SYAU14]`, `[SYAU18]`; each first read
+of a session with a given filter set in an hour is itself
+recorded, with the filters and never the results `[SYAU20]`. The
+platform trail has no retention period (as every audit trail), is
+not part of an account backup, and is not chained (see the
+planned chip). Guide: "Administration audit trail" on the
+developer site.
 
 **The account owner's examination (open-pryv.io 2.0.0-rc.84).**
 `accesses.get` and `accesses.getOne` return to the owner's
@@ -8539,9 +8725,10 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF
-- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs
-- primitives: audit, audit-event-stream, external-id-index
+- tests: SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF
+- docs: customer-resources/admin-audit.md
+- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter
+- primitives: audit, audit-event-stream, external-id-index, platform-administrators
 - context notes: content-query-audit-semantics, delegation-model, workforce-access-patterns
 
 **Planned changes**
@@ -8842,6 +9029,26 @@ records keep (a delegate's record holds the control endpoint with
 which delegate tokens are minted): they are stored sealed, and no
 API returns them.
 
+**Administrators authenticate as themselves** (open-pryv.io
+2.0.0-rc.91 to 2.0.0-rc.96). An administrator session is opened on
+the account's home core from a personal token of the account's
+own sign-in, with the second factor of that sign-in when MFA is
+on (`admin.session.requireMfa`), and sensitive acts (role grants,
+claim codes, account erasure, some configuration) ask for a
+second factor less than `admin.session.stepUpMinutes` old
+`[ADMS8]`, `[ADMS9]`, `[ADMS10]`, `[ADER3]`. The session token
+(256 bits) is stored as a hash only and checked on every request
+`[ADCD4]`, `[ADMS18]`. Security fix in 2.0.0-rc.95: a delegate
+token (personal too) was accepted to open or renew an
+administrator session, claim a role or become the first
+administrator (2.0.0-rc.91 to rc.94); it now answers like a wrong
+token, and an account with a delegate is not an administrator
+`[ADDG1]`, `[ADDG2]`, `[ADDG3]`, `[ADDG6]`. Claim codes and the
+setup code are 130-bit, single-use, rate-limited bearers, valid
+only for a signed-in account (claim) or while setup is pending
+`[ADCD1]`, `[ADMS2]`, `[ADMS3]`, `[ADMS14]`. Guide: "First boot
+and administrators" on the developer site.
+
 **A second authentication path, OAuth2.** Beyond the token +
 MFA stack above, Pryv can authenticate delegated apps through a
 standards-based OAuth2 authorization-code + PKCE flow
@@ -8862,9 +9069,12 @@ holder's own sign-in, which is what grants consent; the app itself
 authenticates as a client, as below.
 
 **Client authentication and identity tokens (open-pryv.io
-2.0.0-rc.68 to 2.0.0-rc.77).** Operator-registered clients
-(`bin/oauth-client.js create-registry`, curated, `--subject-type`
-mandatory) authenticate at `/oauth2/token` and `/oauth2/revoke`
+2.0.0-rc.68 to 2.0.0-rc.77).** Registry clients
+(`bin/oauth-client.js create-registry` by the operator,
+`--subject-type` mandatory; from open-pryv.io 2.0.0-rc.94, under
+`oauth.clientRegistration.mode: delegated`, also clients that Pryv
+accounts register through the developer API, their secret
+answered once and stored as a hash `[OAPP3]`) authenticate at `/oauth2/token` and `/oauth2/revoke`
 with `none` (public, PKCE), a client secret or `private_key_jwt`;
 `/oauth2/introspect` takes confidential clients registered
 `--can-introspect` only. Assertions are verified only with a key of their
@@ -8970,10 +9180,10 @@ rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,
 
 **Evidence**
 
-- tests: MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14
-- docs: customer-resources/mfa.md#assurance-level-of-each-method
-- config keys: services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
-- primitives: access, MFA, system-streams, delegation
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14
+- docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
+- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
+- primitives: access, MFA, system-streams, delegation, platform-administrators
 - context notes: delegation-model
 
 **Planned changes**
@@ -10166,9 +10376,34 @@ Logical access control is enforced at the API surface by the
 access + permissions primitives; every read/write request is
 checked against the access's stream + level permissions. The
 operator's access-control rule definition (who gets what) is
-the policy half; technical enforcement is Pryv-side.
+the policy half; technical enforcement is Pryv-side. The same
+holds for platform administration since open-pryv.io 2.0.0-rc.91:
+administrators are accounts holding scoped roles, each permission
+checked per core (see A.8.2).
 
 **Detail**
+
+**Access rules for administration** (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96). Every `/system` administration route, the session
+routes aside, needs a named permission (`<capability>:<action>`)
+`[SL18]`, `[SL19]`; six fixed roles bundle them `[ADRO1]`.
+A grant's scope (platform, region, zone, hosting, core) is matched
+against the answering core's place in the `hostings` hierarchy, an
+unknown id never matches `[ADSC3]`, `[ADSC4]`, `[ADRO4]`,
+`[ADRO5]`; OAuth review permissions follow the client's regions
+`[ADRO8]`. A core's own files may refuse replicated grants
+altogether (`admin.localPolicy.acceptReplicatedGrants: false`) or
+require a local grant for named permissions, so a core under
+another regulation decides locally `[ADRO13]`. Administrator calls
+from a browser are accepted only from the platform's portal origin
+`[ADMS17]`. The shared admin key can be limited to break-glass use
+(`auth.adminAccessKeyScope`, A.8.2). For OAuth, the operator also
+sets who may register apps and what an unreviewed app may ask
+(`oauth.clientRegistration.*`, `delegated` mode from 2.0.0-rc.91):
+`consent: refuse` for a level refuses new consents and refreshes
+`[OCVL12]`, and under the default `curated` mode an app registered
+by a developer is not served `[OCVL19]`. Guide: "Roles, scopes and
+local policy" on the developer site.
 
 **OAuth2 redirect + scope enforcement.** Pryv's delegated-app
 authorization path (OAuth2 authorization-code + PKCE,
@@ -10285,9 +10520,9 @@ cannot manage accesses and is deleted when the membership ends
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
-- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions
-- primitives: access, permissions, system-streams, delegation, CMC
+- tests: SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
+- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode
+- primitives: access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels
 - context notes: delegation-model, workforce-access-patterns
 
 ### ISO 27001 A.5.34: A.5.34 Privacy and protection of personal information
@@ -10336,22 +10571,80 @@ transport + auth substrate.
 
 ### ISO 27001 A.8.2: A.8.2 Privileged access rights
 
-Coverage: configurable · effort saved: medium · draft
+Coverage: configurable · effort saved: high · draft
 
 Requirement: Allocation and use of privileged access rights shall be restricted
 and managed.
 
 **What Pryv does for you**
 
-Pryv's privileged-access surface is small and explicit: the
-operator's `auth.adminAccessKey` is the root credential; system
-streams (account, password, mfa) require an explicit grant in
-`permissions[]`. Both surfaces are auditable. The operator's
-custody process for the admin key is the policy-side control.
+From open-pryv.io 2.0.0-rc.91 (six roles and scopes from
+2.0.0-rc.92), Pryv administrators are named Pryv.io accounts
+holding a role (`owner`, `operator`, `support`, `auditor`,
+`app-reviewer`, `viewer`) at a scope (platform, region, zone,
+hosting or core). They act through an administrator session opened
+from their own sign-in, with the second factor when MFA is on, and
+a fresh second factor for sensitive acts; every act is recorded
+with the account, role and scope used. The shared
+`auth.adminAccessKey` remains, as the derivation root of several
+keys and a break-glass credential: `auth.adminAccessKeyScope:
+break-glass` restricts it to a short list of routes; the default
+`full` keeps every power it had on upgrade, so set `break-glass`
+to make named accounts the normal path. System streams (account,
+password, mfa) still require an explicit grant in `permissions[]`.
+Who receives a role, and custody of the admin key and of claim
+codes, are yours.
 
 **Detail**
 
-The account-field guards (the primary email, written only through
+**Allocation of privileged rights** (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96). The first `owner` comes from a one-time setup code
+printed at first boot (hash only in the platform store, single
+use) through the built-in setup page `[ADMS4]`; later
+administrators from a one-time claim code a platform owner mints
+for a fixed role and scope `[ADMS13]`, or from a direct grant
+(`PUT /system/admin/roles/:userId`) that needs `roles:grant`, held
+by a platform owner only, with a recent second factor
+(`admin.session.stepUpMinutes`) `[ADMR2]`, `[ADRO2]`; a grant names an existing
+account of the core answering it (2.0.0-rc.95) `[ADMR12]`. Grants
+may expire; the last lasting owner cannot be revoked `[ADMR3]`.
+Platform-wide writes (roles, claim codes, configuration, DNS,
+mail) come only from a `platform` grant: a scoped owner or
+operator manages its own core or region and nothing wider
+`[ADRO6]`, `[ADRO7]`. Each core may refuse replicated grants or
+require its own local grant for named permissions
+(`admin.localPolicy`, e.g. `audit:read`, `users:erase`)
+`[ADRO10]`. Account erasure from an administrator session
+(`users:erase`, 2.0.0-rc.96) is an owner permission with a fresh
+second factor and strict deletion guards `[ADER3]`, `[ADER4]`.
+
+**Use of privileged rights.** A session is opened on the
+account's home core from a personal sign-in, stored as a hash,
+checked against the account's grants at every request on every
+core, so a revocation takes effect at the next request
+`[ADMS8]`, `[ADMS15]`; sensitive acts ask for a step-up
+`[ADMS10]`. Since 2.0.0-rc.95 a delegate token opens no
+administrator session, and an account that has a delegate holds
+and uses no grant (a delegate could otherwise reach its sign-in)
+`[ADDG1]`, `[ADDG7]`, `[ADDG9]`. Grants, revocations, claim codes
+and every administration act are recorded in the core's platform
+trail with the grant used `[ADMR7]` (see A.8.15).
+
+**The admin key** (`auth.adminAccessKeyScope`). In `break-glass`
+the key reaches only the calls between cores, the setup code,
+claim codes, role listing and revocation and status routes; an
+unlisted `/system` path is refused, and outside `/system` it no
+longer deletes accounts nor reaches `/reg/records` and
+`/reg/admin/*`. Its uses are recorded with `subject: admin-key`.
+`bin/init.js` offers `break-glass` from 2.0.0-rc.93 when it writes
+the portal entry. On a platform left in `full`, the key is still a
+shared credential that can do everything an owner can: there the
+statement "privileged access is attributed to a named person" holds
+only for what is done through sessions. Guides: "First boot and
+administrators" and "Roles, scopes and local policy" on the
+developer site.
+
+**Account fields.** The account-field guards (the primary email, written only through
 `account.update`; the non-editable and hidden fields; the level
 caps on account-stream permissions) judge the canonical stream id
 whatever store-prefixed spelling a request uses, on
@@ -10367,9 +10660,10 @@ no setting closes it on earlier releases.
 
 **Evidence**
 
-- tests: LG20, GF33, ASA1, ASA2, ASA3, ASA6
-- config keys: auth.adminAccessKey
-- primitives: access, system-streams
+- tests: LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7
+- docs: customer-resources/administrators.md, customer-resources/admin-roles.md
+- config keys: auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants
+- primitives: access, system-streams, platform-administrators
 
 ### ISO 27001 A.8.3: A.8.3 Information access restriction
 
@@ -10821,7 +11115,7 @@ hashes of the user id and username, when, what decided it, on
 which core, no account content `[ERLG3]`, `[ERLG4]`; the
 erasure is not finished until it is written `[ERLG6]`. It is
 your evidence that information was deleted when no longer
-required, read with the admin key (`GET /system/admin/erasures`,
+required, read with the admin key or, from open-pryv.io 2.0.0-rc.91, by an administrator holding `erasures:read` (`GET /system/admin/erasures`,
 `POST /system/admin/erasures/lookup`, `bin/erasures.js`)
 `[ERLA2]`, `[ERLA4]`, `[ERLT1]`, and itself deleted after
 `accountErasure.ledger.retentionDays` (default 1825; every core
@@ -11091,9 +11385,32 @@ changes the call's answer and is logged at error level for the
 operator's alerting `[BAUF1]`; from open-pryv.io 2.0.0-rc.90 it is also counted, for the same alerting (see
 hipaa-security 164.312(b)); it is not recovered. The
 "analysed" element (review cadence, alerting thresholds) is the
-operator's procedure.
+operator's procedure. From open-pryv.io 2.0.0-rc.92 each core
+also stores its administration acts (the platform trail, below).
 
 **Detail**
+
+**Platform trail of administration acts** (open-pryv.io
+2.0.0-rc.92; reads recorded from 2.0.0-rc.96). Up to 2.0.0-rc.91
+the calls made without an account of the core (the admin key's)
+reached syslog only. Each core now keeps, in its own audit
+storage under the reserved id `platform-trail`, the
+administration acts done or refused on it: who acted (`admin-key`,
+an administrator session with the account, role and scope used,
+the setup session, or `bin/admin.js` with the OS user), on what
+(account id and keyed hash of its name, never the name, a body, a
+token or a code), and the result `[SYAU1]`, `[SYAU3]`, `[SYAU5]`,
+`[ADMR7]`, `[ADMR9]`. Which calls are kept is
+`audit.platformTrail.filter` (default: administration acts only)
+`[SYAU8]`. It is read per core with `GET /system/admin/audit`
+(`audit:read`) or `bin/admin.js audit tail` `[SYAU6]`, `[SYAU14]`,
+and since 2.0.0-rc.96 each read of it is itself recorded (who
+read, the filters, never the results) `[SYAU20]`. An
+administrator's act is also recorded in the administrator's own
+trail, and an act on an account in that account's. There is no
+central copy (each core answers for itself), no retention period
+(as for every audit trail) and no chaining yet. Guide:
+"Administration audit trail" on the developer site.
 
 **OAuth2 events added in open-pryv.io 2.0.0-rc.66 to 2.0.0-rc.77**:
 `oauth.nonce.reused`, `oauth.token.exchanged` (subject's trail),
@@ -11227,9 +11544,10 @@ Full pattern at
 
 **Evidence**
 
-- tests: AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD
-- config keys: logs.file, logs.fileSync
-- primitives: audit, audit-event-stream, external-id-index
+- tests: SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD
+- docs: customer-resources/admin-audit.md
+- config keys: logs.file, logs.fileSync, audit.platformTrail.filter
+- primitives: audit, audit-event-stream, external-id-index, platform-administrators
 - context notes: content-query-audit-semantics, audit-archival-via-custom-datastore
 
 **Planned changes**
@@ -11754,7 +12072,7 @@ fields, giving a baseline "configuration is well-formed" check.
 From open-pryv.io 2.0.0-rc.90 (`21fd8085`)
 the configuration is readable and comparable (per-core and
 platform digests) without host access:
-`GET /system/admin/config/effective` (admin key) answers what
+`GET /system/admin/config/effective` (admin key, or an administrator holding `configEffective:read` from open-pryv.io 2.0.0-rc.91) answers what
 each core runs with, secrets redacted. The operator's
 config-change procedure (versioning, approval, deployment) and
 the review sit on top. Audit log shows when config-driven
@@ -12097,19 +12415,39 @@ outside Pryv in that pattern too: a team is a stream, a
 membership is a consent relationship. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
+**Platform administrators are the exception** (open-pryv.io
+2.0.0-rc.91 to 2.0.0-rc.96): the people who administer the
+platform are Pryv accounts, and their roles are held by Pryv (six
+fixed roles at a scope, in the platform store, keyed by account
+id). Lifecycle: created by the setup code (first owner) or a
+claim code or a grant from a platform owner `[ADMS4]`, `[ADMS13]`,
+`[ADMR2]`; reviewed with `GET /system/admin/roles` and the
+platform trail `[ADMR7]`; ended by a revocation, an expiry or the
+account's deletion, effective at the next request `[ADMS15]`,
+`[ADMS24]`. See A.8.2.
+
 **Delegated-app identity via OAuth2.** For app identities, Pryv
 ships an OAuth2 authorization-code + PKCE flow
-(`open-pryv.io/components/oauth2/`, open-pryv.io 2.0.0-rc.8): each
-client is a curated identity the operator registers through
+(`open-pryv.io/components/oauth2/`, open-pryv.io 2.0.0-rc.8),
+authenticating with mandatory PKCE (S256 only) against an
+exact-match registered redirect-URI set. Open (anonymous)
+self-registration stays refused at boot in every mode `[OCVL4]`.
+Under `oauth.clientRegistration.mode: curated`, the default, each
+client is an identity the operator registers through
 `bin/oauth-client.js` (create / rotate-secret / list, the full
-credential lifecycle), authenticating with mandatory PKCE (S256
-only) against an exact-match registered redirect-URI set. Open
-self-registration is disabled, so every client identity is
+credential lifecycle), so every client identity is
 operator-authorised before it exists. Since open-pryv.io
 2.0.0-rc.74 that holds while `oauth.clientMetadataDocuments.mode`
 is `off` (the default); otherwise a client may identify itself by
 an https URL on a host your policy accepts, with its reach set by
-your template only (see `soc2.CC6.2`) `[OCMDE06]`.
+your template only (see `soc2.CC6.2`) `[OCMDE06]`. From
+open-pryv.io 2.0.0-rc.91 (developer API from 2.0.0-rc.94) the
+operator may choose `delegated`: authenticated Pryv accounts,
+validated publishers by default, register their own clients, owned
+by their account, and the consent screen shows the client's
+validation level `[OCVL5]`, `[OAPP3]`; deleting the account deletes
+its clients `[OAPP7]`. What an unreviewed client may do is your
+per-level policy (see `soc2.CC6.2`).
 
 **Identities an app sees (open-pryv.io 2.0.0-rc.68 to
 2.0.0-rc.77).** An operator-registered client declares a subject
@@ -12147,10 +12485,10 @@ naming the delegate) `[DCH02]`, and they end with the delegation
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, UZEV, DCH02, DCH12, CMCGA, GA01, GA10, GA20, GA21, GA23, OCMDE06, OPSE1, OXD08, OPAL1, OPAL2, OPUE9, OCMP11, OPIS5
-- config keys: oauth.clientMetadataDocuments.mode, oauth.signingKeys, oauth.perUserIssuer
+- tests: ADMS4, ADMS13, ADMS15, ADMS24, ADMR2, ADMR7, OCVL4, OCVL5, OAPP3, OAPP7, AA01, AA02, ACCP, UZEV, DCH02, DCH12, CMCGA, GA01, GA10, GA20, GA21, GA23, OCMDE06, OPSE1, OXD08, OPAL1, OPAL2, OPUE9, OCMP11, OPIS5
+- config keys: oauth.clientMetadataDocuments.mode, oauth.signingKeys, oauth.perUserIssuer, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister
 - derives from: iso-27001.A.5.15, hipaa-security.164.308(a)(4)(ii)(C)
-- primitives: access, system-streams, audit, delegation, CMC
+- primitives: access, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model
 
 ### ISO 27001 A.5.17: A.5.17 Authentication information
@@ -12342,11 +12680,23 @@ a member asking again gets an access through the current grant
 `[CSA02]`, `[CSA05]`, `[CSA06]`. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
+**Administrators' rights** (open-pryv.io 2.0.0-rc.92). A role is
+provisioned or modified with `PUT /system/admin/roles/:userId`
+(role, scope, optional expiry) `[ADMR1]`, reviewed per account on
+its home core (`GET /system/admin/roles/by-username/:username`)
+or for the whole platform (`GET /system/admin/roles`, each grant
+with `scopeState`: `ok` or `orphan`) `[ADMR4]`, and removed with
+`DELETE` (the last lasting owner excepted) `[ADMR3]`; each act is
+recorded with its role and scope `[ADMR11]`. A revocation ends the
+account's sessions at the next request, and a later grant does
+not revive them `[ADMS15]`, `[ADMS23]`. The periodic review of who
+holds a role is yours.
+
 **Evidence**
 
-- tests: AA01, AA02, ACCP, CMCMR, GA01, GA10, GA20, GA22, GA41, MR25, CSA02, CSA05, CSA06
+- tests: AA01, AA02, ACCP, CMCMR, GA01, GA10, GA20, GA22, GA41, MR25, CSA02, CSA05, CSA06, ADMR1, ADMR3, ADMR4, ADMR11, ADMS15, ADMS23
 - derives from: iso-27001.A.5.15, iso-27001.A.5.16, hipaa-security.164.308(a)(3)(ii)(C)
-- primitives: access, permissions, audit, CMC
+- primitives: access, permissions, audit, CMC, platform-administrators
 - context notes: workforce-access-patterns
 
 ### ISO 27001 A.5.19: A.5.19 Information security in supplier relationships
@@ -15412,9 +15762,25 @@ mandatory (S256 only); presented redirect URIs are validated by
 exact string match with a single loopback-port carve-out
 (RFC 8252 / 9700) and fragment-bearing redirect URIs are rejected
 (`open-pryv.io/components/oauth2/src/clientRegistry.ts`). Client
-registration is curated-only, the operator promotes an account
-to an OAuth client via `bin/oauth-client.js`; open self-service
-registration (`POST /oauth2/register`) is deliberately disabled.
+registration is the operator's by default
+(`oauth.clientRegistration.mode: curated`: the operator registers
+each client via `bin/oauth-client.js`); from open-pryv.io
+2.0.0-rc.91 the operator may choose `delegated`, where
+authenticated Pryv accounts register their own clients under its
+policy (see CC6.2). Anonymous self-service registration
+(`POST /oauth2/register`) stays disabled in every mode `[OCVL4]`.
+
+**Administrators** (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
+Platform administration no longer rests on the shared admin key
+alone: administrators are Pryv accounts holding scoped roles,
+authenticated by an administrator session opened from their own
+sign-in (second factor when MFA is on, step-up for sensitive acts,
+a hash stored, checked on every request) `[ADMS8]`, `[ADMS9]`,
+`[ADMS10]`; a delegate token opens none (2.0.0-rc.95) `[ADDG1]`;
+browser calls come only from the platform's portal origin
+`[ADMS17]`. The admin key can be restricted to break-glass use
+(`auth.adminAccessKeyScope: break-glass`; default `full`,
+unchanged on upgrade). Detail on `iso-27001.A.8.2`.
 
 **The OAuth2 surface since open-pryv.io 2.0.0-rc.64.** Added and
 tested: token revocation (`POST /oauth2/revoke`, RFC 7009) and
@@ -15517,11 +15883,11 @@ through the events API.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
-- docs: customer-resources/auth-oauth2.md
-- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
+- docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
+- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
-- primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation
+- primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators
 - context notes: delegation-model
 
 **Planned changes**
@@ -15550,20 +15916,51 @@ appropriate) is your policy; the mechanism is shipped.
 
 **Detail**
 
-**OAuth2 client credential issuance is curated.** For
-delegated-app credentials, Pryv issues OAuth2 client identities
-only through the operator CLI (`bin/oauth-client.js`, register /
-rotate-secret / list), not through open dynamic registration: the
-discovery document advertises no registration endpoint and
-`POST /oauth2/register` (RFC 7591 open mode) is intentionally
-deferred, `oauth.clientRegistration.mode: curated` is the only
-supported value and `open` is rejected. Each client carries an
-exact-match set of registered redirect URIs and, for confidential
-clients, a rotatable `client_secret`. The authorization decision
-(who becomes a client, which redirect URIs + scopes are
-appropriate) stays your policy; the issuance + rotation mechanism
-is shipped (`open-pryv.io/components/oauth2/`, open-pryv.io
-2.0.0-rc.8).
+**OAuth2 client credential issuance: curated by default, or
+delegated under your policy.** For delegated-app credentials,
+Pryv never offers open dynamic registration: the discovery
+document advertises no registration endpoint, `POST
+/oauth2/register` (RFC 7591 open mode) is not shipped and
+`oauth.clientRegistration.mode: open` is refused at boot `[OCVL4]`.
+Under `curated` (the default, and the only mode up to
+open-pryv.io 2.0.0-rc.90) client identities are issued only
+through the operator CLI (`bin/oauth-client.js`, register /
+rotate-secret / list). Each client carries an exact-match set of
+registered redirect URIs and, for confidential clients, a
+rotatable `client_secret`. The authorization decision (who
+becomes a client, which redirect URIs + scopes are appropriate)
+stays your policy; the issuance + rotation mechanism is shipped
+(`open-pryv.io/components/oauth2/`, open-pryv.io 2.0.0-rc.8).
+
+**Delegated registration** (mode `delegated`, open-pryv.io
+2.0.0-rc.91; developer API from 2.0.0-rc.94). You may let Pryv
+accounts register registry clients themselves, through the
+developer API, with their personal token or a delegate's only
+`[OAPP2]`: validated publishers only by default
+(`whoMayRegister: validatedPublishers`, `anyAccount` logs a
+warning) `[OCVL3]`, `[OAPP6]`; the secret is answered once and
+only its hash is stored `[OAPP3]`; redirect URIs and audiences
+are checked against your list (`oauth.clientRegistration.audiences`,
+empty by default: nothing can be registered until you fill it)
+`[OAPP8]`; per-account limits answer 429 `[OAPP5]`. Each client
+gets a validation level, decided by the server, shown on the
+consent screen (App Validated, Publisher Validated,
+Non-Validated) `[OCVL5]`, and your per-level policy decides what
+it may do: refuse consent, admit only the app's testers, cap the
+reach (`scopeTemplate`) and the number of accounts (`maxGrants`)
+`[OCVL12]`..`[OCVL15]`. `refuse` also stops the refresh of grants
+already given `[OCVL20]`. Review is done by administrators holding
+`oauthClients:review` (role `app-reviewer`), scoped by region and
+recorded in the platform trail `[ADMO2]`, `[ADMO3]`; a change
+submitted for an app whose review stands waits for a reviewer
+(the approved version keeps serving), while a change to an app
+without a standing review is applied at submit, at that app's
+level. A client's
+credentials end with its owner's account `[OAPP7]`. Back in
+`curated`, a developer's client is not served (rows and grants
+kept) `[OCVL19]`. Guides: "OAuth control levels and app review",
+"Review apps and publishers" and "Publish an app" on the developer
+site.
 
 **Operator-registered clients and their vetting (open-pryv.io
 2.0.0-rc.68 and 2.0.0-rc.71).** `bin/oauth-client.js
@@ -15586,7 +15983,9 @@ hosts listed in `oauth.logoHosts` `[ORF4]`.
 by an https URL whose JSON document Pryv fetches: identity and
 display come from the document, reach comes only from your
 `client` template (scope, audiences, subject type, lifetimes),
-never from the document. Such a client can never hold a secret,
+never from the document; its validation level is Publisher
+Validated for a listed host under `allowList`, Non-Validated under
+`any` (open-pryv.io 2.0.0-rc.91) `[OCVL21]`. Such a client can never hold a secret,
 introspection, token exchange, allowed features or "any audience",
 and authenticates with `none` or `private_key_jwt` only
 `[OCMD01]`, `[OCMD05]`, `[OCMDE03]`, `[OCMDE06]`. The fetch is a
@@ -15595,9 +15994,19 @@ the audit trail without the document body (`oauth.client.
 metadata_fetched` / `metadata_refused`) `[OCMDE13]`, and the
 consent screen must show the client's host next to its name.
 `mode: any` lets any party present a client to your users' consent
-screen: prefer `allowList`, keep `deniedHosts` current. Open
-registration (`POST /oauth2/register`) stays disabled in every
-mode.
+screen: prefer `allowList`, keep `deniedHosts` current, and set
+`nonValidated.consent` to `testers` or `refuse` if such clients
+must not reach your users. Open registration (`POST
+/oauth2/register`) stays disabled in every mode.
+
+**Administrators' credentials** (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96). An administrator is registered as an ordinary Pryv
+account and authorized by a role grant from a platform owner or a
+one-time claim code `[ADMS13]`, `[ADMR2]`; the session credential
+is issued per sign-in and stored as a hash `[ADMS8]`; a revocation
+removes the access at the next request on every core `[ADMS15]`,
+and deleting the account deletes its role `[ADMS24]`. See
+`iso-27001.A.8.2`.
 
 **Access requests outside OAuth2 name themselves, unverified
 (since open-pryv.io 2.0.0-rc.94).** The
@@ -15659,11 +16068,11 @@ credentials on every patient account and records the outcome
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO
-- docs: customer-resources/auth-oauth2.md
-- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay
+- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO
+- docs: customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md
+- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits
 - derives from: iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)
-- primitives: access, system-streams, audit, delegation, CMC
+- primitives: access, system-streams, audit, delegation, CMC, oauth-control-levels, platform-administrators
 - context notes: delegation-model, workforce-access-patterns
 
 ### SOC 2 CC6.3: CC6.3 Role-based access, least privilege, segregation of duties
@@ -15685,10 +16094,36 @@ data. Segregation of duties is expressed by issuing distinct
 narrow accesses per role, with system streams isolating privileged
 functions. accesses.update / .delete cover modify + remove; access
 version history is the review-evidence layer. Role definitions
-live in your IdP / policy; Pryv records and enforces the resulting
-access state.
+for data access live in your IdP / policy; Pryv records and
+enforces the resulting access state. Platform administration is
+the exception: since open-pryv.io 2.0.0-rc.91 (six roles from
+2.0.0-rc.92) Pryv holds administrator roles itself, as fixed
+permission bundles at a scope (below).
 
 **Detail**
+
+**Administrator roles, least privilege and segregation of duties**
+(open-pryv.io 2.0.0-rc.92 to 2.0.0-rc.96). Six fixed roles:
+`owner` (everything, the only one granting roles and minting claim
+codes), `operator` (day-2 operations, no role management),
+`support` (account administration), `auditor` (read-only plus the
+audit trail), `app-reviewer` (OAuth review), `viewer` (read-only
+operational state) `[ADRO1]`, `[ADRO2]`. A grant's scope narrows
+it to a region, zone, hosting or core `[ADRO4]`, `[ADRO5]`;
+platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`;
+a core's local policy can withhold named permissions from
+replicated grants (e.g. `audit:read` from a platform owner)
+`[ADRO10]`, `[ADRO11]`. Separation of duties: an administrator
+does not decide about OAuth applications of its own account or of
+an account it is an active delegate of (2.0.0-rc.96, `403
+review-conflict-of-interest`, refusals recorded; `suspend` stays
+open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`; an account with a delegate
+holds no administrator grant (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`;
+account erasure from a session is an owner permission
+(`users:erase`) `[ADER4]`. Not covered: the rule compares accounts
+and direct delegations only (one person holding two accounts is
+not seen), the admin key holds no account, and who receives which
+role is yours. See `iso-27001.A.8.2`.
 
 For workforce / role-scale deployments, Pryv composes with an
 external IdP / IGA system rather than implementing roles + groups
@@ -15822,10 +16257,11 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
-- config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
+- docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
+- config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3
-- primitives: access, permissions, system-streams, audit, delegation, CMC
+- primitives: access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model
 
 ### SOC 2 CC6.4: CC6.4 Physical access to facilities and protected assets
