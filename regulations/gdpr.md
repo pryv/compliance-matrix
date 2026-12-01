@@ -721,8 +721,8 @@ Intelligible form (§2): you write the UX (app-web-auth3 template
 is a starting point). Pryv enforces the technical contract; your
 UI presents it.
 
-Who is asking, on the original authorization path (§2, the
-release after open-pryv.io 2.0.0-rc.93, not yet released). An
+Who is asking, on the original authorization path (§2, since
+open-pryv.io 2.0.0-rc.94). An
 auth request (`POST /reg/access`) is unauthenticated: everything
 it says about its sender is a claim, the `requestingAppId`
 included. A request may now name itself with `requesterDisplay`
@@ -1374,8 +1374,8 @@ surfaces:
 
 **Detail**
 
-**Naming the app that asks (the release after open-pryv.io
-2.0.0-rc.93, not yet released).** On the original authorization
+**Naming the app that asks (since open-pryv.io 2.0.0-rc.94).**
+On the original authorization
 path, the access-request page names the requesting app from your
 catalog; for an app your catalog does not know, a name, logo and
 one-line purpose the request declares itself may be shown, marked
@@ -2546,8 +2546,8 @@ by-default settings)**:
     declares for itself is served only from hosts you list in
     `access.logoHosts`, empty by default, so by default no
     declared logo is fetched and the person's address and timing
-    reach no host the requester picks (the release after
-    open-pryv.io 2.0.0-rc.93) `[RQDF]`, `[RQDG]`. List a host
+    reach no host the requester picks (since open-pryv.io
+    2.0.0-rc.94) `[RQDF]`, `[RQDG]`. List a host
     only if you accept that disclosure, and list the same hosts
     in an `img-src` policy if your page sends one.
 

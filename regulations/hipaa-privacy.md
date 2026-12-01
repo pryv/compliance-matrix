@@ -95,8 +95,8 @@ access + clientData fields:
   - description of authorized recipients → access type +
     counterparty (CMC pair). On the original authorization path
     (`POST /reg/access`, unauthenticated) the consent screen
-    names the requesting app from your catalog; since the release
-    after open-pryv.io 2.0.0-rc.93 (not yet released) an app your
+    names the requesting app from your catalog; since
+    open-pryv.io 2.0.0-rc.94 an app your
     catalog does not know may declare a name, logo and purpose
     (`requesterDisplay`), which the reference account app shows
     marked "not verified" with the app's identifier `[RQDA]`,

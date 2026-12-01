@@ -546,8 +546,8 @@ screen: prefer `allowList`, keep `deniedHosts` current. Open
 registration (`POST /oauth2/register`) stays disabled in every
 mode.
 
-**Access requests outside OAuth2 name themselves, unverified (the
-release after open-pryv.io 2.0.0-rc.93, not yet released).** The
+**Access requests outside OAuth2 name themselves, unverified
+(since open-pryv.io 2.0.0-rc.94).** The
 original access request (`POST /reg/access`) registers no client:
 its app id and the new optional `requesterDisplay` (name, logo,
 purpose) are claims of an unauthenticated sender. Pryv checks
