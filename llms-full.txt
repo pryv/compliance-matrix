@@ -2054,7 +2054,7 @@ not returned once the request is answered, and not audited
 `[RQDI]`, `[RQDJ]`, `[RQDK]`. Pryv does not verify that name:
 it helps the person recognise the app and is no proof of who
 will hold the access. The reference account app
-(app-web-user-account, first release after 0.39.0) names the app
+(app-web-user-account 0.40.0) names the app
 from your catalog first (`apps[]` and now `partnerApps[]`); only
 for an id your catalog does not know does it show the declared
 name, always with fixed small print under it, "Name and logo
