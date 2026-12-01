@@ -218,7 +218,7 @@ requirements:
     functional_specs: [EVENT.BASE, STREAM.BASE]
     config_keys: [account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays]
     docs: [customer-resources/account-auto-deletion.md]
-    tests: [GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3]
+    tests: [GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2]
     planned:
       - kind: feature
         summary: "Account transfer to a beneficiary (release after the deletion one): §1(c) minimisation of the beneficiary's data (email required; name and date of birth optional, encrypted, erased with the transfer)"
@@ -246,8 +246,7 @@ requirements:
         an app cannot access streams outside its granted permissions.
       - Data minimisation (§1(c)), FACILITATED. Permissions + stream
         design let apps see only what's in their scope; the rest is
-        invisible to them. From the release after open-pryv.io
-        2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, not released)
+        invisible to them. From open-pryv.io 2.0.0-rc.94
         credentials no caller needs are no longer returned: a
         cross-account relationship access names the other account's
         endpoints without their token, for every caller, and an events
@@ -301,9 +300,8 @@ requirements:
         built-in purge exists since open-pryv.io 2.0.0-rc.56: the
         deletion records of accesses, opt-in with
         `accesses.deletionRecords.retentionDays` (default 0, kept
-        until the account is deleted). A second one, from the release
-        after open-pryv.io 2.0.0-rc.93 (on master `733d3e73`, not
-        released), with nothing to configure: the payload of a shared
+        until the account is deleted). A second one, from open-pryv.io
+        2.0.0-rc.94, with nothing to configure: the payload of a shared
         secret nobody retrieved before its expiry is dropped after each
         pass of the account auto-deletion sweep (6 h by default), where
         it used to stay until something reached the item (see Art.32,
@@ -2767,7 +2765,7 @@ requirements:
     pryv_primitives: [permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks]
     docs: [customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md]
     config_keys: [hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth]
-    tests: [HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8]
+    tests: [HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2]
     planned:
       - kind: feature
         summary: "End-to-end encryption shifts encryption from Configurable infrastructure to a Pryv-managed primitive"
@@ -3046,9 +3044,8 @@ requirements:
           the data grant carries the same lineage and is deleted with
           the delegation, unless the account holder, reviewing the
           delegate's consents at detach, keeps it as their own
-          (open-pryv.io 2.0.0-rc.31). From the release after
-          2.0.0-rc.93 (on master `13a7f00b`, not released) the
-          credentials the delegation records keep (the control endpoint
+          (open-pryv.io 2.0.0-rc.31). From open-pryv.io
+          2.0.0-rc.94 the credentials the delegation records keep (the control endpoint
           that mints delegate tokens, the notify endpoint, the invite
           capability URL) are stored sealed, bound to the account, the
           record and the field (see "Access tokens at rest" below). See
@@ -3099,9 +3096,8 @@ requirements:
           has passed. Up to open-pryv.io 2.0.0-rc.93 expiry is
           enforced only when someone reaches for the secret, so an
           expired secret nobody touches again keeps its stored payload
-          until something reaches it or you delete it. From the release
-          after 2.0.0-rc.93 (on master `733d3e73`, not released) the
-          core also discards every expired pending item after each pass
+          until something reaches it or you delete it. From open-pryv.io
+          2.0.0-rc.94 the core also discards every expired pending item after each pass
           of the account auto-deletion sweep (6 h by default, whatever
           `account.autoDeletion.enabled` says), dropping the payload,
           and an events read never returns a shared secret's payload,
@@ -3140,9 +3136,8 @@ requirements:
           elsewhere in the stores (CMC credential URLs in an access's
           `clientData`, the retry queue of an account's CMC deliveries
           for up to about 30 hours, a token handed over through a
-          one-time shared secret until it is consumed). From the
-          release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`,
-          `13a7f00b`, not released) the first two are sealed too: the
+          one-time shared secret until it is consumed). From
+          open-pryv.io 2.0.0-rc.94 the first two are sealed too: the
           token-bearing endpoints of a cross-account relationship move
           out of `clientData` into a server-only sealed property of the
           access, bound to that access, never returned, the CMC retry
@@ -3247,9 +3242,8 @@ requirements:
           your platform without a secret in the webhook URL `[WHSG2]`,
           `[WHSG5]`; `webhooks.rotateSecret` replaces the secret
           `[WHSR1]`; webhooks created earlier stay unsigned
-          (`signed: false`) until rotated `[WHSG6]`. From the release
-          after 2.0.0-rc.93 (on master `51fb4d90`, not released) the
-          secret is stored sealed, bound to the account, instead of in
+          (`signed: false`) until rotated `[WHSG6]`. From open-pryv.io
+          2.0.0-rc.94 the secret is stored sealed, bound to the account, instead of in
           clear; a webhook whose secret does not open makes no call
           until the secret is rotated.
         - Adapter routes: CONFIGURABLE, off by default. With

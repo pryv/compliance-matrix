@@ -150,8 +150,7 @@ account) and, during an invite, the invite capability URL (removed at
 accept). No API result returns them; the read guards above keep the records
 themselves from clients.
 
-From the release after open-pryv.io 2.0.0-rc.93 (on master `13a7f00b`, not
-released) the three are also stored sealed in the record, under the
+From open-pryv.io 2.0.0-rc.94 the three are also stored sealed in the record, under the
 access-token key (`auth.accessTokensKey`, else `auth.adminAccessKey`), bound to
 the account, the record and the field: a value copied to another record, field
 or account does not open. A record of an earlier release is sealed at its

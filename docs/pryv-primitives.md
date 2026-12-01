@@ -38,8 +38,7 @@ A grant of permission to act on a user's data.
   `bin/backup.js` keep tokens in clear. Operator tool
   `bin/access-tokens.js` (`status`, `rekey`, `unprotect`). See
   `iso-27001.A.8.5`.
-- **Server-only peer endpoints** (the release after open-pryv.io
-  2.0.0-rc.93, on master `51fb4d90`, `13a7f00b`, not released): on a
+- **Server-only peer endpoints** (open-pryv.io 2.0.0-rc.94): on a
   cross-account (CMC) relationship access, the URLs the core calls the
   other account with, token included, are a sealed server-only property
   (`peerEndpoints`), bound to the account and the access row that holds
@@ -251,8 +250,8 @@ events.
   and sessions (including `clientData.oauth.client`, the app's name and
   origin, on every operator-registered client's since open-pryv.io
   2.0.0-rc.80 `[OCMP22]`, `[OCMDE15]`), the CMC member stamp `clientData.cmc` and the delegation
-  marker `clientData.delegation`. From the release after open-pryv.io
-  2.0.0-rc.93 (on master `51fb4d90`, not released) `clientData.cmc`
+  marker `clientData.delegation`. From open-pryv.io 2.0.0-rc.94
+  `clientData.cmc`
   carries no credential: the token-bearing peer endpoints are a sealed
   server-only property of the access (see `access`); `clientData` an
   app wrote itself is stored and returned as given.
@@ -475,16 +474,16 @@ key instead of embedding the credential in a URL
   open-pryv.io 2.0.0-rc.93 it is enforced only when someone reaches for
   the item, so an expired secret that nobody touches again keeps its
   stored payload until something reaches it or you remove it with
-  `events.delete`. From the release after 2.0.0-rc.93 (on master
-  `733d3e73`, not released) the core also moves every expired pending
+  `events.delete`. From open-pryv.io 2.0.0-rc.94 the core also moves
+  every expired pending
   item to `discarded` (info `expired`) after each pass of the account
   auto-deletion sweep (every `account.autoDeletion.sweepIntervalMs`,
   6 h by default, whatever `account.autoDeletion.enabled` says; at
   most 1000 items a pass), dropping the secret and the signature
   value. Schedule your own deletion only if your retention policy needs
   a shorter deadline.
-- **Not readable through the events API** (the release after
-  2.0.0-rc.93, on master `733d3e73`, not released): `events.get`,
+- **Not readable through the events API** (open-pryv.io
+  2.0.0-rc.94): `events.get`,
   `events.getOne` (history included), the `events.delete` result and
   scoped notifications return an item without `content.secret`, the
   signature value or `content.keyHash`, for every reader, personal
@@ -554,8 +553,8 @@ flow.
   the body>`, and `webhooks.rotateSecret` replaces the secret. The
   read-only `signed` property shows webhooks created before the
   release, unsigned until rotated `[WHSG2]`, `[WHSG5]`, `[WHSR1]`,
-  `[WHSG6]`. From the release after 2.0.0-rc.93 (on master `51fb4d90`,
-  not released) the secret is stored sealed (see
+  `[WHSG6]`. From open-pryv.io 2.0.0-rc.94 the secret is stored
+  sealed (see
   `encryption-at-rest-secrets`); a webhook whose secret does not open
   reads `inactive`, unsigned, and makes no call until
   `webhooks.rotateSecret`.
@@ -799,8 +798,7 @@ per-key purpose label (TLS certificate and ACME account keys: from
   holds each access's stored `integrity` value (bound to the account)
   and the endpoint of a pending revoke notice to a peer platform (bound
   to the notice), under two more keys derived from the same root. From
-  the release after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`,
-  `13a7f00b`, not released), with no new key, it also holds the
+  open-pryv.io 2.0.0-rc.94, with no new key, it also holds the
   token-bearing peer endpoints of each cross-account relationship
   access (bound to the account and the access row), each webhook
   signing secret (bound to the account), the credential strings of a
@@ -1111,8 +1109,8 @@ lives in the controlled account's standard per-user storage.
   (`delegations.listDelegates`, `delegations.listControlled`) name how each
   relationship was made: a read-only `origin`, `created` or `attached`, set
   by the core (derived from the timestamps for relationships made earlier).
-- **Credentials of the records sealed at rest** (the release after
-  open-pryv.io 2.0.0-rc.93, on master `13a7f00b`, not released): the
+- **Credentials of the records sealed at rest** (open-pryv.io
+  2.0.0-rc.94): the
   notify endpoint on the controlled account's record, the control
   endpoint (it mints delegate tokens) and, during an invite, the invite
   capability URL on the delegate's record are stored sealed with the

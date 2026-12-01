@@ -173,8 +173,7 @@ every update, including `clientData`. So:
 - `permissions` = legally enforced scope at each version
 - `clientData` = relationship metadata (counterparty, app, originating
   `consent/request-cmc` event id, optionally a copy of the consent text
-  shown, by convention). From the release after open-pryv.io
-  2.0.0-rc.93 (on master `51fb4d90`, `13a7f00b`, not released)
+  shown, by convention). From open-pryv.io 2.0.0-rc.94
   `clientData.cmc` names the counterparty and back-channel endpoints
   without their token, for every caller; the token-bearing URLs the
   core calls the other account with are a sealed server-only property

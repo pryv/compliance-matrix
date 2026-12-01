@@ -2520,7 +2520,11 @@ Still open:
 If the release is rolled back, remove the paragraphs above and restore
 the A.8.22 and Art.32 §1(b) sentence "it is unauthenticated".
 
-### Peer credentials, webhook secrets, the CMC retry queue and delegation records sealed at rest; peer endpoints bound to their access; expired shared secrets scrubbed, shared secrets not readable through events reads (the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90`, `733d3e73` and `13a7f00b`, not released; rows walked 2026-11-30, twice)
+### Peer credentials, webhook secrets, the CMC retry queue and delegation records sealed at rest; peer endpoints bound to their access; expired shared secrets scrubbed, shared secrets not readable through events reads (open-pryv.io 2.0.0-rc.94; rows walked 2026-11-30, twice)
+
+**Merged 2026-11-30** to open-pryv.io master (`51fb4d90`, `733d3e73`,
+`13a7f00b`); **released 2026-12-01** in open-pryv.io 2.0.0-rc.94 (tag on
+`9784747f`, which contains the three merges).
 
 **Where the work lives**: open-pryv.io master, three merges after the
 2.0.0-rc.93 tag: `51fb4d90` (peer endpoints of consent relationships in
@@ -2528,10 +2532,9 @@ a sealed server-only access property, webhook signing secrets sealed),
 `733d3e73` (CMC retry queue sealed, expired shared secrets scrubbed,
 shared secrets withheld from events reads) and `13a7f00b` (delegation
 records' credentials sealed, sealed peer endpoints bound to their
-access, partial index for the start probe; see Change 6); all ship
-together in the release after 2.0.0-rc.93. `13a7f00b` is the local merge
-commit that will land on master; if it lands under another SHA, the
-citations are fixed at release. No `planned:` chip was queued and no
+access, partial index for the start probe; see Change 6); all shipped
+together in 2.0.0-rc.94. `13a7f00b` landed on master under that SHA, so
+its citations stand. No `planned:` chip was queued and no
 proposal exists for these changes: Section A discharges nothing. With
 `13a7f00b` the delegation-record endpoints and the account-level binding
 of the peer endpoints, named as open by the first walk, are closed.
@@ -2658,9 +2661,10 @@ account-level binding of the sealed peer endpoints (a copy between two
 relationships with the same peer endpoint went undetected).
 
 **Walked 2026-11-30** (no tier change; `reviewed_at` unchanged; prose
-names "the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90`
-/ `733d3e73`, not released"; prose only at the walk, test codes join
-`tests:` at the release):
+named "the release after open-pryv.io 2.0.0-rc.93, on master `51fb4d90`
+/ `733d3e73`, not released", and names "open-pryv.io 2.0.0-rc.94" since
+the release; prose only at the walk, test codes joined `tests:` at the
+release):
 
 | Scope | Ref | What changed |
 |---|---|---|
@@ -2722,10 +2726,11 @@ Section B:
 - B.2, B.3, B.5 to B.10: none.
 
 **Walked again 2026-11-30 for `13a7f00b`** (no tier change;
-`reviewed_at` unchanged; the release is the same, so the prose keeps
-"the release after open-pryv.io 2.0.0-rc.93" and adds `13a7f00b` to the
-"on master" list, or names "on master `13a7f00b`" alone where only
-Change 6 is described):
+`reviewed_at` unchanged; the release is the same, so the prose kept
+"the release after open-pryv.io 2.0.0-rc.93" and added `13a7f00b` to the
+"on master" list, or named "on master `13a7f00b`" alone where only
+Change 6 is described; since the release it names "open-pryv.io
+2.0.0-rc.94"):
 
 | Scope | Ref | What changed |
 |---|---|---|
@@ -2760,31 +2765,33 @@ and backup behaviour of credentials; no new config key, one new operator
 command `seal-records`): the rows above; B.1 none (no API change); B.4
 none (two primitive entries extended, one bullet added).
 
-At release (covers both walks; the three merges ship in one release):
-replace "the release after open-pryv.io 2.0.0-rc.93" and every "on
-master" citation with ", not released" (any combination of `51fb4d90`,
-`733d3e73`, `13a7f00b`, alone or listed) by the release tag (e.g.
-"open-pryv.io 2.0.0-rc.94") in the rows of both tables above (fourteen
-rows: the twelve of the first walk plus `iso-27001.A.5.15` and
-`hipaa-security.164.312(a)(1)`; the delegation paragraphs of
-`gdpr.Art.32` and `soc2.CC6.1` sit in rows already counted), the six primitive
-entries (`access`, `clientData`, `shared-secrets`, `webhooks`,
-`encryption-at-rest-secrets`, `delegation`) and the seven context notes
-(the six of the first walk plus `context/delegation-model.md`); if
-`13a7f00b` landed on master under another SHA, the tag replaces it all
-the same, and this entry's citations of it are corrected. Rename this
-entry's heading to name the release, and record the tag and its date at
-the top of the entry. Add to `tests:` (full codes as they appear in the
-test files): first walk, `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15` (no
-`PCCD6`), `PCHS1`, `PCWH1`..`PCWH9`, `PCRQ1`..`PCRQ12`, `PCST1`..`PCST6`
-on `iso-27001.A.8.5`, `iso-27001.A.8.24`,
-`hipaa-security.164.312(a)(2)(iv)`; `PCCD1`..`PCCD5`, `PCCD7`..`PCCD15`,
-`PCHS1` also on `hipaa-security.164.312(d)`; `SSRU1`..`SSRU3`,
-`SSRD1`..`SSRD6`, `SSXP1`..`SSXP4`, `SSXS1`, `SSXS2` on `gdpr.Art.32`,
+Released in open-pryv.io 2.0.0-rc.94 (2026-12-01, tag on `9784747f`,
+which contains `51fb4d90`, `733d3e73` and `13a7f00b`; all three are on
+`origin/master` under those SHAs, so no citation changed): the fourteen
+rows of both tables (the twelve of the first walk plus
+`iso-27001.A.5.15` and `hipaa-security.164.312(a)(1)`; the delegation
+paragraphs of `gdpr.Art.32` and `soc2.CC6.1` sit in rows already
+counted), the six primitive entries (`access`, `clientData`,
+`shared-secrets`, `webhooks`, `encryption-at-rest-secrets`,
+`delegation`) and the seven context notes (the six of the first walk
+plus `context/delegation-model.md`) name that release instead of "the
+release after open-pryv.io 2.0.0-rc.93, on master ..., not released".
+The `iso-27001.A.8.24` paragraph heading "Changes in the release after
+open-pryv.io 2.0.0-rc.93" and the title of the A.8.5 paragraph now name
+"open-pryv.io 2.0.0-rc.94"; the A.8.24 webhook sentence says the secret
+is stored in clear up to 2.0.0-rc.93. Test codes added to `tests:` (full
+codes as in the test files, each found in the tag's test files and
+resolved by `npm run validate`): first walk, `PCCD1`..`PCCD5`,
+`PCCD7`..`PCCD15` (no `PCCD6`), `PCHS1`, `PCWH1`..`PCWH9`,
+`PCRQ1`..`PCRQ12`, `PCST1`..`PCST6` on `iso-27001.A.8.5`,
+`iso-27001.A.8.24`, `hipaa-security.164.312(a)(2)(iv)`;
+`PCCD1`..`PCCD5`, `PCCD7`..`PCCD15`, `PCHS1` also on
+`hipaa-security.164.312(d)`; `SSRU1`..`SSRU3`, `SSRD1`..`SSRD6`,
+`SSXP1`..`SSXP4`, `SSXS1`, `SSXS2` on `gdpr.Art.32`,
 `iso-27001.A.5.17`, `hipaa-security.164.312(e)(1)`, `soc2.CC6.1`;
-`SSRD1`..`SSRD6` also on `iso-27001.A.8.12`; `SSXP1`..`SSXP4`, `SSXS1`,
-`SSXS2` also on `gdpr.Art.5`. Second walk (`13a7f00b`; codes checked by
-grep on the merge's test files
+`SSRD1`..`SSRD6` also on `iso-27001.A.8.12` (its first `tests:` field);
+`SSXP1`..`SSXP4`, `SSXS1`, `SSXS2` also on `gdpr.Art.5`. Second walk
+(`13a7f00b`; test files
 `components/delegation/test/recordSeal.test.js`,
 `components/api-server/test/delegation-records-at-rest.test.js`,
 `components/storage/test/unit/accessPeerEndpointsAtRest.test.js`,
@@ -2793,10 +2800,8 @@ grep on the merge's test files
 `iso-27001.A.8.5`, `iso-27001.A.8.24`,
 `hipaa-security.164.312(a)(2)(iv)`; `PCDR1`..`PCDR8`,
 `PCDR10`..`PCDR14` also on `hipaa-security.164.312(d)`;
-`PCSB1`..`PCSB10` also on `hipaa-security.164.312(c)(2)`. Before
-adding, check each code against the released tag's test files (`npm run
-validate` resolves them). No `config_keys:` change (no new key). If the
-release is rolled back (`bin/access-tokens.js unprotect` writes the
+`PCSB1`..`PCSB10` also on `hipaa-security.164.312(c)(2)`. No
+`config_keys:` change (no new key). If the release is rolled back (`bin/access-tokens.js unprotect` writes the
 peer endpoints, webhook secrets and delegation records' credentials
 back in clear; the retry-queue records of the release are then
 unreadable to the earlier one), remove the paragraphs and sentences
