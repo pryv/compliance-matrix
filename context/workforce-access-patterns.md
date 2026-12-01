@@ -192,7 +192,23 @@ anything.
    chat or alert written through a membership is refused
    (`cmc-member-channel-not-supported`) `[MB21]`. A delegate
    administrator cannot approve a membership requested from their own
-   account `[MB34]`.
+   account `[MB34]`. From open-pryv.io 2.0.0-rc.97 (not yet released
+   at this note's update) one chat write is admitted: a membership with
+   `contribute` or `manage` on the chat stream of a patient of its
+   teams may reply there; the group's core relays it to the patient as
+   the group with `sentBy`, the member, stamped from the membership,
+   rate limited per membership (`cmc.memberAccess.chatBurst` 120, then
+   `chatRatePerMinute` 60 a minute, `429`
+   `cmc-member-chat-rate-limited`), and a membership can no longer
+   update, delete or trash a chat message (it could delete one
+   before). Chats and alerts with the group itself stay refused. The
+   same release lets the member leave from their app: an app access
+   holding `contribute` or `manage` on the membership's scope stream on
+   the member's account may revoke the membership (before, only the
+   member's personal token could, the membership's back-channel being
+   created by the system). From 2.0.0-rc.96 (not yet released) a revoke
+   a writer may not carry out is refused at write (`403`,
+   `cmc-revoke-forbidden`) `[RVGT1]`, `[RVGT2]`.
 3. **The group's core mints a per-member access on the patient's
    core.** The member writes `consent/member-access-cmc` (`{
    counterparty, scopeStreamId?, permissions?, expireAfter? }`) on a
@@ -235,9 +251,20 @@ anything.
    `cmc-member--<member>--<hash>-<8 hex characters>` when a child of the
    earlier grant still holds the first name), and an ask without
    `scopeStreamId` takes the relationship on the trigger's own stream
-   first `[CSA02]`, `[CSA36]`. The group's core keeps a hidden ledger of the children
+   first `[CSA02]`, `[CSA36]`. From open-pryv.io 2.0.0-rc.96 (not yet
+   released at this note's update) an ask without `permissions` takes
+   each offered stream at `read`, or at `create-only` where the offer
+   grants only that, and skips the offer's `none` entries; the
+   patient's core of that release accepts a `create-only` child from a
+   grant holding `create-only` (earlier releases refused any child on
+   such a stream) `[HMA19]`..`[HMA21]`, `[GA1C]`. The group's core keeps a hidden ledger of the children
    it minted (`:_cmc:_internal:members`), so the sweep below never
-   depends on names.
+   depends on names. From open-pryv.io 2.0.0-rc.97 (not yet released
+   at this note's update) it also keeps, on each invite's stream, a
+   server-written `consent/relationship-cmc` record per patient (who
+   accepted which invite, `live` or `ended`, when and from which side),
+   which the memberships covering the stream read: the team's list of
+   patients, open links included, with no credential in it.
 4. **The member reads the patient's data directly** from the
    patient's core with that child access. A `shared` child cannot
    call `accesses.*`, cannot exceed the grant (the patient's core

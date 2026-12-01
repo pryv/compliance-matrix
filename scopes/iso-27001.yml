@@ -77,7 +77,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4]
     overview: |
       Logical access control is enforced at the API surface by the
       access + permissions primitives; every read/write request is
@@ -195,8 +195,21 @@ requirements:
       `cmc.memberAccess.*`, never beyond the membership's expiry)
       `[GA12]`, `[GA14]`, `[GA15]`, `[MB10]`, `[CMCMA]`; the access
       cannot manage accesses and is deleted when the membership ends
-      `[GA20]` or the patient withdraws `[GA24]`. See
-      `context/workforce-access-patterns.md`, Pattern 3.
+      `[GA20]` or the patient withdraws `[GA24]`. From open-pryv.io
+      2.0.0-rc.96 (not yet released at this walk) a patient offer that
+      grants a stream at `create-only` yields member accesses at
+      `create-only` there `[HMA19]`, `[GA1C]`, and a cross-account
+      revoke is refused when written unless its writer may carry it out
+      `[RVGT1]`, `[RVGT2]`, `[HRRP4]`. From open-pryv.io 2.0.0-rc.97
+      (not yet released at this walk) the rule gains two cases: a
+      membership with `contribute` or `manage` on a patient's chat
+      stream of its teams may reply there, delivered as the group with
+      the member named in a server-set `sentBy`, rate limited, never
+      edited or deleted by a membership; and an app access holding
+      `contribute` or `manage` on a relationship's scope stream may end
+      that relationship (never a shared access, never a membership seen
+      from the group). See `context/workforce-access-patterns.md`,
+      Pattern 3.
 
   - ref: A.5.34
     title: A.5.34 Privacy and protection of personal information
@@ -2167,8 +2180,14 @@ requirements:
       grant and ends the member accesses made through it, the earlier
       invite reads `revoked` with `replacedBy` on the group account, and
       a member asking again gets an access through the current grant
-      `[CSA02]`, `[CSA05]`, `[CSA06]`. See
-      `context/workforce-access-patterns.md`, Pattern 3.
+      `[CSA02]`, `[CSA05]`, `[CSA06]`. From open-pryv.io 2.0.0-rc.97
+      (not yet released at this walk) the review also reads the
+      server-written relationship records (`consent/relationship-cmc`,
+      one per patient and scope, `live` or `ended`), and a member who
+      leaves can do it from their app: an app access holding
+      `contribute` or `manage` on the membership's scope stream on the
+      member's own account may revoke the membership, which runs the
+      same sweep. See `context/workforce-access-patterns.md`, Pattern 3.
 
   - ref: A.5.19
     title: A.5.19 Information security in supplier relationships

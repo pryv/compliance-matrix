@@ -633,7 +633,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, audit, delegation, CMC]
     config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds]
-    tests: [AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4]
+    tests: [AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3]
     overview: |
       Least privilege is native: an access carries only the
@@ -664,7 +664,20 @@ requirements:
       too: team streams only, `read` or `contribute`, no feature
       permission, never delegable `[GA02]`, no chat or alert channel
       to the group `[MB21]`, and a delegate administrator cannot
-      approve their own membership `[MB34]`. Teams are streams and
+      approve their own membership `[MB34]`. From open-pryv.io
+      2.0.0-rc.97 (not yet released at this walk) a membership may
+      reply on the chat stream of a patient of its teams, only with
+      `contribute` or `manage` there (a `create-only` membership, or a
+      member of another team, is refused), delivered as the group with
+      the member named, rate limited per membership, and without the
+      right to edit, delete or trash a chat message. The same release
+      lets an app access end a relationship of a scope it holds at
+      `contribute` or `manage`, which only removes access; shared
+      accesses, memberships included, are excluded from that rule.
+      From open-pryv.io 2.0.0-rc.96 (not yet released at this walk) an
+      access holding `create-only` on a stream may hand out
+      `create-only` or `none` there and nothing that reads `[ATCX]`,
+      `[ATCZ]`, `[ATCN]`. Teams are streams and
       memberships are consent relationships; there is still no role,
       role-to-permission mapping or hierarchy inside Pryv (Pattern 3 of
       the same note).

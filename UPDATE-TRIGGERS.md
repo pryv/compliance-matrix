@@ -2814,6 +2814,141 @@ step)", binding limit "the seal binds the account (and, in the retry
 queue, the record), not the access") and remove the second walk's
 sentences.
 
+### Cross-account consent: refused revokes stopped at write, `create-only` children (open-pryv.io 2.0.0-rc.96, not yet released); relationship records, member replies on patient chats, app-token leave (open-pryv.io 2.0.0-rc.97, not yet released); rows walked 2026-12-01
+
+**Where the work lives.** Two deliveries, walked together because they
+change the same rows:
+
+1. **Fixes, merged on open-pryv.io `origin/master` at `71da746d`**
+   (commits `c2c26d68` revoke gate, `c2f2fb00` `create-only` children,
+   `71da746d` replay judge), to ship in 2.0.0-rc.96 (version name
+   unconfirmed at this walk). Code: `components/cmc/src/{cmcAcceptAccessGate,
+   handleRevoke,dispatch,handleMemberAccess}.ts`,
+   `components/business/src/accesses/AccessLogic.ts`,
+   `components/api-server/src/methods/events.ts`. `@pryv/cmc` helpers
+   that wait for the revoke outcome merged on lib-js master `d1f432f`,
+   not released (3.26.0 expected).
+2. **Features, on open-pryv.io branch
+   `feat/cmc-group-relationships-member-chat`** (commits `d8e47bd0`
+   relationship record, `098dd0a2` member reply, `004fb3f0` app-token
+   revoke), not merged at this walk, to ship in 2.0.0-rc.97 (version
+   name unconfirmed). Code: `components/cmc/src/{relationshipRecord,
+   hooks,dispatch,handleChat,chatOrchestration,memberMintRegistry,
+   handleRevoke,handleIncomingAccept,handleIncomingRevoke,
+   accessesDeleteHook,handleMemberAccess}.ts`; event-type catalogue
+   (data-types) 1.5.0 adds `consent/relationship-cmc` and the `from` /
+   `sentBy` fields of `message/chat-cmc`, not yet published.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every paragraph added names its release with "not yet
+released at this walk".
+
+What changed:
+- **Refused revoke stopped at write** (security, medium: integrity and
+  availability, no data read). A `consent/revoke-cmc` naming a
+  relationship access its writer may not delete is refused before
+  anything is stored (`403 forbidden`, `cmc-revoke-forbidden`, with
+  `accessId`) `[RVGT1]`..`[RVGT5]`; the refusal is not retried
+  `[RQRF1]`; a replayed revoke is judged against the access named by the
+  trigger's `createdBy`, refused when gone, expired or not entitled
+  `[HRRP1]`..`[HRRP8]`, `[HR-AUTH-NONE]`. Before, the retry loop replayed
+  the refused trigger without its writer and carried it out about a
+  minute later.
+- **`create-only` children.** An access holding `create-only` on a
+  stream may create accesses holding `create-only` or `none` there, never
+  a reading level `[ATCX]`, `[ATCZ]`, `[ATCN]`, `[PCO10]`; a member access
+  asked without `permissions` takes `create-only` where the patient's
+  offer grants only that `[HMA19]`..`[HMA21]`, `[GA1C]`.
+- **Relationship record** `consent/relationship-cmc`: one per (scope,
+  counterparty) on the invite's stream, identities and state only,
+  server-written with history, client create refused for every token,
+  update and delete refused for app and shared accesses; ended on every
+  teardown, revived by a new accept `[RLRC1]`..`[RLRC9]`, `[RLRCA]`..`[RLRCE]`.
+- **Member reply on a patient chat**: a membership with `contribute` or
+  `manage` on the chat stream of a patient of its teams may write a chat
+  there, relayed as the group with a server-set `sentBy`; client `from`
+  and `sentBy` dropped; the patient's core keeps `sentBy` only as two
+  plain strings; members cannot edit, delete or trash chat messages;
+  per-membership budget, `429` `cmc-member-chat-rate-limited`
+  `[MBCH1]`..`[MBCH9]`, `[MB21]`, `[MA25]`.
+- **App-token leave**: an app access holding `contribute` or `manage` on
+  a `counterparty` relationship's scope stream may end that relationship;
+  never a shared access, never a membership seen from the group
+  `[HRAP1]`..`[HRAP5]`, `[RVGT4]` (rewritten for this rule).
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the rc.97 merge |
+|---|---|---|---|---|
+| gdpr | Art.7 | §3: who may write a cross-account withdrawal; refused at write (rc.96) and the earlier retry gap; app access on the scope (rc.97); the relationship record as the requester's list of consents held | `RVGT1`, `RVGT2`, `RVGT4`, `HRRP4`, `HRRP5`, `HRRP8`, `RQRF1` | `HRAP1`, `HRAP5`, `RLRC1`, `RLRC4`, `RLRC5`, `RLRC9` |
+| gdpr | Art.32 | access-control bullet: revoke gate and the earlier gap; `create-only` children; member replies and their bounds; member chat deletion closed; app-token leave | `RVGT1`, `RVGT2`, `HRRP4`, `HRRP5`, `RQRF1`, `ATCX`, `ATCZ`, `ATCN` | `MBCH1`, `MBCH2`, `MBCH7`, `MBCH8`, `HRAP2`, `HRAP3`; config keys `cmc.memberAccess.chatRatePerMinute`, `cmc.memberAccess.chatBurst` |
+| hipaa-security | 164.308(a)(4)(ii)(C) | review from the group account includes the relationship records | none | `RLRC9`, `RLRCE` |
+| hipaa-security | 164.312(a)(1) | member access default with `create-only`; revoke gate; member reply path and its bounds; app-token leave | `HMA19`, `HMA20`, `HMA21`, `GA1C`, `RVGT1`, `RVGT2`, `HRRP4`, `HRRP5`, `RQRF1` | `MBCH1`, `MBCH2`, `MBCH7`, `MBCH8`, `HRAP1`..`HRAP4`; config keys `cmc.memberAccess.chatRatePerMinute`, `cmc.memberAccess.chatBurst` |
+| hipaa-security | 164.312(a)(2)(i) | `sentBy` names the member on a relayed reply, server-set on both cores | none | `MBCH3`, `MBCH4`, `MBCH6` |
+| hipaa-security | 164.312(b) | reply attributed on both trails; group-side copy not deletable by members; relationship records date accept and end | none | `MBCH5`, `MBCH7`, `MBCH9`, `RLRC4`, `RLRC5`, `RLRC7` |
+| iso-27001 | A.5.15 | `create-only` member access; revoke gate; member reply and app-token leave as two cases of the rule | `HMA19`, `GA1C`, `RVGT1`, `RVGT2`, `HRRP4` | `MBCH1`, `MBCH2`, `HRAP1`, `HRAP3`, `HRAP4` |
+| iso-27001 | A.5.18 | review reads the relationship records; the member's app can end the membership | none | `RLRC9`, `HRAP5` |
+| soc2 | CC6.3 | member reply needs `contribute` / `manage`, other teams refused, no edit or delete; app-token leave only removes access; `create-only` delegation | `ATCX`, `ATCZ`, `ATCN` | `MBCH1`, `MBCH2`, `MBCH7`, `HRAP2`, `HRAP3` |
+
+Rows walked without a change:
+- `soc2.CC6.2`, `iso-27001.A.6.5`, `hipaa-security.164.308(a)(3)(ii)(C)`:
+  the removal path is the same sweep whoever starts it; the new
+  initiator (a member's app) is recorded on `iso-27001.A.5.18`.
+- `gdpr.Art.29`: members act under the subject's grant as before; a reply
+  is the group's message, attributed (recorded on `164.312(b)`).
+- `gdpr.Art.5` (minimisation) and `gdpr.Art.25`: the relationship record
+  holds identities and state only, no credential, and shows members
+  nothing a single-use invite's record did not already show; members of
+  another team read nothing (stream permission).
+- `hipaa-security.164.312(d)`, `soc2.CC6.1`, `iso-27001.A.5.16`: no
+  authentication or identity change.
+- `iso-27701.A.7.3.4`, `hipaa-privacy.164.508`: consent withdrawal by
+  the person is unchanged; the app-token rule widens who may carry out an
+  end, never who may grant.
+
+Context notes: `context/cmc-consent-primitives.md` (format count and
+the eleventh format, revoke gate with the rc.96 refusal and the rc.97
+scope rule, member replies, the relationship record, protected records),
+`context/workforce-access-patterns.md` Pattern 3 (member reply, app-token
+leave, `create-only` children, relationship records).
+
+Section B: **B.2** (new format, chat fields), **B.8** (token class on
+consent revocation), **B.11** (two config keys): see the walk notes of
+2026-12-01 under each. B.1: no new API method; new error id
+`cmc-member-chat-rate-limited`, cited in the context notes. B.3 to B.7,
+B.9, B.10: none.
+
+Known issue at this walk: the fix adds a second `[CD28]` in
+open-pryv.io `components/cmc/test/dispatch.test.js` (the replay judge
+test), beside the existing `[CD28]` (resolved features, cited by
+`gdpr.Art.7`). The matrix cites neither for this walk; `CD28` on
+`gdpr.Art.7` keeps meaning the features test. Re-check when the code is
+renamed.
+
+At release:
+1. **rc.96 (the fixes).** Replace "2.0.0-rc.96 (not yet released at this
+   walk)" by "2.0.0-rc.96" (or the version actually tagged) in the rows
+   of the table and the two context notes; check that the tag contains
+   `71da746d` and that every code in the "Tests added at this walk"
+   column is in the tag's test files (`npm run validate` against a
+   checkout of the tag). If `@pryv/cmc` 3.26.0 is out, no row names it;
+   nothing to do.
+2. **rc.97 merge (the features).** When
+   `feat/cmc-group-relationships-member-chat` merges to open-pryv.io
+   master, record the merge SHA here, add the codes and keys of the
+   last column to the rows' `tests:` and `config_keys:` (both keys are
+   security-relevant: they bound how fast a misused membership can
+   message patients in the group's name, as the other
+   `cmc.memberAccess.*` budgets do), and run `npm run validate`. If the
+   merge changes the contract (record fields, refusal ids, the scope
+   rule), re-walk the paragraphs.
+3. **rc.97 release.** Replace "2.0.0-rc.97 (not yet released at this
+   walk)" by the tagged version in the rows and context notes; when
+   data-types 1.5.0 is published and bundled, update the format count
+   in `context/cmc-consent-primitives.md` ("ten formats" to eleven,
+   catalogue 1.5.0) and `gdpr.Art.7` if it cites the count.
+4. **Withdrawn before release.** If the features do not ship, remove the
+   rc.97 sentences from the rows and notes; the rc.96 sentences stand on
+   their own.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -3654,6 +3789,24 @@ behaviour, not the description), `gdpr.Art.20`, `iso-13485`,
 change. Re-walk the catalogue version cited in `gdpr.Art.7` and the context
 note at the release that bundles 1.3.2.
 
+**Pre-release walk 2026-12-01 for the relationship record and member
+replies (open-pryv.io 2.0.0-rc.97, not merged or released; data-types
+1.5.0 not published)**: new format `consent/relationship-cmc`
+(server-written roster of accepted relationships; client creates
+refused) and the server-set `from` and `sentBy` fields of
+`message/chat-cmc`. Walked without change: `gdpr.Art.20` (protocol
+records, they export with the account like any event), `iso-13485`
+excluded items (no device class), `hipaa-privacy.164.514(a)` (no
+de-identification format; `sentBy` names a group member, already named
+on the patient's account by each member access), `soc2.PI1.1`, `PI1.2`,
+`P7.1` (validated by the CMC plugin on write; a malformed `sentBy` is
+dropped before content validation). The consent and attribution rows
+these formats feed are walked under the Section A entry of the same
+date. Until the catalogue is published the core accepts the type
+unvalidated, as any type the catalogue does not know; re-walk the
+format count in `context/cmc-consent-primitives.md` and `gdpr.Art.7` at
+the release that bundles 1.5.0.
+
 ### B.3: New storage engine (`storages/engines/<new>/`)
 
 Affects:
@@ -4059,6 +4212,31 @@ consent asking to write them is refused (rc.65, BREAKING); the address-alias
 methods take the personal token only (rc.76). Rows `gdpr.Art.7`,
 `hipaa-security.164.312(a)(1)` updated; the CMC consent triggers are
 unchanged.
+
+**Walked 2026-12-01 for the revoke gate (open-pryv.io 2.0.0-rc.96, merged
+`71da746d`, not released) and app-token leave (2.0.0-rc.97, not merged or
+released)**. Token-class change on `consent/revoke-cmc`, in two steps:
+- rc.96: the `accesses.delete` rule (personal token; the access itself
+  unless `selfRevoke` is forbidden; an app access for the shared accesses
+  it created) is now applied when the trigger is written (`403`,
+  `cmc-revoke-forbidden`, nothing stored), and a replay is judged
+  against the access that wrote it. Before, a refused revoke could be
+  carried out later by the retry loop for any app or shared token able
+  to write in a `:_cmc:apps` scope `[RVGT1]`, `[RVGT2]`, `[HRRP4]`,
+  `[HRRP5]`, `[RQRF1]`. The token classes allowed do not change; the
+  gap closes.
+- rc.97: an `app` access holding `contribute` or `manage` on a
+  `counterparty` relationship's scope stream may also end it. `shared`
+  accesses (memberships included) never take this branch, and a
+  membership seen from the group's side stays an administrator's act.
+  Widens who may end a consent, never who may grant one.
+Rows: `gdpr.Art.7`, `gdpr.Art.32`, `hipaa-security.164.312(a)(1)`,
+`iso-27001.A.5.15`, `iso-27001.A.5.18`, `soc2.CC6.3` updated;
+`hipaa-security.164.312(d)`, `soc2.CC6.1`, `soc2.CC6.2`,
+`iso-27001.A.5.16` walked without change (no authentication change, the
+removal path is the same sweep). Context note
+`context/cmc-consent-primitives.md` gates section. Detail and the "At
+release" steps: the Section A entry of the same date.
 
 ### B.9: OAuth2 authorization server (`open-pryv.io/components/oauth2/`)
 
@@ -6058,6 +6236,21 @@ Release applied 2026-12-01 (open-pryv.io 2.0.0-rc.94, tag on
 (`RQDA`..`RQDO`, `RAL5`), no key or code changed. App release applied
 2026-12-01: app-web-user-account 0.40.0 (tag `v0.40.0`, contains
 `a050a17`) is named in `gdpr.Art.7`. Nothing of this walk is pending.
+
+**Walked 2026-12-01 for the member chat budget (open-pryv.io
+2.0.0-rc.97, on branch `feat/cmc-group-relationships-member-chat`, not
+merged or released)**: two new per-core keys,
+`cmc.memberAccess.chatRatePerMinute` (60) and `cmc.memberAccess.chatBurst`
+(120), the per-membership budget of member replies on patient chats,
+counted for the whole core; past it `429` `cmc-member-chat-rate-limited`
+with `Retry-After` `[MBCH8]`, `[MA25]`. **Security-relevant**, in the
+same sense as the other `cmc.memberAccess.*` budgets the rows already
+cite: they bound how fast a stolen or misused membership can send
+messages to patients in the group's name; they do not protect data
+(a reply reaches no data). Cited in prose on `gdpr.Art.32` and
+`hipaa-security.164.312(a)(1)`; the keys join those rows' `config_keys:`
+when the branch merges (Section A entry of 2026-12-01, "At release"
+step 2). No response header, platform DB or backup behaviour changes.
 
 ## Section C: Maintenance reminders
 

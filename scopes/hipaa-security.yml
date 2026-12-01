@@ -266,7 +266,15 @@ requirements:
       requests (`consent/member-access-cmc`) and the server-written
       sweep records (`consent/member-revoke-cmc`, with the outcome per
       patient and any residual) each name the member. A member cannot
-      change or delete these records; the owner can `[GA42]`. See
+      change or delete these records; the owner can `[GA42]`. From
+      open-pryv.io 2.0.0-rc.97 (not yet released at this walk) the
+      group's core also keeps one server-written `consent/relationship-cmc`
+      record per patient relationship on the invite's stream (the
+      patient, the invite, `live` or `ended`, when and from which side),
+      readable by the memberships that cover the stream and protected
+      like the member records: the review covers the patients reached
+      through an open link too. Relationships accepted before that
+      release have no record. See
       `context/workforce-access-patterns.md`, Pattern 3.
 
   - ref: 164.308(a)(5)(ii)(D)
@@ -616,7 +624,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1]
     overview: |
       Per-stream permissions are enforced at every API call; an access
       can read or write only the streams its `permissions[]` lists, at
@@ -837,7 +845,30 @@ requirements:
       accept consents or widen grants on the group's behalf `[GA01]`.
       An app token may delete only the `shared` accesses it created
       `[GA31]`, and no update can remove the plugin's record
-      (`clientData.cmc`) from an access `[MB13]`. Code:
+      (`clientData.cmc`) from an access `[MB13]`. From open-pryv.io
+      2.0.0-rc.96 (not yet released at this walk) a patient offer that
+      grants a stream at `create-only` yields member accesses at
+      `create-only` there (write without read), and the default ask
+      skips the offer's `none` entries `[HMA19]`, `[HMA20]`, `[HMA21]`,
+      `[GA1C]`; a cross-account revoke its writer may not carry out is
+      refused when written and is never carried out later by the retry
+      loop `[RVGT1]`, `[RVGT2]`, `[HRRP4]`, `[HRRP5]`, `[RQRF1]`. From
+      open-pryv.io 2.0.0-rc.97 (not yet released at this walk) a
+      membership may write one more thing on the group account: a reply
+      on the chat stream of a patient of its teams, with `contribute` or
+      `manage` there, which the group's core delivers to the patient as
+      the group. It reaches no data: the patient's core files it on the
+      relationship's chat stream as any message of the group. A
+      membership still cannot write to the group itself, to another
+      member, or alerts, cannot edit, delete or trash a chat message, and
+      its replies are rate limited per membership for the whole core
+      (`cmc.memberAccess.chatBurst` 120, then `chatRatePerMinute` 60 a
+      minute, `429` past it). The same release lets an app access holding
+      `contribute` or `manage` on a relationship's scope stream end that
+      relationship, which deletes accesses and widens none; a shared
+      access, a membership included, never may by that rule, and ending
+      a membership from the group's side stays an administrator's act.
+      Code:
       `open-pryv.io/components/cmc/src/handleMemberAccess.ts`,
       `memberAccessHooks.ts`, `memberMintRegistry.ts`,
       `memberLedger.ts`. See `context/workforce-access-patterns.md`,
@@ -882,7 +913,15 @@ requirements:
       refuses the stamp, the group's core mints the access with the
       member in its name only and reports `attribution: 'name-only'`,
       while `cmc.memberAccess.allowNameOnly` is `true` (the default for
-      now) `[GA13]`; set it to `false` to refuse such mints. See
+      now) `[GA13]`; set it to `false` to refuse such mints. From
+      open-pryv.io 2.0.0-rc.97 (not yet released at this walk) a
+      member's reply on a patient's chat is delivered as the group with
+      `sentBy`, the member's `{ username, host }`, set by the group's
+      core from the membership (a value the member's app sends is
+      dropped) and kept by the patient's core only in that exact shape;
+      on the group's account the message is created by the membership
+      access. A patient core older than that release stores `sentBy`
+      without the shape check. See
       `context/workforce-access-patterns.md`, Pattern 3.
     technical: |
       Account model: see `open-pryv.io/components/business/src/users/`.
@@ -1297,7 +1336,18 @@ requirements:
       (`consent/member-access-cmc`, written through the member's own
       membership access, with the server-owned outcome) and each sweep
       at offboarding (`consent/member-revoke-cmc`, server-written) is
-      an event naming the member `[GA20]`, `[MA41]`. See
+      an event naming the member `[GA20]`, `[MA41]`. From open-pryv.io
+      2.0.0-rc.97 (not yet released at this walk) a member's reply on a
+      patient's chat is attributed on both trails: on the group's
+      account the message is created by the membership access and
+      carries `sentBy`, the member, set by the server; on the patient's
+      account it arrives from the group (`from`, the group's access as
+      its creator) with the same `sentBy`. A membership cannot delete or
+      trash a chat message, so the group-side record of a reply stays
+      (the group's personal tokens can still delete it). The
+      relationship records of the same release (`consent/relationship-cmc`,
+      server-written, history kept) date each patient relationship's
+      accept and end on the group's account. See
       `context/workforce-access-patterns.md`, Pattern 3.
 
       **External ids** (`external-id-index` primitive). The account's
