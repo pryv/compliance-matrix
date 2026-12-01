@@ -87,7 +87,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [access, clientData, CMC, event]
-    tests: [AA01, ACCP, CN58, CN59, CN60]
+    config_keys: [access.requesterDisplay]
+    tests: [AA01, ACCP, CN58, CN59, CN60, RQDA, RQDH, RQDJ]
     overview: |
       The authorization Pryv mints when your subject grants an access IS
       the §164.508 authorization record, versioned, immutable per
@@ -105,7 +106,19 @@ requirements:
       access + clientData fields:
         - description of information disclosed → `permissions[]`
         - description of authorized recipients → access type +
-          counterparty (CMC pair)
+          counterparty (CMC pair). On the original authorization path
+          (`POST /reg/access`, unauthenticated) the consent screen
+          names the requesting app from your catalog; since the release
+          after open-pryv.io 2.0.0-rc.93 (not yet released) an app your
+          catalog does not know may declare a name, logo and purpose
+          (`requesterDisplay`), which the reference account app shows
+          marked "not verified" with the app's identifier `[RQDA]`,
+          `[RQDH]`. That declared name is not an identification of the
+          recipient: Pryv does not verify it nor copy it onto the
+          granted access `[RQDJ]`, so name the recipient in your
+          authorization text (`clientData`), keep your catalog current,
+          or use OAuth2, where the name comes from your registration
+          (`access.requesterDisplay: off` turns declared names off)
         - signature equivalent → the act of granting the access through
           the auth flow (auditable)
         - expiration → `access.expires`

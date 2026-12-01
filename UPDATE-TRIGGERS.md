@@ -5962,6 +5962,89 @@ Walked without change: `soc2.CC6.8` (cites no mail path), `gdpr.Art.34`
 (names Mandrill as a delivery service only). Transport, availability,
 platform DB and backup rows: not affected. B.2 to B.10: none.
 
+**Walked 2026-12-01 for the requester display on access requests
+(unreleased at the walk; the release after open-pryv.io 2.0.0-rc.93)**:
+open-pryv.io `9e78cbe7` + review fixes `e7975741`, local master merge
+`209a44a7`; app-web-user-account merges `35bfae0` and `a050a17` on
+`main` (first release after 0.39.0). The rows say "the release after
+open-pryv.io 2.0.0-rc.93, not yet released": see "At release" below. No
+Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. No new API method (B.1: `POST /reg/access` gains an optional
+body field, its `201` an echo, the `NEED_SIGNIN` poll a key). What
+changed:
+- **New optional field `requesterDisplay`** on `POST /reg/access`:
+  `{ name, logoUri?, purpose? }`, texts plain or a map by language code,
+  `name` 1 to 64 and `purpose` 1 to 140 UTF-16 code units of the NFC,
+  trimmed form, control, format, private-use, unassigned, separator and
+  invisible filler characters refused, a `name` needs a letter or digit;
+  malformed is `400 invalid-parameters` naming the key, never the value
+  `[RQDC]`, `[RQDD]`, `[RQDE]`, `[RQDL]`; `null` is "not sent", unknown
+  inner keys dropped `[RQDK]`. Stored with the pending request, echoed on
+  the `201`, served on the `NEED_SIGNIN` poll only, never in the auth URL
+  `[RQDA]`, `[RQDB]`, `[RQDJ]`; the auth page's answer cannot write it
+  `[RQDI]`; not copied onto the created access, not audited, absent from
+  log lines `[RAL5]`. Nothing proves who sent it: every row says it is
+  a claim, never a verified identity.
+- **New config key `access.logoHosts`** (per-core, default `[]`): a
+  declared logo is kept only on a listed host (`host` or `host:port`),
+  stored and served in canonical https form; any other is dropped, the
+  request still succeeds `[RQDF]`, `[RQDG]`, `[RQDN]`. Privacy default:
+  the user's browser contacts no host the requester picks. A list that is
+  not a list, or an entry not in canonical form, warns at boot `[RQDO]`.
+- **New config key `access.requesterDisplay`** (`declared`, the default
+  when unset, or `off`): `off` accepts and ignores the field (no store,
+  no echo), a malformed value is still refused `[RQDH]`; any other value
+  reads as `off` with a boot warning `[RQDM]`.
+- **Reference account app** (app-web-user-account, not a matrix test
+  source, cited in prose): catalog first (`apps[]`, now also
+  `partnerApps[]`), then the declared name with fixed small print "Name
+  and logo provided by the app, not verified. Identifier: <id>", then the
+  raw id; a declared name folding to another catalogued app's name is not
+  shown; the purpose in a fixed attributed frame, plain text, never under
+  a catalogued name; declared identity held back until the catalog
+  lookup settles `[RQUA]` to `[RQUK]`.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| gdpr | Art.7 | detail: new paragraph "Who is asking, on the original authorization path" after "Intelligible form (§2)" | `RQDA`, `RQDB`, `RQDF`, `RQDG`, `RQDH`, `RQDI`, `RQDJ`, `RQDK` | `access.requesterDisplay`, `access.logoHosts` |
+| gdpr | Art.13 | detail: new paragraph "Naming the app that asks": the declared name is not the §1(a) / §1(e) disclosure | none | none |
+| gdpr | Art.25 | "Still in your hands": new bullet on logo hosts (default empty, `img-src`) | `RQDF`, `RQDG` | `access.logoHosts` |
+| soc2 | CC6.2 | detail: new paragraph "Access requests outside OAuth2 name themselves, unverified", after the client metadata documents | `RQDE`, `RQDF`, `RQDG`, `RQDH`, `RQDN`, `RQDO` | `access.logoHosts`, `access.requesterDisplay` |
+| iso-27001 | A.8.26 | detail: new paragraph on text from an anonymous sender on the sign-in page, after the `returnURL` paragraph | `RQDC`, `RQDD`, `RQDE`, `RQDF`, `RQDG`, `RQDI`, `RQDL`, `RQDM`, `RQDN`, `RQDO`, `RAL5` | `access.requesterDisplay`, `access.logoHosts` |
+| hipaa-privacy | 164.508 | detail, "description of authorized recipients": the declared name is not an identification of the recipient | `RQDA`, `RQDH`, `RQDJ` | `access.requesterDisplay` |
+
+Walked without change:
+- `gdpr.Art.12` (the stored notice artefacts; nothing declared is kept),
+  `hipaa-privacy.164.520`, `swiss-nlpd` and `ccpa` notice rows (the notice
+  stays the operator's editorial content; the app name is not a notice).
+- **Authentication rows** (`iso-27001.A.8.5`, `soc2.CC6.1`): no client is
+  authenticated and no sign-in step changes.
+- **Per-address budgets** (`iso-27001.A.8.21`): the field counts against
+  the existing `access.maxRequestBytes` ceiling `[RQDL]`; no new limit.
+- **Audit and logs** (`iso-27001.A.8.15`): nothing new audited; log
+  redaction is cited on A.8.26.
+- `docs/pryv-primitives.md`, context notes: no primitive changes meaning
+  (B.4 none); the OAuth2 consent section of
+  `context/cmc-consent-primitives.md` is unchanged (B.9 none).
+- Known limit, not encoded as a row claim: the app id itself is stated
+  by the requester, and the catalog name is keyed by it; the rows say
+  that every identity element of this path is a claim and point to OAuth2
+  for a curated identity.
+
+At release: replace "the release after open-pryv.io 2.0.0-rc.93" (with
+its "not yet released") by the release tag (e.g. "open-pryv.io
+2.0.0-rc.94") in the six rows of the table above; in `gdpr.Art.7` also
+replace "app-web-user-account, first release after 0.39.0" by that app's
+released version once it is published (the two releases are separate:
+name each only when it is out). Rename this walk's heading line to name
+the release and record the tag and its date. If `209a44a7` reaches
+`origin/master` under another SHA, correct this entry's citation. Before
+the tag, check each code above against the tag's test files (`npm run
+validate` resolves them); the test codes and config keys were added at
+the walk, as for `access.returnOrigins`. If the feature is withdrawn
+before the release, remove the six paragraphs and the codes and keys of
+the table.
+
 ## Section C: Maintenance reminders
 
 - **Quarterly review**: run a full pass of authored rows and check
