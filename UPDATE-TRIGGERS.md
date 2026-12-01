@@ -5963,11 +5963,12 @@ Walked without change: `soc2.CC6.8` (cites no mail path), `gdpr.Art.34`
 platform DB and backup rows: not affected. B.2 to B.10: none.
 
 **Walked 2026-12-01 for the requester display on access requests
-(unreleased at the walk; the release after open-pryv.io 2.0.0-rc.93)**:
-open-pryv.io `9e78cbe7` + review fixes `e7975741`, local master merge
-`209a44a7`; app-web-user-account merges `35bfae0` and `a050a17` on
-`main` (first release after 0.39.0). The rows say "the release after
-open-pryv.io 2.0.0-rc.93, not yet released": see "At release" below. No
+(open-pryv.io 2.0.0-rc.94; released 2026-12-01, tag on `9784747f`)**:
+open-pryv.io `9e78cbe7` + review fixes `e7975741`, master merge
+`209a44a7` (in the tag); app-web-user-account merges `35bfae0` and
+`a050a17` on `main` (first release after 0.39.0, not released yet). The
+rows name open-pryv.io 2.0.0-rc.94; the app release is still pending, see
+"At release" below. No
 Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
 unchanged. No new API method (B.1: `POST /reg/access` gains an optional
 body field, its `201` an echo, the `NEED_SIGNIN` poll a key). What
@@ -6044,6 +6045,14 @@ validate` resolves them); the test codes and config keys were added at
 the walk, as for `access.returnOrigins`. If the feature is withdrawn
 before the release, remove the six paragraphs and the codes and keys of
 the table.
+
+Release applied 2026-12-01 (open-pryv.io 2.0.0-rc.94, tag on
+`9784747f`, which contains `209a44a7`; `209a44a7` is also on
+`origin/master`, so the citation stands): the six rows name
+2.0.0-rc.94, every code of the table is in the tag's test files
+(`RQDA`..`RQDO`, `RAL5`), no key or code changed. Still pending: in
+`gdpr.Art.7`, replace "app-web-user-account, first release after 0.39.0"
+by the app's version once it is published.
 
 ## Section C: Maintenance reminders
 
