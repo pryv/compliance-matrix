@@ -5966,9 +5966,9 @@ platform DB and backup rows: not affected. B.2 to B.10: none.
 (open-pryv.io 2.0.0-rc.94; released 2026-12-01, tag on `9784747f`)**:
 open-pryv.io `9e78cbe7` + review fixes `e7975741`, master merge
 `209a44a7` (in the tag); app-web-user-account merges `35bfae0` and
-`a050a17` on `main` (first release after 0.39.0, not released yet). The
-rows name open-pryv.io 2.0.0-rc.94; the app release is still pending, see
-"At release" below. No
+`a050a17` on `main`, released in app-web-user-account 0.40.0 (tag
+`v0.40.0`). The rows name open-pryv.io 2.0.0-rc.94 and
+app-web-user-account 0.40.0, see "At release" below. No
 Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
 unchanged. No new API method (B.1: `POST /reg/access` gains an optional
 body field, its `201` an echo, the `NEED_SIGNIN` poll a key). What
@@ -6050,9 +6050,9 @@ Release applied 2026-12-01 (open-pryv.io 2.0.0-rc.94, tag on
 `9784747f`, which contains `209a44a7`; `209a44a7` is also on
 `origin/master`, so the citation stands): the six rows name
 2.0.0-rc.94, every code of the table is in the tag's test files
-(`RQDA`..`RQDO`, `RAL5`), no key or code changed. Still pending: in
-`gdpr.Art.7`, replace "app-web-user-account, first release after 0.39.0"
-by the app's version once it is published.
+(`RQDA`..`RQDO`, `RAL5`), no key or code changed. App release applied
+2026-12-01: app-web-user-account 0.40.0 (tag `v0.40.0`, contains
+`a050a17`) is named in `gdpr.Art.7`. Nothing of this walk is pending.
 
 ## Section C: Maintenance reminders
 
