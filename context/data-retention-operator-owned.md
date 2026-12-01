@@ -403,6 +403,17 @@ core, no cluster coordination (an account lives on one core).
    retention. It is the proof of erasure that no longer depends on
    your log retention; the ledger itself is retained personal data
    (pseudonymous), so its retention belongs in this policy too.
+   From the release after open-pryv.io 2.0.0-rc.95 (not yet
+   released), where you turn on the managed store: the managed data
+   your platform keeps in the account is retained at the erasure by
+   default (`managedStorage.onUserDelete: keep`, under a retention
+   record: user id, keyed username hash, core, erasure time), and the
+   ledger row says so (`managedData: retained`) `[MGD7]`. It is the
+   one built-in retention of a whole account's records that has no
+   period by default: you purge it, or set
+   `managedStorage.retentionDays` and a pass after each sweep purges
+   it `[MGW1]`, `[MGW3]`. You are its controller; state its basis and
+   period here and in your notice (see gdpr.Art.17).
 7. **Backups** are unchanged: the engine-dependent backup tail
    above (and in GDPR Art.17) applies to a scheduled deletion as to
    any other.

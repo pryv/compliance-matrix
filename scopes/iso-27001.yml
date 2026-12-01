@@ -75,9 +75,9 @@ requirements:
     coverage: implemented
     pryv_effort_saved: high
     draft: true
-    pryv_primitives: [access, permissions, system-streams, delegation, CMC]
-    config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4]
+    pryv_primitives: [access, permissions, system-streams, delegation, CMC, managed-storage]
+    config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, managedStorage.active, managedStorage.userAccess.permissions]
+    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, AA01, AA02, ACCP,DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4]
     overview: |
       Logical access control is enforced at the API surface by the
       access + permissions primitives; every read/write request is
@@ -197,6 +197,24 @@ requirements:
       cannot manage accesses and is deleted when the membership ends
       `[GA20]` or the patient withdraws `[GA24]`. See
       `context/workforce-access-patterns.md`, Pattern 3.
+
+      **Platform records inside an account: the managed store** (the
+      release after open-pryv.io 2.0.0-rc.95, not yet released; off
+      unless you set `managedStorage.active`). Your platform's records
+      about an account (usage, budgets, service secrets) live in a
+      separate store of the account, `:_managed:` streams, under rules
+      the account holder cannot change. A platform access (one root per
+      account, minted by your administrators, and the service accesses
+      it creates) reaches the managed store only, never the account's
+      own streams or events `[MGR2]`, `[MGC2]`, `[MSA17]`; the holder
+      never sees nor changes it, and its server-owned marker cannot be
+      forged `[MGV1]`..`[MGV8]`. The holder and every access they
+      create are bound by your platform-wide user policy, judged at
+      each use, failing closed on an invalid one `[MSP4]`, `[MSP5]`,
+      `[MSA5]`, `[MSA7]`, `[MSA10]`; a `*` grant never reaches the
+      store and every spelling of a managed id is judged as that
+      stream `[MSA6]`, `[MSA12]`, `[MGU6]`, `[MSP1]`. Detail on
+      `hipaa-security.164.308(a)(4)(ii)(B)`.
 
   - ref: A.5.34
     title: A.5.34 Privacy and protection of personal information
@@ -656,10 +674,10 @@ requirements:
     coverage: configurable
     pryv_effort_saved: medium
     draft: true
-    pryv_primitives: [event, stream, backup-restore, account-auto-deletion]
-    config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, accountErasure.ledger.retentionDays]
+    pryv_primitives: [event, stream, backup-restore, account-auto-deletion, managed-storage]
+    config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, accountErasure.ledger.retentionDays, managedStorage.onUserDelete, managedStorage.retentionDays]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md]
-    tests: [USAD, DLN1, DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD]
+    tests: [MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, USAD, DLN1,DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD]
     overview: |
       Per-user erasure: `system.users.delete` removes the user's data
       from the live store. Engine-dependent backup behaviour (SQLite
@@ -743,6 +761,25 @@ requirements:
       the ledger's `stepsCompleted` lists the step
       (`recordAccountDeleted`) whether or not a record was written.
 
+      Platform records kept after an account's deletion (the release
+      after open-pryv.io 2.0.0-rc.95, not yet released; where you turn
+      on the managed store). The managed data your platform keeps in an
+      account is not deleted with it by default
+      (`managedStorage.onUserDelete: keep`): the erasure step
+      `retainManagedData` keeps it under a retention record (user id,
+      keyed username hash, core, erasure time), and the erasure ledger
+      says `managedData: retained`, `erased` or `none` `[MGD1]`,
+      `[MGD7]`, `[MGD9]`, `[MGD10]`. It is deleted when no longer
+      required by your purge (`DELETE
+      /system/admin/managed-storage/retained/:userId`,
+      `managedStorage:delete` with a recent second factor) or by
+      `managedStorage.retentionDays` (no default: set it), each
+      deletion recorded in the core's platform trail `[MGN6]`,
+      `[MGW1]`, `[MGW3]`. Orphan managed data (an id neither live nor
+      retained) is adopted into retention, never deleted because it
+      looks orphaned. `onUserDelete: erase` deletes it with the
+      account. See gdpr.Art.17.
+
   - ref: A.8.13
     title: A.8.13 Information backup
     text: |
@@ -753,9 +790,10 @@ requirements:
     pryv_effort_saved: medium
     facilitation_mode: infrastructure
     draft: true
-    pryv_primitives: [backup-restore, backup-payload-encryption, multi-core-mTLS, external-id-index]
+    pryv_primitives: [backup-restore, backup-payload-encryption, multi-core-mTLS, external-id-index, managed-storage]
     docs: [customer-resources/backup.md]
-    tests: [BKSR, BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCU1, BKIC1, BKIC2, BKIC4, XIDB1, XIDB2, XIDB3, XIDB4, XIDBK1, XIDBK2, BKAL1, BKAL3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKIS1, BKIS2, BKIS3, BKDU1, RSFC1, RSFC3, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT3, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSC, AARSD, AARSE, AARSF, AARSG, SQIM2]
+    config_keys: [managedStorage.active, storages.managed.engine, storages.managed.postgresql, storages.managed.sqlite.path]
+    tests: [MGB1, MGB2, MGB3, MGB4, MGB5, MGB6, MGB7, MGB8, MGB9, MGB10, MGK1, BKSR,BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCU1, BKIC1, BKIC2, BKIC4, XIDB1, XIDB2, XIDB3, XIDB4, XIDBK1, XIDBK2, BKAL1, BKAL3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKIS1, BKIS2, BKIS3, BKDU1, RSFC1, RSFC3, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT3, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSC, AARSD, AARSE, AARSF, AARSG, SQIM2]
     overview: |
       `bin/backup.js`
       produces per-user backup files, the only copy of user data Pryv
@@ -956,6 +994,32 @@ requirements:
       Include in the drill under `keep`: a restore of an erased account
       reads `account.deleted`, then `account.restored` `[AARS5]`.
 
+      **Managed store in backups (the release after open-pryv.io
+      2.0.0-rc.95, not yet released; where you turn on the managed
+      store).** `bin/backup.js` carries each account's managed streams
+      and events (all rows, trashed and deletion records included),
+      written only for an account holding some and restored with it,
+      incremental runs included `[MGB1]`, `[MGB2]`, `[MGB6]`; a
+      whole-core run also carries every retention record of erased
+      accounts with its data, restored without touching the users index
+      and never creating an account; an id that is an account of the
+      core, or one already holding managed data, is skipped unless
+      `--overwrite` `[MGB3]`, `[MGB4]`, `[MGB7]`. Data the core retains
+      is never cleared by a restore, and an account refused as erased
+      since the backup still has its retained data restored `[MGB6]`,
+      `[MGB10]`. A core whose store is off refuses a backup holding
+      managed data; `--skip-managed` restores without it `[MGB8]`; a
+      retention record naming an unsafe account id is refused
+      `[MGB9]`. The store's own location can also be dumped natively
+      (`pg_dump -t 'managed_*'`, or a copy of the SQLite root,
+      `storages.managed.sqlite.path`: on Docker, set it to a mounted
+      path, the default is on the container's own filesystem).
+      `bin/integrity-check.js` checks the managed events too (one more
+      line, `managed-events=`) `[MGK1]`; `bin/backup.js
+      --verify-integrity` does not check the retained section. Include
+      in the drill: a restore with the managed store on, its counts
+      checked.
+
   - ref: A.8.15
     title: A.8.15 Logging
     text: |
@@ -965,9 +1029,9 @@ requirements:
     coverage: implemented
     pryv_effort_saved: high
     draft: true
-    pryv_primitives: [audit, audit-event-stream, external-id-index]
+    pryv_primitives: [audit, audit-event-stream, external-id-index, managed-storage]
     config_keys: [logs.file, logs.fileSync]
-    tests: [AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, AT01, AT02, AT03,AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD]
     planned:
       - kind: feature
         summary: "Chained / signed audit log adds the software-side tamper-resistance signal A.8.15 expects"
@@ -1110,6 +1174,19 @@ requirements:
       `[XIDG1]`. The credential-free lookup and the core-to-core holder
       answer of forced-mode sign-ins (`system.extIdHolds`, 2.0.0-rc.59)
       are not audited.
+
+      **Managed store** (the release after open-pryv.io 2.0.0-rc.95, not
+      yet released; off unless you set `managedStorage.active`): the
+      calls your platform's services make with an account's platform
+      accesses are logged in that account's trail like any access's,
+      readable by the holder; every administration act on the store
+      (account status, root minted or deleted, from the API or
+      `bin/admin.js`; retained data of erased accounts listed, looked
+      up, read, purged; purges by the retention pass; adoptions of
+      orphan data) is logged in the core's platform trail, done or
+      refused, with the account id and keyed username hash, never a
+      token or content `[MGS1]`, `[MGS5]`, `[MGS6]`, `[MGN1]`,
+      `[MGN6]`, `[MGW3]`. Method ids on `hipaa-security.164.312(b)`.
 
       **Long-running deployment tiering**: for the "logs … stored,
       protected, analysed" portion of A.8.15 at multi-year scales,

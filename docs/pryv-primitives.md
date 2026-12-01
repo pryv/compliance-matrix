@@ -1187,6 +1187,62 @@ mails (open-pryv.io 2.0.0-rc.66, `8521c8d5`; per-core block
   data subject (GDPR Art.17, CCPA 1798.105, Swiss nLPD Art.32). Operator page:
   `customer-resources/account-auto-deletion` on pryv.github.io.
 
+### `managed-storage`
+
+Per-account streams and events that the platform owner controls (usage records
+of a paid service, budgets, service secrets), in a data store of the account,
+`_managed`, reached with `:_managed:` stream ids through the standard API (the
+release after open-pryv.io 2.0.0-rc.95, not yet released; off by default,
+`managedStorage.active`). Source: `storages/shared/managedStore.ts`,
+`components/business/src/accesses/managedStorePolicy.ts`,
+`components/business/src/accesses/platformAccess.ts`,
+`components/business/src/managedStorage/retention.ts`; operator page in
+open-pryv.io `docs/managed-storage.md`.
+
+- **Kept apart from the account's own data**, on the account's core: its own
+  PostgreSQL tables (or database, `storages.managed.postgresql`) or one SQLite
+  file per account under its own root (`storages.managed.sqlite.path`, refused
+  inside the users directory) `[MGEP20]`..`[MGEP22]`, `[MGES20]`..`[MGES24]`.
+  Each core has its own managed location, never shared.
+- **Explicit only**: a query without `:_managed:` streams never includes it, a
+  `*` permission does not cover it `[MGU2]`; the data layer routes every
+  spelling of a `:_managed:` id to the store and refuses what this version does
+  not carry (attachments, high-frequency series, events across stores)
+  `[MGM1]`..`[MGM11]`.
+- **Platform accesses**: one root per account (an `app` access named
+  `platform:root`, `manage` on `:_managed:`), minted by
+  `POST /system/admin/managed-storage/accounts/:username/root` (administrator
+  session with `managedStorage:write` and a recent second factor, or the admin
+  key), and its children, `shared` accesses carrying the server-owned marker
+  `clientData.managedStorage`. They hold managed-store permissions only, never the
+  account's own data, no webhook, shared secret or alias; the holder never
+  sees, changes or deletes them, and no client can forge the marker
+  `[MGR1]`..`[MGR4]`, `[MGC1]`..`[MGC4]`, `[MGV1]`..`[MGV8]`, `[MGU10]`.
+- **User policy** (`managedStorage.userAccess.permissions`, platform-wide,
+  default `[]`): what the holder's personal token may do on the store, and the
+  cap of every access the holder creates, evaluated at each use; a malformed
+  value gives nothing `[MSP1]`..`[MSP8]`, `[MSA1]`..`[MSA18]`,
+  `[MGU1]`..`[MGU9]`.
+- **Account erasure**: under `managedStorage.onUserDelete: keep` (default) the
+  managed data is retained for the platform under a retention record (user id,
+  keyed username hash, core, erasure time), read and purged through
+  `/system/admin/managed-storage/retained` routes, expired after
+  `managedStorage.retentionDays`; `erase` purges it with the account. The
+  erasure ledger row says `managedData: none | erased | retained`
+  `[MGD1]`..`[MGD11]`, `[MGN1]`..`[MGN7]`, `[MGW1]`..`[MGW3]`.
+- **Audit**: calls made with platform accesses are in the account's own audit
+  (the holder reads them in `:_audit:`); the administration routes, the CLI acts
+  and the retention pass are in the core's platform trail
+  (`system.managedStorage.*`, `admin.cli.managedStorage.*`,
+  `admin.managedStorage.*`) `[MGS1]`..`[MGS6]`, `[MGN1]`, `[MGN6]`, `[MGW3]`.
+- **Backup**: `bin/backup.js` carries each account's managed data and, on a
+  whole-core run, the retained data; `--skip-managed` restores without it
+  `[MGB1]`..`[MGB10]`. `bin/integrity-check.js` covers managed events `[MGK1]`.
+- **Compliance role**: data the platform owner keeps as controller about an
+  account (GDPR Art.5 §1(e), Art.13 / Art.14, Art.15, Art.17, Art.20, Art.30),
+  under access control and audit (HIPAA 164.308(a)(4), 164.312(b), ISO 27001
+  A.5.15, A.8.10, A.8.13, A.8.15, SOC 2 CC6.5).
+
 ## How to cite primitives in a scope YAML
 
 ```yaml
