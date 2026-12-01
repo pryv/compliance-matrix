@@ -45,8 +45,8 @@ streams.** (Whole accounts: account auto-deletion, since
   `accesses.deletionRecords.retentionDays` ago (default 0: kept
   until the account is deleted). That purge touches access
   records only, never events, streams or audit rows; past it an
-  audit row names such an access by id only. From the release after
-  open-pryv.io 2.0.0-rc.93 (on master `733d3e73`, not released), after
+  audit row names such an access by id only. From open-pryv.io
+  2.0.0-rc.94, after
   each pass of the account auto-deletion sweep (whatever
   `account.autoDeletion.enabled` says), the core discards the shared
   secrets nobody retrieved before their expiry, dropping their payload;

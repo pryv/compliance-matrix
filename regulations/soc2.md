@@ -399,8 +399,8 @@ state (on redemption, on a signature mismatch, and on the first
 retrieval attempt after the TTL; up to open-pryv.io 2.0.0-rc.93
 expiry is enforced on access only, so an untouched expired secret
 keeps its payload until something reaches it or you delete it;
-from the release after 2.0.0-rc.93, on master `733d3e73`, not
-released, the core also discards expired pending items after each
+from open-pryv.io 2.0.0-rc.94 the core also discards expired
+pending items after each
 pass of the account auto-deletion sweep, 6 h by default),
 optional passphrase / HMAC signature on redemption. From that
 same release an events read never returns a pending secret's
@@ -421,9 +421,8 @@ otherwise be tested offline, is sealed too, audit records of
 access creations no longer copy it, and deleted accesses keep no
 token. What stays in clear (backups written by `bin/backup.js`,
 cross-account credential URLs in an access's `clientData`) and
-the operator steps are on `iso-27001.A.8.5`. From the release
-after 2.0.0-rc.93 (on master `51fb4d90`, `733d3e73`, `13a7f00b`,
-not released) the cross-account credential URLs leave `clientData`
+the operator steps are on `iso-27001.A.8.5`. From open-pryv.io
+2.0.0-rc.94 the cross-account credential URLs leave `clientData`
 for a sealed server-only property of the access, bound to that
 access, never returned, and webhook signing secrets, the
 credentials of the CMC retry queue and those of the
@@ -441,8 +440,7 @@ forge-protected delegation marker). The `:_delegation:*`
 namespace is plugin-owned and guarded (no user create/write/
 delete; internal subtree read-guarded and excluded from wildcard
 reads); each delegate's actions are audited on the controlled
-account. From the release after open-pryv.io 2.0.0-rc.93 (on
-master `13a7f00b`, not released) the credentials the plugin's
+account. From open-pryv.io 2.0.0-rc.94 the credentials the plugin's
 records keep (the control endpoint with which delegate tokens are
 minted, the notify endpoint, the invite capability URL) are stored
 sealed, bound to the account, the record and the field. See
@@ -464,7 +462,7 @@ through the events API.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4
+- tests: AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
 - docs: customer-resources/auth-oauth2.md
 - config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
@@ -893,8 +891,8 @@ so the receiving systems can refuse calls from anyone else
 `webhooks.update` (another app's access and a delegate barred
 from the webhook's full URL are refused) `[WHSR2]`, `[WHSR3]`;
 webhooks created earlier stay unsigned until rotated `[WHSG6]`.
-From the release after 2.0.0-rc.93 (on master `51fb4d90`, not
-released) the secret is stored sealed, bound to the account; a
+From open-pryv.io 2.0.0-rc.94 the secret is stored sealed, bound
+to the account; a
 webhook whose secret does not open makes no call until rotated.
 
 Inbound, adapter routes (open-pryv.io 2.0.0-rc.73, off unless

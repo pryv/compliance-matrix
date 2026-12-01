@@ -731,9 +731,8 @@ marker; the marker is forge-guarded on create and update). The
 `:_delegation:*` namespace is plugin-owned and guarded end to
 end (no user create/write/delete, internal subtree read-guarded
 and excluded from wildcard reads), and each delegate's actions
-are audited on the controlled account. From the release after
-open-pryv.io 2.0.0-rc.93 (on master `13a7f00b`, not released) the
-credentials the plugin's records keep (the control endpoint with
+are audited on the controlled account. From open-pryv.io
+2.0.0-rc.94 the credentials the plugin's records keep (the control endpoint with
 which delegate tokens are minted, the notify endpoint, the invite
 capability URL) are stored encrypted, bound to the account, the
 record and the field (see 164.312(a)(2)(iv)). See
@@ -1057,8 +1056,7 @@ Backups written by `bin/backup.js` still carry tokens in clear:
 encrypt them. Upgrade, rollback and what stays in clear:
 `iso-27001.A.8.5`.
 
-From the release after open-pryv.io 2.0.0-rc.93 (on master
-`51fb4d90`, `733d3e73`, `13a7f00b`, not released), with nothing
+From open-pryv.io 2.0.0-rc.94, with nothing
 to configure: the tokens of the other account that a
 cross-account relationship keeps (its counterparty and
 back-channel endpoints) are encrypted the same way in a
@@ -1105,15 +1103,15 @@ the same version 2 envelope; operator tool `bin/access-tokens.js`
 pending revoke-notice endpoints (same release):
 the same module, `open-pryv.io/storages/interfaces/_shared/deletionNoticeSeal.ts`,
 PostgreSQL migrations `20261127_120400` and `20261127_120500`.
-Peer endpoints, webhook secrets and the CMC retry queue (the
-release after 2.0.0-rc.93, not released):
+Peer endpoints, webhook secrets and the CMC retry queue
+(open-pryv.io 2.0.0-rc.94):
 `open-pryv.io/storages/interfaces/_shared/peerEndpoints.ts`,
 `open-pryv.io/storages/interfaces/_shared/credentialStrings.ts`,
 `open-pryv.io/components/cmc/src/retryQueue.ts`, PostgreSQL
 migrations `20261128_120000` and `20261128_120100`; expired
 shared secrets `open-pryv.io/components/shared-secrets/src/expiry.ts`.
 Peer endpoints bound to their access and delegation records
-(same release, on master `13a7f00b`):
+(same release):
 `open-pryv.io/components/delegation/src/recordSeal.ts`,
 `open-pryv.io/components/delegation/src/recordWalk.ts`, PostgreSQL
 migrations `20261130_120000` (rebind) and `20261130_120100`
@@ -1121,7 +1119,7 @@ migrations `20261130_120000` (rebind) and `20261130_120100`
 
 **Evidence**
 
-- tests: ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4
+- tests: ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2
 - config keys: CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey
 - primitives: encryption-at-rest-user-data, encryption-at-rest-secrets, letsEncrypt-integration
 
@@ -1549,8 +1547,7 @@ upgrade recomputes the stored values once (a PostgreSQL migration,
 a one-shot pass on SQLite), rewriting a row only when it holds the
 previous form's value; anything else is left for
 `bin/integrity-check.js` to report `[AIWR]`, `[AIWS]`, `[AIWU]`.
-From the release after open-pryv.io 2.0.0-rc.93 (on master
-`51fb4d90`, `13a7f00b`, not released) the token-bearing endpoints
+From open-pryv.io 2.0.0-rc.94 the token-bearing endpoints
 of a cross-account relationship access leave `clientData.cmc` for
 a sealed server-only property that the checksum does not cover;
 the checksum of each relationship access and of its history rows
@@ -1586,7 +1583,7 @@ moves from `F: Evidence | Low` to `F: Evidence | Med`.
 
 **Evidence**
 
-- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ
+- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10
 - config keys: integrity.algorithm
 - primitives: event, audit
 - context notes: event-history
@@ -1723,8 +1720,7 @@ longer copies it, and deleted accesses keep no token, so a dump
 yields no value to test a guessed token against. Short chosen
 tokens remain weak against online guessing: replace them. Backups
 written by `bin/backup.js` still hold tokens in clear. Details in
-`iso-27001.A.8.5`. From the release after 2.0.0-rc.93 (on master
-`51fb4d90`, `733d3e73`, `13a7f00b`, not released) the same holds
+`iso-27001.A.8.5`. From open-pryv.io 2.0.0-rc.94 the same holds
 for the tokens of other accounts that a cross-account
 relationship, the CMC retry queue and the account-delegation
 records keep (a delegate's record holds the control endpoint with
@@ -1859,7 +1855,7 @@ rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,
 
 **Evidence**
 
-- tests: MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8
+- tests: MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14
 - docs: customer-resources/mfa.md#assurance-level-of-each-method
 - config keys: services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
 - primitives: access, MFA, system-streams, delegation
@@ -1936,8 +1932,8 @@ platform: `webhooks.create` returns a per-webhook secret once
 exact body `[WHSG2]`, `[WHSG3]`, and `webhooks.rotateSecret`
 replaces the secret `[WHSR1]`. Webhooks created before that
 release send unsigned calls (`signed: false`) until rotated
-`[WHSG6]`. From the release after 2.0.0-rc.93 (on master
-`51fb4d90`, not released) the secret is stored encrypted, bound
+`[WHSG6]`. From open-pryv.io 2.0.0-rc.94 the secret is stored
+encrypted, bound
 to the account; a webhook whose secret does not open makes no
 call until it is rotated.
 
@@ -1974,8 +1970,8 @@ passphrase / HMAC gate on redemption. An intercepted or logged
 link therefore never carries a live, replayable credential to
 ePHI. Up to open-pryv.io 2.0.0-rc.93 expiry is enforced only when
 someone reaches for the secret, so an untouched expired payload
-stays stored. From the release after 2.0.0-rc.93 (on master
-`733d3e73`, not released) the core discards expired pending items
+stays stored. From open-pryv.io 2.0.0-rc.94 the core discards
+expired pending items
 after each pass of the account auto-deletion sweep (every 6 h by
 default; at most 1000 items a pass, the rest at the next), so an
 expired payload is normally gone within that interval (plan your
@@ -1995,7 +1991,7 @@ allows TLS 1.2 and 1.3. Checked against open-pryv.io 2.0.0-rc.34.
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1
+- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
 - config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
 - primitives: letsEncrypt-integration, multi-core-mTLS, shared-secrets
 - context notes: webhooks-signal-only
