@@ -662,9 +662,22 @@ control is effective. Test codes `[CFE1]`..`[CFE8]`
 (`components/api-server/test/system-config-effective.test.js`) and
 `[CFC0]`..`[CFC9]` (`components/business/test/unit/effectiveConfig.test.js`).
 
-**What stays later**: the admin-panel "Configuration" view over the same
-data is not shipped; it remains a later, non-gating item of the
-admin-panel effort and moves no row. Deltas from the filed proposal: the
+**Portal view (shipped in app-web-platform-portal 0.2.0, 2026-11-30;
+first named as a core's default portal entry by open-pryv.io 2.0.0-rc.94
+with portal 0.3.0; default 0.4.0 since 2.0.0-rc.96)**: the platform
+portal's `config-effective` module ("Effective configuration")
+compares each core's digests, shows a
+core's keys on request and downloads them as JSON. It reads the same
+route, with the admin key or, from open-pryv.io 2.0.0-rc.91, an
+administrator session holding `configEffective:read` (roles `owner`,
+`operator`, `auditor`, `viewer`). The cross-core comparison is done in
+the browser from each core's answer; no central copy. Walked 2026-12-01:
+it moves no row (the rows already cite the route and its digests; the
+rows that named the admin key as the only way to read it,
+`gdpr.Art.30`, `gdpr.Art.32`, `gdpr.Art.35` and `iso-27001.A.8.9`, now
+also name the permission). This
+replaces the former "What stays later" paragraph (the view was not
+shipped then). Deltas from the filed proposal: the
 redaction contract is the default-deny classification above (not a
 `SECRET_KEYS` list plus `secret: true` schema annotations), and hidden
 values carry keyed fingerprints so a change in them still changes the
@@ -3566,6 +3579,97 @@ platform writes answered without a result). `breach-scope` reports list the
 new records and do not count them as calls. No tier change. Prose only: the
 test codes join `tests:` at the tag.
 
+**Walked 2026-12-01 for platform administrators, the platform trail and
+OAuth control levels (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96, all
+released; rc.96 deployed 2026-12-01)**. One walk over six releases:
+- rc.91 (2026-11-27): setup state and one-time setup code, built-in
+  setup page `/system/setup/`, administrator sessions (`AdminSession`,
+  second factor, step-up), claim codes, role `owner`, origin rule on
+  `/system`, `auth.adminAccessKeyScope: break-glass`; OAuth
+  `oauth.clientRegistration.mode: delegated`, validation levels and
+  badges in the consent offer and the grant stamp, per-level policies;
+  `bin/admin.js`.
+- rc.92 (2026-11-28): six roles and scopes, `admin.localPolicy`, role
+  management (`PUT` / `GET /system/admin/roles/...`), the per-core
+  platform trail (`audit.platformTrail.filter`, `GET
+  /system/admin/audit`), method ids for every `/system` route, platform
+  configuration in the platform store, `admin.lockdown`, OAuth review
+  over HTTP (`/system/admin/oauth`), `POST /oauth2/clients/validation`.
+- rc.93 (2026-11-30): invitations, observability and DNS records from an
+  administrator session, `ifRev`, per-core pins, the OAuth registration
+  policy keys in the platform store, `bin/init.js` lockdown profiles and
+  admin key scope question.
+- rc.94 (2026-12-01): developer API (`oauthApps.*`, `oauthPublisher.*`),
+  submissions and decision notices.
+- rc.95 (2026-12-01): security fix, delegate tokens refused on the
+  administrator routes; no administration while delegated; a role is
+  granted to an existing account only.
+- rc.96 (2026-12-01): `users:erase` (`POST /system/admin/users/erase`),
+  reads of the platform trail recorded, separation of duties in OAuth
+  review (`403 review-conflict-of-interest`), client list filters.
+- Platform portal (app-web-platform-portal 0.1.0 to 0.4.0) served by the
+  cores through `hostedSites`; account app badges in
+  app-web-user-account 0.38.0 / 0.39.0.
+
+Public evidence: CHANGELOG-v2 of open-pryv.io (the six sections), and on
+the developer site "First boot and administrators", "Roles, scopes and
+local policy", "Administration audit trail", "Platform configuration",
+"OAuth control levels and app review", "Review apps and publishers",
+"Publish an app", "The platform portal", "Serving the portal" (all live
+since the publish after 2.0.0-rc.96). New primitives
+`platform-administrators` and `oauth-control-levels` (B.4). No `planned:`
+chip added or discharged (none was queued for these surfaces); Section A
+`CONFIG-EFFECTIVE-EXPOSURE` updated (its portal view shipped).
+`reviewed_at` left unchanged on reviewed rows.
+
+| Scope | Ref | What changed | Tier |
+|---|---|---|---|
+| iso-27001 | A.8.2 | overview rewritten (no longer "the admin key is the root credential"); detail: allocation, use, admin key paragraphs; docs, config keys, tests | configurable kept; `pryv_effort_saved` medium to **high** |
+| iso-27001 | A.5.15 | overview sentence; detail: "Access rules for administration" (permissions, scopes, local policy, origin rule, OAuth registration policy) | kept |
+| iso-27001 | A.5.16 | detail: "Platform administrators are the exception" (roles held by Pryv); OAuth identity paragraph no longer says every client is operator-registered | kept |
+| iso-27001 | A.5.18 | detail: "Administrators' rights" (provision, review, removal) | kept |
+| iso-27001 | A.8.15 | overview sentence; detail: "Platform trail of administration acts" | kept |
+| iso-27001 | A.8.9, A.8.10 | effective configuration and erasure ledger also readable by an administrator with the permission | kept |
+| soc2 | CC6.1 | "curated-only" sentence replaced (both modes); new "Administrators" paragraph | kept |
+| soc2 | CC6.2 | "OAuth2 client credential issuance is curated" rewritten (curated default, `open` refused); new "Delegated registration" and "Administrators' credentials" paragraphs; metadata-document levels | kept |
+| soc2 | CC6.3 | overview: roles now held by Pryv for administration; detail: roles, scopes, local policy, separation of duties | kept |
+| hipaa-security | 164.308(a)(3)(ii)(C) | detail: termination of administrators | kept |
+| hipaa-security | 164.308(a)(4)(ii)(B) | detail: authorization of administrators | kept |
+| hipaa-security | 164.308(a)(4)(ii)(C) | detail: establishment, review, modification of roles | kept |
+| hipaa-security | 164.312(a)(2)(i) | detail: administration acts attributed to an account; the admin key in `full` identifies no person | kept |
+| hipaa-security | 164.312(a)(2)(ii) | overview and detail rewritten: break-glass scope, review after use in the platform trail | configurable kept |
+| hipaa-security | 164.312(b) | detail: "Platform trail of administration acts"; ext-id and auto-deletion paragraphs note the trail | kept |
+| hipaa-security | 164.312(d) | detail: "Administrators authenticate as themselves" (with the rc.95 fix); registry clients registered by developers | kept |
+| gdpr | Art.7 | detail: "Who vouches for the app" (levels, badges, stamp, policies, review separation) | kept |
+| gdpr | Art.30 | detail: the platform trail as a processing to list; recipients of the erasure ledger and the effective configuration | kept |
+| gdpr | Art.32 | delegated-app bullet (no longer "curated-only"); new "Administrator access" bullet | kept |
+| gdpr | Art.35 | effective configuration readable by an administrator with the permission | kept |
+| gdpr | Art.39 | DPO monitoring: the `auditor` role reads the platform trail, not the accounts' own trails (also `docs/implementer-faq.md`) | kept |
+
+Walked without change:
+- **`hipaa-security.164.312(a)(1)`, `iso-27001.A.8.5`**: data-access
+  control and user authentication; administrators are covered on the
+  rows above, which these point to through `soc2.CC6.1`.
+- **`iso-27001.A.8.3`**: information access restriction for data;
+  administrator permissions reach accounts only through the listed
+  routes (no data read by role).
+- **`soc2.CC7.2`, `iso-27701` audit rows, `hipaa-privacy.164.528`**:
+  they cite the per-user audit; the platform trail is described on
+  `iso-27001.A.8.15` and `hipaa-security.164.312(b)`.
+- **`gdpr.Art.17`**: `users:erase` performs the same erasure as
+  `DELETE /users/:username` with the admin key (same ledger, trigger
+  `admin`); the row's erasure paths are unchanged in substance. Its
+  "admin key" mentions stay true in scope `full`.
+- Other rows naming "with the admin key" for a route (external ids,
+  auto-deletion reset, erasure ledger, delegation invite): true in scope
+  `full`; under `break-glass` those routes need an administrator session
+  (`customer-resources/admin-roles` lists the permission of each).
+  Not rewritten one by one; the general statement is on
+  `iso-27001.A.8.2` and `hipaa-security.164.312(a)(2)(ii)`.
+- Not walked here: the rc.96 security fix on consent revokes
+  (`consent/revoke-cmc` refused at write) and the `create-only` access
+  creation rule, which belong to the CMC rows' own walk.
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -3675,7 +3779,17 @@ Reverse-check: which rows should cite the new primitive in their
 `pryv_primitives: [...]` array? Greppable from
 `docs/pryv-primitives.md`.
 
-Most recent: `external-id-index` (2026-10-26, open-pryv.io 2.0.0-rc.58),
+Most recent: `platform-administrators` and `oauth-control-levels`
+(2026-12-01, open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
+`platform-administrators` is cited on `iso-27001.A.8.2` / `A.5.15` /
+`A.5.16` / `A.5.18` / `A.8.15`, `soc2.CC6.1` / `CC6.2` / `CC6.3`,
+`hipaa-security.164.308(a)(3)(ii)(C)` / `(a)(4)(ii)(B)` / `(a)(4)(ii)(C)` /
+`164.312(a)(2)(i)` / `(a)(2)(ii)` / `(b)` / `(d)`, `gdpr.Art.30` /
+`Art.32`; `oauth-control-levels` on `gdpr.Art.7` / `Art.32`,
+`soc2.CC6.2` / `CC6.3`, `iso-27001.A.5.15` / `A.5.16`. See the B.1 walk
+of the same date.
+
+Before them: `external-id-index` (2026-10-26, open-pryv.io 2.0.0-rc.58),
 cited on `gdpr.Art.4` / `Art.17` / `Art.25` / `Art.32`, `ccpa.1798.105`,
 `iso-27001.A.8.11` / `A.8.13`, `hipaa-privacy.164.514(c)`. See the B.1 walk
 of the same date. Second wave (2.0.0-rc.59 and the next release, same
@@ -4344,6 +4458,25 @@ recorded in `context/workforce-access-patterns.md` and walked under B.11
 ("Walked 2026-11-12 for open-pryv.io 2.0.0-rc.79, CMC member-access
 budgets"), not in this entry. B.1, B.8: no entry (no new method or token
 class for these two changes).
+
+**Walked 2026-12-01 for OAuth registration modes, validation levels,
+review and the developer API (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96)**.
+`oauth.clientRegistration.mode: delegated` beside `curated` (default;
+`open` refused at boot `[OCVL4]`), the server-decided level (App
+Validated, Publisher Validated, Non-Validated) in `POST
+/oauth2/authorize/offer` and in the grant stamp `[OCVL5]`, `[OCVL9]`,
+`[OCVL11]`, per-level policies (`consent: refuse` also stops refreshes)
+`[OCVL12]`..`[OCVL15]`, `[OCVL20]`, developer clients not served under
+`curated` `[OCVL19]`, review over HTTP by `app-reviewer` administrators
+with the region rule `[ADMO2]`, separation of duties since rc.96
+`[ASEP1]`, `[ASEP2]`, `[ASEP5]`, developer API `[OAPP1]`..`[OAPP8]`.
+The statements "curated registration only" are gone from the matrix:
+`soc2.CC6.1` / `CC6.2`, `gdpr.Art.32`, `iso-27001.A.5.16`,
+`hipaa-security.164.312(d)` now say "curated by default, delegated under
+your policy". Rows and the full table: the B.1 walk of the same date.
+`context/cmc-consent-primitives.md` (the OAuth2 consent section) is
+unchanged: the consent record is the same access; the level is a new
+stamp field, cited on `gdpr.Art.7`.
 
 ### B.10 Observability emitted-surface changes
 
@@ -6058,6 +6191,25 @@ Release applied 2026-12-01 (open-pryv.io 2.0.0-rc.94, tag on
 (`RQDA`..`RQDO`, `RAL5`), no key or code changed. App release applied
 2026-12-01: app-web-user-account 0.40.0 (tag `v0.40.0`, contains
 `a050a17`) is named in `gdpr.Art.7`. Nothing of this walk is pending.
+
+**Walked 2026-12-01 for the administration config keys (open-pryv.io
+2.0.0-rc.91 to 2.0.0-rc.96, released)**. Security-relevant keys added to
+the rows' `config_keys:` (row list in the B.1 walk of the same date):
+`auth.adminAccessKeyScope` (`full` default, `break-glass`),
+`admin.session.requireMfa`, `admin.session.stepUpMinutes`,
+`admin.session.ttlMinutes`, `admin.localPolicy.acceptReplicatedGrants`,
+`admin.localPolicy.requireLocalScope`, `admin.lockdown`,
+`audit.platformTrail.filter`, `oauth.clientRegistration.mode`,
+`oauth.clientRegistration.whoMayRegister`,
+`oauth.clientRegistration.levels`, `oauth.clientRegistration.audiences`,
+`oauth.clientRegistration.limits`. Not added to rows (no security claim
+rests on them): `setup.*` (codeTtlHours, codeHash, printCode,
+registrationWhilePending; described in the `platform-administrators`
+primitive), `portal.*`, `platform.configStore.*`,
+`platform.configPollSeconds`, `hostedSites.<name>.forwardQuery`
+(keeps the portal's query out of the upstream's logs). Transport,
+header, platform DB and backup rows: not affected (the platform trail
+is not part of an account backup, stated on `hipaa-security.164.312(b)`).
 
 ## Section C: Maintenance reminders
 

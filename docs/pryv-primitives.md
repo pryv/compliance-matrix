@@ -1187,6 +1187,114 @@ mails (open-pryv.io 2.0.0-rc.66, `8521c8d5`; per-core block
   data subject (GDPR Art.17, CCPA 1798.105, Swiss nLPD Art.32). Operator page:
   `customer-resources/account-auto-deletion` on pryv.github.io.
 
+### `platform-administrators`
+
+Administration of a Pryv platform by named Pryv.io accounts holding roles,
+beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
+`open-pryv.io/components/business/src/admin/`, routes under `/system/setup/*` and
+`/system/admin/*`; guides `customer-resources/administrators`,
+`customer-resources/admin-roles`, `customer-resources/admin-audit` and
+`customer-resources/platform-configuration` on pryv.github.io).
+
+- **Setup and first administrator** (rc.91): a fresh platform's first core
+  prints a one-time setup code (130 bits; only its SHA-256 is stored, single
+  use, 24 h, 10 tries per 15 min then 429) `[ADCD1]`, `[ADMS2]`, `[ADMS3]`;
+  the built-in setup page `/system/setup/` (strict CSP, no external resource)
+  makes an existing or new account the first `owner` `[ADMS4]`, `[ADMS19]`;
+  registration stays closed until setup is finished (fresh installs only)
+  `[ADMS5]`. An upgraded platform is recorded as set up, with no change.
+- **Roles and scopes** (rc.91, six roles from rc.92): `owner`, `operator`,
+  `support`, `auditor`, `app-reviewer`, `viewer`, each a fixed bundle of
+  `<capability>:<action>` permissions `[ADRO1]`, granted at a scope
+  (`platform`, `region:`, `zone:`, `hosting:`, `core:`) matched against the
+  core's place in the `hostings` hierarchy `[ADSC3]`, `[ADRO4]`, `[ADRO5]`.
+  Platform-wide writes (role grants, claim codes, configuration, DNS, mail)
+  come only from `platform` grants `[ADRO6]`, `[ADRO7]`. Grants live in the
+  platform store keyed by account id, hold no credential, may expire, and the
+  last lasting `owner` cannot be revoked `[ADMR3]`, `[ADRO18]`. Granting needs
+  `roles:grant` with a recent second factor `[ADMR2]`; a grant names an
+  existing account of the core that answers (rc.95) `[ADMR12]`.
+- **Claim codes** (rc.91): a platform owner (or the admin key) mints a one-time
+  code for a fixed role and scope; whoever claims it signed in with a personal
+  token gets the role, once `[ADMS13]`, `[ADMS14]`.
+- **Administrator sessions** (rc.91): `Authorization: AdminSession <token>`,
+  opened on the account's home core from a personal sign-in (with its second
+  factor when `admin.session.requireMfa` applies), stored as a hash only,
+  checked against the account's grants on every request on every core;
+  sensitive acts need a step-up `[ADMS8]`, `[ADMS9]`, `[ADMS10]`, `[ADMS12]`,
+  `[ADSS4]`. A revocation takes effect at the next request `[ADMS15]`,
+  `[ADMS23]`. Calls from a browser are accepted only from the platform's own
+  portal origin `[ADMS17]`, `[ADMS28]`.
+- **No administration through a delegation** (rc.95): a delegate token opens
+  no administrator session, claims no role and makes no first administrator,
+  and an account with a delegate cannot hold or use a grant `[ADDG1]`,
+  `[ADDG3]`, `[ADDG7]`, `[ADDG9]`.
+- **Per-core local policy** (rc.92): `admin.localPolicy` in a core's own files
+  can refuse replicated grants or require a local grant for named permissions
+  (e.g. `audit:read`, `users:erase`) on that core `[ADLP2]`, `[ADRO10]`,
+  `[ADRO13]`.
+- **Break-glass admin key** (rc.91): `auth.adminAccessKeyScope: break-glass`
+  limits the shared admin key to core-to-core calls, setup code, claim codes,
+  role listing and revocation and status routes; outside `/system` it no longer
+  deletes accounts nor reaches `/reg/records` and `/reg/admin/*`. Default
+  `full` (unchanged on upgrade); `bin/init.js` offers `break-glass` from rc.93.
+- **Platform trail** (rc.92): each core stores its administration acts (who
+  acted: admin key, session with account, role and scope, setup or CLI; on
+  what; done or refused; no body, token, code or username in clear) in its
+  audit storage under the reserved id `platform-trail`; also in the acting
+  administrator's and the target account's own trails `[SYAU1]`, `[SYAU3]`,
+  `[SYAU5]`, `[ADMR7]`, `[ADMR9]`. Read per core with `GET /system/admin/audit`
+  (`audit:read`) `[SYAU6]`; reads of the trail are themselves recorded since
+  rc.96 `[SYAU20]`. No retention period (as every audit trail), not chained.
+- **Lockdown** (rc.92): `admin.lockdown` in a core's own files marks
+  capabilities or platform configuration keys as managed elsewhere; it binds
+  every caller, the admin key included `[SL11]`, `[SL15]`, `[SL20]`.
+- **Account erasure by an administrator** (rc.96): `users:erase` (owner only,
+  recent second factor, strict deletion guards, home core only, erasure ledger
+  row, recorded by id and keyed name hash) `[ADER2]`, `[ADER3]`, `[ADER4]`,
+  `[ADER8]`, `[ADER21]`.
+- **Not covered**: the admin key cannot be retired (it is the derivation root
+  of several keys) and in scope `full` keeps every power it had; who receives a
+  role, and the custody of the admin key and of claim codes, are the operator's.
+- **Compliance role**: privileged access attributed to a named, MFA-capable
+  account (ISO 27001 A.8.2 / A.5.15 / A.5.18, SOC 2 CC6.1 to CC6.3, HIPAA
+  164.308(a)(3)-(4), 164.312(a)(2)(i), 164.312(a)(2)(ii), 164.312(b)) and the
+  record of administration acts (GDPR Art.30 / Art.32).
+
+### `oauth-control-levels`
+
+The operator's policy over which OAuth applications may ask users for consent,
+and the validation level shown to users (open-pryv.io 2.0.0-rc.91 to
+2.0.0-rc.96; `open-pryv.io/components/oauth2/`; guides
+`customer-resources/oauth-app-review`, `customer-resources/oauth-review` and
+`guides/publish-an-app` on pryv.github.io).
+
+- **Registration modes**: `oauth.clientRegistration.mode: curated` (the
+  default, the operator registers every client) or `delegated` (Pryv accounts
+  also register registry clients through the developer API, rc.94, under
+  `whoMayRegister: validatedPublishers | anyAccount`); `open` (anonymous RFC 7591
+  registration) is refused at boot `[OCVL1]`, `[OCVL2]`, `[OCVL4]`. Under
+  `curated` a developer's client is not served `[OCVL19]`; every developer API
+  method answers unavailable `[OAPP1]`.
+- **Validation level, decided by the server**: App Validated (operator-registered,
+  or app review standing), Publisher Validated (owner is a validated publisher,
+  or an allow-listed metadata document host), Non-Validated otherwise `[OCVL5]`;
+  a change to a reviewed field drops App Validated `[OCVL6]`. Answered in the
+  consent offer (`client.validation`) and stamped on the grant
+  (`clientData.oauth.client.validation.level`) `[OCVL9]`, `[OCVL11]`.
+- **Per-level policies**: `consent: allow | testers | refuse`, `scopeTemplate`,
+  `maxGrants` `[OCVL12]`..`[OCVL15]`, `[OCVL22]`; `refuse` also stops the refresh
+  of grants already given `[OCVL20]`.
+- **Review**: by administrators holding `oauthClients:review` /
+  `publishers:review` (role `app-reviewer`), region-scoped, recorded in the
+  platform trail `[ADMO2]`, `[ADMO3]`; since rc.96 an administrator cannot review
+  its own account's applications or those of an account it is a delegate of
+  `[ASEP1]`, `[ASEP2]`, `[ASEP5]`.
+- **Developer API** (rc.94): personal or delegate token only, secret answered
+  once and stored as a hash, limits per account `[OAPP2]`, `[OAPP3]`, `[OAPP5]`.
+- **Compliance role**: who vouches for an app on the consent screen (GDPR
+  Art.7), credential issuance to third-party apps (SOC 2 CC6.2).
+
 ## How to cite primitives in a scope YAML
 
 ```yaml
