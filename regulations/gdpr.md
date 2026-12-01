@@ -721,6 +721,41 @@ Intelligible form (§2): you write the UX (app-web-auth3 template
 is a starting point). Pryv enforces the technical contract; your
 UI presents it.
 
+Who is asking, on the original authorization path (§2, the
+release after open-pryv.io 2.0.0-rc.93, not yet released). An
+auth request (`POST /reg/access`) is unauthenticated: everything
+it says about its sender is a claim, the `requestingAppId`
+included. A request may now name itself with `requesterDisplay`
+(`name`, optional `logoUri`, optional one-line `purpose`). Pryv
+checks its shape and characters (a malformed value is refused,
+`400 invalid-parameters`), keeps it in the request's state, which
+expires with the request, and serves it only on the poll the
+authentication page reads before sign-in `[RQDA]`, `[RQDB]`; it
+is never in the sign-in URL, the page's answer cannot set or
+change it, it is not copied onto the access the person grants,
+not returned once the request is answered, and not audited
+`[RQDI]`, `[RQDJ]`, `[RQDK]`. Pryv does not verify that name:
+it helps the person recognise the app and is no proof of who
+will hold the access. The reference account app
+(app-web-user-account, first release after 0.39.0) names the app
+from your catalog first (`apps[]` and now `partnerApps[]`); only
+for an id your catalog does not know does it show the declared
+name, always with fixed small print under it, "Name and logo
+provided by the app, not verified. Identifier: <id>". A declared
+name that reads as another catalogued app's name is not shown
+(the raw id is), and the purpose appears as plain text in a
+fixed, attributed frame, never under a catalogued name
+(app-web-user-account tests `[RQUA]` to `[RQUK]`). A declared
+logo is served only from hosts you list in `access.logoHosts`
+(empty by default) `[RQDF]`, `[RQDG]`, and
+`access.requesterDisplay: off` makes the core ignore the field
+`[RQDH]`. What stays on your plate: the catalog is your vetted
+list of who an app id names, a deployment with its own auth UI
+must mark a declared name as unverified in the same way, and an
+app whose identity must be established on the consent screen
+uses the OAuth2 flow below, where the name comes from your
+registration.
+
 Granular consent (§4), different processing purposes can be
 expressed as separate accesses with different permissions, each
 independently withdrawable. Within ONE request, a requester also
@@ -953,9 +988,9 @@ text names the members' access is yours to write. See
 
 **Evidence**
 
-- tests: AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47
+- tests: AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK
 - docs: guides/consent.md, customer-resources/auth-oauth2.md
-- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts
+- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts
 - primitives: access, permissions, clientData, CMC, event, delegation
 - samples: who-has-access-to-my-data, cross-account-share
 - context notes: cmc-consent-primitives, delegation-model, access-versioning
@@ -1338,6 +1373,18 @@ surfaces:
   at the right moment.
 
 **Detail**
+
+**Naming the app that asks (the release after open-pryv.io
+2.0.0-rc.93, not yet released).** On the original authorization
+path, the access-request page names the requesting app from your
+catalog; for an app your catalog does not know, a name, logo and
+one-line purpose the request declares itself may be shown, marked
+"not verified" with the app's identifier (see Art.7). That
+declared name is a recognition aid, not the §1(a) identity of a
+controller or the §1(e) recipients: Pryv does not verify it and
+does not copy it onto the access the person grants. The identity and
+contact details of each controller and the recipients of the data
+stay in your notice and, per access, in `clientData`.
 
 **Account auto-deletion (open-pryv.io 2.0.0-rc.66, `8521c8d5`).**
 If you set an inactivity preset
@@ -2494,6 +2541,15 @@ by-default settings)**:
     (privacy-by-default UX from the dev-site
     reference) rather than the standard "by continuing
     you agree" anti-pattern?
+  - Does your access-request page make your users' browsers
+    contact hosts you did not choose? A logo an access request
+    declares for itself is served only from hosts you list in
+    `access.logoHosts`, empty by default, so by default no
+    declared logo is fetched and the person's address and timing
+    reach no host the requester picks (the release after
+    open-pryv.io 2.0.0-rc.93) `[RQDF]`, `[RQDG]`. List a host
+    only if you accept that disclosure, and list the same hosts
+    in an `img-src` policy if your page sends one.
 
 Cross-service identity by design (open-pryv.io 2.0.0-rc.58,
 `external-id-index` primitive,
@@ -2532,9 +2588,9 @@ path).
 
 **Evidence**
 
-- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8
+- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG
 - docs: customer-resources/account-auto-deletion.md
-- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass
+- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts
 - primitives: access, permissions, stream, system-streams, external-id-index, account-auto-deletion
 - context notes: privacy-by-design-and-default
 

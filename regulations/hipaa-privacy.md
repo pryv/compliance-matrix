@@ -93,7 +93,19 @@ equivalent, expiration, right to revoke, etc.) map naturally to
 access + clientData fields:
   - description of information disclosed → `permissions[]`
   - description of authorized recipients → access type +
-    counterparty (CMC pair)
+    counterparty (CMC pair). On the original authorization path
+    (`POST /reg/access`, unauthenticated) the consent screen
+    names the requesting app from your catalog; since the release
+    after open-pryv.io 2.0.0-rc.93 (not yet released) an app your
+    catalog does not know may declare a name, logo and purpose
+    (`requesterDisplay`), which the reference account app shows
+    marked "not verified" with the app's identifier `[RQDA]`,
+    `[RQDH]`. That declared name is not an identification of the
+    recipient: Pryv does not verify it nor copy it onto the
+    granted access `[RQDJ]`, so name the recipient in your
+    authorization text (`clientData`), keep your catalog current,
+    or use OAuth2, where the name comes from your registration
+    (`access.requesterDisplay: off` turns declared names off)
   - signature equivalent → the act of granting the access through
     the auth flow (auditable)
   - expiration → `access.expires`
@@ -108,7 +120,8 @@ Implementer responsibility: ensure the consent UX presents the
 
 **Evidence**
 
-- tests: AA01, ACCP, CN58, CN59, CN60
+- tests: AA01, ACCP, CN58, CN59, CN60, RQDA, RQDH, RQDJ
+- config keys: access.requesterDisplay
 - primitives: access, clientData, CMC, event
 
 ## HIPAA-Privacy 164.510: Uses and disclosures requiring opportunity to agree or object

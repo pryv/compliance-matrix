@@ -546,6 +546,24 @@ screen: prefer `allowList`, keep `deniedHosts` current. Open
 registration (`POST /oauth2/register`) stays disabled in every
 mode.
 
+**Access requests outside OAuth2 name themselves, unverified (the
+release after open-pryv.io 2.0.0-rc.93, not yet released).** The
+original access request (`POST /reg/access`) registers no client:
+its app id and the new optional `requesterDisplay` (name, logo,
+purpose) are claims of an unauthenticated sender. Pryv checks
+their shape and characters, serves a declared logo only from
+hosts listed in `access.logoHosts` (empty by default, separate
+from `oauth.logoHosts`, whose hosts serve registered clients) and
+in a canonical https form `[RQDE]`, `[RQDF]`, `[RQDG]`, `[RQDN]`,
+warns at boot on a malformed host entry `[RQDO]`, and ignores the
+field under `access.requesterDisplay: off` `[RQDH]`. The
+reference account app shows a declared name only for an app id
+your catalog does not know, with the note "Name and logo provided
+by the app, not verified" and the identifier. The credential the
+person grants is issued the same way as before; nothing declared
+is copied onto it. Use OAuth2 (above) where the requester's
+identity must be curated by you.
+
 **Delegate-credential issuance + de-provisioning.** Account
 delegation (`open-pryv.io/components/delegation/`) issues a
 delegate an owner-equivalent personal token over another account
@@ -588,9 +606,9 @@ credentials on every patient account and records the outcome
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13
+- tests: AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO
 - docs: customer-resources/auth-oauth2.md
-- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client
+- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay
 - derives from: iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)
 - primitives: access, system-streams, audit, delegation, CMC
 - context notes: delegation-model, workforce-access-patterns
