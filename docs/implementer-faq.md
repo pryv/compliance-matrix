@@ -2346,7 +2346,11 @@ extra Pryv code needed.
    personal-token tier. Operators granting DPOs platform-wide
    audit visibility use one of:
    - `auth.adminAccessKey` style admin auth (high-trust;
-     coarse-grained).
+     coarse-grained). **Update (2026-12-01):** since open-pryv.io
+     2.0.0-rc.92 the `auditor` administrator role (read-only, on a
+     named account) reads each core's platform trail, the record of
+     administration acts; the accounts' own audit trails stay
+     per-user.
    - A side-process exporting audit events into the DPO's
      observability / SIEM stack (Q23 observability-provider
      pluggable façade).
