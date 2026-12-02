@@ -1360,7 +1360,10 @@ and the validation level shown to users (open-pryv.io 2.0.0-rc.91 to
   `publishers:review` (role `app-reviewer`), region-scoped, recorded in the
   platform trail `[ADMO2]`, `[ADMO3]`; since rc.96 an administrator cannot review
   its own account's applications or those of an account it is a delegate of
-  `[ASEP1]`, `[ASEP2]`, `[ASEP5]`.
+  `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, and from rc.98 (not yet released at this
+  note's update) those of an account it holds an active membership of, as a
+  team member of a group account (`member-of-owner`, `membership-unverified`)
+  `[ASEP7]`..`[ASEP9]`.
 - **Developer API** (rc.94): personal or delegate token only, secret answered
   once and stored as a hash, limits per account `[OAPP2]`, `[OAPP3]`, `[OAPP5]`.
 - **Compliance role**: who vouches for an app on the consent screen (GDPR

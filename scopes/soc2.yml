@@ -724,13 +724,22 @@ requirements:
       does not decide about OAuth applications of its own account or of
       an account it is an active delegate of (2.0.0-rc.96, `403
       review-conflict-of-interest`, refusals recorded; `suspend` stays
-      open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`; an account with a delegate
-      holds no administrator grant (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`;
-      account erasure from a session is an owner permission
-      (`users:erase`) `[ADER4]`. Not covered: the rule compares accounts
-      and direct delegations only (one person holding two accounts is
-      not seen), the admin key holds no account, and who receives which
-      role is yours. See `iso-27001.A.8.2`.
+      open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, nor, from 2.0.0-rc.98 (not
+      yet released at this walk), about those of an account it holds an
+      active membership of as a team member of a group account, whatever
+      the team and level (`data.reason` `member-of-owner`; a membership
+      recorded without its member's account id that the owner's core
+      cannot tell apart from the administrator is refused as
+      `membership-unverified`; a failed lookup refuses the act)
+      `[ASEP7]`, `[ASEP8]`, `[ASEP9]`, `[RCON10]`..`[RCON14]`, `[2C85]`;
+      an account with a delegate holds no administrator grant
+      (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`; account erasure from a session
+      is an owner permission (`users:erase`) `[ADER4]`. Not covered: the
+      rule compares accounts, direct delegations and (from 2.0.0-rc.98)
+      active memberships only (one person holding two accounts, a
+      former team member who drafted the app, or a delegate of a member,
+      is not seen), the admin key holds no account, and who receives
+      which role is yours. See `iso-27001.A.8.2`.
 
       For workforce / role-scale deployments, Pryv composes with an
       external IdP / IGA system rather than implementing roles + groups
