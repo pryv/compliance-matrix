@@ -1252,7 +1252,11 @@ open-pryv.io `docs/managed-storage.md`.
 - **Compliance role**: data the platform owner keeps as controller about an
   account (GDPR Art.5 §1(e), Art.13 / Art.14, Art.15, Art.17, Art.20, Art.30),
   under access control and audit (HIPAA 164.308(a)(4), 164.312(b), ISO 27001
-  A.5.15, A.8.10, A.8.13, A.8.15, SOC 2 CC6.5).
+  A.5.15, A.8.10, A.8.13, A.8.15, SOC 2 CC6.5). The services writing it on the
+  platform owner's instructions are its processors (Art.28); a partner setting
+  its own purposes is a separate or joint controller; Pryv, as software
+  provider, is neither (operator reading 2026-12-02, on gdpr.Art.30 with the
+  readings of Art.13 / Art.14, Art.15, Art.17 and Art.20 on their rows).
 
 ### `platform-administrators`
 

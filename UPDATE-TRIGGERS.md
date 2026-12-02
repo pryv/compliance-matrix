@@ -3016,11 +3016,25 @@ Section B:
   `iso-27001.A.8.13`.
 - B.2, B.5, B.6, B.8, B.9, B.10: none.
 
-**Legal readings marked unconfirmed** in the rows (no change of tier
+**Legal readings marked unconfirmed** at the walk (no change of tier
 rests on them): Art.17 §3 exception for the retained data (`gdpr.Art.17`);
 Art.15 §4 withholding (`gdpr.Art.15`); "provided by" for observed usage
 records (`gdpr.Art.20`); Art.13 vs Art.14 for service records
-(`gdpr.Art.14`).
+(`gdpr.Art.14`). **Settled 2026-12-02** (operator reading, stated in the
+rows as the reading the matrix follows; no tier changed):
+
+| Scope | Ref | Reading now stated |
+|---|---|---|
+| gdpr | Art.13 | records the platform's own services observe during the holder's use are collected from the holder: Art.13, information at collection; Art.14 for partner-supplied records |
+| gdpr | Art.14 | "Unconfirmed" replaced: Art.13 for observed records (observation is direct collection), Art.14 only for records a partner supplies from its own collection |
+| gdpr | Art.15 | "Unconfirmed" replaced: the holder's API view is not the answer; the controller provides all of the person's managed data, withholding only what §4 / recital 63 covers (service credentials, keys, trade secrets), never refusing all information |
+| gdpr | Art.17 | "Unconfirmed" replaced: retention after erasure only under a §3 ground documented per purpose (§3(b) legal obligation, §3(e) legal claims); else `onUserDelete: erase` or a documented period |
+| gdpr | Art.20 | "Unconfirmed" replaced: raw usage records observed from the holder's activity are "provided by" (WP242), in scope under consent or contract; derived or set figures out; the platform completes the policy-limited export on request |
+| gdpr | Art.30 | roles: platform owner controller; services writing on its instructions processors (Art.28); a partner with its own purposes a separate or joint (Art.26) controller; Pryv neither |
+
+Also: `docs/pryv-primitives.md` `managed-storage` (compliance role names
+the roles), `context/data-retention-operator-owned.md` (retained managed
+data: Art.17 §3 ground per purpose, else erase or a period).
 
 At release (DONE 2026-12-02): the rows, the primitive and the two
 context notes name open-pryv.io 2.0.0-rc.97 instead of "the release
@@ -3030,7 +3044,7 @@ resolves against open-pryv.io master `8a0218cf` (`npm run validate`,
 and its codes are on `gdpr.Art.17`, `iso-27001.A.8.10`,
 `hipaa-security.164.312(b)` (and `iso-27001.A.8.15`); `--retained`
 shipped and is cited on `iso-27001.A.8.13` next to `[MGK1]`. The legal
-readings above stay marked unconfirmed until a DPO / counsel reading.
+readings above were settled by the operator reading of 2026-12-02.
 
 ### Cross-account consent: refused revokes stopped at write, `create-only` children (SHIPPED in open-pryv.io 2.0.0-rc.96, tag on `3db9d23b`, released 2026-12-01); relationship records, member replies on patient chats, app-token leave (SHIPPED in open-pryv.io 2.0.0-rc.97, merged on master `79544ab7`, tag on `57b61fe5`, released 2026-12-02); rows walked 2026-12-01, release step applied 2026-12-02
 

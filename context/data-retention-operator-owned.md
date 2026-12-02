@@ -416,8 +416,12 @@ core, no cluster coordination (an account lives on one core).
    account erased while the store was off, a write landing just after
    the erasure step) is adopted into the same retention by that pass
    (`origin: 'orphan'`), never purged for looking orphaned `[MGO8]`,
-   `[MGO9]`. You are its controller; state its basis and
-   period here and in your notice (see gdpr.Art.17).
+   `[MGO9]`. You are its controller. Keep it only under an Art.17
+   §3 ground you document for each purpose (a legal obligation such
+   as bookkeeping, or legal claims such as billing disputes); without
+   one, erase it at the erasure (`onUserDelete: erase`) or within a
+   documented period (operator reading 2026-12-02, see gdpr.Art.17).
+   State the ground and period here and in your notice.
 7. **Backups** are unchanged: the engine-dependent backup tail
    above (and in GDPR Art.17) applies to a scheduled deletion as to
    any other.
