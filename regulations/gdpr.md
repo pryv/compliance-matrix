@@ -693,6 +693,34 @@ peer twice, and nothing is recorded as withdrawn until the delete
 succeeds `[HR34]`, `[CD26]`. If your app lists a person's
 consents, treat an accept event carrying `withdrawal` as ended;
 the `@pryv/cmc` client does so by default since 3.18.0.
+Who may write a cross-account withdrawal (`consent/revoke-cmc`):
+a personal token, the relationship access itself unless its
+`selfRevoke` is forbidden, and an app access that created it (the
+`accesses.delete` rule). Since open-pryv.io 2.0.0-rc.96 a revoke the writer may not carry out is
+refused when written (`403`, `cmc-revoke-forbidden`, nothing
+stored), and a retried revoke is judged against the access that
+wrote it, refused when that access is gone or expired `[RVGT1]`,
+`[RVGT2]`, `[RVGT4]`, `[HRRP4]`, `[HRRP5]`, `[HRRP8]`, `[RQRF1]`.
+Before, such a revoke was stored and failed, and a core running the
+retry loop could carry it out later without the check, so an app
+or shared token able to write in a `:_cmc:apps` scope could end a
+consent the person had not withdrawn; the open-pryv.io changelog
+says where to look for past use. From open-pryv.io 2.0.0-rc.97 an app access holding `contribute` or
+`manage` on a relationship's scope stream may also end that
+relationship (never through a shared access, never a group's
+membership seen from the group), so the app a person uses can
+carry out their withdrawal without their password `[HRAP1]`,
+`[HRAP5]`; an app holding `*` at `contribute` or `manage` may
+therefore end every relationship of the account `[HRAP7]`. The same
+release keeps, on the requester's side, one server-written
+`consent/relationship-cmc` record per accepted relationship on the
+invite's stream: who accepted, through which invite, with which
+channels, `live` or `ended`, when and from which side. It holds no
+credential, no client can create it, an app or shared access cannot
+change or delete it, and relationships accepted before that release
+have none `[RLRC1]`, `[RLRC4]`, `[RLRC5]`, `[RLRC9]`. It lets you
+demonstrate who holds a consent given through an open link without
+reading the accesses.
 Since open-pryv.io 2.0.0-rc.38 (merge `461f3c4c`) these
 server-written records also survive a concurrent client write: a
 client updating or trashing the accept event while the server
@@ -1016,13 +1044,14 @@ text names the members' access is yours to write. See
 - Snapshot semantics: `context/access-versioning.md` (full head
   clone into history row per update).
 - CMC consent state machine: `context/cmc-consent-primitives.md`
-  (10 `consent/*` formats in the event-type catalogue 1.3.0
-  bundled with open-pryv.io 2.0.0-rc.53).
+  (11 `consent/*` formats in the event-type catalogue 1.5.0
+  bundled with open-pryv.io 2.0.0-rc.97; the first 10 since
+  catalogue 1.3.0, open-pryv.io 2.0.0-rc.53).
 - `accesses.update` composite-id wire format requires `lib-js@3.1.0+`.
 
 **Evidence**
 
-- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9
 - docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
 - config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels
 - primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
@@ -3276,7 +3305,34 @@ Per-aspect:
     forced streams) with the same `403 forbidden`; up to
     2.0.0-rc.91 `contribute` on any one of its streams let an app
     or shared access change or delete an event it was not
-    allowed to read (see `iso-27001.A.8.3`).
+    allowed to read (see `iso-27001.A.8.3`). From open-pryv.io
+    2.0.0-rc.96 a cross-account
+    revoke naming a relationship access its writer may not
+    delete is refused when written (`403`, `cmc-revoke-forbidden`,
+    nothing stored) and a retried revoke is judged against the
+    access that wrote it `[RVGT1]`, `[RVGT2]`, `[HRRP4]`,
+    `[HRRP5]`, `[RQRF1]`; up to the release before, the retry
+    loop could carry out such a revoke without the check, so an
+    app or shared token able to write in a `:_cmc:apps` scope could
+    end any consent relationship or group membership of the
+    account (integrity and availability, no data read). The same
+    release lets an access holding `create-only` on a stream
+    create accesses holding `create-only` or `none` there, never
+    a level that reads `[ATCX]`, `[ATCZ]`, `[ATCN]`. From
+    open-pryv.io 2.0.0-rc.97 a
+    group member may reply on the chat of a patient of its teams,
+    relayed by the group's core as the group with the member named
+    in a server-set `sentBy` (needs `contribute` or `manage` on the
+    chat stream, one patient stream, rate limited per membership by
+    `cmc.memberAccess.chatRatePerMinute` and `chatBurst`)
+    `[MBCH1]`, `[MBCH2]`, `[MBCH8]`, `[MBCHB]`, and a
+    membership can no longer delete or trash a chat message (it
+    could before, erasing the group's copy of a conversation)
+    `[MBCH7]`; an app access holding `contribute` or `manage` on a
+    relationship's scope stream may end that relationship (a shared
+    access never may by that rule; `create-only` does not suffice,
+    and an app holding `*` at `contribute` or `manage` covers every
+    scope) `[HRAP2]`, `[HRAP3]`, `[HRAP6]`, `[HRAP7]`.
   - Integrity of stored records: IMPLEMENTED for the built-in
     stores, an `events.update`, a trash (a shared-secret event
     excepted, trashed by compare-and-set) or an attachment
@@ -3670,9 +3726,9 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
-- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
+- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model, webhooks-signal-only, code-security-review-2026
 

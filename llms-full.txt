@@ -2010,6 +2010,34 @@ peer twice, and nothing is recorded as withdrawn until the delete
 succeeds `[HR34]`, `[CD26]`. If your app lists a person's
 consents, treat an accept event carrying `withdrawal` as ended;
 the `@pryv/cmc` client does so by default since 3.18.0.
+Who may write a cross-account withdrawal (`consent/revoke-cmc`):
+a personal token, the relationship access itself unless its
+`selfRevoke` is forbidden, and an app access that created it (the
+`accesses.delete` rule). Since open-pryv.io 2.0.0-rc.96 a revoke the writer may not carry out is
+refused when written (`403`, `cmc-revoke-forbidden`, nothing
+stored), and a retried revoke is judged against the access that
+wrote it, refused when that access is gone or expired `[RVGT1]`,
+`[RVGT2]`, `[RVGT4]`, `[HRRP4]`, `[HRRP5]`, `[HRRP8]`, `[RQRF1]`.
+Before, such a revoke was stored and failed, and a core running the
+retry loop could carry it out later without the check, so an app
+or shared token able to write in a `:_cmc:apps` scope could end a
+consent the person had not withdrawn; the open-pryv.io changelog
+says where to look for past use. From open-pryv.io 2.0.0-rc.97 an app access holding `contribute` or
+`manage` on a relationship's scope stream may also end that
+relationship (never through a shared access, never a group's
+membership seen from the group), so the app a person uses can
+carry out their withdrawal without their password `[HRAP1]`,
+`[HRAP5]`; an app holding `*` at `contribute` or `manage` may
+therefore end every relationship of the account `[HRAP7]`. The same
+release keeps, on the requester's side, one server-written
+`consent/relationship-cmc` record per accepted relationship on the
+invite's stream: who accepted, through which invite, with which
+channels, `live` or `ended`, when and from which side. It holds no
+credential, no client can create it, an app or shared access cannot
+change or delete it, and relationships accepted before that release
+have none `[RLRC1]`, `[RLRC4]`, `[RLRC5]`, `[RLRC9]`. It lets you
+demonstrate who holds a consent given through an open link without
+reading the accesses.
 Since open-pryv.io 2.0.0-rc.38 (merge `461f3c4c`) these
 server-written records also survive a concurrent client write: a
 client updating or trashing the accept event while the server
@@ -2333,13 +2361,14 @@ text names the members' access is yours to write. See
 - Snapshot semantics: `context/access-versioning.md` (full head
   clone into history row per update).
 - CMC consent state machine: `context/cmc-consent-primitives.md`
-  (10 `consent/*` formats in the event-type catalogue 1.3.0
-  bundled with open-pryv.io 2.0.0-rc.53).
+  (11 `consent/*` formats in the event-type catalogue 1.5.0
+  bundled with open-pryv.io 2.0.0-rc.97; the first 10 since
+  catalogue 1.3.0, open-pryv.io 2.0.0-rc.53).
 - `accesses.update` composite-id wire format requires `lib-js@3.1.0+`.
 
 **Evidence**
 
-- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9
 - docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
 - config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels
 - primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
@@ -4593,7 +4622,34 @@ Per-aspect:
     forced streams) with the same `403 forbidden`; up to
     2.0.0-rc.91 `contribute` on any one of its streams let an app
     or shared access change or delete an event it was not
-    allowed to read (see `iso-27001.A.8.3`).
+    allowed to read (see `iso-27001.A.8.3`). From open-pryv.io
+    2.0.0-rc.96 a cross-account
+    revoke naming a relationship access its writer may not
+    delete is refused when written (`403`, `cmc-revoke-forbidden`,
+    nothing stored) and a retried revoke is judged against the
+    access that wrote it `[RVGT1]`, `[RVGT2]`, `[HRRP4]`,
+    `[HRRP5]`, `[RQRF1]`; up to the release before, the retry
+    loop could carry out such a revoke without the check, so an
+    app or shared token able to write in a `:_cmc:apps` scope could
+    end any consent relationship or group membership of the
+    account (integrity and availability, no data read). The same
+    release lets an access holding `create-only` on a stream
+    create accesses holding `create-only` or `none` there, never
+    a level that reads `[ATCX]`, `[ATCZ]`, `[ATCN]`. From
+    open-pryv.io 2.0.0-rc.97 a
+    group member may reply on the chat of a patient of its teams,
+    relayed by the group's core as the group with the member named
+    in a server-set `sentBy` (needs `contribute` or `manage` on the
+    chat stream, one patient stream, rate limited per membership by
+    `cmc.memberAccess.chatRatePerMinute` and `chatBurst`)
+    `[MBCH1]`, `[MBCH2]`, `[MBCH8]`, `[MBCHB]`, and a
+    membership can no longer delete or trash a chat message (it
+    could before, erasing the group's copy of a conversation)
+    `[MBCH7]`; an app access holding `contribute` or `manage` on a
+    relationship's scope stream may end that relationship (a shared
+    access never may by that rule; `create-only` does not suffice,
+    and an app holding `*` at `contribute` or `manage` covers every
+    scope) `[HRAP2]`, `[HRAP3]`, `[HRAP6]`, `[HRAP7]`.
   - Integrity of stored records: IMPLEMENTED for the built-in
     stores, an `events.update`, a trash (a shared-secret event
     excepted, trashed by compare-and-set) or an attachment
@@ -4987,9 +5043,9 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
-- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
+- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model, webhooks-signal-only, code-security-review-2026
 
@@ -7705,7 +7761,15 @@ record with `includeDeletions`) `[GA22]`, the member's access
 requests (`consent/member-access-cmc`) and the server-written
 sweep records (`consent/member-revoke-cmc`, with the outcome per
 patient and any residual) each name the member. A member cannot
-change or delete these records; the owner can `[GA42]`. See
+change or delete these records; the owner can `[GA42]`. From
+open-pryv.io 2.0.0-rc.97 the
+group's core also keeps one server-written `consent/relationship-cmc`
+record per patient relationship on the invite's stream (the
+patient, the invite, `live` or `ended`, when and from which side),
+readable by the memberships that cover the stream and protected
+like the member records: the review covers the patients reached
+through an open link too `[RLRC9]`, `[RLRCE]`. Relationships
+accepted before that release have no record. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
 **Platform administrators** (open-pryv.io 2.0.0-rc.92). A role is
@@ -7721,7 +7785,7 @@ refused, and in the grantee's own trail `[ADMR7]`, `[ADMR9]`,
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, GF33, CMCMR, GA01, GA22, GA41, GA42, MR27, MR33, ADMR1, ADMR4, ADRO9, ADMR7, ADMR9, ADMR11
+- tests: AA01, AA02, ACCP, GF33, CMCMR, GA01, GA22, GA41, GA42, MR27, MR33, ADMR1, ADMR4, ADRO9, ADMR7, ADMR9, ADMR11, RLRC9, RLRCE
 - primitives: access, permissions, audit, CMC, platform-administrators
 - context notes: workforce-access-patterns
 
@@ -8305,7 +8369,34 @@ access is not exempt from the personal-token gate, so it cannot
 accept consents or widen grants on the group's behalf `[GA01]`.
 An app token may delete only the `shared` accesses it created
 `[GA31]`, and no update can remove the plugin's record
-(`clientData.cmc`) from an access `[MB13]`. Code:
+(`clientData.cmc`) from an access `[MB13]`. From open-pryv.io
+2.0.0-rc.96 a patient offer that
+grants a stream at `create-only` yields member accesses at
+`create-only` there (write without read), and the default ask
+skips the offer's `none` entries `[HMA19]`, `[HMA20]`, `[HMA21]`,
+`[GA1C]`; a cross-account revoke its writer may not carry out is
+refused when written and is never carried out later by the retry
+loop `[RVGT1]`, `[RVGT2]`, `[HRRP4]`, `[HRRP5]`, `[RQRF1]`. From
+open-pryv.io 2.0.0-rc.97 a
+membership may write one more thing on the group account: a reply
+on the chat stream of a patient of its teams, with `contribute` or
+`manage` there, which the group's core delivers to the patient as
+the group. It reaches no data: the patient's core files it on the
+relationship's chat stream as any message of the group. A
+membership still cannot write to the group itself, to another
+member, or alerts, cannot edit, delete or trash a chat message, and
+its replies are rate limited per membership for the whole core
+(`cmc.memberAccess.chatBurst` 120, then `chatRatePerMinute` 60 a
+minute, `429` past it) `[MBCH1]`, `[MBCH2]`, `[MBCH7]`, `[MBCH8]`,
+`[MBCHB]`. The same release lets an app access holding
+`contribute` or `manage` on a relationship's scope stream end that
+relationship, which deletes accesses and widens none; a shared
+access, a membership included, never may by that rule, and ending
+a membership from the group's side stays an administrator's act
+`[HRAP1]`, `[HRAP2]`, `[HRAP3]`, `[HRAP4]`, `[HRAP6]`. An app
+holding `*` at `contribute` or `manage` covers every scope stream,
+so it may end every relationship of the account `[HRAP7]`.
+Code:
 `open-pryv.io/components/cmc/src/handleMemberAccess.ts`,
 `memberAccessHooks.ts`, `memberMintRegistry.ts`,
 `memberLedger.ts`. See `context/workforce-access-patterns.md`,
@@ -8313,8 +8404,8 @@ Pattern 3.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
-- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes
+- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7
+- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: access, permissions, system-streams, delegation, CMC
 - context notes: per-engine-isolation, delegation-model, workforce-access-patterns
 
@@ -8356,7 +8447,18 @@ label. Against a patient core older than 2.0.0-rc.53, which
 refuses the stamp, the group's core mints the access with the
 member in its name only and reports `attribution: 'name-only'`,
 while `cmc.memberAccess.allowNameOnly` is `true` (the default for
-now) `[GA13]`; set it to `false` to refuse such mints. See
+now) `[GA13]`; set it to `false` to refuse such mints. From
+open-pryv.io 2.0.0-rc.97 a
+member's reply on a patient's chat is delivered as the group with
+`sentBy`, the member's `{ username, host }`, set by the group's
+core from the membership (a value the member's app sends is
+dropped) and kept by the patient's core only in that exact shape
+`[MBCH3]`, `[MBCH4]`, `[MBCH6]`; a delivered `sentBy` naming the
+receiving account or one of its own members is dropped, so a
+patient cannot make a message read as written by a member of the
+group `[MBCHA]`. On the group's account the message is created by
+the membership access. A patient core older than that release
+stores `sentBy` without these checks. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
 **Administrators** (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
@@ -8377,7 +8479,7 @@ Access ids are cuids; composite ids `<cuid>:<serial>` appear once
 
 **Evidence**
 
-- tests: AA01, UZEV, GA10, GA13, MB10, MB11, MB12, ADMS8, SYAU1, SYAU3, ADMR8, ADDG1
+- tests: AA01, UZEV, GA10, GA13, MB10, MB11, MB12, ADMS8, SYAU1, SYAU3, ADMR8, ADDG1, MBCH3, MBCH4, MBCH6, MBCHA
 - config keys: cmc.memberAccess.allowNameOnly, auth.adminAccessKeyScope
 - primitives: access, audit, system-streams, CMC, platform-administrators
 - context notes: workforce-access-patterns, access-versioning
@@ -8823,7 +8925,19 @@ group's trail, each member access asked for
 (`consent/member-access-cmc`, written through the member's own
 membership access, with the server-owned outcome) and each sweep
 at offboarding (`consent/member-revoke-cmc`, server-written) is
-an event naming the member `[GA20]`, `[MA41]`. See
+an event naming the member `[GA20]`, `[MA41]`. From open-pryv.io
+2.0.0-rc.97 a member's reply on a
+patient's chat is attributed on both trails: on the group's
+account the message is created by the membership access and
+carries `sentBy`, the member, set by the server; on the patient's
+account it arrives from the group (`from`, the group's access as
+its creator) with the same `sentBy` `[MBCH5]`. A membership cannot
+delete or trash a chat message, so the group-side record of a reply
+stays (the group's personal tokens can still delete it) `[MBCH7]`,
+`[MBCH9]`. The relationship records of the same release
+(`consent/relationship-cmc`, server-written, history kept) date
+each patient relationship's accept and end on the group's account
+`[RLRC4]`, `[RLRC5]`, `[RLRC7]`. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
 **External ids** (`external-id-index` primitive). The account's
@@ -8958,7 +9072,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7
 - docs: customer-resources/admin-audit.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active
 - primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -10748,8 +10862,22 @@ for a bounded time (24 h by default, 60 s to 7 d,
 `cmc.memberAccess.*`, never beyond the membership's expiry)
 `[GA12]`, `[GA14]`, `[GA15]`, `[MB10]`, `[CMCMA]`; the access
 cannot manage accesses and is deleted when the membership ends
-`[GA20]` or the patient withdraws `[GA24]`. See
-`context/workforce-access-patterns.md`, Pattern 3.
+`[GA20]` or the patient withdraws `[GA24]`. From open-pryv.io
+2.0.0-rc.96 a patient offer that
+grants a stream at `create-only` yields member accesses at
+`create-only` there `[HMA19]`, `[GA1C]`, and a cross-account
+revoke is refused when written unless its writer may carry it out
+`[RVGT1]`, `[RVGT2]`, `[HRRP4]`. From open-pryv.io 2.0.0-rc.97 the rule gains two cases: a
+membership with `contribute` or `manage` on a patient's chat
+stream of its teams may reply there, delivered as the group with
+the member named in a server-set `sentBy`, rate limited, never
+edited or deleted by a membership `[MBCH1]`, `[MBCH2]`; and an app
+access holding `contribute` or `manage` on a relationship's scope
+stream may end that relationship (never a shared access, never a
+membership seen from the group; an app holding `*` at `contribute`
+or `manage` covers every scope) `[HRAP1]`, `[HRAP3]`, `[HRAP4]`,
+`[HRAP7]`. See `context/workforce-access-patterns.md`,
+Pattern 3.
 
 **Platform records inside an account: the managed store**
 (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -10773,7 +10901,7 @@ existence does not show `[MGU11]`. Detail on
 
 **Evidence**
 
-- tests: MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
+- tests: MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7
 - config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions
 - primitives: access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels, managed-storage
 - context notes: delegation-model, workforce-access-patterns
@@ -13000,8 +13128,13 @@ and scope: accepting the group's invite again replaces the earlier
 grant and ends the member accesses made through it, the earlier
 invite reads `revoked` with `replacedBy` on the group account, and
 a member asking again gets an access through the current grant
-`[CSA02]`, `[CSA05]`, `[CSA06]`. See
-`context/workforce-access-patterns.md`, Pattern 3.
+`[CSA02]`, `[CSA05]`, `[CSA06]`. From open-pryv.io 2.0.0-rc.97 the review also reads the
+server-written relationship records (`consent/relationship-cmc`,
+one per patient and scope, `live` or `ended`) `[RLRC9]`, and a
+member who leaves can do it from their app: an app access holding
+`contribute` or `manage` on the membership's scope stream on the
+member's own account may revoke the membership, which runs the
+same sweep `[HRAP5]`. See `context/workforce-access-patterns.md`, Pattern 3.
 
 **Administrators' rights** (open-pryv.io 2.0.0-rc.92). A role is
 provisioned or modified with `PUT /system/admin/roles/:userId`
@@ -13017,7 +13150,7 @@ holds a role is yours.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, CMCMR, GA01, GA10, GA20, GA22, GA41, MR25, CSA02, CSA05, CSA06, ADMR1, ADMR3, ADMR4, ADMR11, ADMS15, ADMS23
+- tests: AA01, AA02, ACCP, CMCMR, GA01, GA10, GA20, GA22, GA41, MR25, CSA02, CSA05, CSA06, ADMR1, ADMR3, ADMR4, ADMR11, ADMS15, ADMS23, RLRC9, HRAP5
 - derives from: iso-27001.A.5.15, iso-27001.A.5.16, hipaa-security.164.308(a)(3)(ii)(C)
 - primitives: access, permissions, audit, CMC, platform-administrators
 - context notes: workforce-access-patterns
@@ -16466,7 +16599,22 @@ when their membership ends `[GA12]`, `[GA14]`, `[GA15]`,
 too: team streams only, `read` or `contribute`, no feature
 permission, never delegable `[GA02]`, no chat or alert channel
 to the group `[MB21]`, and a delegate administrator cannot
-approve their own membership `[MB34]`. Teams are streams and
+approve their own membership `[MB34]`. From open-pryv.io
+2.0.0-rc.97 a membership may
+reply on the chat stream of a patient of its teams, only with
+`contribute` or `manage` there (a `create-only` membership, or a
+member of another team, is refused), delivered as the group with
+the member named, rate limited per membership, and without the
+right to edit, delete or trash a chat message `[MBCH1]`, `[MBCH2]`,
+`[MBCH7]`. The same release lets an app access end a relationship
+of a scope it holds at `contribute` or `manage` (`*` at those
+levels covers every scope), which only removes access; shared
+accesses, memberships included, are excluded from that rule, and
+a `create-only` app is refused `[HRAP2]`, `[HRAP3]`, `[HRAP6]`.
+From open-pryv.io 2.0.0-rc.96 an
+access holding `create-only` on a stream may hand out
+`create-only` or `none` there and nothing that reads `[ATCX]`,
+`[ATCZ]`, `[ATCN]`. Teams are streams and
 memberships are consent relationships; there is still no role,
 role-to-permission mapping or hierarchy inside Pryv (Pattern 3 of
 the same note).
@@ -16580,7 +16728,7 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6
 - docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
 - config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3

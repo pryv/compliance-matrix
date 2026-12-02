@@ -22,8 +22,9 @@ state transitions that establish, modify, or tear down that record.**
 
 ## What `consent/*` formats are
 
-Ten formats on the cross-account consent state machine (event-type
-catalogue 1.3.0, bundled with open-pryv.io 2.0.0-rc.53):
+Eleven formats on the cross-account consent state machine (event-type
+catalogue 1.5.0, bundled with open-pryv.io 2.0.0-rc.97; the first ten
+since catalogue 1.3.0, bundled with open-pryv.io 2.0.0-rc.53):
 
 | Format | State transition | Who writes it |
 |---|---|---|
@@ -37,6 +38,12 @@ catalogue 1.3.0, bundled with open-pryv.io 2.0.0-rc.53):
 | `consent/invalidate-link-cmc` | Invalidate an open-link capability, or (since 2.0.0-rc.56) a single-use invite nobody accepted yet | Requester app (on the invite's own scope or an ancestor, since 2.0.0-rc.53) |
 | `consent/member-access-cmc` | A group member asks the group's core for an access of their own on a patient's account | Member app, through its membership access (group accounts, 2.0.0-rc.53) |
 | `consent/member-revoke-cmc` | Record of the sweep that deletes a departing member's accesses | Group's plugin only; a client write is refused (group accounts, 2.0.0-rc.53) |
+| `consent/relationship-cmc` | Record of each accepted relationship, ended on teardown, revived by a new accept | The CMC plugin only; a client create is refused (2.0.0-rc.97) |
+
+From open-pryv.io 2.0.0-rc.97 (catalogue 1.5.0) the eleventh format,
+`consent/relationship-cmc`, is the requester core's record of each
+accepted relationship (see "The relationship record" below), and
+`message/chat-cmc` gains the server-set `from` and `sentBy` fields.
 
 These are **typed events validated server-side by the CMC plugin**.
 Group accounts (open-pryv.io 2.0.0-rc.53) also add a
@@ -346,8 +353,32 @@ distinct gate shapes, chosen per trigger by what's at stake:
     can terminate the relationship without bouncing through Pryv's auth
     pages, matching the natural access-management model;
   - app tokens that created the target can revoke it;
+  - from open-pryv.io 2.0.0-rc.97, an app access holding `contribute` or `manage` on the
+    relationship's scope stream may end a `counterparty` relationship
+    of that scope (never a membership seen from the group's side,
+    whose end stays an administrator's act; never through a shared
+    access, so a membership cannot end the group's patient
+    relationships). The relationship accesses the plugin mints are
+    created by the system, not by an app, so without this rule only a
+    personal token could leave them (a member's app leaving its group);
+    `read` and `create-only` do not suffice, and an app holding `*` at
+    `contribute` or `manage` covers every scope stream, so it may end
+    every relationship of the account `[HRAP6]`, `[HRAP7]`. One
+    predicate serves the write gate and the handler;
   - anything else fails with
-    `error.data.id === 'cmc-revoke-forbidden'`.
+    `error.data.id === 'cmc-revoke-forbidden'`. From open-pryv.io
+    2.0.0-rc.96 the refusal
+    happens when the trigger is written (`403 forbidden`, nothing
+    stored), `cmc-revoke-forbidden` is no longer retried, and a revoke
+    replayed by the retry loop is judged against the access named by
+    its `createdBy`, refused when that access is gone or expired
+    `[RVGT1]`, `[RVGT2]`, `[HRRP4]`, `[HRRP5]`, `[HRRP8]`, `[RQRF1]`.
+    Up to the release before, the check ran after the write, its
+    failure was treated as retryable, and the retry loop replayed the
+    trigger without the writer, skipping the check: any app or shared
+    token able to write in a `:_cmc:apps` scope could end any
+    relationship or membership of the account by access id
+    (integrity and availability; no data read).
 
   Revoke is a contraction, not an escalation, the access being deleted
   bounds the impact, so user-presence at the moment of revocation is not
@@ -564,7 +595,39 @@ Pattern 3. What it means for the consent record:
   with `404 unknown-resource` for every access, personal included, as
   `events.getOne` does; inbox events and member records keep
   `cmc-protected-event-write`, and `events.deleteAttachment` applies the
-  same refusals as `events.delete`.
+  same refusals as `events.delete`. From open-pryv.io 2.0.0-rc.97 the relationship records join the
+  protected set, and a membership can no longer delete or trash a chat
+  message.
+- **Member replies on patient chats** (open-pryv.io 2.0.0-rc.97). A membership with `contribute` or
+  `manage` on the chat stream of a patient of its teams may write a
+  `message/chat-cmc` there; the group's core relays it to the patient
+  as the group, with `sentBy = { username, host }`, the member, stamped
+  from the membership (a client `sentBy` or `from` is dropped). The
+  patient's core keeps `sentBy` only as two plain strings, and drops a
+  `sentBy` naming itself or one of its own members, so a patient cannot
+  make a message read as written by a member of the group `[MBCHA]`.
+  Every other
+  member chat, any member chat update, alerts and acks stay refused
+  (`cmc-member-channel-not-supported`); a per-membership budget
+  (`cmc.memberAccess.chatBurst`, `chatRatePerMinute`) answers `429`
+  `cmc-member-chat-rate-limited`. `sentBy` is the group core's claim
+  about its member, of the same trust as the member stamp on a member
+  access; a patient core of an earlier release stores it unchecked.
+- **The relationship record** (open-pryv.io 2.0.0-rc.97). For each accept it processes, the
+  requester's core (single-use and open-link invites; the member's core
+  for a membership, `membership: true`) keeps one
+  `consent/relationship-cmc` event per (scope, counterparty) on the
+  invite's stream: `counterparty`, `scopeStreamId`, `appCode`,
+  `inviteEventId`, `mode`, `features`, `state` (`live` / `ended`),
+  `acceptedAt`, `endedAt`, `endedBy` (`self`, `counterparty`,
+  `unknown`). No endpoint, token or access id. Written as `system` with
+  history kept; a client create is refused for every token, an update or
+  delete for app and shared accesses (`cmc-protected-event-write`).
+  Readable by any access that reads the stream, which gives a group's
+  members the roster of an open link; it tells a member nothing a
+  single-use invite's `acceptedBy` did not already (who accepted, the
+  invite, the state). Relationships accepted before that release have
+  none, and none is written for them later.
 
 On a core older than 2.0.0-rc.53, a requester that wants per-member
 accesses on a patient account derives them from a delegable grant in
@@ -710,10 +773,15 @@ the grant.
     editing the accept event stays recorded, and a client cannot reset a
     dispatch outcome to make a failed delivery read completed.
     Revoke is access-permission-gated (`AccessLogic.canDeleteAccess`,
-    honours `selfRevoke`), so the relationship's own data-grant access
-    can self-revoke without an auth-page bounce, preserving the
+    honours `selfRevoke`; from open-pryv.io 2.0.0-rc.97 also an app
+    access holding `contribute` or `manage` on the relationship's
+    scope), so the relationship's own data-grant access can
+    self-revoke without an auth-page bounce, preserving the
     practical withdrawability guarantee while keeping the security
-    property (the access being deleted bounds the impact).
+    property (the access being deleted bounds the impact). From
+    open-pryv.io 2.0.0-rc.96 a revoke nobody entitled wrote is refused
+    at write and never carried out by the retry loop (see the gates
+    section above).
   - **Coverage: `implemented`** for cross-account flows; **`implemented`**
     for same-account flows.
 
