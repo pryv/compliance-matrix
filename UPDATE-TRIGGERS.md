@@ -2827,6 +2827,211 @@ step)", binding limit "the seal binds the account (and, in the retry
 queue, the record), not the access") and remove the second walk's
 sentences.
 
+### Managed user storage: platform-controlled records in each account, retained after its erasure (SHIPPED in open-pryv.io 2.0.0-rc.97, merge `7c37dfc8`, tag on `57b61fe5`, released 2026-12-02; rows walked 2026-12-01, release step applied 2026-12-02)
+
+**Where the work lives**: open-pryv.io master, merge commit `7c37dfc8`
+(branch commits `994724f4` store, storage and authorization;
+`929a2ad1` platform accesses, admin routes, backup and restore;
+`29f18e87` retention after account deletion, retained routes, sweep;
+then orphan adoption, the retained integrity check and the review
+fixes), released in 2.0.0-rc.97 (tag on `57b61fe5`, 2026-12-02);
+operator page `docs/managed-storage.md`. No `planned:` chip was queued
+and no proposal mirror exists (none created: a proposal file needs the
+operator's go). No tier shift; `reviewed_at` left unchanged (gdpr
+Art.5 and Art.30 are reviewed rows: the added prose awaits the next
+review pass).
+
+What it is (off by default, `managedStorage.active`, YAML only, read
+at boot, the same on every core):
+- **Store `_managed`**, stream ids `:_managed:<id>`, root
+  `:_managed:`: per-account streams and events the platform owner
+  controls (usage records, budgets, service secrets), through the
+  standard API, explicit-only (no query without `:_managed:` streams
+  reaches it, `*` does not cover it), kept apart from the account's own
+  data on the account's core: PostgreSQL tables `managed_streams`,
+  `managed_events`, `managed_event_streams`, `managed_retained` (or a
+  database of its own, `storages.managed.postgresql`), or one SQLite
+  file per account under `storages.managed.sqlite.path` (default
+  `var-pryv/managed-users`, refused inside the users directory);
+  `storages.managed.engine` picks the engine. Each core its own managed
+  location, never shared. Attachments and high-frequency series refused
+  in this version. Tests `[MGEP20]`..`[MGEP22]`,
+  `[MGES20]`..`[MGES24]` (engine; the conformance codes under
+  `storages/interfaces/` are outside the validator's glob, prose
+  only), `[MGM1]`..`[MGM11]` (data layer routing and refusals).
+- **Platform accesses**: one root per account (`app` access
+  `platform:root`, `manage` on `:_managed:`, no expiry), minted by
+  `POST /system/admin/managed-storage/accounts/:username/root`
+  (idempotent), deleted (with its children) by `DELETE` on the same
+  route, status by `GET /system/admin/managed-storage/accounts/:username`;
+  children are `shared` accesses the root creates, stamped with the
+  server-owned marker `clientData.managedStorage`, names prefixed
+  `platform:`, managed-store permissions only, no webhook, shared secret
+  or alias. Hidden from the holder (`accesses.get`, `getOne`,
+  `update`, `delete`, `checkApp`, `accessesChanged`); the marker is
+  refused in any body. Tests `[MGR1]`..`[MGR4]`, `[MGC1]`..`[MGC4]`,
+  `[MGV1]`..`[MGV8]`, `[MSA16]`..`[MSA18]`, `[MGU10]`.
+- **User policy** `managedStorage.userAccess.permissions` (platform
+  store, written through the platform-configuration routes with
+  `config:write` + `managedStorage:write` + step-up; read-only under the
+  `gitops` lockdown profile; default `[]`): the holder's personal token
+  level on the listed streams, and the cap of every access the holder
+  creates, evaluated at use; fail closed. Tests `[MSP1]`..`[MSP8]`,
+  `[MSA1]`..`[MSA15]`, `[MGU1]`..`[MGU9]`, `[MGI1]` (end-to-end).
+- **Admin permissions** `managedStorage:read`, `managedStorage:write`
+  (step-up), `managedStorage:delete` (step-up); the `owner` role holds
+  them; none is platform-only; the routes are not `break-glass`. Tests
+  `[MGS1]`..`[MGS6]`, `[MGN5]`, `[MGN7]`.
+- **Account erasure**: new erasure step `retainManagedData` (after the
+  accesses are gone); `managedStorage.onUserDelete` `keep` (default,
+  retention record: user id, keyed username hash, core, `deletedAt`) or
+  `erase`; erasure ledger row field `managedData: none | erased |
+  retained` (absent on rows of earlier releases or cores without the
+  store); retained routes under `/system/admin/managed-storage/retained`
+  (list, `POST .../lookup`, streams, events, `DELETE` purge);
+  `managedStorage.retentionDays` (default null) purged by a pass after
+  each auto-deletion sweep. Tests `[MGD1]`..`[MGD11]`,
+  `[MGN1]`..`[MGN7]`, `[MGW1]`..`[MGW3]`.
+- **Audit**: calls made with platform accesses in the account's own
+  trail (readable by the holder in `:_audit:`); administration acts in
+  the core's platform trail (`admin-acts` group), method ids
+  `system.managedStorage.getAccount`, `.createRoot`, `.deleteRoot`,
+  `.listRetained`, `.lookupRetained`, `.getRetainedStreams`,
+  `.getRetainedEvents`, `.deleteRetained`;
+  `admin.cli.managedStorage.rootCreated`, `.rootDeleted`;
+  `admin.managedStorage.retentionExpired`.
+- **Backup**: per-account managed section, per-core retained section,
+  `--skip-managed`; `bin/integrity-check.js` covers managed events
+  (`managed-events=`). Tests `[MGB1]`..`[MGB10]`, `[MGK1]`.
+- **Shipped after the three commits read at the walk** (checked at the
+  release step against master `8a0218cf`, which holds the tag's
+  feature code): adoption of orphan managed data into retention
+  (`origin: 'orphan'`, `deletedAtSource: ledger | adoption`,
+  platform-trail id `admin.managedStorage.orphanAdopted`), tests
+  `[MGO1]`..`[MGO9]`; the integrity check of retained data
+  (`bin/integrity-check.js --retained` / `--user <retained userId>`),
+  test `[MGK2]`.
+- **Review fixes in the release** (behaviour the rows now state): a
+  managed stream the holder may not see answers exactly as an absent
+  one (400 / 404, never 403) on the events and streams methods
+  `[MGU11]`; each managed location is stamped with the core id and a
+  mismatch refuses to boot `[MGEP23]`, `[MGES26]`; a restore never
+  overwrites managed data the core already holds for an id, under a
+  retention record or not `[MGB11]`; calls made with platform accesses
+  are in the holder's `:_audit:` `[MGA1]`; a webhook scope of the
+  holder's apps on the managed store is told of a change only while
+  the subscriber can read it `[MGU13]`.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| gdpr | Art.5 | §1(e): a third built-in purge, retained managed data after `retentionDays` (no default) | `MGW1`..`MGW3`, `MGD6` | `managedStorage.retentionDays` |
+| gdpr | Art.13 | detail: new paragraph "Managed data of your platform": what the notice states (purpose, basis, controller, period, outlives deletion); the holder sees the policy's part only; platform calls audited in the holder's trail | `MGV1`, `MGV2`, `MGU1`, `MSP5`, `MGI1` | `managedStorage.active`, `.userAccess.permissions`, `.onUserDelete`, `.retentionDays` |
+| gdpr | Art.14 | detail: service records derived from the holder's use; Art.13 vs Art.14 marked unconfirmed | `MGU1`, `MGV1`, `MSP5` | `managedStorage.userAccess.permissions` |
+| gdpr | Art.15 | overview: one exception sentence; detail: new paragraph, the personal token reads the policy's part; the rest is the controller's to answer; §4 withholding marked unconfirmed | `MGU1`, `MGU2`, `MGU5`, `MGU9`, `MSP4`, `MSP5`, `MGV1` | `managedStorage.userAccess.permissions` |
+| gdpr | Art.17 | detail: new paragraph "Managed data retained after an erasure" (step, keep / erase, ledger field, retained routes, period, orphans adopted, restore); Art.17 §3 reading marked unconfirmed | `MGM11`, `MGD1`..`MGD11`, `MGN1`..`MGN7`, `MGW1`..`MGW3`, `MGB10` | `managedStorage.active`, `.onUserDelete`, `.retentionDays` |
+| gdpr | Art.20 | detail: export holds the visible part; observed vs derived data, marked unconfirmed | `MGU1`, `MGU2`, `MGU5` | `managedStorage.userAccess.permissions` |
+| gdpr | Art.25 | "Still in your hands": new bullet, store off by default, explicit-only, platform accesses never read the account's data, holder's apps capped | `MGU2`, `MGM3`, `MGM5`, `MSA12`, `MGC2`, `MSA17`, `MGU10`, `MGU7`, `MGU8`, `MSA10` | `managedStorage.active`, `.userAccess.permissions`, `.retentionDays` |
+| gdpr | Art.30 | detail: one register entry for the managed data (purpose, categories, recipients, two retentions) | `MGS5`, `MGN6`, `MGW3` | `managedStorage.onUserDelete`, `.retentionDays` |
+| hipaa-security | 164.312(b) | detail: new paragraph, platform-access calls in the account's trail, administration acts in the platform trail with their method ids | `MGS1`, `MGS5`, `MGS6`, `MGN1`, `MGN6`, `MGW3` | `managedStorage.active` |
+| hipaa-security | 164.308(a)(4)(ii)(B) | detail: new paragraph, three layers of authorization (administrators, services, holder) | `MGS3`, `MGS4`, `MGN5`, `MGC1`..`MGC4`, `MSA17`, `MSA18`, `MGV1`..`MGV8`, `MGR3`, `MSP5`, `MSA10`, `MSA11`, `MGU7`..`MGU9`, `MSP7` | `managedStorage.active`, `.userAccess.permissions` |
+| iso-27001 | A.5.15 | detail: new paragraph "Platform records inside an account" | `MGR2`, `MGC2`, `MSA17`, `MGV1`..`MGV8`, `MSP4`, `MSP5`, `MSA5`, `MSA7`, `MSA10`, `MSA6`, `MSA12`, `MGU6`, `MSP1` | `managedStorage.active`, `.userAccess.permissions` |
+| iso-27001 | A.8.10 | detail: new paragraph, platform records kept after an account's deletion | `MGD1`, `MGD7`, `MGD9`, `MGD10`, `MGN6`, `MGW1`, `MGW3` | `managedStorage.onUserDelete`, `.retentionDays` |
+| iso-27001 | A.8.13 | detail: new paragraph "Managed store in backups" (first `config_keys:` field of the row) | `MGB1`..`MGB10`, `MGK1` | `managedStorage.active`, `storages.managed.engine`, `storages.managed.postgresql`, `storages.managed.sqlite.path` |
+| iso-27001 | A.8.15 | detail: new paragraph, platform-access calls and administration acts | `MGS1`, `MGS5`, `MGS6`, `MGN1`, `MGN6`, `MGW3` | none |
+| soc2 | CC6.5 | detail: platform records outlive the account by default, purge and period | `MGD1`, `MGD9`, `MGN5`, `MGN6`, `MGW1`, `MGW3` | `managedStorage.onUserDelete`, `.retentionDays` |
+
+At the release step (2026-12-02), on top of the walk:
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| gdpr | Art.13 | platform calls in the holder's `:_audit:` cited; the transfer paragraph's lead-in, dropped by the walk, restored | `MGA1` |
+| gdpr | Art.15 | a withheld managed stream answers as an absent one (400 / 404, never 403); platform calls in the holder's audit cited | `MGU11`, `MGA1` |
+| gdpr | Art.17 | orphan adoption (`origin`, `deletedAtSource`, platform-trail id) evidenced; a restore never clears nor overwrites managed data the core holds | `MGO1`, `MGO2`, `MGO5`, `MGO8`, `MGO9`, `MGB11` |
+| gdpr | Art.25 | webhook notifications of the holder's apps capped by the policy; withheld stream answers as absent | `MGU13`, `MGU11` |
+| gdpr | Art.30 | platform calls in the account's trail cited | `MGA1` |
+| hipaa-security | 164.312(b) | holder reads the platform calls in `:_audit:`; orphan adoption recorded in the platform trail | `MGA1`, `MGO8` |
+| iso-27001 | A.5.15 | withheld stream answers as absent | `MGU11` |
+| iso-27001 | A.8.10 | orphan adoption on second sighting, recorded | `MGO1`, `MGO2`, `MGO8`, `MGO9` |
+| iso-27001 | A.8.13 | restore skips an id the core holds managed data for, even with `--overwrite` (the walk said "unless `--overwrite`", corrected); location stamped with the core id; retained integrity check | `MGB11`, `MGEP23`, `MGES26`, `MGK2` |
+| iso-27001 | A.8.15 | holder reads platform calls; orphan adoption in the platform trail | `MGA1`, `MGO8` |
+
+The other rows of the walk table (gdpr Art.5 / Art.14 / Art.20,
+hipaa-security 164.308(a)(4)(ii)(B), soc2 CC6.5) only had the release
+named. `context/data-retention-operator-owned.md` gained the orphan
+adoption (`[MGO8]`, `[MGO9]`); `context/operator-backup-coverage.md`
+the restore rule and the retained check (`[MGB11]`, `[MGK2]`).
+
+Also updated: `docs/pryv-primitives.md` (new primitive
+`managed-storage`, cited on every row above), `context/data-retention-operator-owned.md`
+("What remains after a deletion": managed data retained, no default
+period), `context/operator-backup-coverage.md` (per-resource table: a
+managed-store row; the subject backup tool does not read the store).
+
+Walked without change:
+- **Erasure siblings** (`ccpa.1798.105`, `pipeda.Principle.4.5`,
+  `swiss-nlpd.Art.32`, `soc2.P4.3`, `soc2.C1.2`, `iso-27701.A.7.4.5`,
+  `hipaa-security.164.310(d)(1)`): they defer to `gdpr.Art.17`, where
+  the retained managed data is described; re-walk them if an
+  implementer asks for the CCPA §1798.105(d) exceptions in particular.
+- **Access-request rows of other scopes** (`ccpa.1798.110`,
+  `pipeda.Principle.4.9`, `swiss-nlpd.Art.25`,
+  `hipaa-privacy.164.524`, `soc2.P5.1`): defer to `gdpr.Art.15`.
+- **Access establishment** (`hipaa-security.164.308(a)(4)(ii)(C)`,
+  `soc2.CC6.1`, `soc2.CC6.2`, `soc2.CC6.3`): the platform accesses are
+  ordinary accesses created, updated and deleted through the standard
+  methods (audited); detail on `164.308(a)(4)(ii)(B)` and A.5.15.
+- **Encryption at rest** (`gdpr.Art.32`, `iso-27001.A.8.24`): no
+  field-level sealing of managed event content (stated in the operator
+  page); volume or disk encryption covers it as any event. Not encoded
+  as a row claim: a service secret stored as event content is readable
+  in the database and in backups; re-walk if a row claims more.
+- **Platform DB** (`context/core-affinity-architecture.md`,
+  `context/cross-border-platformdb-implications.md`): the user policy is
+  one platform-configuration value, replicated like the others; no
+  account data in the platform database (the managed data stays on the
+  account's core).
+- `swiss-nlpd.Art.12`, `iso-27701.A.7.4.7`, `iso-27701.B.8.5.4`
+  (records of processing, other scopes): the register entry is on
+  `gdpr.Art.30`.
+
+Section B:
+- **B.1**: new administration methods (`system.managedStorage.*`, eight
+  ids), new CLI subcommand (`bin/admin.js managed-storage`), new audit
+  ids (`admin.cli.managedStorage.*`, `admin.managedStorage.*`), new
+  erasure-ledger field; no new public API method (the store is reached
+  through `events.*`, `streams.*`, `accesses.*`). Cited on
+  `hipaa-security.164.312(b)`, `iso-27001.A.8.15`, `gdpr.Art.17`.
+- **B.3**: not a new engine; a new storage interface (`managedStorage`)
+  implemented by the PostgreSQL and SQLite engines, cited on
+  `gdpr.Art.17`, `iso-27001.A.8.10`, `iso-27001.A.8.13`.
+  `context/per-engine-isolation.md` walked without change (the managed
+  location is outside the users directory on SQLite, its own tables on
+  PostgreSQL).
+- **B.4**: new primitive `managed-storage` (above).
+- **B.7**: a second, platform-controlled data space in each account,
+  with its own controller; recorded in the primitive and the two
+  context notes above.
+- **B.11**: new config keys (`managedStorage.*`, `storages.managed.*`),
+  backup and restore behaviour, integrity check: cited on
+  `iso-27001.A.8.13`.
+- B.2, B.5, B.6, B.8, B.9, B.10: none.
+
+**Legal readings marked unconfirmed** in the rows (no change of tier
+rests on them): Art.17 §3 exception for the retained data (`gdpr.Art.17`);
+Art.15 §4 withholding (`gdpr.Art.15`); "provided by" for observed usage
+records (`gdpr.Art.20`); Art.13 vs Art.14 for service records
+(`gdpr.Art.14`).
+
+At release (DONE 2026-12-02): the rows, the primitive and the two
+context notes name open-pryv.io 2.0.0-rc.97 instead of "the release
+after 2.0.0-rc.95, not yet released"; every code of both tables
+resolves against open-pryv.io master `8a0218cf` (`npm run validate`,
+0 errors); orphan adoption shipped as the operator page describes it
+and its codes are on `gdpr.Art.17`, `iso-27001.A.8.10`,
+`hipaa-security.164.312(b)` (and `iso-27001.A.8.15`); `--retained`
+shipped and is cited on `iso-27001.A.8.13` next to `[MGK1]`. The legal
+readings above stay marked unconfirmed until a DPO / counsel reading.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -3779,7 +3984,14 @@ Reverse-check: which rows should cite the new primitive in their
 `pryv_primitives: [...]` array? Greppable from
 `docs/pryv-primitives.md`.
 
-Most recent: `platform-administrators` and `oauth-control-levels`
+Most recent: `managed-storage` (walked 2026-12-01, released 2026-12-02 in
+open-pryv.io 2.0.0-rc.97), cited on `gdpr.Art.5` /
+`Art.13` / `Art.14` / `Art.15` / `Art.17` / `Art.20` / `Art.25` /
+`Art.30`, `hipaa-security.164.308(a)(4)(ii)(B)` / `164.312(b)`,
+`iso-27001.A.5.15` / `A.8.10` / `A.8.13` / `A.8.15`, `soc2.CC6.5`. See
+the Section A entry "Managed user storage".
+
+Before it: `platform-administrators` and `oauth-control-levels`
 (2026-12-01, open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
 `platform-administrators` is cited on `iso-27001.A.8.2` / `A.5.15` /
 `A.5.16` / `A.5.18` / `A.8.15`, `soc2.CC6.1` / `CC6.2` / `CC6.3`,
