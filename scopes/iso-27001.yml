@@ -2759,6 +2759,22 @@ requirements:
       that need a lookup (see A.8.21) `[DRRL5]`; the read level is on
       A.8.14.
 
+      **Delegation invites and created accounts (open-pryv.io
+      2.0.0-rc.99, not yet released at this walk).** Any account can send
+      another one delegation invites. An account holds at most
+      `delegation.maxPendingInvitesReceived` pending invites as a delegate
+      (default 50) and `delegation.maxPendingInvitesSent` sent (default
+      20; both at most 500); past either the request answers `429
+      delegation-too-many-pending-invites`. Invites expire after 30 days
+      and are deleted at the account's next delegation write. Relationships
+      are read by status, so pending invites no longer push an account's
+      active relationships out of its reads (before, past 1000 invites,
+      they were lost to the account's own calls and to the checks made at
+      its deletion). One account creates at most
+      `delegation.accountCreation.maxPerDay` controlled accounts a day
+      (default 20, `429` with `Retry-After`). Invites sent for an account
+      transfer are outside the invite limits.
+
   - ref: A.8.14
     title: A.8.14 Redundancy of information processing facilities
     text: |

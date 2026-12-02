@@ -4450,6 +4450,108 @@ At release:
    release in each sentence to the release that carries it (or remove the
    sentences if withdrawn).
 
+**Walked 2026-12-02 for the delegation invite and creation bounds
+(open-pryv.io branch `fix/delegation-invite-bounds`, six commits
+`ad17ed15`..`9630cfda` on master `f832cdca`, not merged at this walk, to ship
+in 2.0.0-rc.99).** Public evidence once merged: CHANGELOG-v2 "Security,
+behaviour change: pending delegation invites are bounded, expire, and no
+longer hide active relationships" and "Security, behaviour change:
+`delegations.createAccount` follows the registration policy", INSTALL.md
+(invitation tokens), `config/default-config.yml` (`delegation` block), the
+developer site's account delegation guide ("Limits") and API reference.
+Code on the branch: `components/delegation/src/store.ts` (reads by status
+and relationship id, `readAllStored`, `truncated`, expiry sweep),
+`attach.ts` (caps, expiry, refuse on pending invites only, 429 mapping),
+`errorIds.ts`, `components/api-server/src/methods/delegations.ts`
+(`createAccount` gate and daily counter, lists, deletion guard and
+teardown), `methods/helpers/delegationInvites.ts` (limits),
+`methods/helpers/delegationAccounts.ts` (invitation token claim and give
+back, email conflict), `business/src/admin/registrationGate.ts`. No
+Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added says "2.0.0-rc.99 (not yet released at
+this walk)"; the test codes stay in prose here until the merge (the
+validator resolves `tests:` against the default branch). What changed:
+- **Reads by status** (security, availability; any account could send
+  invites): an account that received more than 1000 invites lost its older
+  relationships from `getToken`, `acceptAttach`, `refuseAttach`,
+  `listControlled` and the deletion guard; records are now read by status
+  and relationship id `[ICAP1]`..`[ICAP3]`, `[DRDS1]`..`[DRDS5]`; lists
+  answer `truncated` past 20 000 of one status and the deletion guard
+  holds the deletion when cut `[ICAP2]`.
+- **Behaviour change `refuseAttach`**: pending invites only, `404
+  delegation-not-found` on an active or stale relationship, which it used
+  to remove on the delegate's side `[DRDS6]`.
+- **New error id `delegation-too-many-pending-invites`** (429, `data.side`
+  `received` / `sent`, `data.limit`): caps on invites received and sent,
+  transfer invites outside them `[DCAP1]`..`[DCAP14]`.
+- **Invite expiry** (behaviour change): 30 days, left out of the lists,
+  deleted at the next delegation write, no longer blocking a new invite,
+  accept `410 delegation-invite-expired`; an expired transfer invite is
+  sent again `[DEXP1]`..`[DEXP7]`.
+- **`delegations.createAccount`** (security, behaviour change on
+  closed-registration platforms): new parameter `invitationToken`, `400
+  invitationToken-invalid`, `403 forbidden` while setup is pending, opt-out
+  `delegation.accountCreation.followRegistrationPolicy`; new error id
+  `delegation-too-many-accounts-created` (429, `Retry-After`); an email
+  conflict answers `409 item-already-exists` `data: { email }` (was
+  `delegation-username-taken`) `[DCAL1]`..`[DCAL12]`.
+- **Not changed, now stated**: the email given to `createAccount` is not
+  proved, also with `account.emailVerification.requireAtRegistration` on
+  (residual in `context/delegation-model.md`).
+- Config keys: B.11 below.
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the merge |
+|---|---|---|---|---|
+| iso-27001 | A.8.6 | new paragraph "Delegation invites and created accounts": invite caps, expiry, reads by status, daily creation limit | none | `DCAP8`, `DCAP9`, `DCAP13`, `DEXP7`, `DCAL6`, `DCAL7`, `ICAP1` |
+| gdpr | Art.32 | "Delegate-account control" bullet: invites cannot hide active relationships, bounded and expiring; refuse on pending invites only; creation under the registration policy with a daily limit | none | `ICAP1`, `ICAP2`, `DRDS6`, `DCAP8`, `DCAL2` |
+| soc2 | CC6.2 | "Delegate-credential issuance" paragraph: create-from-delegate under the registration policy (token, setup), daily limit, opt-out | none | `DCAL2`, `DCAL3`, `DCAL5`, `DCAL6`, `DCAL9` |
+
+Also updated: `context/delegation-model.md` (new section "Bounded invites
+and controlled-account creation", "Where this shows up" entry),
+`context/rate-limiting-and-dos-protection.md` (per-account caps bullet).
+
+Walked without change:
+- **Other delegation rows** (`hipaa-security.164.312(a)(1)`, `164.312(d)`,
+  `soc2.CC6.1`, `CC6.3`, `iso-27001.A.5.15`, `A.5.16`, `A.5.17`,
+  `hipaa-privacy.164.502(g)`, `gdpr.Art.7`, `gdpr.Art.8`): they describe a
+  delegate's owner-equivalent control, its token class and its teardown,
+  unchanged. `gdpr.Art.8` and `hipaa-privacy.164.502(g)` describe a guardian
+  creating a dependant's account: still true where registration is open; on
+  a closed platform the guardian needs an invitation token, recorded on
+  `soc2.CC6.2`.
+- **Account deletion rows** (`gdpr.Art.17`, the auto-deletion rows): the
+  "controlled accounts without email" guard now reads active relationships
+  by status and fails closed when cut; the rows do not describe the guard's
+  read, no claim changes.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): a
+  refused call is audited like any refused call; no new audit method. The
+  account-creation audit record of `delegations.createAccount`
+  (`hipaa-security.164.312(b)`, rc.90) is unchanged.
+- **Email verification rows** (`EMAIL-VERIFICATION`): the unproved address
+  on this path predates the branch; stated in the context note, no row
+  claimed a proof here.
+B.2 (no new event type), B.3, B.4 (no new primitive; the `delegation`
+entry of `docs/pryv-primitives.md` describes the relationship, not its
+bounds), B.5 to B.10: none. B.11: below.
+
+At release:
+1. **Merge.** When `fix/delegation-invite-bounds` merges to open-pryv.io
+   master, record the merge SHA here, add the codes of the last column to
+   the rows' `tests:`, add `delegation.maxPendingInvitesReceived`,
+   `delegation.maxPendingInvitesSent` and `delegation.accountCreation.maxPerDay`
+   to the `config_keys:` of `iso-27001.A.8.6`, and
+   `delegation.accountCreation.followRegistrationPolicy` and
+   `delegation.accountCreation.maxPerDay` to those of `soc2.CC6.2`, then run
+   `npm run validate`. If a Fable review changes the contract (ids,
+   defaults, refusal shapes, the refuse rule), re-walk the paragraphs.
+2. **rc.99 release.** Replace "2.0.0-rc.99 (not yet released at this
+   walk)" (and "not yet released at this note's update") by the tag in the
+   three rows and the two context notes; rename this walk's heading line
+   to name the tag and its date.
+3. **Not in rc.99.** If the branch does not ship in the tag, rename the
+   release in each sentence to the release that carries it (or remove the
+   sentences if withdrawn).
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -7105,6 +7207,38 @@ walk)**, rows in the two B.1 walks of the same date:
   the merge that `@` travels with the other DNS rows of the platform
   store).
 No response header changes.
+
+**Walked 2026-12-02 for the delegation invite and creation bounds
+(open-pryv.io branch `fix/delegation-invite-bounds`, not merged at this
+walk, to ship in 2.0.0-rc.99)**, rows in the B.1 walk of the same date:
+- **New keys `delegation.maxPendingInvitesReceived` (default 50) and
+  `delegation.maxPendingInvitesSent` (default 20)**, platform-wide policy
+  (same value on every core; not store-writable, `delegation.**` is outside
+  the platform config store): pending invites an account holds as a
+  delegate and as the account asking; past either `429
+  delegation-too-many-pending-invites`. A value that is not a positive
+  integer means the default (never "off"); above 500 counts as 500.
+  **Security-relevant**: availability of an account's relationships
+  against invites any account can send.
+- **New key `delegation.accountCreation.maxPerDay`** (default 20): accounts
+  one account creates through `delegations.createAccount` a day, counted
+  in the platform store (a windowed counter keyed by the account id);
+  `429 delegation-too-many-accounts-created` with `Retry-After`.
+- **New key `delegation.accountCreation.followRegistrationPolicy`**
+  (default `true`): `createAccount` needs an invitation token where
+  registration does and is closed while the setup is pending; `false`
+  restores the previous behaviour. **Security-relevant**: turning it off
+  lets any account provision accounts on a closed-registration platform.
+- **Platform DB**: the daily counter rows (no account data beyond the
+  account id in the key); invitation tokens consumed by a creation are
+  recorded like a registration's. Backup rows: not walked (counters are
+  short-lived; confirm at the merge whether the platform backup carries
+  windowed counters).
+The four keys join the `config_keys:` of the rows named in the B.1 walk's
+"At release" step 1. Config comments on the branch:
+`config/default-config.yml` (`delegation` block), `bin/init.js` appendix,
+INSTALL.md (invitation tokens). No response header change beyond
+`Retry-After` on the new 429.
 
 ## Section C: Maintenance reminders
 
