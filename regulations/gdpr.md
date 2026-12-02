@@ -1483,7 +1483,12 @@ the rest exists. Your notice states it, as §1 and §2 require for
 any processing: that your platform keeps such records about the
 account, for what purpose and on what basis, that you are their
 controller, the period (`managedStorage.retentionDays`) and that
-they outlive an account deletion. The calls your services make
+they outlive an account deletion. Records your own services
+observe during the holder's use are collected from the holder,
+so this article applies and the information is due at
+collection; Art.14 applies only to records a partner service
+supplies from its own collection (the reading this matrix
+follows, operator reading 2026-12-02, see Art.14). The calls your services make
 with these accesses are audited in the account's own trail like
 any access's (method, access id, query; never content), so the
 holder can see that they happen in `:_audit:`, not what they
@@ -1540,16 +1545,20 @@ retrievable per subject.
 **Managed data your services write about the account
 (open-pryv.io 2.0.0-rc.97).**
 Records your platform's services write in the managed store
-(usage, budgets) are mostly not obtained from the holder: they
-are derived from the use of your services. The holder sees only
+(usage, budgets) come from the holder's use of your services.
+The holder sees only
 what your user policy lets them read (nothing by default) and
 never the accesses your services write with `[MGU1]`, `[MGV1]`,
 `[MSP5]`. Cover the store in the notice you give at sign-up
 (categories of data, purpose, basis, period, that it outlives an
-account deletion; see Art.13). **Unconfirmed**: whether such
-service records fall under Art.13 (collected from the holder's
-own use) or Art.14 depends on how your services obtain them; the
-notice content is the same either way.
+account deletion; see Art.13). Which article applies (the
+reading this matrix follows, operator reading 2026-12-02):
+records your own services observe during the holder's use are
+collected from the holder, so Art.13 applies (the transparency
+guidelines of the European data protection authorities treat
+observation as direct collection); this article applies only to
+records a partner service supplies from its own collection,
+with their source (§2(f)) and within the §3 time limits.
 
 **Planned, implemented and not released: account transfer to a
 beneficiary** (the release after account auto-deletion). The
@@ -1677,10 +1686,15 @@ calls are in the holder's audit `[MGA1]`. The rest of the managed data
 about the holder is still personal data you hold as its
 controller: a full answer to an access request covers it, read
 with your platform's root access of the account (or, after an
-erasure, the retained routes, see Art.17). **Unconfirmed**:
-whether §4 (rights of others, such as your service secrets or
-trade secrets) lets you withhold part of it is a legal reading
-for your DPO or counsel; Pryv neither decides nor enforces it.
+erasure, the retained routes, see Art.17). The reading this
+matrix follows (operator reading 2026-12-02): the holder's API
+view is not the answer to an access request; you provide all of
+the person's personal data in the managed store, withholding
+only items whose disclosure would adversely affect the rights
+and freedoms of others (§4, recital 63: service credentials,
+keys, trade secrets), and withholding never amounts to refusing
+all information. Pryv neither decides nor enforces which items
+you withhold.
 
 `pryv-account-backup` v0.6.0 (shipped 2026-06-15; preceded by
 v0.4.0 2026-05-27 + v0.5.0 2026-06-13) covers, via its CLI flavour,
@@ -2208,16 +2222,16 @@ retention record or not, and a whole-core restore brings back
 the retained data of accounts erased since the backup
 `[MGB10]`, `[MGB11]`. What stays yours: this data survives the holder's
 erasure request by design, and you, the platform owner, are its
-controller. Keep it only on a basis of its own with a period (for
-example billing records you must keep), set `retentionDays` to
-that period (or `onUserDelete: erase` where no such basis
-exists), and tell your users that this data outlives an account
-deletion (Art.13 §2(a)). **Unconfirmed**: whether a given purpose
-is an Art.17 §3 exception (§3(b), a legal obligation such as
-bookkeeping; §3(e), legal claims) or a processing the holder's
-§1 grounds do not reach depends on the obligation you rely on;
-have your DPO or counsel confirm it before you turn the store
-on.
+controller (roles: see Art.30). The reading this matrix follows
+(operator reading 2026-12-02): keeping it after the erasure is
+lawful only under a §3 exception you document for each purpose,
+typically §3(b), a legal obligation (bookkeeping retention of
+billing records), or §3(e), the establishment, exercise or
+defence of legal claims (billing disputes). Managed data without
+such a ground is purged at the erasure (`onUserDelete: erase`)
+or within a documented period (`retentionDays`, or an explicit
+purge). Tell your users that this data outlives an account
+deletion, and on which ground (Art.13 §2(a)).
 
 **Technical**
 
@@ -2317,15 +2331,16 @@ nothing else; the store is explicit-only, so the export tool asks
 for it (`streams.get` with `parentId: ':_managed:'`, then
 `events.get` on the streams listed) when `service.info`
 advertises `features.managedStorage` `[MGU1]`, `[MGU2]`, `[MGU5]`.
-Same JSON shape as any event. Which part of your managed data is
-"provided by" the holder, and so within §1, is your reading: the
-portability guidelines of the European data protection
-authorities count data observed from a person's use of a service
-(raw usage records) as provided, and data you infer or derive
-(a budget you compute) as not. If raw usage records are within
-§1 and your policy hides them, the holder's export alone does
-not answer the request: you provide them. **Unconfirmed**: have
-that reading confirmed for your records before relying on it.
+Same JSON shape as any event. The reading this matrix follows
+(operator reading 2026-12-02, after the European data protection
+authorities' portability guidelines, WP242): raw usage records
+observed from the holder's own activity are data "provided by"
+the holder, within §1 when the processing rests on consent or
+contract; budgets, limits and other figures you derive or set
+are not. A portability export therefore includes the holder's
+usage records: where your policy hides them, the holder's own
+export holds only the visible part, and you complete it on
+request with the same means as an access request (Art.15).
 
 **Portability of custom event types**: deployments using a
 custom event-type catalogue (via `service.eventTypes`, see
@@ -3065,7 +3080,14 @@ recipients (the services holding platform accesses, each a
 named `platform:` access of the account; administrators with
 `managedStorage:read`), and two retentions: while the account
 lives, and after its erasure (`managedStorage.onUserDelete`,
-`managedStorage.retentionDays`). Pryv's records back the entry:
+`managedStorage.retentionDays`). Roles (the reading this matrix
+follows, operator reading 2026-12-02): you, the platform owner,
+are the controller of the managed data; the services writing it
+on your instructions are your processors, under an Art.28
+contract; a partner that determines its own purposes for the
+data is a separate controller, or a joint controller under
+Art.26, as your deployment states. Pryv, as software provider,
+is neither for this data. Pryv's records back the entry:
 every call of a platform access is in the account's trail
 `[MGA1]`, and every administration act (root minted or deleted, retained data
 listed, read or purged, retention purges) in the core's platform
