@@ -205,7 +205,7 @@ requirements:
     pryv_primitives: [access, permissions, clientData, stream, CMC, platform-administrators, managed-storage]
     docs: [customer-resources/admin-roles.md]
     config_keys: [admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, managedStorage.active, managedStorage.userAccess.permissions]
-    tests: [AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7, MGS3, MGS4, MGN5, MGC1, MGC2, MGC3, MGC4, MSA17, MSA18, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MGR3, MSP5, MSA10, MSA11, MGU7, MGU8, MGU9, MSP7]
+    tests: [AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7, MGS3, MGS4, MGN5, MGS8, MGS9, MGC1, MGC2, MGC3, MGC4, MSA17, MSA18, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MGR3, MSP5, MSA10, MSA11, MGU7, MGU8, MGU9, MSP7]
     overview: |
       Granting access to ePHI in Pryv means minting an access with
       explicit per-stream permissions. The technical authorization
@@ -272,7 +272,13 @@ requirements:
           reads need `managedStorage:read`, a purge of retained data
           `managedStorage:delete` with a second factor; the `owner`
           role holds them, and each grant may be core-scoped `[MGS3]`,
-          `[MGS4]`, `[MGN5]`.
+          `[MGS4]`, `[MGN5]`. On a core's shell, `bin/admin.js
+          managed-storage root create` does the same; on 2.0.0-rc.97 it
+          could mint the root without printing its token on a
+          production configuration (run it again: it prints the
+          existing root), fixed in 2.0.0-rc.98 (not yet released at
+          this walk), which also refuses before minting when no API
+          endpoint can be derived `[MGS8]`, `[MGS9]`.
         - **Your services** get `shared` accesses the root creates,
           within its levels, on managed streams only: no permission on
           the account's own data (any spelling), no webhook, shared
@@ -704,7 +710,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2]
     overview: |
       Per-stream permissions are enforced at every API call; an access
       can read or write only the streams its `permissions[]` lists, at
@@ -794,8 +800,28 @@ requirements:
       2.0.0-rc.94 the credentials the plugin's records keep (the control endpoint with
       which delegate tokens are minted, the notify endpoint, the invite
       capability URL) are stored encrypted, bound to the account, the
-      record and the field (see 164.312(a)(2)(iv)). See
-      `context/delegation-model.md`.
+      record and the field (see 164.312(a)(2)(iv)). From open-pryv.io
+      2.0.0-rc.98 (not yet released at this walk) a delegate token acts
+      on the account it manages only: used there, asking a delegate
+      token for an account that account manages, accepting a delegation
+      invite for it or creating a controlled account for it answers
+      `403 delegation-chain-not-allowed` (also inside a batch call), so
+      the delegate of a delegate never holds an owner-equivalent token
+      of the first account `[DCN1]`, `[DCN3]`, `[DCN4]`, `[DCN5]`,
+      `[DCN6]`; one level works as before `[DCN2]`. On a multi-core
+      platform the rule holds once every core runs that release, and a
+      token obtained through a chain before the upgrade does not expire
+      on its own: the first account's owner ends it by detaching that
+      delegate and inviting it again. From the same release the accesses
+      the plugin keeps for a delegation (control and notify channels, a
+      pending invite's capability, the delegate token) are listed
+      without `token` and `apiEndpoint` to every caller but the access
+      itself `[DNT1]`, `[DNT2]`, `[DNT3]`; app ids starting with
+      `delegation:` are refused at sign-in and registration, so the
+      controlled account cannot obtain its delegate's token by naming
+      the delegate's app id `[DRAP1]`, `[DRAP2]`; and a client-written
+      delegation marker is refused also with delegation off `[DFRG1]`,
+      `[DFRG2]`. See `context/delegation-model.md`.
 
       **Plugin-managed and account streams, by every spelling of an
       id** (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -1534,8 +1560,13 @@ requirements:
       recorded, with the filters and never the results `[SYAU20]`. The
       platform trail has no retention period (as every audit trail), is
       not part of an account backup, and is not chained (see the
-      planned chip). Guide: "Administration audit trail" on the
-      developer site.
+      planned chip). From 2.0.0-rc.98 (not yet released at this walk)
+      a DNS write keeps the bare domain's values before and after
+      (public DNS data; other names keep the record kinds), and
+      `bin/dns-records.js` records its own writes and removals with the
+      OS user (`admin.cli.dnsRecords.set` / `.delete`), refusing a write
+      it cannot record; see `iso-27001.A.8.15`. Guide: "Administration
+      audit trail" on the developer site.
 
       **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
       `managedStorage.active`).** The
@@ -1775,7 +1806,7 @@ requirements:
     pryv_primitives: [access, MFA, system-streams, delegation, platform-administrators]
     docs: [customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md]
     config_keys: [admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth]
-    tests: [ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14]
+    tests: [ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14]
     planned:
       - kind: enhancement
         summary: "Reference MFA plugins (TOTP / WebAuthn) + primitive-catalogue doc surface the pluggability"
@@ -1906,7 +1937,15 @@ requirements:
       relationship, the CMC retry queue and the account-delegation
       records keep (a delegate's record holds the control endpoint with
       which delegate tokens are minted): they are stored sealed, and no
-      API returns them.
+      API returns them. From open-pryv.io 2.0.0-rc.98 (not yet released
+      at this walk) the accesses the platform keeps for a delegation (the
+      control and notify channels, a pending invite's capability, the
+      delegate token) are also listed without `token` and `apiEndpoint`
+      to every caller but the access itself `[DNT1]`, `[DNT2]`, and a
+      sign-in or registration naming an app id that starts with
+      `delegation:` is refused, so an account cannot obtain its
+      delegate's live token by signing in under the delegate's app id
+      `[DRAP1]`, `[DRAP2]`.
 
       **Administrators authenticate as themselves** (open-pryv.io
       2.0.0-rc.91 to 2.0.0-rc.96). An administrator session is opened on

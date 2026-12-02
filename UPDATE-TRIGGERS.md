@@ -4257,6 +4257,199 @@ Walked without change:
   (`consent/revoke-cmc` refused at write) and the `create-only` access
   creation rule, which belong to the CMC rows' own walk.
 
+**Walked 2026-12-02 for open-pryv.io master `f832cdca` (merged since
+2.0.0-rc.97, to ship in 2.0.0-rc.98, not yet released at this walk).**
+Public evidence: CHANGELOG-v2 "Unreleased" on master. Commits: delegation
+merge `fec4ebcd` (`8e800eb0`..`86209c60`), CMC ledger read and backup usage
+`37011718`, EDNS(0) `92ed3113`, OAuth offer scopes `6e8a4791`, managed store
+listing and root mint `b653a006`, account list fields `6adf45d5`,
+`reconcile-user-cores --fields` and integrity reservation `541583d0`..
+`ac042109`, accepter app-code, `none` entries and CMC docs `168e3939`,
+`93917e03`, `fad36614` (merge `c4adaddd`, then `fa85aa56`), dependency
+`b4c07a62`. The OAuth review member rules of the same release are walked in
+Section A (two entries, merge applied the same day). No Section A slug, no
+`planned:` chip, no tier shift; `reviewed_at` left unchanged. Codes joined
+`tests:` at this walk (the validator resolves them against master). What
+changed:
+- **New error id `delegation-chain-not-allowed`** (403, security,
+  behaviour change for delegate tokens): a delegate token used on the
+  account it manages is refused a delegate token for, the acceptance of an
+  invite for, and the creation of, an account that account controls, also
+  in a batch call; one level works as before; every client-facing
+  delegation method is classified at boot `[DCN1]`..`[DCN7]`. A chain
+  token obtained before the upgrade does not expire on its own (operator
+  action in the rows and the context note).
+- **Access credential rule** (security): delegation's internal accesses
+  are listed by `accesses.get` / `accesses.getOne` without `token` and
+  `apiEndpoint` to every caller but the access itself `[DNT1]`..`[DNT5]`,
+  `[ADCR2]`; app ids starting with `delegation:` are refused at sign-in and
+  registration (`400 invalid-operation`) `[DRAP1]`, `[DRAP2]`, `[DGC07]`; a
+  client-written `clientData.delegation` is refused also with delegation
+  off (`delegation-clientdata-forbidden`) `[DFRG1]`..`[DFRG3]`.
+- **Embedded DNS: EDNS(0)**; UDP answers may reach 1232 octets, and every
+  UDP answer above 512 octets counts against the per-network response
+  rate limit whatever the name `[DNE01]`..`[DNE12]`, `[DNW19]`..`[DNW29]`
+  (limits: B.11 below).
+- **Managed storage fixes**: `streams.get` at `:_managed:` lists the
+  readable part of the store instead of `403` `[MGU14]`..`[MGU16]`;
+  `bin/admin.js managed-storage root create` prints the token and refuses
+  without an API endpoint, the root route answers `400` there (was `500`)
+  `[MGS8]`, `[MGS9]`.
+- **Behaviour changes, not security**: a `none` permission needs no
+  `defaultName` and never creates or untrashes a stream
+  `[NONE1]`..`[NONE7]`; the accepter's CMC `appCode` comes from the
+  offer's stream, not the self-declared `requesterMeta.appId`
+  `[CNAC1]`, `[AOAC1]`..`[AOAC3]`, `[HAAC1]`, `[BCAC1]`, `[BCAC2]`; an
+  OAuth app-account client's two `cmcOffers` on one scope stream end each
+  other's grant, now warned (no refusal) `[PMRG18]`, `[OCLI25]`.
+- **Operator tools**: `reconcile-user-cores --fields` and the single-core
+  recovery runbook `[RCF1]`..`[RCF16]`; the platform integrity check no
+  longer reports a pre-registered account's reservation `[PIRV1]`,
+  `[PIRV2]`; the CMC member ledger retries a failed read once and logs it
+  `[MA37]`; `bin/backup.js --help` lists the restore exit codes correctly
+  (no behaviour change).
+- **Administration**: `GET /system/admin/users` carries the account
+  fields marked shown (`isShown`), never the hidden ones nor the password.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| hipaa-security | 164.312(a)(1) | delegate-token paragraph: one level, the operator action for chain tokens, credentials not listed, reserved app ids, marker refused with delegation off | `DCN1`..`DCN6`, `DNT1`..`DNT3`, `DRAP1`, `DRAP2`, `DFRG1`, `DFRG2` |
+| hipaa-security | 164.312(d) | delegation's accesses listed without credentials; reserved app ids | `DNT1`, `DNT2`, `DRAP1`, `DRAP2` |
+| hipaa-security | 164.308(a)(4)(ii)(B) | the CLI root mint of rc.97 and its fix | `MGS8`, `MGS9` |
+| gdpr | Art.32 | delegate-account bullet: one level, credentials, reserved app ids, marker | `DCN1`, `DCN6`, `DNT1`, `DNT2`, `DRAP1`, `DFRG2` |
+| gdpr | Art.8 | the guardian's authority does not pass to the guardian's delegates | `DCN1`, `DCN6` |
+| gdpr | Art.20 | the store-root listing the export starts from: rc.97 limit and fix | `MGU14`, `MGU15` |
+| gdpr | Art.15 | pointer to Art.20 for that listing | none |
+| iso-27001 | A.5.15 | delegate-token paragraph: one level | `DCN1`, `DCN2`, `DCN3`, `DCN4`, `DCN6` |
+| iso-27001 | A.8.13 | new paragraph: a platform store lost or partly restored (`--fields`, runbook, integrity reservation) | `RCF1`, `RCF2`, `RCF3`, `RCF5`, `RCF10`, `RCF15`, `PIRV1`, `PIRV2` |
+| iso-27001 | A.8.21 | EDNS(0) and the metering of UDP answers above 512 octets | `DNE01`, `DNE07`, `DNE08`, `DNE11`, `DNE12` |
+| soc2 | CC6.1 | delegate-account path: one level, credentials, reserved app ids | `DCN1`, `DCN5`, `DCN6`, `DNT1`, `DNT2`, `DRAP1` |
+
+Also updated: `docs/pryv-primitives.md` (`delegation`: "One level only";
+`permissions`: masking with `none`; `managed-storage`: the listing and the
+CLI), `context/delegation-model.md` (new section "One level only: no
+chains of delegates"), `context/cmc-consent-primitives.md` ("One app-code
+on both sides"; the OAuth offer scope rule), and
+`context/rate-limiting-and-dos-protection.md` (EDNS(0) metering).
+
+Walked without change:
+- **Other delegation rows** (`iso-27001.A.5.16`, `A.5.17`, `A.8.5`,
+  `hipaa-privacy.164.502(g)`, `gdpr.Art.7`): they describe one
+  delegate's owner-equivalent control and its teardown, still true; the
+  one-level rule and the credential listing are on the rows above.
+  `iso-27001.A.5.17` keeps the sealed record credentials; the accesses'
+  own credentials are on `hipaa-security.164.312(d)`.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): a
+  refused delegation call is audited like any refused call; no new audit
+  method.
+- **`none` level** (`iso-27001.A.8.3`, `soc2.CC6.3`,
+  `hipaa-security.164.312(a)(1)`, `gdpr.Art.18`): they describe `none` as
+  hiding a stream, still true; the stream it names is no longer created,
+  recorded on the primitive.
+- **CMC rows** (`gdpr.Art.7`, `iso-27701.A.7.3.4`): no row names the
+  accepter's `appCode`; recorded in the context note as consent-record
+  attribution. The member ledger retry `[MA37]` changes no row claim
+  (`hipaa-security.164.312(a)(1)` cites `memberLedger.ts` as code only).
+- **OAuth rows** (`soc2.CC6.3` `[PMRG2]`, B.9): the replace rule between
+  consents on one scope stream predates this release; only the warning is
+  new, recorded in the context note.
+- **Account list fields**: no row describes what `GET
+  /system/admin/users` returns; the list is under `users:read` as before
+  and never carries hidden fields. Its new test reuses the code `SYAU8`,
+  already the platform-trail filter test that `iso-27001.A.8.15` and
+  `hipaa-security.164.312(b)` cite; the matrix does not cite the new test
+  until it has a code of its own (reported to open-pryv.io).
+- **`iso-27001.A.8.6`, `diga.A1.4.3`**: the lookup-answer limit they cite
+  is unchanged; the EDNS metering is on A.8.21.
+B.2 (no new event type), B.3, B.4 (no new primitive), B.5 to B.10: none.
+B.11: below.
+
+At release: replace "2.0.0-rc.98 (not yet released at this walk)" (and "not
+yet released at this note's update") by the tag in the rows and notes of
+the table and list above, after checking every cited code is in the tag's
+test files (`npm run validate` against the tag checkout); rename this
+walk's heading line to name the tag and its date. If a change is left out
+of the tag (cut from a release branch), remove its sentences and codes.
+
+**Walked 2026-12-02 for the DNS zone in the platform store (open-pryv.io
+branch `feat/dns-zone-in-store`, head `4da7fbc8`, not merged at this walk,
+to ship in 2.0.0-rc.98).** Public evidence once merged: CHANGELOG-v2 "DNS:
+the zone in the platform store", INSTALL.md, `config/default-config.yml`
+and `config/lockdown-profiles/gitops.yml` comments, the developer site's
+DNS configuration and administrator roles pages. Code on the branch:
+`components/business/src/admin/permissions.ts` (`dns:zone` in the owner
+and platform-only sets), `components/api-server/src/methods/systemAdminOps.ts`
+(`system.dnsRecords.set` / `.delete` checks, `system.dnsZone.get` /
+`.refresh`), `components/api-server/src/methods/helpers/dnsRecords.ts`
+(guards), `components/business/src/admin/lockdown.ts` and
+`lockdownBoot.ts` (`permissions.refused`), `bin/dns-records.js` (trail
+records), `components/audit/src/apiMethods/adminOps.ts` (method ids). No
+Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added says "2.0.0-rc.98 (not yet released at
+this walk)"; the test codes stay in prose until the merge (the validator
+resolves `tests:` against the default branch). What changed:
+- **New admin methods** `system.dnsZone.get` (`GET
+  /system/admin/dns/zone`) and `system.dnsZone.refresh` (`POST
+  /system/admin/dns/refresh`), `dns:read`: what a core's DNS serves (the
+  bare domain type by type with its source, static entries against the
+  store, the names the platform answers, cores not ready, a digest)
+  `[DNSZ9]`, `[DNSZ16]`, `[DNSZ17]`, `[DNZ6]`.
+- **New permission `dns:zone`** (owner only, scope platform, recent
+  second factor): writing or deleting the bare domain's row `@`, moving a
+  static entry to the store `[DNSZ1]`..`[DNSZ3]`, `[DNSZ7]`, `[DNSZ13]`,
+  `[DNSZ14]`.
+- **New error ids** `dns-cores-not-ready`, `dns-caa-blocks-certificates`,
+  `would-lock-out` (409 guards, the last two with acknowledgements)
+  `[DNSZ4]`..`[DNSZ6]`, and `admin-lockdown-permission` (403) `[LK25]`,
+  `[DNSZ15]`, `[DNSZ18]`.
+- **Audit**: the platform trail keeps the bare domain's values before and
+  after and the acknowledgements `[DNSZ10]`; new CLI trail records
+  `admin.cli.dnsRecords.set` / `.delete` with the OS user, `adopted`,
+  `force`, and a write refused when its record cannot be written
+  `[DC11]`..`[DC13]`.
+- **Lockdown setting** `admin.lockdown.permissions.refused` (B.11 below)
+  `[LK24]`..`[LK26]`.
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the merge |
+|---|---|---|---|---|
+| iso-27001 | A.8.2 | allocation: `dns:zone` split out of `dns:write`, the guards, lockdown by permission | none | `DNSZ1`, `DNSZ2`, `DNSZ3`, `DNSZ4`, `DNSZ5`, `DNSZ6`, `DNSZ7`, `DNSZ15`, `DNSZ18`, `LK25` |
+| iso-27001 | A.5.15 | access rules for administration: `dns:zone`, `permissions.refused` | none | `DNSZ1`, `DNSZ2`, `DNSZ18`, `LK24` |
+| iso-27001 | A.8.15 | new paragraph "DNS acts in the platform trail" | none | `DNSZ10`, `DC11`, `DC12`, `DC13` |
+| iso-27001 | A.8.18 | `bin/dns-records.js` trail records, not bound by lockdown | none | `DC11`, `DC12` |
+| hipaa-security | 164.312(b) | platform trail: DNS values before and after, CLI records | none | `DNSZ10`, `DC11`, `DC12` |
+| gdpr | Art.32 | administrator access bullet: lockdown by permission | none | `DNSZ18`, `LK25` |
+| soc2 | CC6.3 | segregation: the DNS zone is the owner's | none | `DNSZ1`, `DNSZ2` |
+
+Also updated: `docs/pryv-primitives.md` `platform-administrators`
+(Lockdown bullet, new "DNS zone" bullet).
+
+Walked without change:
+- **Network rows** (`iso-27001.A.8.21`, `A.8.6`, `A.8.14`): the store
+  rows change what is served, not how queries are limited or answered
+  without a leader; the generated NS / SOA upgrade note is operational
+  (CHANGELOG operator notice), no row claim rests on the old seeding.
+- **Break-glass admin key** (`iso-27001.A.8.2` "The admin key",
+  `hipaa-security.164.312(a)(2)(ii)`, the primitive): under `break-glass`
+  the key still does not reach `/reg/records` `[DNSZ15]`; unchanged.
+- **Certificates** (`letsEncrypt-integration` rows): the CAA guard keeps
+  the platform's own renewal from being blocked by a DNS write; no row
+  claimed CAA handling before.
+- **Records of processing** (`gdpr.Art.30`): the trail's new values are
+  public DNS data, no personal data.
+
+At release:
+1. **Merge.** When `feat/dns-zone-in-store` merges to open-pryv.io master,
+   record the merge SHA here, add the codes of the last column to the
+   rows' `tests:` and `admin.lockdown.permissions.refused` to the
+   `config_keys:` of `iso-27001.A.8.2` and `gdpr.Art.32`, then run `npm
+   run validate`. If the merge changes the contract (permission, guards,
+   lockdown names, trail record shape), re-walk the paragraphs.
+2. **rc.98 release.** Replace "2.0.0-rc.98 (not yet released at this
+   walk)" by the tag in the seven rows and the primitive.
+3. **Not in rc.98.** If the branch does not ship in the tag, rename the
+   release in each sentence to the release that carries it (or remove the
+   sentences if withdrawn).
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -6872,6 +7065,46 @@ step 2). No response header, platform DB or backup behaviour changes.
 Released 2026-12-02 in open-pryv.io 2.0.0-rc.97 (tag on `57b61fe5`):
 both keys are in the `config_keys:` of `gdpr.Art.32` and
 `hipaa-security.164.312(a)(1)`.
+
+**Walked 2026-12-02 for open-pryv.io 2.0.0-rc.98 (not yet released at this
+walk)**, rows in the two B.1 walks of the same date:
+- **Existing key, wider meaning: `dns.responseRateLimit.perSecond`**
+  (master `92ed3113`). With EDNS(0), every UDP answer sent whole above 512
+  octets now counts against it whatever the name (apex, service, static,
+  hosted-site names included), besides the lookup answers it already
+  counted; answers of 512 octets or less on those names, and TCP, stay
+  unlimited `[DNE11]`, `[DNE12]`. Already in `iso-27001.A.8.21`
+  `config_keys:`; the paragraph there and
+  `context/rate-limiting-and-dos-protection.md` say it. No new key.
+- **Access credential rule** (master `fec4ebcd`, no config key): the
+  accesses delegation keeps are listed without `token` and `apiEndpoint`
+  to every caller but the access itself; app ids starting with
+  `delegation:` are reserved. Rows: `hipaa-security.164.312(a)(1)`,
+  `164.312(d)`, `soc2.CC6.1`, `gdpr.Art.32`.
+- **New key `admin.lockdown.permissions.refused`** (branch
+  `feat/dns-zone-in-store`, not merged at this walk; per core, files
+  only): the acts only a listed permission allows answer `403
+  admin-lockdown-permission` to administrator sessions and the admin key
+  alike, `/reg/records` included; `dns:zone` is the one that release
+  knows; the `gitops` profile lists it; a core warns at boot while rows of
+  `dns:zone`'s acts are kept in the store; a release without the key
+  refuses to start with it `[LK24]`..`[LK26]`, `[DNSZ18]`.
+  **Security-relevant**: it keeps the files' DNS zone authoritative where
+  configuration is managed elsewhere. Cited in prose on `iso-27001.A.8.2`,
+  `iso-27001.A.5.15` and `gdpr.Art.32`; it joins the `config_keys:` of
+  `iso-27001.A.8.2` and `gdpr.Art.32` at the merge (B.1 DNS walk, "At
+  release" step 1). Config comments on the branch:
+  `config/default-config.yml` (`dns.records.root` replaced type by type by
+  the store's `@` row, generated NS / SOA, `publicIp`, `admin.lockdown`
+  `permissions` block), `config/lockdown-profiles/gitops.yml`,
+  `bin/init.js` appendix.
+- **Platform DB** (same branch): core-info rows carry `release`, `dns` and
+  `domainMismatch`; the platform store holds the bare domain's row `@` and
+  MX / CAA records. No account data. Backup rows: not walked (the DNS
+  records' place in the platform backup is unchanged in kind; confirm at
+  the merge that `@` travels with the other DNS rows of the platform
+  store).
+No response header changes.
 
 ## Section C: Maintenance reminders
 

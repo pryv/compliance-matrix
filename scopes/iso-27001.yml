@@ -77,7 +77,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels, managed-storage]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions]
-    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7]
+    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7]
     overview: |
       Logical access control is enforced at the API surface by the
       access + permissions primitives; every read/write request is
@@ -107,7 +107,16 @@ requirements:
       (`oauth.clientRegistration.*`, `delegated` mode from 2.0.0-rc.91):
       `consent: refuse` for a level refuses new consents and refreshes
       `[OCVL12]`, and under the default `curated` mode an app registered
-      by a developer is not served `[OCVL19]`. Guide: "Roles, scopes and
+      by a developer is not served `[OCVL19]`. From open-pryv.io
+      2.0.0-rc.98 (not yet released at this walk) the platform's own DNS
+      zone has a permission of its own: writing the bare domain's
+      records (row `@`) or moving a static entry of a core's files to the
+      platform store needs `dns:zone`, held by the `owner` role only, at
+      scope platform, with a recent second factor; an operator keeps
+      `dns:write` for other names. A core's
+      `admin.lockdown.permissions.refused` can refuse the acts of
+      `dns:zone` to every administrator and to the admin key on that
+      core (the `gitops` lockdown profile does). Guide: "Roles, scopes and
       local policy" on the developer site.
 
       **OAuth2 redirect + scope enforcement.** Pryv's delegated-app
@@ -151,8 +160,13 @@ requirements:
       controlled account. From open-pryv.io 2.0.0-rc.94 the credentials
       the plugin's records keep (the notify and control endpoints, the
       invite capability URL) are also stored sealed, bound to the
-      account, the record and the field (see A.8.5). See
-      `context/delegation-model.md`.
+      account, the record and the field (see A.8.5). From open-pryv.io
+      2.0.0-rc.98 (not yet released at this walk) the rule is one level:
+      a delegate token cannot obtain a delegate token for, accept an
+      invite for, or create, an account controlled by the account it
+      manages (`403 delegation-chain-not-allowed`) `[DCN1]`, `[DCN3]`,
+      `[DCN4]`, `[DCN6]`, while the account's own sign-in still can
+      `[DCN2]`. See `context/delegation-model.md`.
 
       **Plugin-managed and account streams, by every spelling of an id**
       (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -355,6 +369,20 @@ requirements:
       `[ADRO10]`. Account erasure from an administrator session
       (`users:erase`, 2.0.0-rc.96) is an owner permission with a fresh
       second factor and strict deletion guards `[ADER3]`, `[ADER4]`.
+      From 2.0.0-rc.98 (not yet released at this walk) the platform's
+      DNS zone is split out of `dns:write`: the bare domain's records
+      (the store row `@`: NS, SOA, MX, CAA, A, AAAA, TXT) and the move of
+      a static entry of a core's files to the platform store need
+      `dns:zone`, an owner permission at scope platform with a fresh
+      second factor, since they decide the mail, the certificate
+      authorities and the delegation of every name of the platform;
+      guards refuse a write while a core of an earlier release runs, a
+      CAA set that would stop the platform's own certificate renewal and
+      an NS set that no longer delegates to the platform's DNS cores,
+      unless acknowledged. A core's `admin.lockdown.permissions.refused`
+      refuses the acts of a listed permission (`dns:zone` in that
+      release) to its administrator sessions and to the admin key alike
+      (`403 admin-lockdown-permission`); the `gitops` profile lists it.
 
       **Use of privileged rights.** A session is opened on the
       account's home core from a personal sign-in, stored as a hash,
@@ -895,7 +923,7 @@ requirements:
     pryv_primitives: [backup-restore, backup-payload-encryption, multi-core-mTLS, external-id-index, managed-storage]
     docs: [customer-resources/backup.md]
     config_keys: [managedStorage.active, storages.managed.engine, storages.managed.postgresql, storages.managed.sqlite.path]
-    tests: [MGB1, MGB2, MGB3, MGB4, MGB5, MGB6, MGB7, MGB8, MGB9, MGB10, MGB11, MGK1, MGK2, MGEP23, MGES26, BKSR,BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCU1, BKIC1, BKIC2, BKIC4, XIDB1, XIDB2, XIDB3, XIDB4, XIDBK1, XIDBK2, BKAL1, BKAL3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKIS1, BKIS2, BKIS3, BKDU1, RSFC1, RSFC3, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT3, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSC, AARSD, AARSE, AARSF, AARSG, SQIM2]
+    tests: [MGB1, MGB2, MGB3, MGB4, MGB5, MGB6, MGB7, MGB8, MGB9, MGB10, MGB11, MGK1, MGK2, MGEP23, MGES26, RCF1, RCF2, RCF3, RCF5, RCF10, RCF15, PIRV1, PIRV2, BKSR,BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCU1, BKIC1, BKIC2, BKIC4, XIDB1, XIDB2, XIDB3, XIDB4, XIDBK1, XIDBK2, BKAL1, BKAL3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKIS1, BKIS2, BKIS3, BKDU1, RSFC1, RSFC3, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT3, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSC, AARSD, AARSE, AARSF, AARSG, SQIM2]
     overview: |
       `bin/backup.js`
       produces per-user backup files, the only copy of user data Pryv
@@ -1018,6 +1046,28 @@ requirements:
       written is cleared and removed from the core's index instead of
       being left half-restored `[RSFC1]`, `[RSFC3]`. Operator page:
       `customer-resources/backup` on the developer site.
+
+      **A platform store lost or partly restored (open-pryv.io
+      2.0.0-rc.98, not yet released at this walk).** `node
+      bin/reconcile-user-cores.js --fields` checks, per core, the unique
+      and indexed platform rows of the core's accounts (unique fields,
+      the primary and confirmed extra emails, aliases, indexed fields)
+      against their account stores, the source of truth; it reports by
+      default and with `--apply` claims a missing unique row, never over
+      another holder (a conflict is listed with its holder for you to
+      resolve), and writes a missing or differing indexed row, each only
+      after a second read past a settle delay; nothing is deleted, an
+      account whose store reads empty or fails is never healed from, and
+      when most do nothing is written `[RCF1]`, `[RCF2]`, `[RCF3]`,
+      `[RCF5]`, `[RCF10]`, `[RCF15]`. Third-party sign-in bindings are
+      platform-only: a copy of the platform store is their only source.
+      The server's `INSTALL.md` gains a recovery runbook for a single
+      core whose platform store was lost (the order of the repair passes,
+      what only a backup restores); its last step, the platform
+      integrity check, no longer reports a pre-registered account's own
+      username reservation `[PIRV1]`, `[PIRV2]`. Keep backing up the
+      platform store: these passes rebuild what the accounts hold, not
+      what only the platform held.
 
       **External ids (open-pryv.io 2.0.0-rc.58).** The platform backup
       carries the external-id namespace rows with their salts; a restore
@@ -1190,6 +1240,18 @@ requirements:
       central copy (each core answers for itself), no retention period
       (as for every audit trail) and no chaining yet. Guide:
       "Administration audit trail" on the developer site.
+
+      **DNS acts in the platform trail** (open-pryv.io 2.0.0-rc.98, not
+      yet released at this walk). A write or removal of the bare domain's
+      records (`@`) keeps the values before and after (public DNS data);
+      other names keep the record kinds only; both keep the
+      acknowledgements the write carried and the move of a static entry
+      (`adopted`). `bin/dns-records.js`, run on a core's shell, now
+      leaves the same record (`admin.cli.dnsRecords.set` / `.delete`,
+      subject `cli` with the OS user, `force` when run with `--force`)
+      and refuses a write whose record it cannot write; when the trail
+      becomes unwritable during a run, the tool ends with exit status 3.
+      Shell access stays yours to restrict (see A.8.18).
 
       **OAuth2 events added in open-pryv.io 2.0.0-rc.66 to 2.0.0-rc.77**:
       `oauth.nonce.reused`, `oauth.token.exchanged` (subject's trail),
@@ -2836,7 +2898,11 @@ requirements:
       restricts their execution to administrator accounts via host-OS
       permissions + sudo policy. The `auth.adminAccessKey`-bearing
       API surface is the runtime privilege channel; usage is
-      audit-logged.
+      audit-logged. From open-pryv.io 2.0.0-rc.98 (not yet released at
+      this walk) `bin/dns-records.js` records each write and removal in
+      the core's platform trail with the OS user and refuses a write it
+      cannot record (run it as the server's OS user); it is not bound by
+      `admin.lockdown`, which governs the API (see A.8.15).
 
   - ref: A.8.19
     title: A.8.19 Installation of software on operational systems
@@ -2868,7 +2934,7 @@ requirements:
     derives_from: [iso-27001.A.8.20]
     docs: [customer-resources/rate-limiting.md]
     config_keys: [auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond]
-    tests: [CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1]
+    tests: [CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12]
     overview: |
       Pryv's external
       network surface is the TLS-terminating HTTPS API + the embedded
@@ -2917,7 +2983,16 @@ requirements:
       real resolver retries over TCP, which a forged source address
       cannot. A refused query costs no lookup and is logged `[DRRL1]`,
       `[DRRL2]`, `[DRRL5]`; other names (apex, static, service, hosted
-      sites) and TCP are not limited by it `[DRRL6]`. A public resolver
+      sites) and TCP are not limited by it `[DRRL6]`. From 2.0.0-rc.98
+      (not yet released at this walk) the DNS server answers EDNS(0)
+      (RFC 6891): a query carrying an OPT gets one back, and its UDP
+      answer may reach the size the client offers, at most 1232 octets
+      `[DNE01]`, `[DNE07]`, `[DNE08]`; every UDP answer sent whole above
+      512 octets then counts against `dns.responseRateLimit.perSecond`
+      whatever the name, so the larger answers cannot be drawn
+      unmetered with a forged source address; answers of 512 octets or
+      less on the other names, and TCP, stay unlimited `[DNE11]`,
+      `[DNE12]`. Keep UDP/53 and TCP/53 open. A public resolver
       sending many clients' queries from one network meets the limit
       first: past it, it retries, over TCP for the truncated answers, so
       size this limit and `dns.tcpMaxConnections` for your traffic.

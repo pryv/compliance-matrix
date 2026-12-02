@@ -62,6 +62,49 @@ account can always be reclaimed by whoever can genuinely log in to it**, and no
 delegate — however privileged — can lock the owner out or silently shed
 oversight by removing a co-delegate.
 
+## One level only: no chains of delegates (open-pryv.io 2.0.0-rc.98)
+
+Not yet released at this note's update. Up to 2.0.0-rc.97 a delegate token,
+used on the account it manages, could ask a delegate token for the accounts
+that account itself manages, accept a delegation invite for it, or create a
+controlled account for it: the delegate of a delegate then held an
+owner-equivalent token of the first account, which its owner never chose and
+whose records did not name it. From 2.0.0-rc.98 these three calls answer
+`403 delegation-chain-not-allowed` to a delegate token, also inside a batch
+call; they need a sign-in of the account itself `[DCN1]`, `[DCN3]`, `[DCN4]`,
+`[DCN5]`, across cores too `[DCN6]`; one level works as before `[DCN2]`. Every
+client-facing delegation method is classified when the server starts, and an
+unclassified one stops the start `[DCN7]`. On a multi-core platform the rule
+holds once every core runs that release.
+
+- **Tokens obtained through a chain before the upgrade.** Such a token is the
+  delegate token of the account in the middle on the first account, shared by
+  every client of that delegate; ordinary use keeps its session alive, so it
+  does not expire on its own. The first account's owner ends it by detaching
+  that delegate and inviting it again (or the delegate signs out with that
+  token and asks a new one).
+- **Residual.** A delegate has owner-equivalent control of the account it
+  manages, so an act that gives it a sign-in of that account (setting its
+  password) lets it sign in as that account and act as its delegate. The rule
+  removes the silent path, not that one.
+- **The credentials delegation keeps are not listed.** From the same release
+  the accesses the plugin keeps for a delegation (control and notify channels,
+  a pending invite's capability, the delegate token) are returned by
+  `accesses.get` / `accesses.getOne`, history included, without `token` and
+  `apiEndpoint` to every caller but the access itself; `clientData.delegation`
+  still identifies them `[DNT1]`..`[DNT5]`. Before, a delegate could read the
+  notify credential and remove its own record of a delegation while its token
+  kept working, and the controlled account could read its delegate's token.
+- **Reserved app ids.** A delegate token is the session of the app id
+  `delegation:<delegate>@<host>` on the account it manages; sign-in and
+  registration refuse an app id starting with `delegation:` (any case), so the
+  controlled account cannot be answered its delegate's live token `[DRAP1]`,
+  `[DRAP2]`, `[DGC07]`.
+- **The marker with delegation off.** `clientData.delegation` written by a
+  client is refused whatever `delegation.active` says (before, with delegation
+  off, it was accepted and would have been trusted once delegation was turned
+  on) `[DFRG1]`..`[DFRG3]`.
+
 ## Handshake, create-from-delegate, cross-core
 
 - **Controlled-account-initiated attach.** The controlled account requests
