@@ -1363,7 +1363,9 @@ and the validation level shown to users (open-pryv.io 2.0.0-rc.91 to
   `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, and from rc.98 (not yet released at this
   note's update) those of an account it holds an active membership of, as a
   team member of a group account (`member-of-owner`, `membership-unverified`)
-  `[ASEP7]`..`[ASEP9]`.
+  `[ASEP7]`..`[ASEP9]`, or of an account one of whose members (on that
+  account's home core) it is an active delegate of (`delegate-of-member`,
+  `member-delegation-unverified`) `[ASEP10]`..`[ASEP12]`.
 - **Developer API** (rc.94): personal or delegate token only, secret answered
   once and stored as a hash, limits per account `[OAPP2]`, `[OAPP3]`, `[OAPP5]`.
 - **Compliance role**: who vouches for an app on the consent screen (GDPR
