@@ -77,7 +77,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels, managed-storage]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions]
-    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4]
+    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7]
     overview: |
       Logical access control is enforced at the API surface by the
       access + permissions primitives; every read/write request is
@@ -221,19 +221,20 @@ requirements:
       `[GA12]`, `[GA14]`, `[GA15]`, `[MB10]`, `[CMCMA]`; the access
       cannot manage accesses and is deleted when the membership ends
       `[GA20]` or the patient withdraws `[GA24]`. From open-pryv.io
-      2.0.0-rc.96 (not yet released at this walk) a patient offer that
+      2.0.0-rc.96 a patient offer that
       grants a stream at `create-only` yields member accesses at
       `create-only` there `[HMA19]`, `[GA1C]`, and a cross-account
       revoke is refused when written unless its writer may carry it out
-      `[RVGT1]`, `[RVGT2]`, `[HRRP4]`. From open-pryv.io 2.0.0-rc.97
-      (not yet released at this walk) the rule gains two cases: a
+      `[RVGT1]`, `[RVGT2]`, `[HRRP4]`. From open-pryv.io 2.0.0-rc.97 the rule gains two cases: a
       membership with `contribute` or `manage` on a patient's chat
       stream of its teams may reply there, delivered as the group with
       the member named in a server-set `sentBy`, rate limited, never
-      edited or deleted by a membership; and an app access holding
-      `contribute` or `manage` on a relationship's scope stream may end
-      that relationship (never a shared access, never a membership seen
-      from the group). See `context/workforce-access-patterns.md`,
+      edited or deleted by a membership `[MBCH1]`, `[MBCH2]`; and an app
+      access holding `contribute` or `manage` on a relationship's scope
+      stream may end that relationship (never a shared access, never a
+      membership seen from the group; an app holding `*` at `contribute`
+      or `manage` covers every scope) `[HRAP1]`, `[HRAP3]`, `[HRAP4]`,
+      `[HRAP7]`. See `context/workforce-access-patterns.md`,
       Pattern 3.
 
       **Platform records inside an account: the managed store**
@@ -2367,7 +2368,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, audit, CMC, platform-administrators]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.16, hipaa-security.164.308(a)(3)(ii)(C)]
-    tests: [AA01, AA02, ACCP, CMCMR, GA01, GA10, GA20, GA22, GA41, MR25, CSA02, CSA05, CSA06, ADMR1, ADMR3, ADMR4, ADMR11, ADMS15, ADMS23]
+    tests: [AA01, AA02, ACCP, CMCMR, GA01, GA10, GA20, GA22, GA41, MR25, CSA02, CSA05, CSA06, ADMR1, ADMR3, ADMR4, ADMR11, ADMS15, ADMS23, RLRC9, HRAP5]
     overview: |
       Same primitive surface as A.5.15 + A.5.16, accesses.create /
       .update / .delete cover the lifecycle stages; access version
@@ -2398,14 +2399,13 @@ requirements:
       grant and ends the member accesses made through it, the earlier
       invite reads `revoked` with `replacedBy` on the group account, and
       a member asking again gets an access through the current grant
-      `[CSA02]`, `[CSA05]`, `[CSA06]`. From open-pryv.io 2.0.0-rc.97
-      (not yet released at this walk) the review also reads the
+      `[CSA02]`, `[CSA05]`, `[CSA06]`. From open-pryv.io 2.0.0-rc.97 the review also reads the
       server-written relationship records (`consent/relationship-cmc`,
-      one per patient and scope, `live` or `ended`), and a member who
-      leaves can do it from their app: an app access holding
+      one per patient and scope, `live` or `ended`) `[RLRC9]`, and a
+      member who leaves can do it from their app: an app access holding
       `contribute` or `manage` on the membership's scope stream on the
       member's own account may revoke the membership, which runs the
-      same sweep. See `context/workforce-access-patterns.md`, Pattern 3.
+      same sweep `[HRAP5]`. See `context/workforce-access-patterns.md`, Pattern 3.
 
       **Administrators' rights** (open-pryv.io 2.0.0-rc.92). A role is
       provisioned or modified with `PUT /system/admin/roles/:userId`

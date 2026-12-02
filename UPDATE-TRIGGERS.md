@@ -3032,7 +3032,7 @@ and its codes are on `gdpr.Art.17`, `iso-27001.A.8.10`,
 shipped and is cited on `iso-27001.A.8.13` next to `[MGK1]`. The legal
 readings above stay marked unconfirmed until a DPO / counsel reading.
 
-### Cross-account consent: refused revokes stopped at write, `create-only` children (open-pryv.io 2.0.0-rc.96, not yet released); relationship records, member replies on patient chats, app-token leave (open-pryv.io 2.0.0-rc.97, not yet released); rows walked 2026-12-01
+### Cross-account consent: refused revokes stopped at write, `create-only` children (SHIPPED in open-pryv.io 2.0.0-rc.96, tag on `3db9d23b`, released 2026-12-01); relationship records, member replies on patient chats, app-token leave (SHIPPED in open-pryv.io 2.0.0-rc.97, merged on master `79544ab7`, tag on `57b61fe5`, released 2026-12-02); rows walked 2026-12-01, release step applied 2026-12-02
 
 **Where the work lives.** Two deliveries, walked together because they
 change the same rows:
@@ -3058,8 +3058,9 @@ change the same rows:
    `sentBy` fields of `message/chat-cmc`, not yet published.
 
 No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
-unchanged. Every paragraph added names its release with "not yet
-released at this walk".
+unchanged. Every paragraph added named its release with "not yet
+released at this walk" (removed at the release step, see "At release"
+below).
 
 What changed:
 - **Refused revoke stopped at write** (security, medium: integrity and
@@ -3166,6 +3167,44 @@ At release:
 4. **Withdrawn before release.** If the features do not ship, remove the
    rc.97 sentences from the rows and notes; the rc.96 sentences stand on
    their own.
+
+At release (DONE 2026-12-02):
+- **rc.96**: tagged on `3db9d23b` (2026-12-01), which contains
+  `71da746d`; "(not yet released at this walk)" removed after every
+  "2.0.0-rc.96" of the rows and the two context notes. The codes of the
+  "Tests added at this walk" column are in the tag's test files.
+- **rc.97 merge**: `feat/cmc-group-relationships-member-chat` merged
+  through `merge/cmc-features-consent` (feature merge `fca3f3a8`), on
+  master at `79544ab7`, with the review fixes `d406c679` (written after
+  this walk). The codes and keys of the last column were added to the
+  rows' `tests:` and `config_keys:` (both `cmc.memberAccess.chat*` keys
+  on `gdpr.Art.32` and `hipaa-security.164.312(a)(1)`), and cited in the
+  row prose. Re-walk of the review fixes (contract refinements, no new
+  rule): a delivered `sentBy` naming the receiving account or one of its
+  own members is dropped `[MBCHA]` (`hipaa-security.164.312(a)(2)(i)`,
+  context notes); an app holding `*` at `contribute` or `manage` covers
+  every scope stream, so it may end every relationship of the account
+  `[HRAP7]` (`gdpr.Art.7`, `gdpr.Art.32`,
+  `hipaa-security.164.312(a)(1)`, `iso-27001.A.5.15`, context note);
+  the refusals of a `create-only` app, of a `manage` app naming a
+  membership, and of a membership's revoke `[HRAP6]` (`gdpr.Art.32`,
+  `hipaa-security.164.312(a)(1)`, `soc2.CC6.3`); the chat budget through
+  the `events.create` wiring `[MBCHB]` (`gdpr.Art.32`,
+  `hipaa-security.164.312(a)(1)`). `[RLRCF]` (record id on the storage
+  engine) is not cited: no row claim rests on it. Every new code is in
+  the rc.97 tag's test files.
+- **rc.97 release**: tagged on `57b61fe5` (2026-12-02); "(not yet
+  released at this walk)" and "not yet released at this note's update"
+  removed after every "2.0.0-rc.97" of the rows and the two context
+  notes. Catalogue 1.5.0 is published and bundled (open-pryv.io
+  `6ea61317`): the format count in `context/cmc-consent-primitives.md`
+  reads eleven formats, catalogue 1.5.0 (with a table row for
+  `consent/relationship-cmc`), and the technical note of `gdpr.Art.7`
+  reads 11 formats, catalogue 1.5.0.
+- `@pryv/cmc` 3.26.0 (the helpers that wait for the revoke outcome) is
+  not on npm at this step; no row names it, nothing to do.
+- `npm run validate`: 0 errors, 0 warnings. Nothing of this walk is
+  pending.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -4115,6 +4154,9 @@ date. Until the catalogue is published the core accepts the type
 unvalidated, as any type the catalogue does not know; re-walk the
 format count in `context/cmc-consent-primitives.md` and `gdpr.Art.7` at
 the release that bundles 1.5.0.
+Release applied 2026-12-02: open-pryv.io 2.0.0-rc.97 (tag on
+`57b61fe5`) bundles catalogue 1.5.0 (published 2026-12-01); the format
+count reads eleven in the context note and in `gdpr.Art.7`.
 
 ### B.3: New storage engine (`storages/engines/<new>/`)
 
@@ -4563,6 +4605,10 @@ Rows: `gdpr.Art.7`, `gdpr.Art.32`, `hipaa-security.164.312(a)(1)`,
 removal path is the same sweep). Context note
 `context/cmc-consent-primitives.md` gates section. Detail and the "At
 release" steps: the Section A entry of the same date.
+Released: rc.96 (tag on `3db9d23b`, 2026-12-01) and rc.97 (tag on
+`57b61fe5`, 2026-12-02); at the release step the rows also state that an
+app holding `*` at `contribute` or `manage` covers every scope stream
+`[HRAP7]`.
 
 ### B.9: OAuth2 authorization server (`open-pryv.io/components/oauth2/`)
 
@@ -6615,6 +6661,9 @@ messages to patients in the group's name; they do not protect data
 `hipaa-security.164.312(a)(1)`; the keys join those rows' `config_keys:`
 when the branch merges (Section A entry of 2026-12-01, "At release"
 step 2). No response header, platform DB or backup behaviour changes.
+Released 2026-12-02 in open-pryv.io 2.0.0-rc.97 (tag on `57b61fe5`):
+both keys are in the `config_keys:` of `gdpr.Art.32` and
+`hipaa-security.164.312(a)(1)`.
 
 ## Section C: Maintenance reminders
 
