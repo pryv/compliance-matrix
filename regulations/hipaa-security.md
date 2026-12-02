@@ -263,12 +263,47 @@ platform trail with who granted them `[ADMR7]`. Your policy
 decides who is given which role. Guide: "Roles, scopes and local
 policy" on the developer site.
 
+**Platform accesses to the managed store (open-pryv.io
+2.0.0-rc.97; off unless you set
+`managedStorage.active`).** Where your platform keeps records in
+each account (usage, budgets, service secrets), access to them is
+granted in three layers, each enforced at every call:
+  - **Your administrators** mint one root access per account
+    (`POST /system/admin/managed-storage/accounts/:username/root`)
+    with the `managedStorage:write` permission and a recent
+    second factor, or the admin key outside `break-glass` scope;
+    reads need `managedStorage:read`, a purge of retained data
+    `managedStorage:delete` with a second factor; the `owner`
+    role holds them, and each grant may be core-scoped `[MGS3]`,
+    `[MGS4]`, `[MGN5]`.
+  - **Your services** get `shared` accesses the root creates,
+    within its levels, on managed streams only: no permission on
+    the account's own data (any spelling), no webhook, shared
+    secret or alias `[MGC1]`..`[MGC4]`, `[MSA17]`, `[MSA18]`. The
+    server stamps their marker; no client can forge one, and the
+    account holder can neither list, change nor delete them
+    `[MGV1]`..`[MGV8]`. Deleting the root deletes them `[MGR3]`.
+  - **The account holder** gets what your user policy
+    (`managedStorage.userAccess.permissions`, platform-wide,
+    empty by default) gives, and every access they create is
+    capped by it, judged at each use: narrowing the policy
+    narrows every such access at once; an invalid policy gives
+    nothing `[MSP5]`, `[MSA10]`, `[MSA11]`, `[MGU7]`..`[MGU9]`.
+    The policy is written through the platform-configuration
+    routes, needing `config:write` and `managedStorage:write`
+    and a recent second factor `[MSP7]`.
+What stays yours: who among your administrators holds the
+`managedStorage` permissions, which service gets which access
+(one per service, each with an expiry is the documented
+practice), and revoking a leaked root (no rotation: delete it and
+mint a new one, which revokes its children too).
+
 **Evidence**
 
-- tests: AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7
+- tests: AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7, MGS3, MGS4, MGN5, MGC1, MGC2, MGC3, MGC4, MSA17, MSA18, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MGR3, MSP5, MSA10, MSA11, MGU7, MGU8, MGU9, MSP7
 - docs: customer-resources/admin-roles.md
-- config keys: admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants
-- primitives: access, permissions, clientData, stream, CMC, platform-administrators
+- config keys: admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, managedStorage.active, managedStorage.userAccess.permissions
+- primitives: access, permissions, clientData, stream, CMC, platform-administrators, managed-storage
 - context notes: workforce-access-patterns
 
 ## HIPAA-Security 164.308(a)(4)(ii)(C): Access establishment and modification, Addressable
@@ -1491,6 +1526,31 @@ not part of an account backup, and is not chained (see the
 planned chip). Guide: "Administration audit trail" on the
 developer site.
 
+**Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
+`managedStorage.active`).** The
+calls your platform's services make on an account's managed
+store, with the platform accesses of that account (its root and
+the service accesses the root creates), are audited in the
+account's own trail like those of any access: method, access id,
+query, never event content; the account holder reads them in
+`:_audit:` as usual, though they never see those accesses
+themselves `[MGA1]`. The administration acts are recorded in the core's
+platform trail (the record of administration, apart from any
+account's trail), done or refused, with the account id and keyed
+username hash and never a token or content: the account status,
+the root minted and deleted (`system.managedStorage.getAccount`,
+`.createRoot`, `.deleteRoot`) `[MGS1]`, `[MGS5]`; the same acts
+from `bin/admin.js` (`admin.cli.managedStorage.rootCreated`,
+`.rootDeleted`) `[MGS6]`; the retained data of erased accounts
+listed, looked up, read and purged (`.listRetained`,
+`.lookupRetained`, `.getRetainedStreams`, `.getRetainedEvents`,
+`.deleteRetained`) `[MGN1]`, `[MGN6]`; each purge by the retention
+pass (`admin.managedStorage.retentionExpired`) `[MGW3]`; each
+adoption of orphan managed data into retention
+(`admin.managedStorage.orphanAdopted`: account id and counts)
+`[MGO8]`. They belong to the
+`admin-acts` group of the audit filter `[MGS1]`.
+
 **The account owner's examination (open-pryv.io 2.0.0-rc.84).**
 `accesses.get` and `accesses.getOne` return to the owner's
 personal token (or a delegate's personal access), on each access
@@ -1539,10 +1599,10 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF
 - docs: customer-resources/admin-audit.md
-- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter
-- primitives: audit, audit-event-stream, external-id-index, platform-administrators
+- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active
+- primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics, delegation-model, workforce-access-patterns
 
 **Planned changes**

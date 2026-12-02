@@ -914,13 +914,25 @@ trail before any data goes (who, the trigger; ids and fixed words
 only) `[AADL1]`, `[AADL4]`, `[AADL6]`; the scheduled erasure's own
 row no longer holds the username `[ADSW17]`.
 
+Platform records outlive the account by default (open-pryv.io
+2.0.0-rc.97; where you turn on the managed store). Managed data your platform keeps in an
+account is retained at its deletion under a retention record
+(`managedStorage.onUserDelete: keep`, the default), still
+protected (read only through administration routes with
+`managedStorage:read`) until you purge it or
+`managedStorage.retentionDays` expires it; each purge is
+recorded in the core's platform trail `[MGD1]`, `[MGN5]`,
+`[MGN6]`, `[MGW1]`, `[MGW3]`. `erase` destroys it with the
+account `[MGD9]`. Set the period your objectives require. See
+gdpr.Art.17.
+
 **Evidence**
 
-- tests: USAD, ADSW8, ADSW17, ADSW19, ADSW12, AADL1, AADL4, AADL6
+- tests: USAD, ADSW8, ADSW17, ADSW19, ADSW12, AADL1, AADL4, AADL6, MGD1, MGD9, MGN5, MGN6, MGW1, MGW3
 - docs: customer-resources/account-auto-deletion.md
-- config keys: storages.userAccountStorage.engine, audit.onUserDelete, account.autoDeletion.inactivity.defaultDays
+- config keys: storages.userAccountStorage.engine, audit.onUserDelete, account.autoDeletion.inactivity.defaultDays, managedStorage.onUserDelete, managedStorage.retentionDays
 - derives from: iso-27001.A.8.10, gdpr.Art.17, hipaa-security.164.310(d)(1)
-- primitives: event, stream, backup-restore, account-auto-deletion
+- primitives: event, stream, backup-restore, account-auto-deletion, managed-storage
 
 ## SOC 2 CC6.6: CC6.6 Boundary protection against external threats
 
