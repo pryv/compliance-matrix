@@ -2827,21 +2827,19 @@ step)", binding limit "the seal binds the account (and, in the retry
 queue, the record), not the access") and remove the second walk's
 sentences.
 
-### Managed user storage: platform-controlled records in each account, retained after its erasure (the release after open-pryv.io 2.0.0-rc.95, not released; rows walked 2026-12-01)
+### Managed user storage: platform-controlled records in each account, retained after its erasure (SHIPPED in open-pryv.io 2.0.0-rc.97, merge `7c37dfc8`, tag on `57b61fe5`, released 2026-12-02; rows walked 2026-12-01, release step applied 2026-12-02)
 
-**Where the work lives**: open-pryv.io branch `feat/managed-storage`
-(commits `994724f4` store, storage and authorization; `929a2ad1`
-platform accesses, admin routes, backup and restore; `29f18e87`
-retention after account deletion, retained routes, sweep), not merged
-to master at this walk; operator page `docs/managed-storage.md` (in
-the same branch). No `planned:` chip was queued and no proposal mirror
-exists (none created: a proposal file needs the operator's go). The
-rows say "the release after open-pryv.io 2.0.0-rc.95, not yet
-released": see "At release" below. No tier shift; `reviewed_at` left
-unchanged (gdpr Art.5 and Art.30 are reviewed rows: the added prose
-awaits the next review pass). **Validate with open-pryv.io on that
-branch or on a master that merged it**: the test codes below resolve
-against the checkout.
+**Where the work lives**: open-pryv.io master, merge commit `7c37dfc8`
+(branch commits `994724f4` store, storage and authorization;
+`929a2ad1` platform accesses, admin routes, backup and restore;
+`29f18e87` retention after account deletion, retained routes, sweep;
+then orphan adoption, the retained integrity check and the review
+fixes), released in 2.0.0-rc.97 (tag on `57b61fe5`, 2026-12-02);
+operator page `docs/managed-storage.md`. No `planned:` chip was queued
+and no proposal mirror exists (none created: a proposal file needs the
+operator's go). No tier shift; `reviewed_at` left unchanged (gdpr
+Art.5 and Art.30 are reviewed rows: the added prose awaits the next
+review pass).
 
 What it is (off by default, `managedStorage.active`, YAML only, read
 at boot, the same on every core):
@@ -2905,14 +2903,24 @@ at boot, the same on every core):
 - **Backup**: per-account managed section, per-core retained section,
   `--skip-managed`; `bin/integrity-check.js` covers managed events
   (`managed-events=`). Tests `[MGB1]`..`[MGB10]`, `[MGK1]`.
-- **Not in the three commits read at this walk** (described in
-  `docs/managed-storage.md`, being implemented): adoption of orphan
-  managed data into retention (`origin: 'orphan'`, `deletedAtSource`,
-  platform-trail id `admin.managedStorage.orphanAdopted`) and the
-  integrity check of retained data (`bin/integrity-check.js --user
-  <retained userId>` / `--retained`). The rows cite the adoption and
-  its method id without a test code; the `--retained` option is cited
-  nowhere.
+- **Shipped after the three commits read at the walk** (checked at the
+  release step against master `8a0218cf`, which holds the tag's
+  feature code): adoption of orphan managed data into retention
+  (`origin: 'orphan'`, `deletedAtSource: ledger | adoption`,
+  platform-trail id `admin.managedStorage.orphanAdopted`), tests
+  `[MGO1]`..`[MGO9]`; the integrity check of retained data
+  (`bin/integrity-check.js --retained` / `--user <retained userId>`),
+  test `[MGK2]`.
+- **Review fixes in the release** (behaviour the rows now state): a
+  managed stream the holder may not see answers exactly as an absent
+  one (400 / 404, never 403) on the events and streams methods
+  `[MGU11]`; each managed location is stamped with the core id and a
+  mismatch refuses to boot `[MGEP23]`, `[MGES26]`; a restore never
+  overwrites managed data the core already holds for an id, under a
+  retention record or not `[MGB11]`; calls made with platform accesses
+  are in the holder's `:_audit:` `[MGA1]`; a webhook scope of the
+  holder's apps on the managed store is told of a change only while
+  the subscriber can read it `[MGU13]`.
 
 | Scope | Ref | What changed | Tests added | Config keys added |
 |---|---|---|---|---|
@@ -2931,6 +2939,27 @@ at boot, the same on every core):
 | iso-27001 | A.8.13 | detail: new paragraph "Managed store in backups" (first `config_keys:` field of the row) | `MGB1`..`MGB10`, `MGK1` | `managedStorage.active`, `storages.managed.engine`, `storages.managed.postgresql`, `storages.managed.sqlite.path` |
 | iso-27001 | A.8.15 | detail: new paragraph, platform-access calls and administration acts | `MGS1`, `MGS5`, `MGS6`, `MGN1`, `MGN6`, `MGW3` | none |
 | soc2 | CC6.5 | detail: platform records outlive the account by default, purge and period | `MGD1`, `MGD9`, `MGN5`, `MGN6`, `MGW1`, `MGW3` | `managedStorage.onUserDelete`, `.retentionDays` |
+
+At the release step (2026-12-02), on top of the walk:
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| gdpr | Art.13 | platform calls in the holder's `:_audit:` cited; the transfer paragraph's lead-in, dropped by the walk, restored | `MGA1` |
+| gdpr | Art.15 | a withheld managed stream answers as an absent one (400 / 404, never 403); platform calls in the holder's audit cited | `MGU11`, `MGA1` |
+| gdpr | Art.17 | orphan adoption (`origin`, `deletedAtSource`, platform-trail id) evidenced; a restore never clears nor overwrites managed data the core holds | `MGO1`, `MGO2`, `MGO5`, `MGO8`, `MGO9`, `MGB11` |
+| gdpr | Art.25 | webhook notifications of the holder's apps capped by the policy; withheld stream answers as absent | `MGU13`, `MGU11` |
+| gdpr | Art.30 | platform calls in the account's trail cited | `MGA1` |
+| hipaa-security | 164.312(b) | holder reads the platform calls in `:_audit:`; orphan adoption recorded in the platform trail | `MGA1`, `MGO8` |
+| iso-27001 | A.5.15 | withheld stream answers as absent | `MGU11` |
+| iso-27001 | A.8.10 | orphan adoption on second sighting, recorded | `MGO1`, `MGO2`, `MGO8`, `MGO9` |
+| iso-27001 | A.8.13 | restore skips an id the core holds managed data for, even with `--overwrite` (the walk said "unless `--overwrite`", corrected); location stamped with the core id; retained integrity check | `MGB11`, `MGEP23`, `MGES26`, `MGK2` |
+| iso-27001 | A.8.15 | holder reads platform calls; orphan adoption in the platform trail | `MGA1`, `MGO8` |
+
+The other rows of the walk table (gdpr Art.5 / Art.14 / Art.20,
+hipaa-security 164.308(a)(4)(ii)(B), soc2 CC6.5) only had the release
+named. `context/data-retention-operator-owned.md` gained the orphan
+adoption (`[MGO8]`, `[MGO9]`); `context/operator-backup-coverage.md`
+the restore rule and the retained check (`[MGB11]`, `[MGK2]`).
 
 Also updated: `docs/pryv-primitives.md` (new primitive
 `managed-storage`, cited on every row above), `context/data-retention-operator-owned.md`
@@ -2993,21 +3022,15 @@ Art.15 §4 withholding (`gdpr.Art.15`); "provided by" for observed usage
 records (`gdpr.Art.20`); Art.13 vs Art.14 for service records
 (`gdpr.Art.14`).
 
-At release: replace "the release after open-pryv.io 2.0.0-rc.95" (with
-its "not yet released") by the release tag in the fifteen rows of the
-table, the primitive and the two context notes; rename this heading to
-name the release and record the merge SHA, the tag and its date. Before
-the tag: check every code of the table against the tag's test files
-(`npm run validate` resolves them; the codes were added at the walk);
-check that orphan adoption (`admin.managedStorage.orphanAdopted`,
-`origin`, `deletedAtSource`) shipped as the operator page describes it
-and add its test codes to `gdpr.Art.17`, `iso-27001.A.8.10` and
-`hipaa-security.164.312(b)`, or remove the adoption sentences (Art.17,
-A.8.10, 164.312(b), A.8.15) if it did not; if
-`bin/integrity-check.js --retained` shipped, cite it on
-`iso-27001.A.8.13` next to `[MGK1]`. If the feature is withdrawn
-before the release, remove the paragraphs, the primitive, the context
-note sentences and the codes and keys of the table.
+At release (DONE 2026-12-02): the rows, the primitive and the two
+context notes name open-pryv.io 2.0.0-rc.97 instead of "the release
+after 2.0.0-rc.95, not yet released"; every code of both tables
+resolves against open-pryv.io master `8a0218cf` (`npm run validate`,
+0 errors); orphan adoption shipped as the operator page describes it
+and its codes are on `gdpr.Art.17`, `iso-27001.A.8.10`,
+`hipaa-security.164.312(b)` (and `iso-27001.A.8.15`); `--retained`
+shipped and is cited on `iso-27001.A.8.13` next to `[MGK1]`. The legal
+readings above stay marked unconfirmed until a DPO / counsel reading.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

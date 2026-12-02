@@ -305,9 +305,8 @@ requirements:
         secret nobody retrieved before its expiry is dropped after each
         pass of the account auto-deletion sweep (6 h by default), where
         it used to stay until something reached the item (see Art.32,
-        "Credential hand-off"). A third one, from the release after
-        open-pryv.io 2.0.0-rc.95 (not yet released), where you turn on
-        the managed store: managed data your platform keeps after an
+        "Credential hand-off"). A third one, from open-pryv.io
+        2.0.0-rc.97, where you turn on the managed store: managed data your platform keeps after an
         account's erasure (see Art.17) is purged once its erasure is
         older than `managedStorage.retentionDays`, by a pass after each
         auto-deletion sweep `[MGW1]`, `[MGW3]`. Its default is none
@@ -1355,7 +1354,7 @@ requirements:
     pryv_primitives: [access, clientData, event, account-auto-deletion, managed-storage]
     docs: [guides/consent.md, guides/privacy-by-design.md, customer-resources/account-auto-deletion.md]
     config_keys: [account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.onUserDelete, managedStorage.retentionDays]
-    tests: [ACST1, ACST2, ACST15A, ACST15B, ACRM1, MGV1, MGV2, MGU1, MSP5, MGI1]
+    tests: [ACST1, ACST2, ACST15A, ACST15B, ACRM1, MGV1, MGV2, MGU1, MSP5, MGI1, MGA1]
     planned:
       - kind: feature
         summary: "Account transfer (implemented, not released): the holder is told, at entry and in the confirmation, when and how the operator may read a beneficiary's name and date of birth"
@@ -1415,8 +1414,8 @@ requirements:
       `context/data-retention-operator-owned.md` and the operator page
       `customer-resources/account-auto-deletion`.
 
-      **Managed data of your platform (the release after open-pryv.io
-      2.0.0-rc.95, not yet released).** If you turn on the managed
+      **Managed data of your platform (open-pryv.io 2.0.0-rc.97).** If
+      you turn on the managed
       store (`managedStorage.active`), your platform keeps in each
       account streams and events it controls (usage records, budgets,
       service secrets), written by your services through accesses the
@@ -1433,8 +1432,10 @@ requirements:
       with these accesses are audited in the account's own trail like
       any access's (method, access id, query; never content), so the
       holder can see that they happen in `:_audit:`, not what they
-      wrote.
+      wrote `[MGA1]`.
 
+      **Planned, implemented and not released: account transfer to a
+      beneficiary.** Where the holder names a beneficiary with an
       optional name and date of birth, the reference account app and
       the setup confirmation are designed to tell the holder that
       those two fields are used only to identify a beneficiary the
@@ -1476,8 +1477,8 @@ requirements:
       disclosure-notice text, you have the full Art.14 artefact set
       retrievable per subject.
 
-      **Managed data your services write about the account (the
-      release after open-pryv.io 2.0.0-rc.95, not yet released).**
+      **Managed data your services write about the account
+      (open-pryv.io 2.0.0-rc.97).**
       Records your platform's services write in the managed store
       (usage, budgets) are mostly not obtained from the holder: they
       are derived from the use of your services. The holder sees only
@@ -1531,7 +1532,7 @@ requirements:
     pryv_primitives: [access, stream, event, audit, account-backup-tool, managed-storage]
     functional_specs: [EVENT.BASE, STREAM.BASE]
     config_keys: [accesses.deletionRecords.retentionDays, accessTracking.isActive, managedStorage.userAccess.permissions]
-    tests: [AA01, EGSQ, UZEV, OCMP22, OCMDE15, AUG1, AUG3, AUG4, ASM1, ASM2, ASM3, ASM4, MGU1, MGU2, MGU5, MGU9, MSP4, MSP5, MGV1]
+    tests: [AA01, EGSQ, UZEV, OCMP22, OCMDE15, AUG1, AUG3, AUG4, ASM1, ASM2, ASM3, ASM4, MGU1, MGU2, MGU5, MGU9, MGU11, MSP4, MSP5, MGV1, MGA1]
     overview: |
       Your subject, holding a personal token, reads everything via the
       standard Pryv API, events, streams, accesses (with full history),
@@ -1589,19 +1590,22 @@ requirements:
       shared callers are refused `[ASM4]`. It is computed from the audit
       log, which stays the record.
 
-      Managed data of your platform (the release after open-pryv.io
-      2.0.0-rc.95, not yet released; where you turn on the managed
-      store). The holder's personal token reads exactly what your user
-      policy (`managedStorage.userAccess.permissions`) gives, on the
-      listed `:_managed:` streams and their descendants; a stream the
-      policy does not cover does not exist for them `[MGU1]`, `[MGU5]`,
-      `[MSP4]`, `[MSP5]`, and a policy change applies at once `[MGU9]`.
+      Managed data of your platform (open-pryv.io 2.0.0-rc.97; where
+      you turn on the managed store). The holder's personal token
+      reads exactly what your user policy
+      (`managedStorage.userAccess.permissions`) gives, on the listed
+      `:_managed:` streams and their descendants; a stream the policy
+      does not cover does not exist for them: every events and streams
+      method naming it answers as for an absent stream (400 or 404,
+      never 403), so its existence does not show `[MGU1]`, `[MGU5]`,
+      `[MSP4]`, `[MSP5]`, `[MGU11]`, and a policy change applies at
+      once `[MGU9]`.
       The store is asked for explicitly (`events.get` without streams
       never includes it `[MGU2]`), so a self-service export reads it
       when `service.info` advertises `features.managedStorage`: it then
       holds the visible part and nothing else; the accesses your
       services use are not listed to the holder `[MGV1]`, though their
-      calls are in the holder's audit. The rest of the managed data
+      calls are in the holder's audit `[MGA1]`. The rest of the managed data
       about the holder is still personal data you hold as its
       controller: a full answer to an access request covers it, read
       with your platform's root access of the account (or, after an
@@ -1702,7 +1706,7 @@ requirements:
     pryv_primitives: [event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage]
     config_keys: [storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md]
-    tests: [MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, USAD, DKP1,DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9]
+    tests: [MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1,DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9]
     overview: |
       Per-user erasure is a single API call (`system.users.delete`).
       Whether erasure extends to your backups depends on the storage
@@ -2081,9 +2085,8 @@ requirements:
       `customer-resources/backup`, "Proof of erasure: the erasure
       ledger".
 
-      Managed data retained after an erasure (the release after
-      open-pryv.io 2.0.0-rc.95, not yet released; only where you turn
-      on the managed store, `managedStorage.active`, off by default;
+      Managed data retained after an erasure (open-pryv.io
+      2.0.0-rc.97; only where you turn on the managed store, `managedStorage.active`, off by default;
       `managed-storage` primitive). The managed store holds
       per-account streams and events your platform controls (usage
       records of a paid service, budgets, service secrets), kept apart
@@ -2114,12 +2117,16 @@ requirements:
       live account nor retained (an account erased while the store was
       off, a write landing just after the step, an old dump restored)
       is never purged because it looks orphaned: it is adopted into
-      retention on the second pass that sees it, recorded in the
+      retention on the second pass that sees it (`origin: 'orphan'`,
+      dated by the erasure ledger row when there is one, else at the
+      adoption, `deletedAtSource` saying which), recorded in the
       platform trail (`admin.managedStorage.orphanAdopted`), then
-      follows the same period and purge. A restore never clears data
-      held under a retention record, and a whole-core restore brings
-      back the retained data of accounts erased since the backup
-      `[MGB10]`. What stays yours: this data survives the holder's
+      follows the same period and purge `[MGO1]`, `[MGO2]`, `[MGO5]`,
+      `[MGO8]`, `[MGO9]`. A restore never clears nor overwrites
+      managed data the core already holds for an id, under a
+      retention record or not, and a whole-core restore brings back
+      the retained data of accounts erased since the backup
+      `[MGB10]`, `[MGB11]`. What stays yours: this data survives the holder's
       erasure request by design, and you, the platform owner, are its
       controller. Keep it only on a basis of its own with a period (for
       example billing records you must keep), set `retentionDays` to
@@ -2210,9 +2217,8 @@ requirements:
       the CMC capability flow: a single-event-scoped capability access
       mints a URL the receiving controller can read once.
 
-      Managed data of your platform (the release after open-pryv.io
-      2.0.0-rc.95, not yet released; where you turn on the managed
-      store). A "download my data" export made with the holder's
+      Managed data of your platform (open-pryv.io 2.0.0-rc.97; where
+      you turn on the managed store). A "download my data" export made with the holder's
       personal token holds what your user policy lets them read and
       nothing else; the store is explicit-only, so the export tool asks
       for it (`streams.get` with `parentId: ':_managed:'`, then
@@ -2515,7 +2521,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage]
     config_keys: [accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays]
-    tests: [ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10]
+    tests: [ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11]
     docs: [customer-resources/account-auto-deletion.md]
     overview: |
       Pryv's whole
@@ -2622,8 +2628,7 @@ requirements:
           only if you accept that disclosure, and list the same hosts
           in an `img-src` policy if your page sends one.
         - If you keep platform records in accounts (the managed store,
-          the release after open-pryv.io 2.0.0-rc.95, not yet
-          released): the store is off by default
+          open-pryv.io 2.0.0-rc.97): the store is off by default
           (`managedStorage.active`); when on, it is explicit-only (no
           query without `:_managed:` streams reaches it, a `*` grant
           does not cover it) `[MGU2]`, `[MGM3]`, `[MGM5]`, `[MSA12]`;
@@ -2631,7 +2636,9 @@ requirements:
           and never read the account's own data `[MGC2]`, `[MSA17]`,
           `[MGU10]`; the holder's apps hold at most what your user
           policy gives, checked at each use `[MGU7]`, `[MGU8]`,
-          `[MSA10]`. Keep in the store only what your purpose needs,
+          `[MSA10]`, change notifications of their webhooks included
+          `[MGU13]`; a managed stream the policy withholds answers as
+          an absent one `[MGU11]`. Keep in the store only what your purpose needs,
           and set `managedStorage.retentionDays` for what you keep after
           an erasure (see Art.17).
 
@@ -2839,7 +2846,7 @@ requirements:
     pryv_primitives: [access, clientData, audit, CMC, data-residency, platform-administrators, managed-storage]
     docs: [customer-resources/audit-setup.md, guides/audit-logs.md, customer-resources/admin-audit.md]
     config_keys: [managedStorage.onUserDelete, managedStorage.retentionDays]
-    tests: [UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3]
+    tests: [UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1]
     planned:
       - kind: feature
         summary: "Chained / signed audit log makes the Article 30 register tamper-evident"
@@ -2936,8 +2943,8 @@ requirements:
       `managedStorage:read`), and two retentions: while the account
       lives, and after its erasure (`managedStorage.onUserDelete`,
       `managedStorage.retentionDays`). Pryv's records back the entry:
-      every call of a platform access is in the account's trail, and
-      every administration act (root minted or deleted, retained data
+      every call of a platform access is in the account's trail
+      `[MGA1]`, and every administration act (root minted or deleted, retained data
       listed, read or purged, retention purges) in the core's platform
       trail, with the account id and keyed username hash, never content
       `[MGS5]`, `[MGN6]`, `[MGW3]`. See Art.17.

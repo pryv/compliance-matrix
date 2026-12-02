@@ -1191,9 +1191,9 @@ mails (open-pryv.io 2.0.0-rc.66, `8521c8d5`; per-core block
 
 Per-account streams and events that the platform owner controls (usage records
 of a paid service, budgets, service secrets), in a data store of the account,
-`_managed`, reached with `:_managed:` stream ids through the standard API (the
-release after open-pryv.io 2.0.0-rc.95, not yet released; off by default,
-`managedStorage.active`). Source: `storages/shared/managedStore.ts`,
+`_managed`, reached with `:_managed:` stream ids through the standard API
+(open-pryv.io 2.0.0-rc.97, merged `7c37dfc8`, released 2026-12-02; off by
+default, `managedStorage.active`). Source: `storages/shared/managedStore.ts`,
 `components/business/src/accesses/managedStorePolicy.ts`,
 `components/business/src/accesses/platformAccess.ts`,
 `components/business/src/managedStorage/retention.ts`; operator page in
@@ -1203,7 +1203,9 @@ open-pryv.io `docs/managed-storage.md`.
   PostgreSQL tables (or database, `storages.managed.postgresql`) or one SQLite
   file per account under its own root (`storages.managed.sqlite.path`, refused
   inside the users directory) `[MGEP20]`..`[MGEP22]`, `[MGES20]`..`[MGES24]`.
-  Each core has its own managed location, never shared.
+  Each core has its own managed location, never shared: the first boot stamps
+  it with the core id, and a core finding another core's id refuses to start
+  `[MGEP23]`, `[MGES26]`.
 - **Explicit only**: a query without `:_managed:` streams never includes it, a
   `*` permission does not cover it `[MGU2]`; the data layer routes every
   spelling of a `:_managed:` id to the store and refuses what this version does
@@ -1222,22 +1224,31 @@ open-pryv.io `docs/managed-storage.md`.
   default `[]`): what the holder's personal token may do on the store, and the
   cap of every access the holder creates, evaluated at each use; a malformed
   value gives nothing `[MSP1]`..`[MSP8]`, `[MSA1]`..`[MSA18]`,
-  `[MGU1]`..`[MGU9]`.
+  `[MGU1]`..`[MGU9]`. A managed stream the policy withholds answers exactly as
+  an absent one on every events and streams method (no 403) `[MGU11]`; a
+  webhook scope of the holder's apps is told of a change only while the policy
+  gives that stream `[MGU13]`.
 - **Account erasure**: under `managedStorage.onUserDelete: keep` (default) the
   managed data is retained for the platform under a retention record (user id,
   keyed username hash, core, erasure time), read and purged through
   `/system/admin/managed-storage/retained` routes, expired after
   `managedStorage.retentionDays`; `erase` purges it with the account. The
   erasure ledger row says `managedData: none | erased | retained`
-  `[MGD1]`..`[MGD11]`, `[MGN1]`..`[MGN7]`, `[MGW1]`..`[MGW3]`.
+  `[MGD1]`..`[MGD11]`, `[MGN1]`..`[MGN7]`, `[MGW1]`..`[MGW3]`. Orphan managed
+  data (an id neither live, retained nor being erased) is adopted into retention
+  on its second sighting (`origin: 'orphan'`, `deletedAtSource: ledger |
+  adoption`), never purged for looking orphaned `[MGO1]`..`[MGO9]`.
 - **Audit**: calls made with platform accesses are in the account's own audit
-  (the holder reads them in `:_audit:`); the administration routes, the CLI acts
-  and the retention pass are in the core's platform trail
-  (`system.managedStorage.*`, `admin.cli.managedStorage.*`,
-  `admin.managedStorage.*`) `[MGS1]`..`[MGS6]`, `[MGN1]`, `[MGN6]`, `[MGW3]`.
+  (the holder reads them in `:_audit:`) `[MGA1]`; the administration routes, the
+  CLI acts, the retention pass and orphan adoptions are in the core's platform
+  trail (`system.managedStorage.*`, `admin.cli.managedStorage.*`,
+  `admin.managedStorage.*`) `[MGS1]`..`[MGS6]`, `[MGN1]`, `[MGN6]`, `[MGW3]`,
+  `[MGO8]`.
 - **Backup**: `bin/backup.js` carries each account's managed data and, on a
-  whole-core run, the retained data; `--skip-managed` restores without it
-  `[MGB1]`..`[MGB10]`. `bin/integrity-check.js` covers managed events `[MGK1]`.
+  whole-core run, the retained data, never overwriting managed data the core
+  already holds; `--skip-managed` restores without it `[MGB1]`..`[MGB11]`.
+  `bin/integrity-check.js` covers managed events `[MGK1]`, and retained data
+  with `--retained` or `--user <retained id>` `[MGK2]`.
 - **Compliance role**: data the platform owner keeps as controller about an
   account (GDPR Art.5 §1(e), Art.13 / Art.14, Art.15, Art.17, Art.20, Art.30),
   under access control and audit (HIPAA 164.308(a)(4), 164.312(b), ISO 27001

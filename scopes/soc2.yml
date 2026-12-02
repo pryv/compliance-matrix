@@ -919,9 +919,8 @@ requirements:
       only) `[AADL1]`, `[AADL4]`, `[AADL6]`; the scheduled erasure's own
       row no longer holds the username `[ADSW17]`.
 
-      Platform records outlive the account by default (the release
-      after open-pryv.io 2.0.0-rc.95, not yet released; where you turn
-      on the managed store). Managed data your platform keeps in an
+      Platform records outlive the account by default (open-pryv.io
+      2.0.0-rc.97; where you turn on the managed store). Managed data your platform keeps in an
       account is retained at its deletion under a retention record
       (`managedStorage.onUserDelete: keep`, the default), still
       protected (read only through administration routes with
