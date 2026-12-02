@@ -3220,6 +3220,177 @@ At release (DONE 2026-12-02):
 - `npm run validate`: 0 errors, 0 warnings. Nothing of this walk is
   pending.
 
+### OAuth review: separation of duties covers team members of the owner's account (open-pryv.io branch `fix/oauth-review-team-members`, not merged at this walk, to ship in 2.0.0-rc.98; rows walked 2026-12-02)
+
+**Where the work lives.** open-pryv.io branch
+`fix/oauth-review-team-members` (commits `6b8fc7c9` rule, `a7fe0788`
+review fixes), not merged at this walk, to ship in 2.0.0-rc.98 (version
+name unconfirmed). Code:
+`components/api-server/src/methods/helpers/reviewConflict.ts` (the
+memberships lookup after the delegations, reasons `member-of-owner` and
+`membership-unverified`), `components/cmc/src/{capability,handleAccept,
+acceptOrchestration}.ts` (a membership records its member's account id,
+`clientData.cmc.membership.memberUserId`, stamped by the member's core on
+the membership request). Public evidence once merged: CHANGELOG-v2 entry
+"OAuth review: a team member no longer reviews its group's
+applications", the server's `docs/oauth2.md` § 3d, the developer site's
+"Review apps and publishers" (separation of duties) and the Admin API
+reference.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added names its release with "not yet released
+at this walk" (removed at the release step below). The test codes stay
+in prose until the merge (the validator resolves `tests:` against the
+default branch).
+
+What changed (hardening of the rc.96 separation of duties, which listed
+team members as a documented limit): an administrator session whose
+account holds an active membership of the account that owns the client,
+or of the publisher, whatever the team and level, is refused `approve`,
+`unvalidate`, `resume`, `submission/approve`, `submission/reject` and
+every publisher decision (`403 review-conflict-of-interest`, `data.reason`
+`member-of-owner`); `suspend` stays open; a membership request not yet
+accepted, and a membership ended or expired, do not count `[ASEP7]`,
+`[ASEP8]`, `[RCON10]`, `[RCON14]`. A membership recorded without its
+member's account id (made before this release, or through an older
+member's core) whose member the owner's core cannot tell apart from the
+administrator is refused as `membership-unverified` `[RCON11]`,
+`[ASEP9]`; a failed lookup refuses the act (`503
+review-conflict-unavailable`) `[RCON12]`, `[ASEP9]`; the answer's `data`
+names no member `[RCON13]`; the member's id travels between cores
+`[2C85]`. Residuals stated in the rows and the server guide: a former
+member who drafted the app, a delegate of a member, a membership held
+under another identity, and a membership offer not minted by a platform
+core naming a chosen reviewer (that reviewer is refused for that owner).
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the merge |
+|---|---|---|---|---|
+| soc2 | CC6.3 | detail: separation of duties also covers team members (rc.98), both reasons, fail closed; "Not covered" adds memberships to what the rule compares, and the former member and the delegate of a member to what it does not see | none | `ASEP7`, `ASEP8`, `ASEP9`, `RCON10`, `RCON11`, `RCON12`, `RCON13`, `RCON14`, `2C85` |
+| gdpr | Art.7 | "Who vouches for the app": review separation also for a team member's account (rc.98) | none | `ASEP7` |
+
+Also updated: `docs/pryv-primitives.md` `oauth-control-levels` (Review
+bullet: the member relation, rc.98, not yet released).
+
+Walked without change:
+- `iso-27001.A.8.2`, `iso-27001.A.5.15`, `iso-27001.A.5.18`,
+  `soc2.CC6.1`, `soc2.CC6.2`, `hipaa-security.164.308(a)(4)(ii)(C)`: they
+  describe administrator roles and rights, not the review separation
+  (`soc2.CC6.3` holds it).
+- `gdpr.Art.32`, `hipaa-security.164.312(a)(1)`: the membership's own
+  permissions are unchanged; only who may review is narrowed.
+- `hipaa-security.164.312(b)`, `iso-27001.A.8.15`: refusals are recorded
+  in the platform trail as for the rc.96 reasons (`conflict` names the
+  reason); no new audit action.
+
+Section B: B.1 no new API method and no new error id (two new
+`data.reason` values of `review-conflict-of-interest`); B.11 no new
+config key; no row rests on the membership's new field `memberUserId`
+at this walk. B.2 to B.10: none.
+
+At release:
+1. **Merge.** When `fix/oauth-review-team-members` merges to open-pryv.io
+   master, record the merge SHA here, add the codes of the last column to
+   the rows' `tests:`, and run `npm run validate`. If the merge changes
+   the contract (reasons, what counts as a membership, the fail-closed
+   answers), re-walk the paragraphs.
+2. **rc.98 release.** Replace "2.0.0-rc.98 (not yet released at this
+   walk)" and "rc.98 (not yet released at this note's update)" by the
+   tagged version in `soc2.CC6.3`, `gdpr.Art.7` and the primitive; check
+   that every code of the last column is in the tag's test files.
+3. **Withdrawn before release.** If the change does not ship, remove the
+   rc.98 sentences from the rows and the primitive; the rc.96 text stands
+   on its own.
+
+### OAuth review: separation of duties covers the delegates of team members (open-pryv.io branch `fix/oauth-review-delegate-of-member`, not merged at this walk, to ship in 2.0.0-rc.98; rows walked 2026-12-02)
+
+**Where the work lives.** open-pryv.io branch
+`fix/oauth-review-delegate-of-member` (commits `676788de` rule,
+`f832cdca` review fixes), not merged at this walk, to ship in
+2.0.0-rc.98 (version name unconfirmed), after the team-member walk
+above. Code: `components/api-server/src/methods/helpers/reviewConflict.ts`
+(after the memberships, the active delegates of each member whose account
+is on the owner's home core; reasons `delegate-of-member` and
+`member-delegation-unverified`), `components/delegation/src/store.ts`
+(the review rule reads only `active` delegation records, so invited and
+stale records no longer fill the read limit of 1000). Public evidence
+once merged: CHANGELOG-v2 entry "OAuth review: a delegate of a team
+member no longer reviews the group's applications", the server's
+`docs/oauth2.md` § 3d and § 3e, the CMC README paragraph "Account
+delegation and relationship credentials", the developer site's "Review
+apps and publishers" and "Account delegation" (when the delegate is
+removed) and the Admin API reference.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added names its release with the rc.98
+sentence of the team-member walk ("from the same release"), so the
+release step of that walk covers it. The test codes stay in prose until
+the merge (the validator resolves `tests:` against the default branch).
+
+What changed (hardening of the team-member rule, which listed a delegate
+of a member as a documented limit): an administrator session whose
+account is an active delegate of an account holding an active membership
+of the owner (or of the publisher), the member's account being on the
+owner's home core, is refused the same acts (`403
+review-conflict-of-interest`, `data.reason` `delegate-of-member`);
+`suspend` stays open; a detached delegate acts again; invited and stale
+delegations, and an expired membership, do not count `[ASEP10]`,
+`[RCON15]`. A member's active delegate recorded without its account id
+that the owner's core cannot tell apart from the administrator, or a
+member with 1000 active delegation records or more, is refused as
+`member-delegation-unverified` `[RCON16]`; invited and stale records do
+not fill the read limit `[ASEP12]`; a failed lookup
+refuses the act (`503 review-conflict-unavailable`) `[RCON17]`,
+`[ASEP11]`; the answer's `data` names no member `[RCON18]`. The owner's
+reason order changed: a record naming the administrator answers
+`delegate-of-owner` also after a record that cannot be told apart, or in
+a list at the read limit `[RCON19]`; members are read once each, the
+owner itself never `[RCON20]`. Residuals stated in the rows and the
+server guide: a delegate of a member whose account is on another core
+(its delegation records are not on the owner's core) `[ASEP11]`; a
+former delegate of a member that kept the membership's endpoint, since
+detaching a delegate does not revoke the relationship credentials it
+already read from the account's inbox (the account rotates them by
+ending the relationship and creating it again); one level only.
+Nothing changes for delegate tokens.
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the merge |
+|---|---|---|---|---|
+| soc2 | CC6.3 | detail: separation of duties also covers the active delegates of members on the owner's home core (rc.98), both reasons, fail closed, active records only; "Not covered" adds the remote member's delegate and the former delegate keeping the membership's endpoint | none | `ASEP10`, `ASEP11`, `ASEP12`, `RCON15`, `RCON16`, `RCON17`, `RCON18`, `RCON19`, `RCON20` |
+| gdpr | Art.7 | "Who vouches for the app": review separation also for an account one of whose members the administrator is a delegate of (rc.98) | none | `ASEP10` |
+
+Also updated: `docs/pryv-primitives.md` `oauth-control-levels` (Review
+bullet: the delegate-of-member relation, rc.98, not yet released).
+
+Walked without change:
+- `iso-27001.A.8.2`, `iso-27001.A.5.15`, `iso-27001.A.5.18`,
+  `soc2.CC6.1`, `soc2.CC6.2`, `hipaa-security.164.308(a)(4)(ii)(C)`: as
+  in the team-member walk, the review separation is held by
+  `soc2.CC6.3`.
+- `gdpr.Art.32`, `hipaa-security.164.312(a)(1)`: what a delegated session
+  may read or do is unchanged; only who may review is narrowed. The
+  relationship credentials a delegate already read are documented, not
+  changed.
+- `hipaa-security.164.312(b)`, `iso-27001.A.8.15`: refusals are recorded
+  in the platform trail as for the other reasons (`conflict` names the
+  reason); no new audit action.
+
+Section B: B.1 no new API method and no new error id (two new
+`data.reason` values of `review-conflict-of-interest`); B.11 no new
+config key. B.2 to B.10: none.
+
+At release:
+1. **Merge.** When `fix/oauth-review-delegate-of-member` merges to
+   open-pryv.io master, record the merge SHA here, add the codes of the
+   last column to the rows' `tests:`, and run `npm run validate`. If the
+   merge changes the contract (reasons, which members are read, the
+   fail-closed answers), re-walk the paragraphs.
+2. **rc.98 release.** Covered by step 2 of the team-member walk above (the
+   sentences added here say "from the same release"); check that every
+   code of the last column is in the tag's test files.
+3. **Withdrawn before release.** If the change does not ship, remove the
+   delegate-of-member sentences from the rows and the primitive, and put
+   "a delegate of a member" back in the `soc2.CC6.3` "Not covered" list.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -3999,7 +4170,12 @@ released; rc.96 deployed 2026-12-01)**. One walk over six releases:
   granted to an existing account only.
 - rc.96 (2026-12-01): `users:erase` (`POST /system/admin/users/erase`),
   reads of the platform trail recorded, separation of duties in OAuth
-  review (`403 review-conflict-of-interest`), client list filters.
+  review (`403 review-conflict-of-interest`), client list filters. Team
+  members of the owner's account are covered from 2.0.0-rc.98 (not yet
+  released): see Section A "OAuth review: separation of duties covers
+  team members of the owner's account", and the active delegates of those
+  members from the same release: see Section A "OAuth review: separation
+  of duties covers the delegates of team members".
 - Platform portal (app-web-platform-portal 0.1.0 to 0.4.0) served by the
   cores through `hostedSites`; account app badges in
   app-web-user-account 0.38.0 / 0.39.0.

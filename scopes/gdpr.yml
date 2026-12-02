@@ -912,7 +912,10 @@ requirements:
       mode a developer's app is not served `[OCVL19]`. Since
       2.0.0-rc.96 an administrator cannot review the apps of its own
       account or of an account it is a delegate of `[ASEP1]`,
-      `[ASEP2]`. The badge says who vouches for the app's identity, not
+      `[ASEP2]`, and from 2.0.0-rc.98 (not yet released at this walk)
+      of an account it is a team member of `[ASEP7]`, or of an account
+      one of whose members (on that account's home core) it is an active
+      delegate of `[ASEP10]`. The badge says who vouches for the app's identity, not
       that its processing is lawful; the consent text and the choice of
       policy remain yours. Guide: "OAuth control levels and app review"
       on the developer site.
