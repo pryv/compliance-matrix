@@ -923,7 +923,10 @@ capping what an unreviewed app may request, and `maxGrants`
 mode a developer's app is not served `[OCVL19]`. Since
 2.0.0-rc.96 an administrator cannot review the apps of its own
 account or of an account it is a delegate of `[ASEP1]`,
-`[ASEP2]`. The badge says who vouches for the app's identity, not
+`[ASEP2]`, and from 2.0.0-rc.98 (not yet released at this walk)
+of an account it is a team member of `[ASEP7]`, or of an account
+one of whose members (on that account's home core) it is an active
+delegate of `[ASEP10]`. The badge says who vouches for the app's identity, not
 that its processing is lawful; the consent text and the choice of
 policy remain yours. Guide: "OAuth control levels and app review"
 on the developer site.
@@ -1051,7 +1054,7 @@ text names the members' access is yours to write. See
 
 **Evidence**
 
-- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9
 - docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
 - config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels
 - primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
@@ -1194,7 +1197,13 @@ you the "who acted for the child, and when" record Art.8
 implies once parental consent is in force. Multi-holder cases
 (both parents / joint guardians) are expressed as multiple
 delegates, each independently audited; no delegate can
-unilaterally shed a co-holder's oversight. **Owner reclaim at
+unilaterally shed a co-holder's oversight. From open-pryv.io
+2.0.0-rc.98 (not yet released at this walk) that authority does
+not pass on: a delegate of the guardian's account cannot obtain a
+delegate token for the child's account through the guardian's
+(`403 delegation-chain-not-allowed`), so only the accounts the
+child's account names as delegates act for the child `[DCN1]`,
+`[DCN6]`. **Owner reclaim at
 majority** is intrinsic: because detach is gated on a
 *genuine login on the child's account* (a personal token with
 no forge-protected delegation marker, not any delegate
@@ -1325,7 +1334,7 @@ mechanisms).
 
 **Evidence**
 
-- tests: DCH01, DCH02, DCH05, DCH12, DCH15, DCH16, DCH18, DCH21, DCH22, DCH23, DCH24, DDK07, RCI1, RAM01, RAM02, RAM03, DLOR1, DLOR2, DLOR3, DLOR4, DLOI1, DLOI2, DLOI3, DLOI4
+- tests: DCH01, DCH02, DCH05, DCH12, DCH15, DCH16, DCH18, DCH21, DCH22, DCH23, DCH24, DDK07, RCI1, RAM01, RAM02, RAM03, DLOR1, DLOR2, DLOR3, DLOR4, DLOI1, DLOI2, DLOI3, DLOI4, DCN1, DCN6
 - primitives: access, permissions, delegation, clientData, event
 - context notes: client-data-conventions, delegation-model
 
@@ -1680,7 +1689,8 @@ once `[MGU9]`.
 The store is asked for explicitly (`events.get` without streams
 never includes it `[MGU2]`), so a self-service export reads it
 when `service.info` advertises `features.managedStorage`: it then
-holds the visible part and nothing else; the accesses your
+holds the visible part and nothing else (the store-root listing
+it starts from is fixed in 2.0.0-rc.98, see Art.20); the accesses your
 services use are not listed to the holder `[MGV1]`, though their
 calls are in the holder's audit `[MGA1]`. The rest of the managed data
 about the holder is still personal data you hold as its
@@ -2331,6 +2341,12 @@ nothing else; the store is explicit-only, so the export tool asks
 for it (`streams.get` with `parentId: ':_managed:'`, then
 `events.get` on the streams listed) when `service.info`
 advertises `features.managedStorage` `[MGU1]`, `[MGU2]`, `[MGU5]`.
+Up to 2.0.0-rc.97 that listing answered `403` when your user
+policy held no entry for the store root (the operator guide's
+example policy), so such an export listed nothing of the store;
+from 2.0.0-rc.98 (not yet released at this walk) it lists the
+part of the store the access may see, without the withheld
+streams, and no read or write right changes `[MGU14]`, `[MGU15]`.
 Same JSON shape as any event. The reading this matrix follows
 (operator reading 2026-12-02, after the European data protection
 authorities' portability guidelines, WP242): raw usage records
@@ -2369,7 +2385,7 @@ implementer's integration burden.
 
 **Evidence**
 
-- tests: EGSQ, ATM03, SIB08, SIB10, MGU1, MGU2, MGU5
+- tests: EGSQ, ATM03, SIB08, SIB10, MGU1, MGU2, MGU5, MGU14, MGU15
 - specs: EVENT.BASE, STREAM.BASE
 - config keys: managedStorage.userAccess.permissions
 - primitives: event, stream, data-types, account-backup-tool, managed-storage
@@ -3421,7 +3437,11 @@ Per-aspect:
     (default `full`: unchanged). Configuration held in the platform
     store and `admin.lockdown` (per core, binding the admin key
     too) let you keep administration where you manage it
-    `[SYPC1]`, `[SL20]`. Details on `iso-27001.A.8.2`.
+    `[SYPC1]`, `[SL20]`; from 2.0.0-rc.98 (not yet released at
+    this walk) lockdown can also refuse the acts of a permission
+    (`admin.lockdown.permissions.refused`, `dns:zone`: the
+    platform's own DNS zone, an owner permission). Details on
+    `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
     (`open-pryv.io/components/delegation/`) issues a delegate an
     owner-equivalent personal token over another account while
@@ -3459,7 +3479,15 @@ Per-aspect:
     2.0.0-rc.94 the credentials the delegation records keep (the control endpoint
     that mints delegate tokens, the notify endpoint, the invite
     capability URL) are stored sealed, bound to the account, the
-    record and the field (see "Access tokens at rest" below). See
+    record and the field (see "Access tokens at rest" below). From
+    open-pryv.io 2.0.0-rc.98 (not yet released at this walk) a
+    delegate token cannot act as a delegate of a further account
+    (`403 delegation-chain-not-allowed`), so control stays with the
+    accounts the owner chose `[DCN1]`, `[DCN6]`; delegation's
+    internal credentials are no longer listed by the accesses
+    methods `[DNT1]`, `[DNT2]`; app ids starting with `delegation:`
+    are reserved `[DRAP1]`; a client-written delegation marker is
+    refused whatever the setting `[DFRG2]`. See
     `context/delegation-model.md`.
     Account auto-deletion (open-pryv.io 2.0.0-rc.66,
     `8521c8d5`): a delegate can read the controlled account's
@@ -3748,7 +3776,7 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
 - config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels

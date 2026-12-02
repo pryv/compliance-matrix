@@ -459,8 +459,14 @@ reads); each delegate's actions are audited on the controlled
 account. From open-pryv.io 2.0.0-rc.94 the credentials the plugin's
 records keep (the control endpoint with which delegate tokens are
 minted, the notify endpoint, the invite capability URL) are stored
-sealed, bound to the account, the record and the field. See
-`context/delegation-model.md`.
+sealed, bound to the account, the record and the field. From
+open-pryv.io 2.0.0-rc.98 (not yet released at this walk) a
+delegate token no longer acts as a delegate of a further account
+(`403 delegation-chain-not-allowed`) `[DCN1]`, `[DCN5]`, `[DCN6]`,
+those credentials are no longer returned by `accesses.get` /
+`accesses.getOne` to any caller but the access itself `[DNT1]`,
+`[DNT2]`, and an app id starting with `delegation:` is refused at
+sign-in `[DRAP1]`. See `context/delegation-model.md`.
 
 **Privileged streams, by every spelling of an id** (open-pryv.io
 2.0.0-rc.56). The guards that isolate the account fields (the
@@ -478,7 +484,7 @@ through the events API.
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
 - docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
 - config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
@@ -706,19 +712,45 @@ audit trail), `app-reviewer` (OAuth review), `viewer` (read-only
 operational state) `[ADRO1]`, `[ADRO2]`. A grant's scope narrows
 it to a region, zone, hosting or core `[ADRO4]`, `[ADRO5]`;
 platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`;
+from 2.0.0-rc.98 (not yet released at this walk) the platform's
+own DNS zone (the bare domain's records, a static entry moved to
+the platform store) is the owner's permission `dns:zone`, which
+an `operator` writing other DNS records does not hold;
 a core's local policy can withhold named permissions from
 replicated grants (e.g. `audit:read` from a platform owner)
 `[ADRO10]`, `[ADRO11]`. Separation of duties: an administrator
 does not decide about OAuth applications of its own account or of
 an account it is an active delegate of (2.0.0-rc.96, `403
 review-conflict-of-interest`, refusals recorded; `suspend` stays
-open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`; an account with a delegate
-holds no administrator grant (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`;
-account erasure from a session is an owner permission
-(`users:erase`) `[ADER4]`. Not covered: the rule compares accounts
-and direct delegations only (one person holding two accounts is
-not seen), the admin key holds no account, and who receives which
-role is yours. See `iso-27001.A.8.2`.
+open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, nor, from 2.0.0-rc.98 (not
+yet released at this walk), about those of an account it holds an
+active membership of as a team member of a group account, whatever
+the team and level (`data.reason` `member-of-owner`; a membership
+recorded without its member's account id that the owner's core
+cannot tell apart from the administrator is refused as
+`membership-unverified`; a failed lookup refuses the act)
+`[ASEP7]`, `[ASEP8]`, `[ASEP9]`, `[RCON10]`..`[RCON14]`, `[2C85]`,
+nor, from the same release, about those of an account one of whose
+members (a member whose account is on the owner's home core) it is
+an active delegate of (`data.reason` `delegate-of-member`; a
+member's delegate recorded without its account id that the owner's
+core cannot tell apart from the administrator, or a member with
+1000 active delegation records or more, is refused as
+`member-delegation-unverified`; a failed lookup refuses the act;
+only active delegation records are read) `[ASEP10]`..`[ASEP12]`,
+`[RCON15]`..`[RCON20]`;
+an account with a delegate holds no administrator grant
+(2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`; account erasure from a session
+is an owner permission (`users:erase`) `[ADER4]`. Not covered: the
+rule compares accounts, direct delegations and (from 2.0.0-rc.98)
+active memberships and the active delegates of members on the
+owner's home core only (one person holding two accounts, a former
+team member who drafted the app, a delegate of a member whose
+account is on another core, or a former delegate of a member that
+kept the membership's endpoint, is not seen: detaching a delegate
+does not revoke the relationship credentials it already read), the
+admin key holds no account, and who receives which role is yours.
+See `iso-27001.A.8.2`.
 
 For workforce / role-scale deployments, Pryv composes with an
 external IdP / IGA system rather than implementing roles + groups
@@ -867,7 +899,7 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6
 - docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
 - config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3

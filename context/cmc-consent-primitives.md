@@ -628,6 +628,20 @@ Pattern 3. What it means for the consent record:
   single-use invite's `acceptedBy` did not already (who accepted, the
   invite, the state). Relationships accepted before that release have
   none, and none is written for them later.
+- **One app-code on both sides** (open-pryv.io 2.0.0-rc.98, not yet released
+  at this note's update). The accepting account's data grant took its
+  `clientData.cmc.appCode` (and its default access name) from the request's
+  self-declared `requesterMeta.appId`, while the requester's side took the app
+  segment of the stream the request was published on, so one relationship could
+  name two different apps. The accepter now takes the app segment of the
+  offer's stream (stamped on the offer as `originStreamId`), and the accept it
+  delivers carries the same value; `requesterMeta.appId` is only the fallback
+  for an offer from an older requester core, and stays display metadata
+  `[CNAC1]`, `[AOAC1]`..`[AOAC3]`, `[HAAC1]`. A grant minted before is
+  realigned when the requester's back-channel arrives through it, only when the
+  delivered value is the app its own scope stream names `[BCAC1]`, `[BCAC2]`.
+  For the consent record this means the app named on the person's side is the
+  app whose scope the request used, not a name the requester chose.
 
 On a core older than 2.0.0-rc.53, a requester that wants per-member
 accesses on a patient account derives them from a delegable grant in
@@ -707,7 +721,13 @@ the grant.
     requester's core has taken the new one, and on the requester's
     account the earlier invite reads `revoked` with `replacedBy = {
     inviteEventId }`; no revoke notice is exchanged for it `[CSA05]`,
-    `[CSA06]`, `[CSA33]`. A retry never restores an older or ended
+    `[CSA06]`, `[CSA33]`. The same rule applies to the consents an OAuth
+    app-account client collects: two of its `cmcOffers` published on one
+    scope stream end each other's grant and sessions on consent, so each
+    offer needs its own scope stream; from open-pryv.io 2.0.0-rc.98 (not
+    yet released at this note's update) the core logs a warning, once per
+    client and scope stream, when it happens and `bin/oauth-client.js` reminds the operator at
+    registration; nothing is refused `[PMRG18]`, `[OCLI25]`. A retry never restores an older or ended
     consent: the requester's core refuses an accept older than the one
     it holds (`cmc-incoming-accept-superseded`) `[CSA30]`, the person's
     core refuses a queued retry of an accept replaced or ended since
