@@ -3301,6 +3301,18 @@ At release:
    rc.98 sentences from the rows and the primitive; the rc.96 text stands
    on its own.
 
+Merge applied 2026-12-02: the branch reached open-pryv.io master rebased
+as `62490fe1` (membership records its member's account id), `3941b0b2`
+(the rule) and `8fcf9bbd` (review fixes), with the reasons, the
+membership rule and the fail-closed answers as walked (CHANGELOG-v2
+"Unreleased" entry read on master), so no paragraph changed. `ASEP7`,
+`ASEP8`, `ASEP9`, `RCON10` to `RCON14` joined `soc2.CC6.3` `tests:` and
+`ASEP7` `gdpr.Art.7` `tests:`. `2C85` stays cited in prose only: the
+schema's test-code pattern requires a leading letter, so a code starting
+with a digit cannot be listed in `tests:` (it is in
+`components/api-server/test/reg-2core-seq.test.js` on master). Step 2
+(the tag name) is left.
+
 ### OAuth review: separation of duties covers the delegates of team members (open-pryv.io branch `fix/oauth-review-delegate-of-member`, not merged at this walk, to ship in 2.0.0-rc.98; rows walked 2026-12-02)
 
 **Where the work lives.** open-pryv.io branch
@@ -3390,6 +3402,12 @@ At release:
 3. **Withdrawn before release.** If the change does not ship, remove the
    delegate-of-member sentences from the rows and the primitive, and put
    "a delegate of a member" back in the `soc2.CC6.3` "Not covered" list.
+
+Merge applied 2026-12-02: `676788de` and `f832cdca` are on open-pryv.io
+master as walked (no rebase), contract unchanged. `ASEP10` to `ASEP12`
+and `RCON15` to `RCON20` joined `soc2.CC6.3` `tests:`, `ASEP10`
+`gdpr.Art.7` `tests:`. Step 2 (the tag name, through the team-member
+walk) is left.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
