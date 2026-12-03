@@ -1337,6 +1337,13 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `[SYAU5]`, `[ADMR7]`, `[ADMR9]`. Read per core with `GET /system/admin/audit`
   (`audit:read`) `[SYAU6]`; reads of the trail are themselves recorded since
   rc.96 `[SYAU20]`. No retention period (as every audit trail), not chained.
+  From rc.99 (not yet released at this note's update): an opt-in retention per
+  core, `audit.platformTrail.retentionDays` (`null` keeps; 30 to 36500 days;
+  configuration files only), applied by a daily pass that records each removal
+  in the trail before it (`admin.platformTrail.pruned`; no record, no removal)
+  `[PTRT3]`, `[PTRT4]`, and `bin/admin.js audit export` (JSON Lines with a
+  SHA-256 manifest, recorded as `admin.cli.trail.exported`) `[PTRE2]`,
+  `[PTRE6]`.
 - **Lockdown** (rc.92): `admin.lockdown` in a core's own files marks
   capabilities or platform configuration keys as managed elsewhere; it binds
   every caller, the admin key included `[SL11]`, `[SL15]`, `[SL20]`. From

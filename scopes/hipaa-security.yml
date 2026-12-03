@@ -1279,6 +1279,11 @@ requirements:
         backlog: AUDIT-LOG-CHAINING
         tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=190467766&issue=pryv%7Copen-pryv.io%7C74
         impact: low
+      - kind: feature
+        summary: "Platform trail retention opt-in per core, each removal recorded in the trail before the cut; export with a recorded SHA-256 (2.0.0-rc.99, not yet released)"
+        proposal: proposals/platform-trail-retention.md
+        backlog: PLATFORM-TRAIL-RETENTION
+        impact: low
     overview: |
       Pryv's per-user audit log records the API calls made on an account
       (over HTTP, batch and socket.io; not high-frequency series or
@@ -1558,9 +1563,16 @@ requirements:
       across cores `[SYAU6]`, `[SYAU14]`, `[SYAU18]`; each first read
       of a session with a given filter set in an hour is itself
       recorded, with the filters and never the results `[SYAU20]`. The
-      platform trail has no retention period (as every audit trail), is
-      not part of an account backup, and is not chained (see the
-      planned chip). From 2.0.0-rc.98
+      platform trail has no retention period (as every audit trail; an
+      opt-in one comes with 2.0.0-rc.99, not yet released at this walk:
+      `audit.platformTrail.retentionDays`, `null` by default, 30 to 36500
+      days per core, a daily removal of the oldest records that first
+      writes `admin.platformTrail.pruned` in the trail and removes
+      nothing when that record cannot be written `[PTRT2]`, `[PTRT4]`,
+      `[PTRT5]`; `bin/admin.js audit export` for the archive, recorded
+      with its SHA-256 `[PTRE6]`; see `iso-27001.A.8.15` and
+      `164.316(b)(2)(i)`), is not part of an account backup, and is not
+      chained (see the planned chips). From 2.0.0-rc.98
       a DNS write keeps the bare domain's values before and after
       (public DNS data; other names keep the record kinds), and
       `bin/dns-records.js` records its own writes and removals with the
@@ -2435,6 +2447,12 @@ requirements:
     config_keys: [audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md]
     tests: [DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2]
+    planned:
+      - kind: feature
+        summary: "Platform trail retention per core: default keep, a floor of 30 days, a boot warning under 365, docs recommending 2190 days (six years) for HIPAA; export for a six-year archive (2.0.0-rc.99, not yet released)"
+        proposal: proposals/platform-trail-retention.md
+        backlog: PLATFORM-TRAIL-RETENTION
+        impact: medium
     overview: |
       Six-year is a **minimum** retention period, not a maximum
       (the statute says "retain … for 6 years"; covered entities
@@ -2554,6 +2572,28 @@ requirements:
       admin-key rotations: records under an older key stay listed but
       no longer match a lookup by id or name (the lookup counts them)
       `[ERLA6]`.
+
+      **Planned: retention of the platform trail** (open-pryv.io
+      2.0.0-rc.99, not yet released at this walk; see the planned chip).
+      Each core's record of its administration acts (the platform trail,
+      see `164.312(b)`) is kept by default, as every audit trail. That
+      release adds `audit.platformTrail.retentionDays`, per core and in
+      the configuration files only: `null` (the default) keeps it; a
+      period removes, once a day, the records older than it. The boot
+      refuses anything under 30 days (and `0`) and warns under 365
+      `[PTRC1]`, `[PTRC4]`; the documentation recommends **2190 days (six
+      years) or more for a HIPAA-regulated core**, or when you do not know
+      yet. Each removal is first recorded in the trail
+      (`admin.platformTrail.pruned`: period, cut-off, count, first and
+      last record) and is not done when that record cannot be written
+      `[PTRT3]`, `[PTRT4]`, `[PTRT5]`. To keep six years while holding
+      less online, export before the cut with `bin/admin.js audit
+      export` (JSON Lines, a manifest with the SHA-256, the export
+      recorded in the trail with its digest `[PTRE2]`, `[PTRE6]`) and keep
+      the archive six years yourself; the server does not check that an
+      export was made before it removes records. Whether these records
+      are documentation under §164.316(b)(2)(i) is your covered entity's
+      reading; the conservative one keeps them six years.
 
   - ref: 164.316(b)(2)(iii)
     title: Documentation, updates, Required

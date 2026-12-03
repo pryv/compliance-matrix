@@ -1200,6 +1200,11 @@ requirements:
         backlog: AUDIT-LOG-CHAINING
         tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=190467766&issue=pryv%7Copen-pryv.io%7C74
         impact: low
+      - kind: feature
+        summary: "Platform trail retention per core (audit.platformTrail.retentionDays, default keep), each removal recorded in the trail before the cut, and an export with a witnessed SHA-256 (2.0.0-rc.99, not yet released)"
+        proposal: proposals/platform-trail-retention.md
+        backlog: PLATFORM-TRAIL-RETENTION
+        impact: medium
     overview: |
       Per-user audit log captures the API calls on an account (scope in
       the `audit` primitive; calls without a user go to the syslog
@@ -1238,8 +1243,35 @@ requirements:
       administrator's act is also recorded in the administrator's own
       trail, and an act on an account in that account's. There is no
       central copy (each core answers for itself), no retention period
-      (as for every audit trail) and no chaining yet. Guide:
+      (as for every audit trail; a setting comes with 2.0.0-rc.99, next
+      paragraphs) and no chaining yet. Guide:
       "Administration audit trail" on the developer site.
+
+      **Planned: platform trail retention and export** (open-pryv.io
+      2.0.0-rc.99, not yet released at this walk; see the planned chip).
+      Your retention policy for these logs becomes a setting of each
+      core, `audit.platformTrail.retentionDays`: `null` by default (kept,
+      as before), else 30 to 36500 days, in the configuration files only
+      (an administrator session cannot shorten the record of its own
+      acts through the platform configuration); the boot refuses `0` and
+      any value outside the range and warns under 365 days `[PTRC1]`,
+      `[PTRC2]`, `[PTRC3]`, `[PTRC4]`. With a period set, a daily pass
+      per core removes the oldest records past it, oldest first, at most
+      50,000 per pass, after writing the record of the removal in the
+      trail itself (`admin.platformTrail.pruned`: period, cut-off, count,
+      first and last record removed; also to syslog when on); no record
+      written, nothing removed `[PTRT1]`..`[PTRT9]`. Accounts' own trails
+      are not touched `[PTRT9]`. `bin/admin.js audit export` writes the
+      trail, or a time range of it, as JSON Lines with a manifest holding
+      its SHA-256, and records the export with that digest in the trail
+      (`admin.cli.trail.exported`, never the file path)
+      `[PTRE1]`..`[PTRE8]`: the archive's integrity is witnessed by the
+      trail and by syslog. Still yours: the period itself, the archive
+      (where, how long, protected how: sign the manifest, keep it on
+      write-once storage), and tamper evidence of the online trail until
+      the chained audit log ships (planned chip above); the removal is a
+      contiguous oldest prefix, so a future chain stays verifiable across
+      it.
 
       **DNS acts in the platform trail** (open-pryv.io 2.0.0-rc.98). A write or removal of the bare domain's
       records (`@`) keeps the values before and after (public DNS data);

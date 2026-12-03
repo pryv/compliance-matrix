@@ -3423,6 +3423,114 @@ Release applied 2026-12-03 through the team-member walk above:
 code of the last column is in the tag's test files. Nothing of this walk
 is pending.
 
+### `PLATFORM-TRAIL-RETENTION` (open-pryv.io branch `feat/platform-trail-retention`, not merged at this walk, to ship in 2.0.0-rc.99; 6 chips added, rows walked 2026-12-03)
+
+**Where the work lives.** open-pryv.io branch `feat/platform-trail-retention`
+(phase 1: the setting, the pass, the export), not merged at this walk, to
+ship in 2.0.0-rc.99 (version name unconfirmed). Code:
+`config/default-config.yml` (`audit.platformTrail.retentionDays: null`),
+`config/plugins/config-validation.js` and `bin/check-config.js` (refusals
+and advisories), `components/audit/src/platformTrailRetention.ts` (the
+setting), `components/api-server/src/methods/helpers/platformTrailPrune.ts`
+(the pass, chained in `autoDeletionSweep.ts` after the managed-storage
+retention pass), `storages/interfaces/auditStorage/UserAuditDatabase.ts`
+(optional `pruneRange` / `pruneThrough`, a contiguous oldest prefix only)
+with both engines, `components/audit/src/platformTrailExport.ts` and
+`bin/admin.js` (`audit export`), method ids `admin.platformTrail.pruned` and
+`admin.cli.trail.exported` in `components/audit/src/apiMethods/adminAudit.ts`
+(group `admin-acts`). Public evidence once merged: CHANGELOG-v2 entry
+"Platform trail: retention (off by default) and export", INSTALL.md
+"Platform trail: retention and export", the developer site's
+"Administration audit trail" (sections "Retention" and "Export it", on
+dev-site2 branch `docs/platform-trail-retention`). Proposal:
+`proposals/platform-trail-retention.md`; backlog
+`COMPLIANCE-PLATFORM-TRAIL-RETENTION`. No public tracking card yet (the
+chips carry no `tracking_url`).
+
+What changes for the implementer: each core's platform trail, kept with no
+period since 2.0.0-rc.92, gets an opt-in retention,
+`audit.platformTrail.retentionDays` (per core, configuration files only,
+refused by the platform configuration; `null` keeps, else 30 to 36500
+days; boot refuses `0` and anything outside the range, warns under 365 and
+when public calls are kept with no period) `[PTRC1]`..`[PTRC5]`. A daily
+pass per core removes the oldest records past the period (at most 50,000
+per pass), after writing `admin.platformTrail.pruned` in the trail (period,
+cut-off, count, first and last record; `exportRef` and `anchor` reserved);
+no record written, nothing removed; accounts' own trails untouched
+`[PTRT1]`..`[PTRT9]`. `bin/admin.js audit export` archives the trail or a
+time range as JSON Lines with a SHA-256 manifest, recorded in the trail as
+`admin.cli.trail.exported` (never the path), refused when that record
+cannot be written `[PTRE1]`..`[PTRE8]`. Engine contract (prefix only,
+both engines): `[ATRP1]`..`[ATRP6]`. The docs recommend 2190 days (six
+years) for a HIPAA-regulated core or when unsure, 1095 otherwise, a written
+reason under 365; no figure is given for GDPR alone.
+
+**Chips added 2026-12-03** (detail paragraphs marked "Planned" and "not yet
+released at this walk"; no tier shift; no `tests:`, `config_keys:` or
+`docs:` added, since nothing is on open-pryv.io master; `reviewed_at`
+unchanged):
+
+| Scope | Ref | Kind | Impact | What will change |
+|---|---|---|---|---|
+| iso-27001 | A.8.15 | feature | medium | retention per your logging policy becomes a per-core setting; each removal recorded in the trail before the cut; export with a witnessed SHA-256 |
+| hipaa-security | 164.312(b) | feature | low | the mechanism is unchanged; pruning opt-in and recorded |
+| hipaa-security | 164.316(b)(2)(i) | feature | medium | default keep, floor 30 days, warning under 365, docs recommend 2190; export for a six-year archive |
+| gdpr | Art.5 | feature | medium | §1(e): the platform trail joins the configurable retentions (default keep, by choice) |
+| gdpr | Art.25 | feature | low | by default: keep, with advisories (public calls kept with no period; under 365 days) |
+| gdpr | Art.30 | feature | low | the register entry of the platform trail names a configured period and a recorded export |
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the merge |
+|---|---|---|---|---|
+| iso-27001 | A.8.15 | detail: "no retention period" sentence points to the planned setting; new "Planned: platform trail retention and export" paragraph (what is yours: period, archive, tamper evidence until chaining) | none | `PTRC1`..`PTRC4`, `PTRT1`..`PTRT9`, `PTRE1`..`PTRE8`; config key `audit.platformTrail.retentionDays` |
+| hipaa-security | 164.312(b) | detail: platform trail paragraph names the planned opt-in retention, record-first rule and export | none | `PTRT2`, `PTRT4`, `PTRT5`, `PTRE6`; config key `audit.platformTrail.retentionDays` |
+| hipaa-security | 164.316(b)(2)(i) | new "Planned: retention of the platform trail" paragraph (2190 recommended, archive by export, the covered entity's reading) | none | `PTRC1`, `PTRC4`, `PTRT3`, `PTRT4`, `PTRT5`, `PTRE2`, `PTRE6`; config key `audit.platformTrail.retentionDays`; docs `customer-resources/admin-audit.md` |
+| gdpr | Art.5 | §1(e): "Planned, a fourth" built-in retention (the platform trail), default keep by choice, exports under the same period | none | `PTRT2`, `PTRT3`, `PTRC2`; config key `audit.platformTrail.retentionDays`; docs `customer-resources/admin-audit.md` |
+| gdpr | Art.25 | by-default checklist: the trail's default is not a storage limit, by choice; the advisories | none | `PTRC2`; config key `audit.platformTrail.retentionDays`; docs `customer-resources/admin-audit.md` |
+| gdpr | Art.30 | register entry of the platform trail: retention and export as planned; write the period, list the exports | none | `PTRT3`, `PTRE1`, `PTRE6`; config key `audit.platformTrail.retentionDays` |
+
+`ATRP1`..`ATRP6` stay in prose at the merge too: they live in
+`storages/interfaces/auditStorage/conformance/`, outside the validator's
+test glob. Also updated: `docs/pryv-primitives.md` (`platform-administrators`,
+"Platform trail" bullet: rc.99, not yet released at this note's update) and
+`context/data-retention-operator-owned.md` ("What Pryv ships": audit trails
+have no retention, with the planned platform-trail exception and what stays
+the operator's).
+
+Walked without a chip:
+- `gdpr.Art.17`: erased accounts stay named in the trail by id and keyed
+  hash, kept as security evidence; a period now bounds that, through
+  `gdpr.Art.5` §1(e). The Art.17(3) basis statement is unchanged.
+- `gdpr.Art.32`, `hipaa-security.164.312(c)(1)`: integrity of the online
+  trail is unchanged (no chain yet; the audit-log chaining chips stand);
+  the removal record and the export digest are evidence, not protection.
+- `soc2` rows (the two that name the platform trail cite it only as
+  where acts are recorded, no retention claim), `iso-27701`, `swiss-nlpd`:
+  no row names the trail's retention; nothing to change. `soc2.P4.2`
+  covers customers' personal information, not the operator's security
+  log.
+
+Section B: B.11 (new security-relevant config key, walk entry of
+2026-12-03 there); B.1 no new API method (two new audit method ids,
+`admin.platformTrail.pruned` and `admin.cli.trail.exported`, both in
+`admin-acts`); B.3, B.4 none (no new engine, no new primitive; the
+storage interface gains optional methods both engines implement). B.2,
+B.5 to B.10: none.
+
+At release:
+1. **Merge.** When `feat/platform-trail-retention` merges to open-pryv.io
+   master, record the merge SHA here, add the codes and the config key of
+   the last column to the rows' `tests:` and `config_keys:` (and the docs
+   page where listed), and run `npm run validate`. If the merge changes the
+   contract (range, default, record-first rule, export format), re-walk the
+   paragraphs.
+2. **rc.99 release.** Discharge the six chips; rewrite each "Planned"
+   paragraph as shipped with the tagged version (rows, primitive, context
+   note); set the proposal's status to shipped; check that every code of
+   the last column is in the tag's test files.
+3. **Withdrawn before release.** If the change does not ship, remove the
+   chips, the "Planned" paragraphs and the primitive and context
+   sentences; the rc.92 text stands on its own.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -7158,6 +7266,31 @@ on `195e7bbd`)**, rows in the two B.1 walks of the same date:
   (B.1 DNS walk, "Applied" step 3): no DNS row is in the platform data of
   `bin/backup.js`, `@` included, as for the runtime records before; the
   rows live in the platform store only.
+No response header changes.
+
+**Walked 2026-12-03 for the platform trail retention (open-pryv.io branch
+`feat/platform-trail-retention`, not merged at this walk, to ship in
+2.0.0-rc.99)**, rows and chips in the Section A entry
+`PLATFORM-TRAIL-RETENTION`:
+- **New key `audit.platformTrail.retentionDays`** (per core, configuration
+  files only; classified core; unknown to the platform configuration store,
+  so `/system/admin/platform-config` refuses it `[PTRC3]`). `null` (default)
+  keeps the trail; 30 to 36500 days removes older records daily, each
+  removal recorded before the cut `[PTRC1]`, `[PTRT2]`..`[PTRT5]`.
+  **Security-relevant**: it deletes audit evidence, and keeping it out of
+  the administration API is what stops an administrator session from
+  shortening the record of its own acts. Cited in prose on
+  `iso-27001.A.8.15`, `hipaa-security.164.312(b)`,
+  `hipaa-security.164.316(b)(2)(i)`, `gdpr.Art.5`, `gdpr.Art.25`,
+  `gdpr.Art.30`; it joins their `config_keys:` at the merge (Section A,
+  "At release" step 1). Config comments on the branch:
+  `config/default-config.yml`, `bin/init.js` appendix.
+- **Shell tool, not config:** `bin/admin.js audit export` (recorded as
+  `admin.cli.trail.exported`).
+- **Platform DB:** one expiring key per core (`trail-prune/<coreId>`, the
+  daily window of the pass); no account data. **Backup:** unchanged; the
+  platform trail is still outside account backups, the export is its
+  archive path.
 No response header changes.
 
 ## Section C: Maintenance reminders
