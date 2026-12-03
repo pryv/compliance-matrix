@@ -1283,6 +1283,7 @@ requirements:
         summary: "Platform trail retention opt-in per core, each removal recorded in the trail before the cut; export with a recorded SHA-256 (2.0.0-rc.99, not yet released)"
         proposal: proposals/platform-trail-retention.md
         backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
         impact: low
     overview: |
       Pryv's per-user audit log records the API calls made on an account
@@ -2452,6 +2453,7 @@ requirements:
         summary: "Platform trail retention per core: default keep, a floor of 30 days, a boot warning under 365, docs recommending 2190 days (six years) for HIPAA; export for a six-year archive (2.0.0-rc.99, not yet released)"
         proposal: proposals/platform-trail-retention.md
         backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
         impact: medium
     overview: |
       Six-year is a **minimum** retention period, not a maximum

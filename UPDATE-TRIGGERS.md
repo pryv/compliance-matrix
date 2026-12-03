@@ -3444,8 +3444,10 @@ with both engines, `components/audit/src/platformTrailExport.ts` and
 "Administration audit trail" (sections "Retention" and "Export it", on
 dev-site2 branch `docs/platform-trail-retention`). Proposal:
 `proposals/platform-trail-retention.md`; backlog
-`COMPLIANCE-PLATFORM-TRAIL-RETENTION`. No public tracking card yet (the
-chips carry no `tracking_url`).
+`COMPLIANCE-PLATFORM-TRAIL-RETENTION`. Public issue:
+https://github.com/pryv/open-pryv.io/issues/179; every chip's
+`tracking_url` is its v2 board card
+(https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179).
 
 What changes for the implementer: each core's platform trail, kept with no
 period since 2.0.0-rc.92, gets an opt-in retention,

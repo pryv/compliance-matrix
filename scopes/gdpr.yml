@@ -228,6 +228,7 @@ requirements:
         summary: "§1(e): the platform trail (administrators' acts, accounts by id and keyed hash, IP addresses of opted-in public calls) gets a per-core retention period, default keep (2.0.0-rc.99, not yet released)"
         proposal: proposals/platform-trail-retention.md
         backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
         impact: medium
     overview: |
       Several Art.5 principles are technically enforced for you by Pryv
@@ -2612,6 +2613,7 @@ requirements:
         summary: "Retention of the platform trail becomes a per-core setting (default keep, boot warning when public calls are kept with no period) (2.0.0-rc.99, not yet released)"
         proposal: proposals/platform-trail-retention.md
         backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
         impact: low
     overview: |
       Pryv's whole
@@ -2956,6 +2958,7 @@ requirements:
         summary: "Register entry of the platform trail: its retention becomes a per-core setting and its export a recorded command (2.0.0-rc.99, not yet released)"
         proposal: proposals/platform-trail-retention.md
         backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
         impact: low
     overview: |
       The combination of access + clientData + audit + (cross-account)

@@ -5,7 +5,10 @@
 name unconfirmed at this writing). Mirror of the workspace backlog item
 `COMPLIANCE-PLATFORM-TRAIL-RETENTION` (matrix slug `platform-trail-retention`).
 Chips added 2026-12-03 (`UPDATE-TRIGGERS.md` Section A
-`PLATFORM-TRAIL-RETENTION`). No public tracking card yet.
+`PLATFORM-TRAIL-RETENTION`). Tracked publicly in
+https://github.com/pryv/open-pryv.io/issues/179 (v2 board card:
+https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179),
+the `tracking_url` of every chip.
 
 ## The gap it closes
 

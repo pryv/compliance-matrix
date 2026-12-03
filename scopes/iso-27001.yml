@@ -1204,6 +1204,7 @@ requirements:
         summary: "Platform trail retention per core (audit.platformTrail.retentionDays, default keep), each removal recorded in the trail before the cut, and an export with a witnessed SHA-256 (2.0.0-rc.99, not yet released)"
         proposal: proposals/platform-trail-retention.md
         backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
         impact: medium
     overview: |
       Per-user audit log captures the API calls on an account (scope in
