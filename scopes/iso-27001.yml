@@ -1267,7 +1267,18 @@ requirements:
       its SHA-256, and records the export with that digest in the trail
       (`admin.cli.trail.exported`, never the file path)
       `[PTRE1]`..`[PTRE8]`: the archive's integrity is witnessed by the
-      trail and by syslog. Still yours: the period itself, the archive
+      trail and by syslog. With `audit.platformTrail.pruneOnlyExported`
+      (`false` by default), a removal goes no further than the range the
+      recorded exports cover without a gap from the oldest record;
+      without such an export, or when the export records cannot be read,
+      nothing is removed `[PTRW1]`, `[PTRW2]`, `[PTRW4]`, `[PTRW5]`.
+      `bin/admin.js audit prune` removes by hand under the same rules:
+      record first (with the operating-system user), oldest records
+      only, never later than the retention allows, 30 days ago with no
+      retention `[PTRP2]`, `[PTRP4]`. It applies the configuration it is
+      started with, so shell access as the server's user is what bounds
+      it, down to that 30-day floor: restrict it, and forward the audit
+      syslog channel off the host. Still yours: the period itself, the archive
       (where, how long, protected how: sign the manifest, keep it on
       write-once storage), and tamper evidence of the online trail until
       the chained audit log ships (planned chip above); the removal is a

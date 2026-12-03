@@ -3498,6 +3498,21 @@ test glob. Also updated: `docs/pryv-primitives.md` (`platform-administrators`,
 have no retention, with the planned platform-trail exception and what stays
 the operator's).
 
+**Phase 2 walked 2026-12-03** (open-pryv.io branch
+`feat/platform-trail-retention-p2`, merged on master `1f8d4417`, rides the
+same release as phase 1; no new chip, no tier shift): the opt-in watermark
+`audit.platformTrail.pruneOnlyExported` (per core, files only, default
+`false`) `[PTRC7]`..`[PTRC9]`, `[PTRW1]`..`[PTRW7]`, and the removal by hand
+`bin/admin.js audit prune` `[PTRP1]`..`[PTRP8]`, `[PTRT15]`, `[PTRT16]`,
+strict dates `[PTRE12]`.
+
+| Scope | Ref | What changed | To add at the merge |
+|---|---|---|---|
+| iso-27001 | A.8.15 | the "Planned" paragraph names the watermark, the removal by hand and what a shell user can do with it | `PTRW1`, `PTRW2`, `PTRW4`, `PTRW5`, `PTRP2`, `PTRP4`; config key `audit.platformTrail.pruneOnlyExported` |
+| hipaa-security | 164.312(b) | same, one sentence: removal by hand recorded first, 30-day floor | `PTRP2`, `PTRP4` |
+| hipaa-security | 164.316(b)(2)(i) | "the server does not check that an export was made" becomes "unless `pruneOnlyExported`"; the removal by hand | `PTRW1`, `PTRW4`, `PTRP2`; config key `audit.platformTrail.pruneOnlyExported` |
+| gdpr | Art.5, Art.25, Art.30 | unchanged: the period, the defaults and the register entry are those of phase 1 | none |
+
 Walked without a chip:
 - `gdpr.Art.17`: erased accounts stay named in the trail by id and keyed
   hash, kept as security evidence; a period now bounds that, through
@@ -7287,10 +7302,15 @@ No response header changes.
   `gdpr.Art.30`; it joins their `config_keys:` at the merge (Section A,
   "At release" step 1). Config comments on the branch:
   `config/default-config.yml`, `bin/init.js` appendix.
+- **New key `audit.platformTrail.pruneOnlyExported`** (phase 2, per core,
+  files only, `false` by default): no removal past what the recorded exports
+  cover `[PTRW1]`..`[PTRW7]`. Cited in prose on `iso-27001.A.8.15` and
+  `hipaa-security.164.316(b)(2)(i)`; joins their `config_keys:` at the merge.
 - **Shell tool, not config:** `bin/admin.js audit export` (recorded as
-  `admin.cli.trail.exported`).
-- **Platform DB:** one expiring key per core (`trail-prune/<coreId>`, the
-  daily window of the pass); no account data. **Backup:** unchanged; the
+  `admin.cli.trail.exported`) and, in phase 2, `bin/admin.js audit prune`
+  (recorded as `admin.platformTrail.pruned`, `trigger: 'cli'`).
+- **Platform DB:** two expiring keys per core (`trail-prune/<coreId>`, the
+  daily window of the pass; `trail-prune-run/<coreId>`, one removal at a time); no account data. **Backup:** unchanged; the
   platform trail is still outside account backups, the export is its
   archive path.
 No response header changes.

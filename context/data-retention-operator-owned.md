@@ -65,7 +65,11 @@ streams.** (Whole accounts: account auto-deletion, since
   trail itself (`admin.platformTrail.pruned`); a removal whose record
   cannot be written is not done. `bin/admin.js audit export` archives
   the trail (or a time range) as JSON Lines with a SHA-256 manifest,
-  recorded in the trail. **Still yours:** the period (the docs suggest
+  recorded in the trail; `audit.platformTrail.pruneOnlyExported` (`false`
+  by default) removes nothing that a recorded export does not hold;
+  `bin/admin.js audit prune` removes by hand under the same rules (30-day
+  floor with no retention), for whoever has shell access as the server's
+  user. **Still yours:** the period (the docs suggest
   2190 days for a HIPAA-regulated core or when unsure, 1095 otherwise,
   a written reason under 365; GDPR itself sets no figure, only that
   the period be necessary and stated), the

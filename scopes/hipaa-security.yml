@@ -1571,7 +1571,10 @@ requirements:
       writes `admin.platformTrail.pruned` in the trail and removes
       nothing when that record cannot be written `[PTRT2]`, `[PTRT4]`,
       `[PTRT5]`; `bin/admin.js audit export` for the archive, recorded
-      with its SHA-256 `[PTRE6]`; see `iso-27001.A.8.15` and
+      with its SHA-256 `[PTRE6]`; `bin/admin.js audit prune` for a
+      removal by hand, recorded first with the operating-system user,
+      never a record younger than the retention, or than 30 days with
+      none `[PTRP2]`, `[PTRP4]`; see `iso-27001.A.8.15` and
       `164.316(b)(2)(i)`), is not part of an account backup, and is not
       chained (see the planned chips). From 2.0.0-rc.98
       a DNS write keeps the bare domain's values before and after
@@ -2592,8 +2595,15 @@ requirements:
       less online, export before the cut with `bin/admin.js audit
       export` (JSON Lines, a manifest with the SHA-256, the export
       recorded in the trail with its digest `[PTRE2]`, `[PTRE6]`) and keep
-      the archive six years yourself; the server does not check that an
-      export was made before it removes records. Whether these records
+      the archive six years yourself; with
+      `audit.platformTrail.pruneOnlyExported` (`false` by default) the
+      server removes nothing that a recorded export does not hold
+      `[PTRW1]`, `[PTRW4]`, otherwise it does not check that an export
+      was made. `bin/admin.js audit prune` removes by hand under the
+      same rules and, with no retention set, records older than 30 days
+      `[PTRP2]`: for six-year records, restrict shell access as the
+      server's user and forward the audit syslog channel off the host.
+      Whether these records
       are documentation under §164.316(b)(2)(i) is your covered entity's
       reading; the conservative one keeps them six years.
 

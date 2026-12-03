@@ -1343,7 +1343,9 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   in the trail before it (`admin.platformTrail.pruned`; no record, no removal)
   `[PTRT3]`, `[PTRT4]`, and `bin/admin.js audit export` (JSON Lines with a
   SHA-256 manifest, recorded as `admin.cli.trail.exported`) `[PTRE2]`,
-  `[PTRE6]`.
+  `[PTRE6]`; opt-in `audit.platformTrail.pruneOnlyExported` (nothing removed
+  that no recorded export holds) `[PTRW1]`, `[PTRW4]`; `bin/admin.js audit
+  prune` (removal by hand, same rules, 30-day floor) `[PTRP2]`, `[PTRP4]`.
 - **Lockdown** (rc.92): `admin.lockdown` in a core's own files marks
   capabilities or platform configuration keys as managed elsewhere; it binds
   every caller, the admin key included `[SL11]`, `[SL15]`, `[SL20]`. From

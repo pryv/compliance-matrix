@@ -1,7 +1,7 @@
 # Proposal: platform trail retention, pruning and export
 
-**Status: implemented, not merged, not released.** open-pryv.io branch
-`feat/platform-trail-retention` (phase 1), to ship in 2.0.0-rc.99 (version
+**Status: phases 1 and 2 merged, not released.** open-pryv.io master
+`6bd4584e` (phase 1) and `1f8d4417` (phase 2), to ship in 2.0.0-rc.99 (version
 name unconfirmed at this writing). Mirror of the workspace backlog item
 `COMPLIANCE-PLATFORM-TRAIL-RETENTION` (matrix slug `platform-trail-retention`).
 Chips added 2026-12-03 (`UPDATE-TRIGGERS.md` Section A
@@ -67,6 +67,24 @@ rows by hand in the audit storage, unrecorded. Two consequences:
   HIPAA-regulated core or when unsure, 1095 otherwise, a written reason under
   365).
 
+## What phase 2 adds
+
+- **`audit.platformTrail.pruneOnlyExported`** (per core, configuration files
+  only, `false` by default): a removal goes no further than the range the
+  recorded exports cover without a gap from the oldest record, and never past
+  the retention; with no such export, or when the export records cannot be
+  read, nothing is removed. The removal record carries `pruneOnlyExported` and
+  `exportedUntil` `[PTRW1]`..`[PTRW7]`; configuration refusals and advisories
+  `[PTRC7]`..`[PTRC9]`.
+- **`bin/admin.js audit prune --before <when> --dry-run | --yes`**: a removal
+  by hand under the rules of the pass (oldest prefix, 50,000 per run, record
+  written and read back first with `trigger: 'cli'` and the OS user, the
+  watermark honoured); refused later than the retention allows (30 days ago
+  with no retention), when its record cannot be written, and while another
+  removal of the core runs `[PTRP1]`..`[PTRP8]`, `[PTRT15]`, `[PTRT16]`.
+- Dates of the `audit` commands are read strictly (a zone-less date-time,
+  trailing text or an impossible day is refused) `[PTRP8]`, `[PTRE12]`.
+
 ## Affected matrix rows
 
 | Scope | Row | Today | After shipping |
@@ -90,18 +108,24 @@ No tier shift: the period, the archive and the decision stay the operator's.
    verifiable across a cut.
 2. One period for the whole trail: opted-in public calls (with IP addresses)
    live as long as the administration acts.
-3. The server does not check that an export exists before it prunes; an
-   opt-in "prune only what was exported" watermark is a possible later
-   phase.
+3. By default the server does not check that an export exists before it
+   prunes; `pruneOnlyExported` does. It shows that an export was recorded,
+   not that the archive is still kept.
 4. With SQLite audit storage the trail's file does not shrink after a
    removal (`VACUUM` with the core stopped).
 5. Accounts' own audit trails still have no retention.
+6. `audit prune` is a deletion path that exists with no key set, for whoever
+   has shell access as the server's user. It applies the configuration it is
+   started with, so a configured retention can be lowered to the 30-day floor
+   and the watermark turned off for one run; never a record younger than 30
+   days, only an oldest prefix, never without its record first.
 
 ## At release
 
 1. At the merge to open-pryv.io master: record the merge SHA, add
-   `audit.platformTrail.retentionDays` to the rows' `config_keys:` and the
-   `PTRC`, `PTRT`, `PTRE` codes to their `tests:` (`ATRP` stays in prose: the
+   `audit.platformTrail.retentionDays` (and `pruneOnlyExported` where the
+   row cites it) to the rows' `config_keys:` and the
+   `PTRC`, `PTRT`, `PTRE`, `PTRW`, `PTRP` codes to their `tests:` (`ATRP` stays in prose: the
    validator does not read the storage interface suites), run
    `npm run validate`.
 2. At the tagged release: discharge the six chips, rewrite each "Planned"
