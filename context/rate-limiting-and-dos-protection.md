@@ -384,8 +384,7 @@ Rows whose `detail` should call out the operator-side responsibility
   logged ("UDP lookup answer(s) refused by dns.responseRateLimit")
   `[DRRL1]`..`[DRRL5]`. Other names (apex, static, service, hosted
   sites) and TCP are not limited by it `[DRRL6]`; TCP stays bounded by
-  `dns.tcpMaxConnections`. From open-pryv.io 2.0.0-rc.98 (not yet
-  released at this note's update) the server answers EDNS(0): a query
+  `dns.tcpMaxConnections`. From open-pryv.io 2.0.0-rc.98 the server answers EDNS(0): a query
   carrying an OPT may get a UDP answer up to the size it offers, at
   most 1232 octets `[DNE07]`, `[DNE08]`, and every UDP answer sent whole
   above 512 octets counts against `dns.responseRateLimit.perSecond`
