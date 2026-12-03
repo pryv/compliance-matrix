@@ -3220,7 +3220,7 @@ At release (DONE 2026-12-02):
 - `npm run validate`: 0 errors, 0 warnings. Nothing of this walk is
   pending.
 
-### OAuth review: separation of duties covers team members of the owner's account (open-pryv.io branch `fix/oauth-review-team-members`, not merged at this walk, to ship in 2.0.0-rc.98; rows walked 2026-12-02)
+### OAuth review: separation of duties covers team members of the owner's account (open-pryv.io 2.0.0-rc.98, tag on `195e7bbd`, released 2026-12-03; rows walked 2026-12-02 on branch `fix/oauth-review-team-members`)
 
 **Where the work lives.** open-pryv.io branch
 `fix/oauth-review-team-members` (commits `6b8fc7c9` rule, `a7fe0788`
@@ -3313,7 +3313,16 @@ with a digit cannot be listed in `tests:` (it is in
 `components/api-server/test/reg-2core-seq.test.js` on master). Step 2
 (the tag name) is left.
 
-### OAuth review: separation of duties covers the delegates of team members (open-pryv.io branch `fix/oauth-review-delegate-of-member`, not merged at this walk, to ship in 2.0.0-rc.98; rows walked 2026-12-02)
+Release applied 2026-12-03: open-pryv.io 2.0.0-rc.98 is tagged on
+`195e7bbd` (release branch off master `689a7537`, which holds `62490fe1`,
+`3941b0b2` and `8fcf9bbd`). "(not yet released at this walk)" and "(not yet
+released at this note's update)" removed after "2.0.0-rc.98" / "rc.98" in
+`soc2.CC6.3`, `gdpr.Art.7` and the `oauth-control-levels` primitive. Every
+code of the last column is in the tag's test files (`npm run validate`
+against the tag's tree; `2C85` checked by search, in
+`reg-2core-seq.test.js`). Nothing of this walk is pending.
+
+### OAuth review: separation of duties covers the delegates of team members (open-pryv.io 2.0.0-rc.98, tag on `195e7bbd`, released 2026-12-03; rows walked 2026-12-02 on branch `fix/oauth-review-delegate-of-member`)
 
 **Where the work lives.** open-pryv.io branch
 `fix/oauth-review-delegate-of-member` (commits `676788de` rule,
@@ -3408,6 +3417,11 @@ master as walked (no rebase), contract unchanged. `ASEP10` to `ASEP12`
 and `RCON15` to `RCON20` joined `soc2.CC6.3` `tests:`, `ASEP10`
 `gdpr.Art.7` `tests:`. Step 2 (the tag name, through the team-member
 walk) is left.
+
+Release applied 2026-12-03 through the team-member walk above:
+`676788de` and `f832cdca` are in the 2.0.0-rc.98 tag (`195e7bbd`), every
+code of the last column is in the tag's test files. Nothing of this walk
+is pending.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -4258,7 +4272,7 @@ Walked without change:
   creation rule, which belong to the CMC rows' own walk.
 
 **Walked 2026-12-02 for open-pryv.io master `f832cdca` (merged since
-2.0.0-rc.97, to ship in 2.0.0-rc.98, not yet released at this walk).**
+2.0.0-rc.97); released 2026-12-03 in 2.0.0-rc.98, tag on `195e7bbd`.**
 Public evidence: CHANGELOG-v2 "Unreleased" on master. Commits: delegation
 merge `fec4ebcd` (`8e800eb0`..`86209c60`), CMC ledger read and backup usage
 `37011718`, EDNS(0) `92ed3113`, OAuth offer scopes `6e8a4791`, managed store
@@ -4355,10 +4369,12 @@ Walked without change:
   new, recorded in the context note.
 - **Account list fields**: no row describes what `GET
   /system/admin/users` returns; the list is under `users:read` as before
-  and never carries hidden fields. Its new test reuses the code `SYAU8`,
-  already the platform-trail filter test that `iso-27001.A.8.15` and
-  `hipaa-security.164.312(b)` cite; the matrix does not cite the new test
-  until it has a code of its own (reported to open-pryv.io).
+  and never carries hidden fields. Its test is `[SYAU24]` in the
+  2.0.0-rc.98 tag (release-branch commit `28f03c31`; it reused `SYAU8` on
+  master at this walk, and master gets the new code with the release's
+  merge-back). `SYAU8` stays the platform-trail filter test that
+  `iso-27001.A.8.15` and `hipaa-security.164.312(b)` cite. No row cites
+  `SYAU24`: no row describes the list.
 - **`iso-27001.A.8.6`, `diga.A1.4.3`**: the lookup-answer limit they cite
   is unchanged; the EDNS metering is on A.8.21.
 B.2 (no new event type), B.3, B.4 (no new primitive), B.5 to B.10: none.
@@ -4371,9 +4387,17 @@ test files (`npm run validate` against the tag checkout); rename this
 walk's heading line to name the tag and its date. If a change is left out
 of the tag (cut from a release branch), remove its sentences and codes.
 
+Applied 2026-12-03: tag 2.0.0-rc.98 on `195e7bbd` (release branch off
+master `689a7537`; the only change cut from it is the account transfer,
+which this walk does not cover). The release wording is removed from the
+rows of the table and from the primitives and context notes listed above;
+the heading names the tag. `npm run validate` against the tag's tree: every
+cited code resolves. Nothing of this walk is pending.
+
 **Walked 2026-12-02 for the DNS zone in the platform store (open-pryv.io
-branch `feat/dns-zone-in-store`, head `4da7fbc8`, not merged at this walk,
-to ship in 2.0.0-rc.98).** Public evidence once merged: CHANGELOG-v2 "DNS:
+branch `feat/dns-zone-in-store`, head `4da7fbc8` at this walk); merged to
+master (`689a7537`), released 2026-12-03 in 2.0.0-rc.98, tag on
+`195e7bbd`.** Public evidence once merged: CHANGELOG-v2 "DNS:
 the zone in the platform store", INSTALL.md, `config/default-config.yml`
 and `config/lockdown-profiles/gitops.yml` comments, the developer site's
 DNS configuration and administrator roles pages. Code on the branch:
@@ -4449,6 +4473,34 @@ At release:
 3. **Not in rc.98.** If the branch does not ship in the tag, rename the
    release in each sentence to the release that carries it (or remove the
    sentences if withdrawn).
+
+Applied 2026-12-03:
+1. **Merge.** The branch reached open-pryv.io master by fast-forward: its
+   last commit `3647be2d` (a merge of master into the branch, after
+   `4da7fbc8`) is the parent of master `689a7537`. No contract file
+   changed after this walk's head (`git diff 4da7fbc8 689a7537` on the DNS
+   helper, the admin permissions and lockdown, `systemAdminOps.ts`,
+   `bin/dns-records.js`, the lockdown profiles and the DNS server: empty),
+   so no paragraph is re-walked. The codes of the last column joined the
+   seven rows' `tests:` (`iso-27001.A.8.18` gets its first `tests:` list);
+   `admin.lockdown.permissions.refused` joined the `config_keys:` of
+   `iso-27001.A.8.2` and `gdpr.Art.32`.
+2. **rc.98 release.** Tag 2.0.0-rc.98 on `195e7bbd` carries the branch
+   whole. The release wording is removed from the seven rows and the
+   `platform-administrators` primitive. Every code (`DNSZ1`..`DNSZ7`,
+   `DNSZ9`, `DNSZ10`, `DNSZ13`..`DNSZ18`, `DNZ6`, `DC11`..`DC13`,
+   `LK24`..`LK26`) is in the tag's test files; `npm run validate` against
+   the tag's tree resolves them.
+3. **Backup of the zone (B.11 check).** The platform data of `bin/backup.js`
+   holds the account rows (`user-unique/`, `user-indexed/`), the external-id
+   namespaces and the erasure ledger; no `dns-record/` row is in it, the
+   bare domain's `@` row as well as the runtime records of earlier releases.
+   So the `@` row is no worse off than the other DNS rows: it lives in the
+   platform store (rqlite) only. A platform store lost and rebuilt with
+   `reconcile-user-cores` gets its account rows back, not its DNS rows; each
+   core then serves the bare domain from its files' `dns.records.root`
+   again. No row claims that DNS records are in the backup; recorded here
+   for the operator runbook.
 
 ### B.2: New event-type formats (`data-types` repo)
 
@@ -7066,8 +7118,8 @@ Released 2026-12-02 in open-pryv.io 2.0.0-rc.97 (tag on `57b61fe5`):
 both keys are in the `config_keys:` of `gdpr.Art.32` and
 `hipaa-security.164.312(a)(1)`.
 
-**Walked 2026-12-02 for open-pryv.io 2.0.0-rc.98 (not yet released at this
-walk)**, rows in the two B.1 walks of the same date:
+**Walked 2026-12-02 for open-pryv.io 2.0.0-rc.98 (released 2026-12-03, tag
+on `195e7bbd`)**, rows in the two B.1 walks of the same date:
 - **Existing key, wider meaning: `dns.responseRateLimit.perSecond`**
   (master `92ed3113`). With EDNS(0), every UDP answer sent whole above 512
   octets now counts against it whatever the name (apex, service, static,
@@ -7097,13 +7149,15 @@ walk)**, rows in the two B.1 walks of the same date:
   `config/default-config.yml` (`dns.records.root` replaced type by type by
   the store's `@` row, generated NS / SOA, `publicIp`, `admin.lockdown`
   `permissions` block), `config/lockdown-profiles/gitops.yml`,
-  `bin/init.js` appendix.
+  `bin/init.js` appendix. Released in 2.0.0-rc.98 (merged on master
+  `689a7537`): the key is in the `config_keys:` of `iso-27001.A.8.2` and
+  `gdpr.Art.32`.
 - **Platform DB** (same branch): core-info rows carry `release`, `dns` and
   `domainMismatch`; the platform store holds the bare domain's row `@` and
-  MX / CAA records. No account data. Backup rows: not walked (the DNS
-  records' place in the platform backup is unchanged in kind; confirm at
-  the merge that `@` travels with the other DNS rows of the platform
-  store).
+  MX / CAA records. No account data. Backup rows: checked at the release
+  (B.1 DNS walk, "Applied" step 3): no DNS row is in the platform data of
+  `bin/backup.js`, `@` included, as for the runtime records before; the
+  rows live in the platform store only.
 No response header changes.
 
 ## Section C: Maintenance reminders

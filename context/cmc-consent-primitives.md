@@ -628,8 +628,7 @@ Pattern 3. What it means for the consent record:
   single-use invite's `acceptedBy` did not already (who accepted, the
   invite, the state). Relationships accepted before that release have
   none, and none is written for them later.
-- **One app-code on both sides** (open-pryv.io 2.0.0-rc.98, not yet released
-  at this note's update). The accepting account's data grant took its
+- **One app-code on both sides** (open-pryv.io 2.0.0-rc.98). The accepting account's data grant took its
   `clientData.cmc.appCode` (and its default access name) from the request's
   self-declared `requesterMeta.appId`, while the requester's side took the app
   segment of the stream the request was published on, so one relationship could
@@ -724,8 +723,7 @@ the grant.
     `[CSA06]`, `[CSA33]`. The same rule applies to the consents an OAuth
     app-account client collects: two of its `cmcOffers` published on one
     scope stream end each other's grant and sessions on consent, so each
-    offer needs its own scope stream; from open-pryv.io 2.0.0-rc.98 (not
-    yet released at this note's update) the core logs a warning, once per
+    offer needs its own scope stream; from open-pryv.io 2.0.0-rc.98 the core logs a warning, once per
     client and scope stream, when it happens and `bin/oauth-client.js` reminds the operator at
     registration; nothing is refused `[PMRG18]`, `[OCLI25]`. A retry never restores an older or ended
     consent: the requester's core refuses an accept older than the one

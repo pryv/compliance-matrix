@@ -488,7 +488,7 @@ requirements:
       records keep (the control endpoint with which delegate tokens are
       minted, the notify endpoint, the invite capability URL) are stored
       sealed, bound to the account, the record and the field. From
-      open-pryv.io 2.0.0-rc.98 (not yet released at this walk) a
+      open-pryv.io 2.0.0-rc.98 a
       delegate token no longer acts as a delegate of a further account
       (`403 delegation-chain-not-allowed`) `[DCN1]`, `[DCN5]`, `[DCN6]`,
       those credentials are no longer returned by `accesses.get` /
@@ -699,7 +699,7 @@ requirements:
     pryv_primitives: [access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels]
     docs: [customer-resources/admin-roles.md, customer-resources/oauth-review.md]
     config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope]
-    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6]
+    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3]
     overview: |
       Least privilege is native: an access carries only the
@@ -724,7 +724,7 @@ requirements:
       operational state) `[ADRO1]`, `[ADRO2]`. A grant's scope narrows
       it to a region, zone, hosting or core `[ADRO4]`, `[ADRO5]`;
       platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`;
-      from 2.0.0-rc.98 (not yet released at this walk) the platform's
+      from 2.0.0-rc.98 the platform's
       own DNS zone (the bare domain's records, a static entry moved to
       the platform store) is the owner's permission `dns:zone`, which
       an `operator` writing other DNS records does not hold;
@@ -734,8 +734,7 @@ requirements:
       does not decide about OAuth applications of its own account or of
       an account it is an active delegate of (2.0.0-rc.96, `403
       review-conflict-of-interest`, refusals recorded; `suspend` stays
-      open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, nor, from 2.0.0-rc.98 (not
-      yet released at this walk), about those of an account it holds an
+      open) `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, nor, from 2.0.0-rc.98, about those of an account it holds an
       active membership of as a team member of a group account, whatever
       the team and level (`data.reason` `member-of-owner`; a membership
       recorded without its member's account id that the owner's core

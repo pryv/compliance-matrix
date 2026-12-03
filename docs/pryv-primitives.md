@@ -235,8 +235,7 @@ The set of stream+level tuples carried by an access.
   `403 forbidden`; up to 2.0.0-rc.91 `contribute` on any one of its
   streams was enough to write it. Series appends and `streams.delete`
   keep their own rules. See `iso-27001.A.8.3`.
-- **Masking with `none`** (open-pryv.io 2.0.0-rc.98, not yet released at this
-  note's update): a `none` entry needs no `defaultName`, so an auth request
+- **Masking with `none`** (open-pryv.io 2.0.0-rc.98): a `none` entry needs no `defaultName`, so an auth request
   that masks a stream next to a wider grant passes `accesses.checkApp`, and
   `accesses.create` / `accesses.update` never create nor untrash the stream a
   `none` entry names (before, a `defaultName` there created an empty stream the
@@ -1129,8 +1128,7 @@ lives in the controlled account's standard per-user storage.
   (`versioning.forceKeepHistory`) and whole deletion records
   (`versioning.deletionMode: keep-everything`) written before the
   upgrade. See `iso-27001.A.8.5`.
-- **One level only** (open-pryv.io 2.0.0-rc.98, not yet released at this
-  note's update): a delegate token is refused a delegate token for, an invite
+- **One level only** (open-pryv.io 2.0.0-rc.98): a delegate token is refused a delegate token for, an invite
   acceptance for, and the creation of, an account controlled by the account it
   manages (`403 delegation-chain-not-allowed`, also in a batch call); the
   account's own sign-in still can `[DCN1]`..`[DCN6]`. Every client-facing
@@ -1244,8 +1242,7 @@ open-pryv.io `docs/managed-storage.md`.
   `[MGU1]`..`[MGU9]`. A managed stream the policy withholds answers exactly as
   an absent one on every events and streams method (no 403) `[MGU11]`; a
   webhook scope of the holder's apps is told of a change only while the policy
-  gives that stream `[MGU13]`. From open-pryv.io 2.0.0-rc.98 (not yet released
-  at this note's update) `streams.get` at `:_managed:` lists the part of the
+  gives that stream `[MGU13]`. From open-pryv.io 2.0.0-rc.98 `streams.get` at `:_managed:` lists the part of the
   store the access may see, without the withheld streams, where it answered 403
   when the policy had no entry for the store root; no read or write right
   changes `[MGU14]`..`[MGU16]`; `bin/admin.js managed-storage root create`
@@ -1343,12 +1340,12 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
 - **Lockdown** (rc.92): `admin.lockdown` in a core's own files marks
   capabilities or platform configuration keys as managed elsewhere; it binds
   every caller, the admin key included `[SL11]`, `[SL15]`, `[SL20]`. From
-  rc.98 (not yet released at this note's update)
+  rc.98
   `admin.lockdown.permissions.refused` also refuses the acts only a listed
   permission allows (`403 admin-lockdown-permission`, `/reg/records`
   included); `dns:zone` is the one that release knows, and the `gitops`
   profile lists it. A release without the setting refuses to start with it.
-- **DNS zone** (rc.98, not yet released at this note's update): the bare
+- **DNS zone** (rc.98): the bare
   domain's records (store row `@`) and the move of a static entry of a core's
   files to the platform store need `dns:zone` (owner only, scope platform,
   recent second factor); guards refuse a write while a core of an earlier
@@ -1400,8 +1397,7 @@ and the validation level shown to users (open-pryv.io 2.0.0-rc.91 to
   `publishers:review` (role `app-reviewer`), region-scoped, recorded in the
   platform trail `[ADMO2]`, `[ADMO3]`; since rc.96 an administrator cannot review
   its own account's applications or those of an account it is a delegate of
-  `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, and from rc.98 (not yet released at this
-  note's update) those of an account it holds an active membership of, as a
+  `[ASEP1]`, `[ASEP2]`, `[ASEP5]`, and from rc.98 those of an account it holds an active membership of, as a
   team member of a group account (`member-of-owner`, `membership-unverified`)
   `[ASEP7]`..`[ASEP9]`, or of an account one of whose members (on that
   account's home core) it is an active delegate of (`delegate-of-member`,

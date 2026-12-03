@@ -276,8 +276,7 @@ requirements:
           managed-storage root create` does the same; on 2.0.0-rc.97 it
           could mint the root without printing its token on a
           production configuration (run it again: it prints the
-          existing root), fixed in 2.0.0-rc.98 (not yet released at
-          this walk), which also refuses before minting when no API
+          existing root), fixed in 2.0.0-rc.98, which also refuses before minting when no API
           endpoint can be derived `[MGS8]`, `[MGS9]`.
         - **Your services** get `shared` accesses the root creates,
           within its levels, on managed streams only: no permission on
@@ -801,7 +800,7 @@ requirements:
       which delegate tokens are minted, the notify endpoint, the invite
       capability URL) are stored encrypted, bound to the account, the
       record and the field (see 164.312(a)(2)(iv)). From open-pryv.io
-      2.0.0-rc.98 (not yet released at this walk) a delegate token acts
+      2.0.0-rc.98 a delegate token acts
       on the account it manages only: used there, asking a delegate
       token for an account that account manages, accepting a delegation
       invite for it or creating a controlled account for it answers
@@ -1272,7 +1271,7 @@ requirements:
     pryv_primitives: [audit, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md]
     config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, ADCLW, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12]
     planned:
       - kind: feature
         summary: "Chained / signed audit log strengthens tamper-resistance evidence"
@@ -1560,7 +1559,7 @@ requirements:
       recorded, with the filters and never the results `[SYAU20]`. The
       platform trail has no retention period (as every audit trail), is
       not part of an account backup, and is not chained (see the
-      planned chip). From 2.0.0-rc.98 (not yet released at this walk)
+      planned chip). From 2.0.0-rc.98
       a DNS write keeps the bare domain's values before and after
       (public DNS data; other names keep the record kinds), and
       `bin/dns-records.js` records its own writes and removals with the
@@ -1937,8 +1936,7 @@ requirements:
       relationship, the CMC retry queue and the account-delegation
       records keep (a delegate's record holds the control endpoint with
       which delegate tokens are minted): they are stored sealed, and no
-      API returns them. From open-pryv.io 2.0.0-rc.98 (not yet released
-      at this walk) the accesses the platform keeps for a delegation (the
+      API returns them. From open-pryv.io 2.0.0-rc.98 the accesses the platform keeps for a delegation (the
       control and notify channels, a pending invite's capability, the
       delegate token) are also listed without `token` and `apiEndpoint`
       to every caller but the access itself `[DNT1]`, `[DNT2]`, and a
