@@ -5544,8 +5544,10 @@ primitive). See `context/core-affinity-architecture.md`.
 
 **Tier 1, Identification + routing layer (cluster-
 replicated).** PlatformDB rows (`user-core/<username>`,
-`user-unique-fields/email`, `dns/<subdomain>`,
-`access-state/` (hashed OAuth2 rows, no credentials), see
+`user-unique-fields/email`, `access-state/` (hashed OAuth2
+rows, no credentials), and the operator's DNS records
+`dns-record/<name>`, infrastructure names in clear in both PII
+modes, no account data; see
 `context/cross-border-platformdb-implications.md` for the
 verified keyspace inventory) replicate cluster-wide via
 rqlite Raft. In a multi-region cluster, this **is** a
@@ -5652,7 +5654,8 @@ Three cross-border surfaces in a typical Pryv deployment:
 
 2. **Multi-region cluster replication** (Tier 1 of the
    two-tier residency model, PlatformDB rows for usernames,
-   emails, DNS subdomains, user-core mappings). See
+   emails, user-core mappings; the operator's DNS records
+   replicate too, keyed by name in clear, no account data). See
    `context/cross-border-platformdb-implications.md` for
    the verified keyspace inventory + the A/B/C mitigation
    options (at-rest encryption / PII hashing / tokenisation).
@@ -11815,6 +11818,21 @@ username reservation `[PIRV1]`, `[PIRV2]`. Keep backing up the
 platform store: these passes rebuild what the accounts hold, not
 what only the platform held.
 
+**The operator DNS records in the platform backup (open-pryv.io
+`48df3b2a`, after 2.0.0-rc.98).** A whole-core `bin/backup.js`
+run also carries the runtime DNS records of the platform store
+(`bin/dns-records.js` and `/reg/records` records, the bare
+domain's `@` included); the ACME challenge records are left out,
+they are transient. A restore of the whole backup writes the
+records the store lacks (`@` with the time of the restore, its SOA
+serial) and keeps every record present, also one whose value
+differs (reported); a record the embedded DNS would not serve, or
+under a name an account holds, is skipped; a `--user` restore
+writes none `[DNSB1]`, `[DNSB2]`, `[DNSB3]`, `[DNSBK1]`,
+`[BKDN1]`. Backups written by earlier releases hold no DNS record:
+keep a `node bin/dns-records.js export` beside them, or take a new
+whole-core backup once this release runs.
+
 **External ids (open-pryv.io 2.0.0-rc.58).** The platform backup
 carries the external-id namespace rows with their salts; a restore
 keeps a live namespace whose salt differs and reports it `[XIDB1]`.
@@ -11928,7 +11946,7 @@ checked.
 
 **Evidence**
 
-- tests: MGB1, MGB2, MGB3, MGB4, MGB5, MGB6, MGB7, MGB8, MGB9, MGB10, MGB11, MGK1, MGK2, MGEP23, MGES26, RCF1, RCF2, RCF3, RCF5, RCF10, RCF15, PIRV1, PIRV2, BKSR, BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCU1, BKIC1, BKIC2, BKIC4, XIDB1, XIDB2, XIDB3, XIDB4, XIDBK1, XIDBK2, BKAL1, BKAL3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKIS1, BKIS2, BKIS3, BKDU1, RSFC1, RSFC3, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT3, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSC, AARSD, AARSE, AARSF, AARSG, SQIM2
+- tests: MGB1, MGB2, MGB3, MGB4, MGB5, MGB6, MGB7, MGB8, MGB9, MGB10, MGB11, MGK1, MGK2, MGEP23, MGES26, RCF1, RCF2, RCF3, RCF5, RCF10, RCF15, PIRV1, PIRV2, BKSR, BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCU1, BKIC1, BKIC2, BKIC4, XIDB1, XIDB2, XIDB3, XIDB4, XIDBK1, XIDBK2, BKAL1, BKAL3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKIS1, BKIS2, BKIS3, BKDU1, RSFC1, RSFC3, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT3, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSC, AARSD, AARSE, AARSF, AARSG, SQIM2, DNSB1, DNSB2, DNSB3, DNSBK1, BKDN1
 - docs: customer-resources/backup.md
 - config keys: managedStorage.active, storages.managed.engine, storages.managed.postgresql, storages.managed.sqlite.path
 - primitives: backup-restore, backup-payload-encryption, multi-core-mTLS, external-id-index, managed-storage

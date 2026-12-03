@@ -4227,8 +4227,10 @@ primitive). See `context/core-affinity-architecture.md`.
 
 **Tier 1, Identification + routing layer (cluster-
 replicated).** PlatformDB rows (`user-core/<username>`,
-`user-unique-fields/email`, `dns/<subdomain>`,
-`access-state/` (hashed OAuth2 rows, no credentials), see
+`user-unique-fields/email`, `access-state/` (hashed OAuth2
+rows, no credentials), and the operator's DNS records
+`dns-record/<name>`, infrastructure names in clear in both PII
+modes, no account data; see
 `context/cross-border-platformdb-implications.md` for the
 verified keyspace inventory) replicate cluster-wide via
 rqlite Raft. In a multi-region cluster, this **is** a
@@ -4335,7 +4337,8 @@ Three cross-border surfaces in a typical Pryv deployment:
 
 2. **Multi-region cluster replication** (Tier 1 of the
    two-tier residency model, PlatformDB rows for usernames,
-   emails, DNS subdomains, user-core mappings). See
+   emails, user-core mappings; the operator's DNS records
+   replicate too, keyed by name in clear, no account data). See
    `context/cross-border-platformdb-implications.md` for
    the verified keyspace inventory + the A/B/C mitigation
    options (at-rest encryption / PII hashing / tokenisation).
