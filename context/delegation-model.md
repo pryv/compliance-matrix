@@ -118,6 +118,29 @@ holds once every core runs that release.
   email/password so the subject can later log in genuinely (and thus retain the
   power to detach). Useful for a guardian setting up an account on a
   dependant's behalf.
+- **The email of a created account** (a release after open-pryv.io
+  2.0.0-rc.98, not yet released at this note's update). Where registration
+  requires a proved address
+  (`account.emailVerification.requireAtRegistration: true`), the core that
+  creates the account no longer stores the given address as its email without
+  a proof, whatever `delegation.accountCreation.followRegistrationPolicy`
+  `[DCEP11]`, `[DCEP12]`. With `emailProof` (the proof of
+  `POST {register}email-challenge/verify`) the address is the account's email,
+  proved `[DCEP6]`; an invalid proof answers `403` and creates nothing
+  `[DCEP7]`. Without it the account has no email: the address is pending,
+  reserves nothing, and a verification mail goes to it once the creation is
+  complete, when the verification mail is on `[DCEP3]`, `[DCEP4]`, `[DCEP9]`,
+  `[DCEP15]`, at most one per address per resend cooldown whatever the account
+  `[DCEP16]`. The answer says what became of it: `emailStatus` (`proved`,
+  `pending`, or `asserted` where the platform asks no proof) and
+  `emailVerificationSent`. The first address proved on an account without a
+  primary email becomes it, with no signed-in call `[DCEV1]`..`[DCEV4]`, so the
+  password reset then reaches its holder `[DCEP5]`. An address still pending is
+  not an email for the deletion guard below: a delegate whose controlled account
+  has only a pending address is held, as with none `[DCEP13]`. `email`,
+  `emailProof` and `language` are type- and length-checked on both entries
+  `[DCEP14]`. Before, the address was stored and reserved unproved. A core of an
+  earlier release still does so during an upgrade.
 - **How a relationship was made, shown in the listings.** From
   open-pryv.io 2.0.0-rc.93, each item of `delegations.listDelegates` (the controlled
   account's view of its delegates) and of `delegations.listControlled` (the

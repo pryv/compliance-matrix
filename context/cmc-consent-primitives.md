@@ -172,6 +172,54 @@ delivery to a peer `[CN69]`, `[DH23]`; an ordinary relationship is not
 mistaken for one `[DH24]`. The `@pryv/cmc` client
 (3.19.0) exposes the id as `errorIds.SELF_ACCEPT_FORBIDDEN`.
 
+## One counterparty per short name
+
+From a release after open-pryv.io 2.0.0-rc.98 (merge `3d87e585`, not yet
+released at this note's update). The per-peer streams
+(`<scope>:chats:<peer>`, `<scope>:collectors:<peer>`), the choice of a
+relationship access and the relationship record name a counterparty by a slug,
+`<username>--<host>` without the port and with each `.` of the host as `-`:
+`bob@clinic.example.com`, `bob@clinic-example.com` and
+`bob@clinic.example.com:8443` share one. Two such counterparties of one
+account shared its channel streams and its relationship key.
+
+- **Refused when new.** A new relationship whose slug is another
+  counterparty's is refused before anything is created or minted on the
+  account that finds it: the accept trigger on the accepter's side, the
+  incoming accept on the requester's. The other counterparty is one with a live
+  relationship (any scope), the one a per-peer stream of the scope is stamped
+  with, the one the relationship records of the scope name for a stream made
+  earlier, or the account's own slug under another spelling: failure
+  `cmc-counterparty-identity-conflict`, `detail.cause` `live-relationship`,
+  `anchor-stream`, `relationship-record` or `own-identity`, never naming the
+  other counterparty, not retried `[SLGC1]`..`[SLGC7]`, `[SLGCA]`, `[SLGCF]`,
+  `[SLGCG]`, `[SLGCH]`. Two accepts racing on one scope give one relationship
+  `[SLGCM]`, `[SLGCR]`.
+- **Fails closed.** Accesses, streams or records that cannot be read, or (on the
+  accepter's side) a per-peer stream that cannot be made, give
+  `cmc-counterparty-conflict-check-failed`, retried, with no grant minted
+  `[SLGCT]`.
+- **What counts as the same counterparty.** The exact user name and host (case
+  aside, one trailing dot of the host dropped, the port kept), or the same
+  account verified on the same endpoint under another spelling `[SLGC3]`,
+  `[SLGC4]`, `[SLGCO]`. Accepting again after a revoke works as before
+  `[SLGC6]`.
+- **The streams carry it.** Per-peer streams hold
+  `clientData.cmc.counterparty: { username, host }`, written when they are
+  created or next used; it outlives the relationship `[SLGC5]`, `[SLGCJ]`.
+- **Limits.** Counterparties that already shared a slug keep the scopes they
+  hold (a warning in the core's log names the accesses) `[SLGC9]` and each gets
+  its own record `[SLGCC]`; an earlier stream with no record is taken on first
+  use `[SLGC8]`; first come, first served: a lookalike that related first keeps
+  the other out until the owner ends that relationship and, for streams already
+  made, deletes them; a refused peer can infer that the account relates to a
+  counterparty of that slug; two lookalikes accepting in two scopes at the same
+  instant are not stopped.
+
+For the consent record this means that a relationship, its channels and its
+record belong to one counterparty, for every relationship made from that
+release on, within the limits above.
+
 ## What the access carries (as consent record)
 
 Per [`access-versioning.md`](./access-versioning.md), fully snapshotted on

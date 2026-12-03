@@ -667,6 +667,32 @@ requirements:
       issued under a delegate's authority do not survive the end of
       that authority. In open-pryv.io 2.0.0-rc.23.
 
+      **The address of an account a delegate creates** (a release after
+      open-pryv.io 2.0.0-rc.98, not yet released at this walk). Where
+      registration requires a proved address
+      (`account.emailVerification.requireAtRegistration: true`),
+      `delegations.createAccount` follows the same rule, whatever
+      `delegation.accountCreation.followRegistrationPolicy` `[DCEP12]`:
+      with `emailProof`, the proof a registration sends, the address is
+      the account's email, proved `[DCEP6]`, and a proof not valid for it
+      is refused (`403`) with nothing created `[DCEP7]`; without it the
+      account is created with no email and the address is recorded as
+      pending. A pending address reserves nothing, so its owner can still
+      register with it `[DCEP4]`, and receives no password reset until
+      the link (or the short code) of the verification mail is used
+      `[DCEP3]`, `[DCEP5]`. Before, the address was stored and reserved
+      as the account's email with no proof. The rule is the one of the
+      core that creates the account `[DCEP11]`: during an upgrade a core
+      of an earlier release still stores the address as before. The proof
+      is spent and the mail sent only once the creation is complete
+      `[DCEP15]`, and creations giving the same address mail it once per
+      `account.emailVerification.resendCooldownMs` `[DCEP16]`. The first
+      address proved on an account with no primary email becomes it
+      `[DCEV1]`, `[DCEV2]`. A proof shows that someone reads that inbox,
+      not who they are. Platforms that do not require a proved address
+      are unchanged: the answer says so (`emailStatus: "asserted"`)
+      `[DCEP1]`.
+
       **Group accounts over CMC** (open-pryv.io 2.0.0-rc.53, release
       commit `61fb28dd`, https://github.com/pryv/open-pryv.io/issues/158).
       For a team sharing one account, a member is registered and
@@ -852,6 +878,30 @@ requirements:
       propagation window (open-pryv.io `7b6321aa`). For DPoP-bound apps
       the same is available per client key (`revoke-key <jkt>`,
       open-pryv.io `4c0a5ade`).
+
+      **What a resource server sees through introspection** (a release
+      after open-pryv.io 2.0.0-rc.98, not yet released at this walk). On
+      a core whose platform database node is not the leader, `POST
+      /oauth2/introspect` reads the client records, the client
+      revocations and the token index from that core's own copy of the
+      platform database `[OXI09]`, so an operator's `revoke` or `suspend`
+      of a client (the token's, or the resource server's own) made on
+      another core shows after the replication delay, milliseconds in
+      normal operation, where every introspection asked the leader
+      before `[OXI10]`, `[RQLI3]`. A token revoked at `/oauth2/revoke`, a
+      deleted or expired session and a withdrawn consent still read
+      `active: false` at once: the token's own core checks its own data
+      `[OXI10]`. The copy is used only after it was seen to have applied
+      what the leader had committed `[RQLR9]`, and while it heard from
+      the leader within
+      `storages.engines.rqlite.localReadFreshnessMs` (default 1000 ms)
+      `[RQLI2]`; a process that got no answer, or had no answered
+      exchange for 5 s, checks again first `[RQLR7]`, `[RQLR8]`. Not
+      covered: an outage of the platform node of a few seconds that the
+      process did not notice, during which the older copy can answer
+      until it has caught up. `localReadFreshnessMs: 0` asks the leader
+      every time, as before `[RQLR6]`. The data API check above is
+      unchanged.
 
       **Removal and modification reach live tokens (open-pryv.io
       2.0.0-rc.64 to 2.0.0-rc.76).** Deleting a consent grant deletes

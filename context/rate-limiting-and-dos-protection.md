@@ -352,6 +352,22 @@ Rows whose `detail` should call out the operator-side responsibility
   registration mails). The per-address code budget reads the client
   address through `http.trustedProxies` like the others: behind a
   shared address (clinic or campus NAT) raise it.
+- **Verification codes of account addresses** (a release after
+  open-pryv.io 2.0.0-rc.98, not yet released at this note's update).
+  The short code of a verification mail (`XXXX-XXXX`) is accepted by
+  `POST /{username}/account/verify-email` with no access token. A code
+  dies after `account.emailVerification.codeMaxAttempts` wrong tries
+  (default 5, bounds 1 to 20) `[VECD7]`; past
+  `account.emailVerification.codeFailuresPerDay` wrong tries on one
+  address of one account within a day (default 10, bounds 1 to 100)
+  codes for it are refused uncompared and new mails carry the link only
+  `[VECDA]`, `[VECDI]`. A value below 1 means the default: the budgets
+  cannot be turned off. They are kept in the platform store, so they hold
+  across cores. There is no per-client-address budget: anyone who knows
+  a username can spend an address's code budget for the day (one try on
+  every address awaiting proof when the call names none `[VECDJ]`); the
+  link is not affected `[VECD7]`. Rate-limit `/account/verify-email` at
+  the edge.
 - **Routing lookups and DNS answers, multi-core** (same release; on by
   default, `0` turns each off). Which core hosts a username used to be
   read from the platform database at its most expensive consistency

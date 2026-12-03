@@ -766,6 +766,10 @@ requirements:
       or one under review after the operator changed its registration
       (rc.71), is refused at every OAuth2 step and on the data API within
       `oauth.clientRevokeCheckSeconds` (default 30 s) `[ORF1]`.
+      From a release after open-pryv.io 2.0.0-rc.98 (not yet released at
+      this walk) token introspection on a core that is not the platform
+      database leader sees that change after the replication delay: see
+      `soc2.CC6.3`.
       **Token exchange** (RFC 8693, rc.73): only a client registered
       `--can-exchange` may trade a user's token for its own, only for a
       token issued for one of its registered audiences (checked before
@@ -912,6 +916,37 @@ requirements:
       `[CN65]`, `[CH07]`, `[CH10]`. Relationships accepted earlier keep
       their chat stream; the refusal applies to them when their recorded
       features exclude chat.
+
+      **One counterparty per short name** (a release after open-pryv.io
+      2.0.0-rc.98, merge `3d87e585`, not yet released at this walk). The
+      per-peer chat and collector streams, the choice of the relationship
+      access and the relationship record are keyed by a short form of the
+      counterparty: its user name and host, without the port, each dot of
+      the host as a dash. Two different hosts can share it, and such
+      counterparties related to one account got the same streams. A new
+      relationship is now refused when its short form is the one of
+      another counterparty of the account: one with a live relationship,
+      in any scope `[SLGC1]`, `[SLGC2]`, `[SLGCL]`, or the one the
+      scope's per-peer streams were made for, also after its relationship
+      ended `[SLGC5]`, `[SLGCE]`. The accept fails with
+      `cmc-counterparty-identity-conflict`, not retried, on whichever side
+      finds it: the accepting account mints no grant `[SLGCD]`, the
+      requesting account no relationship access `[SLGCG]`; the failure
+      does not name the other counterparty. A check that cannot be made
+      refuses for now (`cmc-counterparty-conflict-check-failed`, retried)
+      `[SLGCF]`, `[SLGCT]`. User name and host are compared exactly
+      (case aside, one trailing dot of the host dropped, the port kept);
+      the same account verified on the same endpoint under another
+      spelling is not a conflict `[SLGC3]`. Limits: relationships that
+      already shared a short form keep working in the scopes they hold,
+      with a warning in the core's log naming the accesses `[SLGC9]`; a
+      channel stream made by an earlier release with no relationship
+      record goes to the first that uses it `[SLGC8]`; first come, first
+      served, so a lookalike that related first keeps the other out until
+      the owner ends the relationship (and, for streams already made,
+      deletes them); a refused peer can infer that the account relates to
+      a counterparty of that short form; two lookalikes accepting in two
+      scopes at the same instant are not stopped.
 
       **Member accesses of a group account** (open-pryv.io 2.0.0-rc.53,
       release commit `61fb28dd`,

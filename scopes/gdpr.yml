@@ -710,6 +710,16 @@ requirements:
       have none `[RLRC1]`, `[RLRC4]`, `[RLRC5]`, `[RLRC9]`. It lets you
       demonstrate who holds a consent given through an open link without
       reading the accesses.
+      A relationship and its record are keyed by a short form of the
+      counterparty (user name and host, without port, dots as dashes)
+      that two different hosts can share. From a release after
+      open-pryv.io 2.0.0-rc.98 (not yet released at this walk) a new
+      relationship with a second counterparty of the same short form is
+      refused on the account that already relates to the first
+      (`cmc-counterparty-identity-conflict`) `[SLGCG]`, `[SLGCH]`, and
+      two that already shared one each keep their own record `[SLGCC]`;
+      before, the two shared the channel streams, the relationship key
+      and the record (see `hipaa-security.164.312(a)(1)`).
       Since open-pryv.io 2.0.0-rc.38 (merge `461f3c4c`) these
       server-written records also survive a concurrent client write: a
       client updating or trashing the accept event while the server
@@ -1991,6 +2001,10 @@ requirements:
           would be left with no way in); setting an email on it lifts
           the refusal, and a deletion with the admin key goes through
           and is logged `[DADL08]`.
+          From a release after open-pryv.io 2.0.0-rc.98 (not yet released
+          at this walk) an address still awaiting proof counts as no
+          email, since no password reset can be sent to it; proving it
+          lifts the refusal `[DCEP13]`.
         - **External ids are released** (2.0.0-rc.58,
           `external-id-index` primitive): the account's links to
           third-party record ids are removed from its home core and from
@@ -3162,6 +3176,12 @@ requirements:
           through it. The keyed hash holds against whoever reads the
           rows without the admin key; a holder of that key can still
           test candidates.
+          From a release after open-pryv.io 2.0.0-rc.98 (not yet released
+          at this walk) the short verification code of an account address
+          is kept the same way: rows of the platform database keyed by
+          the account id and the keyed hash of the address, holding a
+          keyed hash of the code, until the code expires; the account's
+          own email record holds no trace of it `[VECD1]`.
         - Record-bound sign-in: IMPLEMENTED, since open-pryv.io
           2.0.0-rc.59 (release commit `927919ba`) an auth request that
           carries an external id in forced mode delivers the app's
@@ -3206,7 +3226,13 @@ requirements:
           alert) directly with its relationship token is refused `403`
           (`cmc-chat-disabled`, `cmc-system-messaging-disabled`)
           (open-pryv.io 2.0.0-rc.38, merge `7aab1e85`) `[CN63]`,
-          `[CN65]`, `[CH07]`, `[CH10]`. Since open-pryv.io 2.0.0-rc.53
+          `[CN65]`, `[CH07]`, `[CH10]`.
+          Two counterparties whose short names coincide (lookalike
+          hosts, a port variant) no longer get the same channel streams:
+          from a release after open-pryv.io 2.0.0-rc.98 (not yet released
+          at this walk) the second new relationship is refused
+          `[SLGCG]`, `[SLGCH]` (see `hipaa-security.164.312(a)(1)`).
+          Since open-pryv.io 2.0.0-rc.53
           (release commit `61fb28dd`,
           https://github.com/pryv/open-pryv.io/issues/158), members of
           a group account get, from the group's core, their own
@@ -3241,7 +3267,12 @@ requirements:
           store-prefixed spelling of an account field was not
           recognised by them, so an access holding `contribute` on the
           email field could change the primary email (the
-          password-reset address) through the events API. From
+          password-reset address) through the events API.
+          From a release after open-pryv.io 2.0.0-rc.98 (not yet released
+          at this walk), where registration requires a proved address,
+          the address a delegate gives to an account it creates is no
+          longer stored as that account's email unproved: see
+          `soc2.CC6.2`. From
           open-pryv.io 2.0.0-rc.92 `events.update`, `events.delete`
           and `events.deleteAttachment` refuse an event that
           `events.getOne` hides from the access (one of its streams
