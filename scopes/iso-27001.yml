@@ -2765,15 +2765,20 @@ requirements:
       `delegation.maxPendingInvitesReceived` pending invites as a delegate
       (default 50) and `delegation.maxPendingInvitesSent` sent (default
       20; both at most 500); past either the request answers `429
-      delegation-too-many-pending-invites`. Invites expire after 30 days
-      and are deleted at the account's next delegation write. Relationships
+      delegation-too-many-pending-invites`, as it does for an account
+      already holding 1000 or more older invites until they are deleted.
+      Invites expire after 30 days and are deleted, at most 200 per
+      write, by the account's next invite request, or invite received,
+      accepted or refused. Relationships
       are read by status, so pending invites no longer push an account's
       active relationships out of its reads (before, past 1000 invites,
       they were lost to the account's own calls and to the checks made at
       its deletion). One account creates at most
       `delegation.accountCreation.maxPerDay` controlled accounts a day
-      (default 20, `429` with `Retry-After`). Invites sent for an account
-      transfer are outside the invite limits.
+      (default 20, `429` with `Retry-After`); a creation refused for a
+      wrong invitation token or a taken email counts. Invites sent for an
+      account transfer are outside the invite limits. A malformed limit
+      stops the delegation methods from starting.
 
   - ref: A.8.14
     title: A.8.14 Redundancy of information processing facilities

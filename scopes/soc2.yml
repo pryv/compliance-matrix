@@ -661,9 +661,10 @@ requirements:
       rules: where registration needs an invitation token, so does the
       creation (`400 invitationToken-invalid` without a valid one, a
       stored token consumed), it is closed while the platform setup is
-      pending (`403`), and one account creates at most
+      pending (`403`, also checked by the core that creates the account,
+      whoever asks it), and one account creates at most
       `delegation.accountCreation.maxPerDay` accounts a day (default 20,
-      `429`); the operator may let any account create them whatever the
+      `429`; a wrong token or a taken email counts); the operator may let any account create them whatever the
       registration policy (`delegation.accountCreation.followRegistrationPolicy:
       false`). Before, any account could provision accounts without a
       token and without bound. See `context/delegation-model.md`.

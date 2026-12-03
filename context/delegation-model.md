@@ -128,13 +128,21 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   delegation-too-many-pending-invites` with the side that is full
   (`received`: the delegate answers some; `sent`: the account cancels
   some). Until then every refusal by the delegate's core was answered `503`.
-  Invites sent for an account transfer are outside both limits.
+  Invites sent for an account transfer are outside both limits. An account
+  already holding 1000 or more pending invites (written before the release)
+  is refused every new invite the same way, whatever the configured limit,
+  until enough of them have expired and been deleted. Known disclosure:
+  `side: received` tells the requesting account that the named account is
+  at its limit.
 - **Invites expire.** An invite not answered within 30 days is left out of
-  both lists, deleted on each account at its next delegation write (no
-  periodic job), no longer blocks a new invite to the same delegate, and its
-  accept answers `410 delegation-invite-expired`. Invites made by earlier
-  releases follow the same rule from the day they were made. An expired
-  account-transfer invite is kept for its owner and sent again.
+  both lists, no longer blocks a new invite to the same delegate, and its
+  accept answers `410 delegation-invite-expired` and deletes it. Expired
+  invites are deleted, at most 200 per write and with no periodic job, on
+  the requesting account by its next invite request, and on the delegate's
+  account by the next invite it receives, accepts or refuses; cancelling an
+  invite and the lists delete none. Invites made by earlier releases follow
+  the same rule from the day they were made. An expired account-transfer
+  invite is kept for its owner and sent again.
 - **A refusal applies to a pending invite only.** `refuseAttach` used to
   delete the delegate's record whatever its status: a delegate could drop
   its record of an active relationship, leaving the controlled account with
@@ -148,14 +156,20 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   does `createAccount` (`400 invitationToken-invalid` without a valid one; a
   stored token is consumed, and given back when the creation fails), and it
   is closed while the platform setup is pending (`403 forbidden`), as
-  registration is. The operator may opt out
+  registration is, checked by the core the request reaches and again by the
+  core that creates the account, whatever asked it. The operator may opt out
   (`delegation.accountCreation.followRegistrationPolicy: false`). One account
   creates at most `delegation.accountCreation.maxPerDay` accounts a day
   (default 20, `429 delegation-too-many-accounts-created` with
   `Retry-After`); a failed creation does not count, except one refused for
-  its token, which bounds token guessing through this path. An email held by
-  another account is answered `409 item-already-exists` with the field, as
+  a wrong token or for an email held by another account, which bounds token
+  guessing and address probing through this path. An email held by another
+  account is answered `409 item-already-exists` with the field, as
   registration answers it (it was answered as a taken username).
+- **Configuration is checked.** The limits take a positive integer (a
+  decimal string too); 0 or below means the default; any other value stops
+  the delegation methods from starting, so a typo never silently becomes a
+  default.
 - **Residual: the address is not proved.** The email given to
   `createAccount` is stored unproved, also where
   `account.emailVerification.requireAtRegistration` is on: an account

@@ -4451,9 +4451,10 @@ At release:
    sentences if withdrawn).
 
 **Walked 2026-12-02 for the delegation invite and creation bounds
-(open-pryv.io branch `fix/delegation-invite-bounds`, six commits
-`ad17ed15`..`9630cfda` on master `f832cdca`, not merged at this walk, to ship
-in 2.0.0-rc.99).** Public evidence once merged: CHANGELOG-v2 "Security,
+(open-pryv.io branch `fix/delegation-invite-bounds`, commits
+`ad17ed15`..`9630cfda` on master `f832cdca`, then the review follow-up
+`f3ecc0ae`, `9c2b4676` (walk text updated 2026-12-03), not merged at this
+walk, to ship in 2.0.0-rc.99).** Public evidence once merged: CHANGELOG-v2 "Security,
 behaviour change: pending delegation invites are bounded, expire, and no
 longer hide active relationships" and "Security, behaviour change:
 `delegations.createAccount` follows the registration policy", INSTALL.md
@@ -4477,24 +4478,38 @@ validator resolves `tests:` against the default branch). What changed:
   `listControlled` and the deletion guard; records are now read by status
   and relationship id `[ICAP1]`..`[ICAP3]`, `[DRDS1]`..`[DRDS5]`; lists
   answer `truncated` past 20 000 of one status and the deletion guard
-  holds the deletion when cut `[ICAP2]`.
+  holds the deletion when cut `[ICAP2]`, `[DRDS8]`, `[DRDS9]`; the
+  deletion teardown reads every record before it visits any, so a visit
+  that deletes a record no longer leaves another unvisited `[DRDS7]`.
 - **Behaviour change `refuseAttach`**: pending invites only, `404
   delegation-not-found` on an active or stale relationship, which it used
   to remove on the delegate's side `[DRDS6]`.
 - **New error id `delegation-too-many-pending-invites`** (429, `data.side`
   `received` / `sent`, `data.limit`): caps on invites received and sent,
-  transfer invites outside them `[DCAP1]`..`[DCAP14]`.
-- **Invite expiry** (behaviour change): 30 days, left out of the lists,
-  deleted at the next delegation write, no longer blocking a new invite,
-  accept `410 delegation-invite-expired`; an expired transfer invite is
-  sent again `[DEXP1]`..`[DEXP7]`.
+  transfer invites outside them `[DCAP1]`..`[DCAP14]`; an account already
+  holding 1000 or more older invites is refused every new one until they
+  are deleted; known disclosure: `side: received` tells the requester that
+  the named account is at its limit.
+- **Invite expiry** (behaviour change): 30 days, left out of the lists, no
+  longer blocking a new invite, accept `410 delegation-invite-expired`
+  deleting it; deleted at most 200 per write by the requester's next
+  invite request and by the next invite the delegate receives, accepts or
+  refuses (`cancelInvite` and the lists delete none); an expired transfer
+  invite is sent again; a request written by an earlier release expires
+  with its capability, else 30 days after it `[DEXP1]`..`[DEXP8]`.
 - **`delegations.createAccount`** (security, behaviour change on
   closed-registration platforms): new parameter `invitationToken`, `400
-  invitationToken-invalid`, `403 forbidden` while setup is pending, opt-out
-  `delegation.accountCreation.followRegistrationPolicy`; new error id
-  `delegation-too-many-accounts-created` (429, `Retry-After`); an email
-  conflict answers `409 item-already-exists` `data: { email }` (was
-  `delegation-username-taken`) `[DCAL1]`..`[DCAL12]`.
+  invitationToken-invalid`, `403 forbidden` while setup is pending (also
+  checked by the core that creates the account, whatever the entry
+  point), opt-out `delegation.accountCreation.followRegistrationPolicy`;
+  new error id `delegation-too-many-accounts-created` (429,
+  `Retry-After`); an email conflict answers `409 item-already-exists`
+  `data: { email }` (was `delegation-username-taken`); a creation refused
+  for a wrong token or a taken email counts against the daily limit
+  `[DCAL1]`..`[DCAL13]`.
+- **Configuration checked**: a malformed `delegation.*` limit stops the
+  delegation methods from starting (0 or below means the default)
+  `[DLIM1]`.
 - **Not changed, now stated**: the email given to `createAccount` is not
   proved, also with `account.emailVerification.requireAtRegistration` on
   (residual in `context/delegation-model.md`).
@@ -4502,9 +4517,9 @@ validator resolves `tests:` against the default branch). What changed:
 
 | Scope | Ref | What changed | Tests added at this walk | To add at the merge |
 |---|---|---|---|---|
-| iso-27001 | A.8.6 | new paragraph "Delegation invites and created accounts": invite caps, expiry, reads by status, daily creation limit | none | `DCAP8`, `DCAP9`, `DCAP13`, `DEXP7`, `DCAL6`, `DCAL7`, `ICAP1` |
-| gdpr | Art.32 | "Delegate-account control" bullet: invites cannot hide active relationships, bounded and expiring; refuse on pending invites only; creation under the registration policy with a daily limit | none | `ICAP1`, `ICAP2`, `DRDS6`, `DCAP8`, `DCAL2` |
-| soc2 | CC6.2 | "Delegate-credential issuance" paragraph: create-from-delegate under the registration policy (token, setup), daily limit, opt-out | none | `DCAL2`, `DCAL3`, `DCAL5`, `DCAL6`, `DCAL9` |
+| iso-27001 | A.8.6 | new paragraph "Delegation invites and created accounts": invite caps (and the 1000-invite legacy refusal), expiry and its deletion, reads by status, daily creation limit and what counts, malformed limits refusing the start | none | `DCAP8`, `DCAP9`, `DCAP13`, `DEXP7`, `DEXP8`, `DCAL6`, `DCAL7`, `DCAL13`, `ICAP1`, `DLIM1` |
+| gdpr | Art.32 | "Delegate-account control" bullet: invites cannot hide active relationships, bounded and expiring; refuse on pending invites only; creation under the registration policy with a daily limit | none | `ICAP1`, `ICAP2`, `DRDS6`, `DRDS9`, `DCAP8`, `DCAL2` |
+| soc2 | CC6.2 | "Delegate-credential issuance" paragraph: create-from-delegate under the registration policy (token, setup on both cores), daily limit and what counts, opt-out | none | `DCAL2`, `DCAL3`, `DCAL5`, `DCAL6`, `DCAL9`, `DCAL13` |
 
 Also updated: `context/delegation-model.md` (new section "Bounded invites
 and controlled-account creation", "Where this shows up" entry),
@@ -7216,17 +7231,23 @@ walk, to ship in 2.0.0-rc.99)**, rows in the B.1 walk of the same date:
   (same value on every core; not store-writable, `delegation.**` is outside
   the platform config store): pending invites an account holds as a
   delegate and as the account asking; past either `429
-  delegation-too-many-pending-invites`. A value that is not a positive
-  integer means the default (never "off"); above 500 counts as 500.
+  delegation-too-many-pending-invites`. A positive integer (a decimal
+  string too, from the environment); 0 or below means the default (never
+  "off"); above 500 counts as 500; any other value stops the delegation
+  methods from starting (`Invalid delegation configuration`) `[DLIM1]`.
+  The same parsing applies to the two `accountCreation` keys (a boolean
+  for the switch).
   **Security-relevant**: availability of an account's relationships
   against invites any account can send.
 - **New key `delegation.accountCreation.maxPerDay`** (default 20): accounts
   one account creates through `delegations.createAccount` a day, counted
   in the platform store (a windowed counter keyed by the account id);
-  `429 delegation-too-many-accounts-created` with `Retry-After`.
+  `429 delegation-too-many-accounts-created` with `Retry-After`; a
+  creation refused for a wrong token or a taken email counts.
 - **New key `delegation.accountCreation.followRegistrationPolicy`**
   (default `true`): `createAccount` needs an invitation token where
-  registration does and is closed while the setup is pending; `false`
+  registration does and is closed while the setup is pending (on the core
+  the request reaches and on the core that creates the account); `false`
   restores the previous behaviour. **Security-relevant**: turning it off
   lets any account provision accounts on a closed-registration platform.
 - **Platform DB**: the daily counter rows (no account data beyond the
