@@ -4501,6 +4501,21 @@ Applied 2026-12-03:
    core then serves the bare domain from its files' `dns.records.root`
    again. No row claims that DNS records are in the backup; recorded here
    for the operator runbook.
+4. **DNS records in the platform backup (2026-12-03, open-pryv.io
+   `48df3b2a`, merged to master after 2.0.0-rc.98, not yet released).**
+   The gap of item 3 is closed: a whole-core `bin/backup.js` run carries
+   the `dns-record/` rows (`@` included, ACME challenge rows left out) and
+   a whole restore writes the absent ones, never replacing a live row.
+   Rows updated: `iso-27001.A.8.13` (new paragraph, codes `DNSB1`..`DNSB3`,
+   `DNSBK1`, `BKDN1` in `tests:`), `context/operator-backup-coverage.md`
+   (new table row). Same commit corrected a stale claim of the server's
+   docs that `dns-record/` keys are hashed in `piiMode: hashed`: they are
+   keyed by name in clear in both modes. The matrix never claimed the
+   hashing, but it listed `dns/<subdomain>` as a per-user PII mapping:
+   corrected in `context/cross-border-platformdb-implications.md`,
+   `gdpr.Art.44`, `gdpr.Art.46` and `docs/implementer-faq.md`. At the
+   release that carries `48df3b2a`, name the release in the A.8.13
+   paragraph and the coverage row.
 
 ### B.2: New event-type formats (`data-types` repo)
 

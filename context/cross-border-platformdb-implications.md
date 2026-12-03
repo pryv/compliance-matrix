@@ -24,19 +24,19 @@ PlatformDB.ts:120-244`):
 | `user-core/<username>` | username → coreId mapping (residency anchor, Q12) | **PII** (username identifies a person) |
 | User unique fields (`setUserUniqueField`) | system-stream-driven uniqueness check: typically **username**, **email**, optionally phone / employee-id / SSN-equivalent per `custom.systemStreams.account` config | **PII**, possibly sensitive |
 | User indexed fields (`setUserIndexedField`) | deployment-configured non-unique fields (country code, language, etc.) | typically PII |
-| `dns/<subdomain>` | per-user subdomain → core address mapping (subdomain == username in standard deployments) | **PII** |
+| `dns-record/<name>` | the operator's runtime DNS records (`bin/dns-records.js`, `/reg/records`, the bare domain's `@`, ACME challenges), keyed by the record name in clear in both PII modes; an account's `<username>.<domain>` host is answered from its `user-core/` row, never from this keyspace, and a record cannot be written under a name an account holds | operator metadata only |
 | `access-state/<key>` | short-lived OAuth2 rows: authorization codes (10 min) and refresh-token chains (up to 90 days), keyed by the SHA-256 of the code or token, never the credential itself, and carrying no access token; also registration email challenge rows and the failed-password and password-reset budgets per client address, keyed by an HMAC-SHA256 of the email or address under a key derived from `auth.adminAccessKey` from open-pryv.io 2.0.0-rc.90 (a plain SHA-256 before, which a listing reverses by running candidate addresses or a mailing list through it) `[SKHA1]`..`[SKHA3]` | PII (the OAuth rows carry the username and user id; the keyed rows are pseudonymised, readable back only by a holder of the admin key testing candidates) |
 | `tls-cert/<hostname>`, `tls-acme-account` | LE certs + account (optional ACME integration) | operator metadata only |
 | `observability/*` | encrypted observability secrets | operator secrets |
 | `mail-template/<type>/<lang>/<part>` | (planned mail-template admin work) | operator-controlled (could leak example PII in templates) |
 | `core-<id>`, bootstrap tokens | cluster topology + join state | operator metadata |
 
-With `platform.piiMode: hashed` (the default since open-pryv.io 2.0.0-rc.3), usernames and unique values are stored as keyed hashes (option B below), not in clear; `cleartext` is a legacy opt-out.
+With `platform.piiMode: hashed` (the default since open-pryv.io 2.0.0-rc.3), usernames and unique values are stored as keyed hashes (option B below), not in clear; `cleartext` is a legacy opt-out. The DNS records are not hashed in either mode: their names are operator infrastructure names, not account data (corrected 2026-12-03; the server's `INSTALL.md` and `bin/platform-pii-rotate.js` said otherwise until open-pryv.io `48df3b2a`, and a pepper rotation leaves them as they are).
 
 Not in PlatformDB (core-local, never replicated): `/reg/access` sign-in request state (including the app token once the user accepts and, since open-pryv.io 2.0.0-rc.32, the capability URLs of any cross-account consent invites the app sent with `cmcInvites`) and MFA sessions live in `cluster_kv`, an in-memory store held by each core's master process and shared only by that core's workers. Until open-pryv.io `3e72be4f`, `/reg/access` request state was stored in PlatformDB, so accepted app tokens and usernames were replicated to every core for up to an hour.
 
 Per-user steady state: ~50-200 bytes (username + email + 1
-user-core mapping + 1 DNS record). For 100k users, ~5-20 MB
+user-core mapping). For 100k users, ~5-20 MB
 cluster-wide. Small compared to event data (which can be GBs per
 user); but **quantity doesn't change the legal analysis**, it's
 still personal data crossing borders.
@@ -151,7 +151,7 @@ NEVER replicated to PlatformDB. Cluster-replicated rows reference
 the token, not the username:
 
 - `user-core/<token>` → `<coreId>`.
-- `dns/<token-subdomain>` → core URL.
+- `<token-subdomain>` hosts routed through the `user-core/<token>` row.
 - Uniqueness columns are HMAC-of-tokenised-input; mapping back
   requires the home core.
 

@@ -1842,9 +1842,11 @@ enforcement; convention only.
   streams, audit, attachments, access metadata. NOT replicated.
   Q12 core-affinity holds cleanly here.
 - **Tier 1, Identification + routing (cluster-replicated):**
-  usernames, emails, DNS subdomains, user-core mappings,
+  usernames, emails, user-core mappings,
   short-lived OAuth2 rows keyed by a hash (usernames and unique
-  values as keyed hashes by default, see B). MFA sessions and the
+  values as keyed hashes by default, see B), and the operator's
+  DNS records (keyed by name in clear in both modes: infrastructure
+  names, no account data). MFA sessions and the
   `/reg/access` sign-in request state are NOT there: they stay in
   the memory of the core serving the sign-in. PER USER ~50-200
   bytes; for 100k users ~5-20 MB cluster-wide. **Quantity
