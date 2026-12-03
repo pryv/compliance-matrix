@@ -17,7 +17,7 @@ in Virginia (US) and `core-euc1` in Geneva (Switzerland)),
 **every PlatformDB row lives on both cores**.
 
 Verified contents (read from `storages/interfaces/platformStorage/
-PlatformDB.ts:120-244`):
+PlatformDB.ts`):
 
 | Keyspace | Contents | Personal-data class |
 |---|---|---|

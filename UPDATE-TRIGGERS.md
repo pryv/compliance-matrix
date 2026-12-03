@@ -1019,7 +1019,8 @@ app-web-user-account. Falls under **B.1 (new API methods)**, **B.2 (new config
 keys)** and the changed-default case.
 
 Two flows. An address on an existing account is proved by a mailed link, and
-that flow is now **on by default** (`services.email.enabled.verifyEmail`), with
+that flow is now **on by default** (`services.email.enabled.verifyEmail`, since renamed
+`services.email.sendVerifyEmail`), with
 a soft landing so a deployment missing the page URL or a mail setup keeps
 booting with a warning instead of refusing. Separately, an operator may require
 a **code-proved address before an account is created**
