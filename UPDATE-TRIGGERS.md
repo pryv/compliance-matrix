@@ -3769,6 +3769,139 @@ Applied 2026-12-04, **released in 2.0.0-rc.99** (tag on `896d4a86`):
    the chaining residual (the `AUDIT-LOG-CHAINING` chips stand) and the
    `exportRef` of a removal several exports cover.
 
+### Account limits, updated accesses in consents, closed deployments, versioned scope updates (open-pryv.io 2.0.0-rc.100, merged or about to be, not released; rows walked 2026-12-03)
+
+**Where the work lives.** Five open-pryv.io changes to ship in 2.0.0-rc.100:
+- **Account limits** (merged on master `ad471bb2`):
+  `components/business/src/limits/accountLimits.ts`,
+  `components/api-server/src/methods/helpers/accountLimits.ts`,
+  `accountQuotas.ts`, `limitsReport.ts`, `components/oauth2/src/routes/accept.ts`,
+  `bin/admin.js` (`limits report`), `storages/interfaces/baseStorage` version 3.
+- **Versioned access ids in consents** (merged on master `08401ce4`, High):
+  `components/business/src/accesses/refs.ts`, `components/cmc/src/handleRevoke.ts`,
+  `handleSystem.ts`, `memberSweep.ts`, `peerAccessDelete.ts`,
+  `components/delegation/src/detach.ts`.
+- **Small fixes and reserved route names** (merged on master `2a648f14`).
+- **CMC names, allowed peer hosts, peers audit** (branch `feat/cmc-names-peers`,
+  merge `@@SHA-A@@`): `components/business/src/outbound/peerAllowList.ts`,
+  `components/cmc/src/slug.ts`,
+  `components/api-server/src/methods/helpers/cmcPeersAudit.ts`, `bin/admin.js`
+  (`cmc audit-peers`).
+- **CMC follow-ups** (branch `fix/cmc-followups`, merge `@@SHA-F@@`):
+  `components/cmc/src/mallAccessesAdapter.ts`, `handleSystem.ts`, `validators.ts`,
+  `components/api-server/src/methods/accesses.ts`, `components/oauth2/src/offerResolver.ts`.
+
+Public evidence: the `## Unreleased` sections of CHANGELOG-v2 ("Size limits on
+stored fields...", "Fix (CMC, delegation): an access updated since...", "CMC scope
+updates version the access", "`accesses.update`: two updates of one version",
+"Consent offers and links", "accounts and platforms whose name holds `--`",
+"`cmc.allowedPeerHosts`...", "`node bin/admin.js cmc audit-peers`").
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left unchanged.
+Every sentence added says "2.0.0-rc.100" with its merge and "not released at this
+walk" (rows) or "not released at this note's update" (context notes). The test codes
+stay in prose and the config keys out of `config_keys:` until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| gdpr | Art.7 | withdrawal of an updated consent (defect from 2.0.0-rc.10 disclosed); scope updates versioned, and narrowing what was made through the grant; keep list by current id | `CSER1`, `CSER2`, `CSER3`, `CSER4`, `CSER6`, `CSER8`, `CSER10`, `CSERG1`, `CSERG4`, `CSERG6`, `CSERD1`, `CSERD2`, `DDK11`, `DDK12` |
+| gdpr | Art.32 | guarded offer read; closed deployments and the peers audit | `OFRR1`, `OFRR2`, `OFRR3`, `CAPH1`, `CAPH2`, `CAPH5`, `CAPHD`, `CAPHF`, `CAPHG`, `CAPHI`, `CAPHJ`, `CAPHK`, `CMAP2`, `CMAP4`, `CMAP6` |
+| gdpr | Art.44 | limiting the recipient platforms (a technical restriction, not a legal basis) | `CAPHB`, `CAPHD`, `CAPHE`, `CAPHF`, `CMAP4` |
+| hipaa-security | 164.308(a)(1)(ii)(D) | operator reports: peers audit (recorded in the trail), limits report (not recorded) | `CMAP2`, `CMAP7`, `CMAP8`, `LRPT1` |
+| hipaa-security | 164.308(a)(3)(ii)(C) | narrowed memberships swept (defect from 2.0.0-rc.53 disclosed); updated member accesses deleted | `CSERG1`, `CSERG2`, `CSERG3`, `CSERG4`, `CSERG5`, `CSERP1`, `CSERP3` |
+| hipaa-security | 164.312(a)(1) | keep list by current id | `CSERD1`, `CSERD2`, `DDK11`, `DDK12` |
+| hipaa-security | 164.312(e)(1) | guarded offer read; allowed peer hosts | `OFRR1`, `CAPH9`, `CAPHD`, `CAPHF` |
+| iso-27001 | A.5.15 | keep list by current id (the delegation paragraph) | `CSERD1`, `CSERD2` |
+| iso-27001 | A.5.18 | narrowed memberships | `CSERG2`, `CSERG5` |
+| iso-27001 | A.6.5 | updated member accesses deleted at offboarding | `CSERG3`, `CSERP3` |
+| iso-27001 | A.8.6 | size limits, quotas, report, boot check | `FSZE1`, `FSZE4`, `FSZE7`, `FSZS1`, `FSZS2`, `FSZS3`, `FSZS4`, `FSZS6`, `FSZS7`, `QTAE2`, `QTAE7`, `QTAE8`, `QTAE10`, `QTAX2`, `QTAX3`, `QTAX5`, `QTAX6`, `LRPT1`, `LRPT2`, `LRPT3`, `CKLM1`, `CKLM2` |
+| iso-27001 | A.8.20 | which platforms are exchanged with; guarded offer read | `CAPH3`, `CAPH5`, `CAPH6`, `CAPH9`, `CAPHA`, `CAPHD`, `CAPHP`, `OFRR1` |
+| iso-27701 | A.7.3.4 | withdrawal and modification of an updated consent | `CSER1`, `CSER2`, `CSER6` |
+| soc2 | CC6.3 | modification and removal of cross-account access | `CSER1`, `CSER6`, `CSER9`, `CSER11`, `CSERG2`, `CSERG6`, `ACVR1` |
+| soc2 | CC6.6 | guarded offer read; allowed peer hosts | `OFRR1`, `CAPHD`, `CAPHE`, `CAPHF` |
+
+Also updated: `context/rate-limiting-and-dos-protection.md` (sizes, quotas, report,
+boot check; the quotas and the data protection rights),
+`context/cmc-consent-primitives.md` (naming an updated access; a **correction**: the
+note said every scope update is a version of the access, true from 2.0.0-rc.100 only;
+new section "Closed deployments"), `context/access-versioning.md` (same correction;
+updates written whole), `context/delegation-model.md` (keep list).
+
+Walked without change:
+- **Rights of the person** (`gdpr.Art.15`, `Art.17`, `Art.20`, `ccpa.1798.110`,
+  `pipeda.Principle.4.9`): quotas and size limits refuse creations only; no read,
+  export or erasure path changes. The client-side restore of `@pryv/account-backup`
+  writes through the API and meets both: a portability *import* limit, noted on the
+  developer site and in that package's README, not a claim of a row
+  (`context/account-backup-coverage.md` describes the export).
+- **`gdpr.Art.8`** (guardian reclaim) and **`hipaa-privacy.164.502(g)`**: the keep
+  list sentence stays true (a list naming anything else is refused whole); the rule
+  of the current id is on `gdpr.Art.7`.
+- **`hipaa-privacy.164.522`**, **`gdpr.Art.18`**, **`Art.21`**, **`ccpa.1798.120`**:
+  they rest on `accesses.update` / `accesses.delete`, versioned and unaffected.
+- **`gdpr.Art.46`**: `clientData.transfer_basis` unchanged; the allow list is on Art.44.
+- **Identity assurance of counterparties** (`cmc.trustedPeers`, the endpoint check of
+  an earlier change): its own walk; this one only adds the audit of what was recorded
+  before it and the allow list.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): one new
+  platform-trail id of the `admin-acts` group; a versioned scope update keeps the
+  `accesses.changed` record it already had. No row lists the `admin.cli.*` ids.
+- **Incident rows** (`gdpr.Art.33`, `hipaa-breach`): what happened on a deployment
+  that could not withdraw is its operator's to assess; no row claims otherwise.
+- **Usernames** (`2a648f14`, reserved route names, host comparison): no row states
+  them.
+
+Section B:
+- **B.1**: no new method. Changed: `accesses.update` (a concurrent second update is
+  refused), `account.get` (`quotas`), `delegations.detachDelegate` (keep ids),
+  `events.create` / `events.update` / attachments, `streams.*`, `accesses.create` /
+  `checkApp`, `profile.update*` (size limits, quotas), `consent/scope-update-cmc`
+  (`accessRef`). New audit method id `admin.cli.cmc.peersAudited`. New error id
+  `quota-exceeded`; new failure id `cmc-peer-host-not-allowed`; `stale-access-id` now
+  emitted.
+- **B.8** (gates on consent triggers): the revoke gate judges the access whatever the
+  serial; no token writes in `:_cmc:_internal`; `requesterMeta` and
+  `consent/invalidate-link-cmc` are bounded and validated when written; a
+  client-written `applied` / `accessRef` is dropped. Token classes unchanged.
+- **B.9** (OAuth2): consent on a full account `403 access_denied`,
+  `reason: "quota-exceeded"`, before anything is written or withdrawn `[OEQT]`,
+  `[OEQU]`, `[OPSQ1]`..`[OPSQ3]`; the offer read is guarded; an offer on an excluded
+  host is `invalid_scope`.
+- **B.11** (config keys): `limits.account.maxEvents`, `maxAttachmentBytes`,
+  `maxAccesses` (0), `limits.fields.maxClientDataBytes`, `maxDescriptionBytes`,
+  `limits.accesses.maxPermissions`, `limits.events.maxAttachments`, `maxContentBytes`
+  (same on every core; **availability**): `iso-27001.A.8.6`, `A.8.21`.
+  `cmc.allowedPeerHosts` (per platform, files; **security-relevant**): `gdpr.Art.32`,
+  `Art.44`, `hipaa-security.164.312(e)(1)`, `iso-27001.A.8.20`, `soc2.CC6.6`. The boot
+  refuses an invalid `limits.*` value and an `allowedPeerHosts` that is no list.
+- **B.3**: `baseStorage` interface version 3 (a custom engine declaring 2 is refused).
+- **B.2, B.4 to B.7, B.10**: none.
+No response header changes; no platform DB row; backups unchanged.
+
+At release:
+1. **Merges.** Replace `@@SHA-A@@` and `@@SHA-F@@` with the master SHAs (`git grep
+   '@@SHA-'` must then find nothing). If a merge changes a contract (ids, defaults,
+   which version a scope update or a keep list must name, what an excluded host may
+   still do), re-walk its sentences. Other walks waiting (`walk/delegation-invite-bounds`,
+   `walk/platform-trail-retention`, `walk/email-proof-verify-code-slug-introspection`)
+   are merged before or after, in any order; the end of Section A of this file and
+   the end of `iso-27001.A.8.6` may conflict (keep both texts; the "same release" of
+   each paragraph names the paragraph before it, so keep each block whole).
+2. **Release.** Remove "not released at this walk" and "not released at this note's
+   update" (the words may be split by line breaks) and keep the version; add the codes
+   of the last column to the rows' `tests:`; add to `config_keys:` the eight `limits.*`
+   keys on `iso-27001.A.8.6` (and the four size keys on `A.8.21`, which lists
+   `limits.*` keys too), `cmc.allowedPeerHosts` on the five rows above. Check the
+   developer site pages the release adds (rate limiting "Stored sizes and account
+   quotas", cross-account messaging "Closed deployments"). Run `npm run validate`
+   against the tag's tree, rename this heading with the tag and its date.
+3. **Codes to check then**: `OFRR*`, `CSERG6`, `CSER6` to `CSER12`, `ACVR1`, `MAAV*`,
+   `HSVR*`, `RQSU1` (follow-ups) and `CAPH*`, `CMAP*`, `SLGE*` (names and peers) were
+   read on their branches.
+4. **Split or withdrawn.** The changes are independent except that the keep list rule
+   and the sentences of `gdpr.Art.7` on scope updates rest on both `08401ce4` and
+   `@@SHA-F@@`: a change withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
