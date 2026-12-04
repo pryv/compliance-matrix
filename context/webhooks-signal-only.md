@@ -95,7 +95,7 @@ on two compliance-relevant axes:
   **revocation**, socket connections are dropped. So the oracle never exceeds the
   token's existing read scope.
 - **Internal streams out of reach (open-pryv.io 2.0.0-rc.100, master
-  `343208a0`, `60dbfd12`, `ad226bbf`, not released at this note's update).** Until
+  `343208a0`, `60dbfd12`, `ad226bbf`).** Until
   then a scope could name the internal streams of cross-account messaging or
   account delegation (`:_cmc:_internal…`, `:_delegation:_internal…`), which
   `events.get` strips from every query: with its content conditions, the scope's
@@ -146,7 +146,7 @@ secret placed in the webhook URL. From open-pryv.io 2.0.0-rc.90 each webhook can
   may not read in full; the account owner may rotate an app's secret, which
   the app then no longer knows `[WHSR2]`, `[WHSR3]`. A call already under way
   may still carry the previous signature. From open-pryv.io 2.0.0-rc.100
-  (master `5908be7f`, not released at this note's update) a delegate's personal
+  (master `5908be7f`) a delegate's personal
   access may update, delete or test only the webhooks it created (those of the
   accesses it created), as for the rotation: it can no longer point the
   owner's webhooks at another receiver `[ADCR12]`, `[DPRN3]`.

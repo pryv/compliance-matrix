@@ -305,8 +305,7 @@ every update, including `clientData`. So:
 - `serial` chain = full audit of scope changes
 
 A `consent/scope-update-cmc` that changes the permissions versions the access
-as `accesses.update` does from open-pryv.io 2.0.0-rc.100 (merge `aecfef5a`,
-not released at this note's update): serial raised, the version before in the
+as `accesses.update` does from open-pryv.io 2.0.0-rc.100 (merge `aecfef5a`): serial raised, the version before in the
 history, `modifiedBy` the access that wrote the trigger, `accessRef` (the
 current id) on the trigger beside `accessId` (the base id) `[CSER6]`, `[CSER7]`,
 `[CSER12]`, `[MAAV1]`. Two decided on one serial: one applies, the other fails
@@ -326,7 +325,7 @@ events and the audit trail (`accesses.changed`), not the access history;
 ### Naming an updated access in a consent trigger
 
 The API gives an updated access's id as `<base>:<serial>`. From open-pryv.io
-2.0.0-rc.100 (merged on master `08401ce4`, not released at this note's update):
+2.0.0-rc.100 (merged on master `08401ce4`):
 
 - **Withdrawal** (`consent/revoke-cmc`, and the write gate): the base id
   designates the access, any serial, current or not `[CSER1]`..`[CSER3]`; a value
@@ -684,8 +683,7 @@ revoke notice to a refused destination is not re-sent by the retry loop (see
 
 ## Closed deployments: `cmc.allowedPeerHosts`, and the audit of counterparties
 
-From open-pryv.io 2.0.0-rc.100 (merge `75f08e4d`, not released at this note's
-update). Default `null`: no restriction. A list, even empty, limits consent,
+From open-pryv.io 2.0.0-rc.100 (merge `75f08e4d`). Default `null`: no restriction. A list, even empty, limits consent,
 chat and system exchanges to this platform (always allowed) and the listed
 identity hosts (the host of `user@host`, port included, exact) `[CAPH1]`,
 `[CAPH2]`.
@@ -963,7 +961,7 @@ the grant.
     (`cmc-accept-withdrawn`) `[CSA40]`, `[CSA41]`, `[CSA46]`, and a
     retried accept the requester refuses for good no longer deletes a
     grant it already paired `[CSA47]`. From open-pryv.io 2.0.0-rc.100
-    (master `e6636c6a`; not released at this note's update) the requester's core handles an accept delivered
+    (master `e6636c6a`) the requester's core handles an accept delivered
     through an invite link before it answers (up to 5 s), so a single-use
     link normally reads `consumed` when the person's trigger reads
     `completed` (before, a display lag; a second accepter was refused all

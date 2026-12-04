@@ -90,7 +90,7 @@ describe them:
   `0640` (rc.50); the admin key fingerprint in the boot log keyed (rc.50).
 - **Admin, cluster and platform**: rqlite HTTP bound to loopback, core URLs and
   ids validated, mail templates validated, bootstrap bundles staged (rc.43;
-  from rc.100, not released at this note's update, the check also covers
+  from rc.100, the check also covers
   where a template places a one-time secret and which hosts its links and
   images name, and the templates that carry one are owner-only: until then an
   `operator` could place the password reset or verification secret in a link

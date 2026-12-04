@@ -65,7 +65,7 @@ immutable by API contract.)
 
 Every `accesses.update` bumps `serial` + writes a history snapshot, **no
 "lightweight" updates that skip versioning** (uniform rule). From open-pryv.io
-2.0.0-rc.100 (merge `aecfef5a`, not released at this note's update):
+2.0.0-rc.100 (merge `aecfef5a`):
 
 - a cross-account scope update (`consent/scope-update-cmc`) that changes the
   permissions is versioned the same way; up to 2.0.0-rc.99 it wrote in place
