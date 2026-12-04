@@ -3992,6 +3992,123 @@ At release:
 3. **Withdrawn before release.** A change withdrawn is removed with its
    sentences and its codes; the changes are independent.
 
+### Sign-in pages and portal address in the platform store, mail templates that carry a one-time secret, legacy collector tokens (open-pryv.io 2.0.0-rc.100, master up to `c9f9d5b0`, not released; rows walked 2026-12-04)
+
+**Where the work lives.** open-pryv.io master, all merged, to ship in
+2.0.0-rc.100 with the two blocks above:
+- **Platform configuration keys** (master `52bc2a19`, `19028696`, tests
+  `a32d8cee`): `components/business/src/platformConfig/schema.ts` (thirteen
+  keys, `ownerOnly`, `portalOrigin`), `index.ts` (seed),
+  `components/api-server/src/methods/systemPlatformConfig.ts` (lockout guard,
+  `system.platformConfig.seed`), `routes/system-admin-config.ts`,
+  `components/audit/src/apiMethods/platformConfig.ts`,
+  `config/lockdown-profiles/gitops.yml`.
+- **Mail templates that carry a one-time secret** (merge `8dcffb33` in
+  `19028696`; templated addresses `cc57f95f`, `2dd8483f`, `e4d9e18c`):
+  `components/mail/src/templateSecrets.ts`,
+  `components/business/src/emails/sensitiveTemplates.ts`,
+  `components/api-server/src/routes/system.ts` (mail routes),
+  `bin/mail.js` (`templates validate`), `bin/migrate-platform.js`,
+  `config/plugins/config-validation.js` (`services.email.templateLinkHosts`).
+- **Legacy collector tokens** (merge `81f49a1c`) and **version rows of the
+  CMC records** (merge `3a2e3571`): `bin/cmc-scrub-credentials.js`,
+  `components/cmc/src/legacyCollectorScrub.ts`, `legacyCollectorRun.ts`.
+
+Public evidence: CHANGELOG-v2 `## Unreleased`, "Platform configuration:
+sign-in pages, allow-lists and the portal's address in the platform store",
+"Mail templates that carry a one-time secret (BREAKING, Security)",
+"Operator tool: tokens left in legacy collector records (security)",
+"Operator tool: version rows and deleted CMC records (security)".
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.100" with the master SHA and "not released at
+this walk"; the context note and the primitives say "not released at this
+note's update". Test codes stay in prose and the keys out of `config_keys:`
+until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| iso-27001 | A.8.2 | `config:security` and a second factor for the sign-in, consent and portal keys and for the secret mail templates; lockout guard | `PCX9`, `PLCSA`, `PLCS7`, `PCB2`, `MA61`, `MA64`, `PCXA`, `PCXF` |
+| iso-27001 | A.8.5 | the secrets of the mails: owner-only templates, placement and host rules, templated addresses, stored rows replaced; the defect disclosed | `MA61`, `MA62`, `MA63`, `MA64`, `MA65`, `MA70`, `MA72`, `MTPA1`, `MTPA4`, `MTPR1`, `MTPR2`, `MTPR3`, `MTPR4`, `MTPR5`, `MTPT1`, `MTPT2`, `MTPT3`, `MTPT4`, `MTPT6`, `MTRB`, `MTRE`, `MTRF`, `MTRG`, `PCXG`, `MCL12`, `MCL13`, `MSD7`, `CKLH1`, `EMFLA` |
+| iso-27001 | A.8.9 | thirteen keys in the platform store, `notApplied`, lockout guard, seed | `PCX1`, `PCX2`, `PCX3`, `PCX4`, `PCX5`, `PCX6`, `PCX7`, `PCX8`, `PCXA`, `PCXB`, `PCXC`, `PCXD`, `PCXE`, `PCXF`, `PCB1`, `PCB3`, `PCB4`, `PCB5`, `PCB6`, `PCB7`, `PCB8`, `PCB9`, `PCBA` |
+| hipaa-security | 164.312(b) | the platform trail of a template write: digests, secret variables, hosts, never the text | `MA67` |
+| gdpr | Art.32 | tokens left by a client library in legacy collector records removed; version rows and deleted CMC records rewritten | `LGC1`, `LGC2`, `LGC4`, `LGC5`, `LGC7`, `LGC8`, `LGC9`, `LGCD`, `LGCE`, `LGU1`, `LGU2`, `LGU3`, `LGR1`, `LGR7`, `LGR9`, `CSV1`, `CSV2`, `CSV3`, `CSV6` |
+
+Also updated: `context/code-security-review-2026.md` (the mail template
+defect, by the rc.43 template check it completes), `docs/pryv-primitives.md`
+(`platform-administrators`: the keys, the guard and the seed; new bullet
+"Mail templates that carry a one-time secret").
+
+Walked without change:
+- **Authentication pages and allow-lists rows** (`access.returnOrigins`,
+  `access.trustedAuthUrls`, `access.logoHosts`, `oauth.consentUrl`,
+  `oauth.logoHosts` cited where the auth and consent flows are described):
+  what each key means is unchanged; only where its value may be held and who
+  may write it changed (A.8.2, A.8.9). The keys stay configurable in each
+  core's files.
+- **Notice rows on mails** (`gdpr.Art.34` delivery surface, the MFA change
+  and external id release notices): they describe what is sent, not who
+  edits the templates; the notices carry no secret and stay `mail:write`.
+- **`context/cross-border-platformdb-implications.md`**: the
+  `mail-template/<type>/<lang>/<part>` rows and the platform configuration
+  rows are unchanged in shape; no account data is added to them.
+- **Rights of the person, audit rows other than 164.312(b)**: no read,
+  export or erasure path changes; the seed and the template writes are
+  recorded like the other administration acts.
+- **Primary email changes serialised and the invitation token given back**
+  (`3a2e3571`, `[DCEW1]`..`[DCEW7]`, `[DCEL1]`..`[DCEL6]`): no row states
+  how concurrent changes of the primary address behave; the developer site
+  documents the `429 too-many-requests` of `account.update` and the answers
+  of `account/verify-email`.
+
+Section B:
+- **B.1**: new method `system.platformConfig.seed` (`POST
+  /system/admin/platform-config/seed`, `config:write`, a recent second
+  factor, audited with the values); `system.mailTemplates.validate` (a `PUT`
+  with `validateOnly`, not audited, as `system.platformConfig.validate`).
+  Changed: `system.platformConfig.set` / `.delete` (`409 would-lock-out`,
+  new error use on these routes, `data: { key, origin }`),
+  `system.mailTemplates.set` / `.delete` (`403 forbidden` with
+  `data.permission: 'config:security'` or `data.stepUp`, `400` with
+  `data.problems`), `system.mailTemplates.list` (new row fields),
+  `account.update` (`429 too-many-requests` while another change of the
+  primary address runs). Reserved username `undefined`. No new audit method
+  id besides the seed.
+- **B.11** (config keys): `services.email.templateLinkHosts` (files only,
+  every core; **security-relevant**: it widens where a secret template may
+  link; refused on a public suffix, a hosting domain or an IP address):
+  `iso-27001.A.8.5`. The thirteen store keys (`service.account`,
+  `auth.passwordResetPageURL`, `auth.emailVerificationPageURL`,
+  `access.defaultAuthUrl`, `access.trustedAuthUrls`, `access.returnOrigins`,
+  `access.logoHosts`, `oauth.consentUrl`, `oauth.logoHosts`, `portal.site`,
+  `portal.url`, `portal.cors.allowedOrigins`, `portal.customCapabilities`):
+  `iso-27001.A.8.9`. Platform DB: rows of these keys under the existing
+  platform configuration keyspace; no new row kind. `access.defaultAuthUrl`,
+  `access.trustedAuthUrls` and `access.logoHosts` are classified
+  platform-wide in the effective configuration (its `platform` digest
+  changes once). No response header changes; backups unchanged.
+- **B.8** (gates on consent triggers): none. **B.9** (OAuth2):
+  `oauth.consentUrl` and `oauth.logoHosts` may come from the store
+  (owner-only); the consent flow is unchanged.
+- **B.2 to B.7, B.10**: none.
+
+At release:
+1. Remove "not released at this walk" / "not released at this note's
+   update" from the sentences of this block (the words may be split by line
+   breaks), keep the version; add the codes of the last column to the rows'
+   `tests:`; add `services.email.templateLinkHosts` to the `config_keys:` of
+   `iso-27001.A.8.5` and the thirteen keys to those of `iso-27001.A.8.9`.
+   Check the developer site pages the release adds (email configuration
+   "Templates that carry a one-time secret", platform configuration
+   "Sign-in pages, allow-lists and the portal's address", cross-account
+   messaging "For platform operators: tokens left in stored records").
+2. Run `npm run validate` against the tag's tree, rename this heading with
+   the tag and its date. The release branch keeps the account transfer out:
+   the secret template rule names the transfer templates in code (inert
+   there); no sentence of this block depends on them.
+3. **Withdrawn before release.** The three changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -5312,7 +5429,8 @@ pages. No Section A slug, no chip, no tier shift.
   `config:security` holders only); the effective configuration gains
   `files`.
 - **New permission `config:security`** (owner role only, platform scope):
-  writes keys marked owner-only (none in this release) and deletes the row of
+  writes keys marked owner-only (none in this release; twelve from
+  2.0.0-rc.100, walked at the end of Section A) and deletes the row of
   a key the release does not know; sees the secret fingerprints.
 - **Configuration check:** `letsEncrypt.atRestKey` with Let's Encrypt on is
   held to the rule of the other required secrets (B.11).
@@ -8104,7 +8222,9 @@ the two B.1 walks of the same date):
   in its `config_keys:`).
 - **New permission `config:security`** (an admin permission, not a config
   key): see the B.1 walk; the owner-only marking of keys is in the
-  platform store's schema (no key of this release is marked).
+  platform store's schema (no key of this release is marked; 2.0.0-rc.100
+  marks twelve and gates the mail templates that carry a one-time secret
+  with it: see its walk at the end of Section A).
 - **Platform DB:** the configuration history (`platform-config-history/<rev>`,
   the last 100, sensitive values as set with a fingerprint at most), the
   restart revisions (`platform-config-restart-rev`, `core-config-rev/<coreId>`

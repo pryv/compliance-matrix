@@ -1390,6 +1390,24 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   /system/admin/core/restart-workers` (`cores:write`, recent second factor,
   refused by the `cores` lockdown, audited as `system.coreWorkers.restart`),
   which replaces a core's workers one at a time `[SYPC23]`, `[SYPC25]`.
+  From rc.100 (not released at this note's update) the store also holds the
+  sign-in pages, the allow-lists and the portal's address (`service.account`,
+  `auth.*PageURL`, `access.*`, `oauth.consentUrl`, `oauth.logoHosts`,
+  `portal.site`, `portal.url`, `portal.cors.allowedOrigins`, all owner-only
+  with a recent second factor, and `portal.customCapabilities`) `[PCX9]`,
+  `[PLCSA]`; a change that would lock the requesting portal out is refused
+  (`would-lock-out`) `[PCXA]`; a value a core cannot apply is not loaded there
+  (`notApplied`) `[PCB3]`; `POST /system/admin/platform-config/seed`
+  (`system.platformConfig.seed`, audited, recent second factor) takes values
+  over from a core's files `[PCXD]`, `[PCXE]`.
+- **Mail templates that carry a one-time secret** (rc.100, not released at
+  this note's update): written or removed with `config:security` (owner) and a
+  recent second factor, `mail:write` alone keeping the other notices
+  `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),
+  a stored row that breaks them replaced by the shipped template at send
+  `[MA65]`, `[MA70]`; `validateOnly` (`system.mailTemplates.validate`, not
+  audited) `[MA68]`; the platform trail records digests, the secret variables
+  and the hosts, never the text `[MA67]`.
 - **Account erasure by an administrator** (rc.96): `users:erase` (owner only,
   recent second factor, strict deletion guards, home core only, erasure ledger
   row, recorded by id and keyed name hash) `[ADER2]`, `[ADER3]`, `[ADER4]`,
