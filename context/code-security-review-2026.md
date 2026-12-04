@@ -71,10 +71,13 @@ describe them:
 - **Authorisation and isolation**: delegated and shared tokens kept within
   their grant (rc.41, rc.43); webhook targets restricted to public addresses by
   default and a `webhooks` feature permission (rc.44, rc.45); internal plugin streams never
-  returned by `events.get` (rc.46); permission loading made atomic, excluded
+  returned by `events.get` (rc.46), and from rc.100 never named by a webhook
+  or socket.io notification scope, whose match told about them until then;
+  permission loading made atomic, excluded
   streams stay excluded when trashed (rc.47); deletion records only for an
-  access reading the whole store, the account root stream not grantable for
-  writing, notifications follow their access (rc.50).
+  access reading the whole store (in the listings; `events.getOne` answered a
+  deletion record to any token of the account until rc.100), the account root
+  stream not grantable for writing, notifications follow their access (rc.50).
 - **Input handling**: event ids anchored, attachment paths contained (rc.40);
   upload parameters accepted only on the REST routes (rc.46); query strings,
   urlencoded overrides and stream queries parsed strictly, built-in object

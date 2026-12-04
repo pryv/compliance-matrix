@@ -95,6 +95,13 @@ holds once every core runs that release.
   still identifies them `[DNT1]`..`[DNT5]`. Before, a delegate could read the
   notify credential and remove its own record of a delegation while its token
   kept working, and the controlled account could read its delegate's token.
+- **The owner's webhooks** (open-pryv.io 2.0.0-rc.100, master `5908be7f`, not
+  released at this note's update). A delegate token reads every webhook of the
+  account, with the URL reduced to scheme, host and path on those it did not
+  create (already so); from that release it may also update, delete or test
+  only the webhooks it created (those of the accesses it created), as for
+  `webhooks.rotateSecret`: before, it could point an owner's webhook at a
+  receiver of its own choice `[ADCR12]`, `[DPRN3]`.
 - **Reserved app ids.** A delegate token is the session of the app id
   `delegation:<delegate>@<host>` on the account it manages; sign-in and
   registration refuse an app id starting with `delegation:` (any case), so the
@@ -460,7 +467,16 @@ consent is recorded on the subject's account:
   the account holder keeps; nothing is kept by default. Every id must be a
   consent grant of the relationship being removed (a CMC data grant carrying
   this relationship's lineage), otherwise the whole call is refused before
-  anything is written: `400`, `delegation-invalid-keep-list` `[DCH23]`. A
+  anything is written: `400`, `delegation-invalid-keep-list` `[DCH23]`.
+  From open-pryv.io 2.0.0-rc.100 (merges `08401ce4` and `aecfef5a`, not
+  released at this note's update) each id must be the grant's current one:
+  with its serial once updated, bare only when never updated; otherwise the
+  same refusal, with `data.currentSerial`, nothing changed `[CSERD1]`,
+  `[DDK11]`. The delegate's token can widen a grant it gave after the holder
+  read it: such a grant is not kept by the id the holder read `[CSERD2]`, and
+  one updated while the detach runs is not kept `[DDK12]`. An empty list is
+  never refused for this. Before, an id with a serial made the whole call fail
+  (the delegate stayed), and the bare id kept the grant whatever its version. A
   kept grant loses `clientData.delegation` and becomes the account holder's
   own consent: `access-info` no longer reports a delegation, the requester is
   told nothing, and the accept event records `content.ownerConfirmedAt`

@@ -94,6 +94,20 @@ on two compliance-relevant axes:
   read. On access **narrowing**, out-of-permission scopes are pruned; on access
   **revocation**, socket connections are dropped. So the oracle never exceeds the
   token's existing read scope.
+- **Internal streams out of reach (open-pryv.io 2.0.0-rc.100, master
+  `343208a0`, `60dbfd12`, `ad226bbf`, not released at this note's update).** Until
+  then a scope could name the internal streams of cross-account messaging or
+  account delegation (`:_cmc:_internal…`, `:_delegation:_internal…`), which
+  `events.get` strips from every query: with its content conditions, the scope's
+  match told about records the token can never read. From that release such a
+  scope is refused `400 invalid-parameters-format` (a bare id, `streamId`, `any`
+  or `all`, with or without the do-not-expand marker `!`), at `webhooks.create`,
+  `webhooks.update` and a socket's `subscribe`; a stored webhook scope on one is
+  dropped at the webhook's next rescope `[WHSI1]`, `[WHSI2]`. The same release
+  answers an invalid `content` / `clientData` condition `400` as `events.get`
+  does (it answered `500`) `[WHRF1]`..`[WHRF3]`, and a rescope that fails for a
+  reason other than a refusal keeps the stored scopes instead of dropping them
+  for good `[WHRP1]`..`[WHRP3]`.
 
 This is a **data-minimisation** improvement (the receiver is woken only for the
 slices it declared, bounded by its grant) on top of the existing transmission-
@@ -131,7 +145,11 @@ secret placed in the webhook URL. From open-pryv.io 2.0.0-rc.90 each webhook can
   access is refused, and so is an account delegate for a webhook whose URL it
   may not read in full; the account owner may rotate an app's secret, which
   the app then no longer knows `[WHSR2]`, `[WHSR3]`. A call already under way
-  may still carry the previous signature.
+  may still carry the previous signature. From open-pryv.io 2.0.0-rc.100
+  (master `5908be7f`, not released at this note's update) a delegate's personal
+  access may update, delete or test only the webhooks it created (those of the
+  accesses it created), as for the rotation: it can no longer point the
+  owner's webhooks at another receiver `[ADCR12]`, `[DPRN3]`.
 - **Existing webhooks.** Webhooks created before this release have no secret
   and send unsigned calls (`signed: false` on the webhook) until
   `webhooks.rotateSecret` gives them one `[WHSG6]`, `[WHSR6]`. If your

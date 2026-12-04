@@ -62,6 +62,19 @@ when) and incident-driven investigation. The audit-event-stream
 optional channel surfaces audit records into the subject's own
 streams, useful when the subject participates in review.
 
+Two read-only operator reports add to the review, per core
+(open-pryv.io 2.0.0-rc.100, not released at this walk):
+`node bin/admin.js cmc audit-peers` (merge `75f08e4d`) lists the
+cross-account relationships whose counterparty does not verify
+against the host it names, or is outside `cmc.allowedPeerHosts`;
+each run leaves one record in the platform trail
+(`admin.cli.cmc.peersAudited`, counts only, no name nor host)
+`[CMAP2]`, `[CMAP7]`, `[CMAP8]`. `node bin/admin.js limits report`
+(merged on master `ad471bb2`) lists what accounts hold against the
+size limits and quotas `[LRPT1]`; it is not recorded in the trail.
+Both outputs name accounts: keep them with the care of the records
+they summarise.
+
 **Technical**
 
 Audit storage: the configured audit engine (per-user SQLite files
@@ -139,7 +152,23 @@ outcome per patient (`deleted`, `absent` or `residual`) on a
 server-written `consent/member-revoke-cmc` event naming the member
 `[GA20]`, `[GA21]`, `[GA22]`, `[GA23]`. Narrowing a membership
 (fewer teams, or a team stream deleted for good) removes only the
-accesses outside what it still covers `[GA41]`. A residual (a
+accesses outside what it still covers `[GA41]`.
+From 2.0.0-rc.53 to 2.0.0-rc.99 a membership narrowed with
+`accesses.update` swept nothing: the member kept the accesses
+opened on the patients of the teams dropped until each expired
+(at most `cmc.memberAccess.maxTtl` after it was made). Since
+open-pryv.io 2.0.0-rc.100 (merged on master `08401ce4`, not
+released at this walk) they are deleted and the sweep is recorded
+`[CSERG2]`. For a membership narrowed on an earlier release the
+periodic pass does not end them: any later `accesses.update` of
+the membership (a rename is enough) `[CSERG5]`, or its
+revocation, does. Check your role changes of that time. The same
+release deletes a member access the patient had updated on its
+own account (the patient's core answered `409 stale-resource`,
+and a sweep could take one it had failed to delete for gone)
+`[CSERG3]`, `[CSERP1]`, `[CSERP3]`, and lets a member leave, and
+a group remove a member, whose membership was updated `[CSERG1]`,
+`[CSERG4]`. A residual (a
 patient core unreachable or refusing) is retried by the retry
 loop, then by the periodic ledger pass
 (`cmc.memberAccess.sweepIntervalMs`), and lasts at most until the
@@ -928,7 +957,11 @@ that delegate gave (`keepAccessIds`); a kept grant loses the
 lineage attribute and becomes the individual's own `[DCH21]`, a
 list naming any other access is refused whole before any change
 `[DCH23]`, and every other access granted through the delegation
-is deleted as before. Grant paths that still cannot
+is deleted as before. From open-pryv.io 2.0.0-rc.100 (merges
+`08401ce4` and `aecfef5a`, not released at this walk) a grant is
+kept only when named by its current id, so one the delegate
+widened after the individual read the list is not kept
+`[CSERD1]`, `[CSERD2]`, `[DDK11]`, `[DDK12]`. Grant paths that still cannot
 record the lineage (OAuth2 consent, publishing a CMC offer,
 widening a CMC grant) refuse a delegation-derived token
 `[DCH17]`, `[OE27]`.
@@ -1595,7 +1628,11 @@ blinded value is in neither, nor in any log line `[XIDG1]`. Not
 audited, like `auth.cores`: the unauthenticated lookup
 `auth.extIdCores` and the core-to-core holder answer
 `system.extIdHolds` used by forced-mode sign-ins (open-pryv.io
-2.0.0-rc.59), both reads that name no account.
+2.0.0-rc.59), both reads that name no account. (`auth.cores` by
+email answered, on a single core in cleartext mode, the account's
+API endpoint, which holds its username; from open-pryv.io
+2.0.0-rc.100, master `8c12c1f9`, not released at this walk, it
+answers a core URL only `[ELAC2]`, `[MC02C]`.)
 
 **Account auto-deletion, administrator's reset** (the release
 open-pryv.io 2.0.0-rc.90). An administrator stopping or
@@ -2328,6 +2365,15 @@ applied neither check to these calls. The OAuth2 key sets
 (`jwks_uri`, open-pryv.io 2.0.0-rc.70) and client metadata
 documents (2.0.0-rc.74) are fetched over https only, whatever
 `cluster.allowInsecurePeerUrl` says `[OCMD03B]`, `[OCMD03G]`.
+From open-pryv.io 2.0.0-rc.100 (not released at this walk) the
+read of a consent offer by the OAuth2 authorization endpoint
+follows the same rules (merge `aecfef5a`) `[OFRR1]`, and
+`cmc.allowedPeerHosts` (off by default, merge `75f08e4d`) limits
+the platforms consents, messages and data-grant endpoints are
+exchanged with to the ones you list, in both directions, before
+anything is sent or read; revocations always pass `[CAPHD]`,
+`[CAPHF]`, `[CAPH9]`. It does not withdraw an access already
+granted: revoke it.
 Requests forwarded on adapter routes (2.0.0-rc.73) go to the
 `upstream` you configure; Pryv warns at boot when it is `http:` to
 a non-local address, since that traffic, credentials included,
