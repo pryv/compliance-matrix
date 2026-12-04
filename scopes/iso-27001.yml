@@ -2003,6 +2003,11 @@ requirements:
           reverses by enumerating addresses or running a mailing list
           through it; the keyed hash leaves that to holders of the
           admin key.
+          From a release after open-pryv.io 2.0.0-rc.98 (not yet released
+          at this walk) the rows of the short verification codes of
+          account addresses use the same keyed hash, for the address in
+          their key and for the code; the account id in the key is in
+          clear.
         - Static masking for non-prod environments + field-level
           encryption at the schema layer are both implementer
           concerns today; end-to-end encryption
@@ -2867,6 +2872,22 @@ requirements:
       your clients and load balancer, and size `readWaitMs` to your
       measured election time.
 
+      **Node-local reads for token introspection** (a release after
+      open-pryv.io 2.0.0-rc.98, not yet released at this walk). On a core
+      whose platform database node is not the leader, the platform reads
+      of `POST /oauth2/introspect` no longer each cost a round trip to
+      the leader: they are answered by the core's own copy once it was
+      seen in sync, and while it heard from the leader within
+      `storages.engines.rqlite.localReadFreshnessMs` (per core, whole
+      ms, default 1000, at most 60000, `0` = always the leader); a
+      client record or token not found there is confirmed by the leader
+      `[RQLR1]`, `[RQLR2]`, `[RQLI1]`, `[RQLI4]`, and a refused or
+      failed local read falls back to the ordinary read with its wait
+      `[RQLR4]`. This shortens introspection on distant cores; it is not
+      a way to run without a leader: past that time the copy is not used
+      `[RQLI2]`. Every other platform read is unchanged. What an
+      operator's change becomes for a resource server is on `soc2.CC6.3`.
+
   - ref: A.8.17
     title: A.8.17 Clock synchronization
     text: |
@@ -3071,6 +3092,25 @@ requirements:
       registration and account mails (`services.email.maxPerHour`, 500),
       so a flood of registration codes cannot stop password resets
       `[MLBG3]`. Notices the platform sends on its own are not counted.
+      From a release after 2.0.0-rc.98 (not yet released at this walk)
+      the verification mail also carries a short code (`XXXX-XXXX`, about
+      40 bits) that `POST /{username}/account/verify-email` accepts with
+      no access token, so its strength rests on budgets: a code dies
+      after `account.emailVerification.codeMaxAttempts` wrong tries
+      (default 5, at most 20) `[VECD7]`, and past
+      `account.emailVerification.codeFailuresPerDay` wrong tries on one
+      address of an account within a day (default 10, at most 100) codes
+      for it are refused without being compared and new mails carry the
+      link only `[VECDA]`, removing and adding the address again included
+      `[VECDI]`; parallel tries are counted one by one `[VECDB]`, every
+      refusal is the same answer `[VECD6]`, and a code works once, on its
+      own account, until the link expires `[VECD8]`, `[VECDC]`. The
+      budgets cannot be turned off. Anyone who knows a username can spend
+      them (a try that names no address costs one on each address awaiting
+      proof `[VECDJ]`): the mailed link still verifies, and rate-limiting
+      `/account/verify-email` at the edge is yours. The verification mails
+      of accounts created by delegates go to one address at most once per
+      `account.emailVerification.resendCooldownMs` `[DCEP16]`.
       These budgets do not replace an edge layer for volumetric
       traffic, per-token request rates and WAF rules. Full rationale +
       operator mitigation patterns:
@@ -3168,6 +3208,18 @@ requirements:
       core warns at boot `[CKML1]`. Converting the Mandrill templates and
       setting the key are yours; the bundled in-process templates escape
       by themselves.
+
+      The language of a mail is account data, and with
+      `services.email.method: microservice` a path segment of the URL the
+      mail is posted to. From a release after open-pryv.io 2.0.0-rc.98
+      (not yet released at this walk) a language that is not a language
+      tag (`en`, `pt-BR`) is replaced by `services.email.defaultLang`
+      (else `en`) for every mail and delivery method, so a crafted value
+      can no longer post a mail (service key, recipient, link or reset
+      token) to another path of the mail service `[MLNG1]`, `[MLNG2]`;
+      before, the language of an account created by a delegate was not
+      validated, and `delegations.createAccount` now refuses one that is
+      not a tag of 1 to 5 characters (`400`) `[DCEP14]`.
 
       Further examples from the 2026 security review (open-pryv.io
       2.0.0-rc.49 and 2.0.0-rc.50; `context/code-security-review-2026.md`):

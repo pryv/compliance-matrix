@@ -1019,7 +1019,8 @@ app-web-user-account. Falls under **B.1 (new API methods)**, **B.2 (new config
 keys)** and the changed-default case.
 
 Two flows. An address on an existing account is proved by a mailed link, and
-that flow is now **on by default** (`services.email.enabled.verifyEmail`), with
+that flow is now **on by default** (`services.email.enabled.verifyEmail`, since renamed
+`services.email.sendVerifyEmail`), with
 a soft landing so a deployment missing the page URL or a mail setup keeps
 booting with a warning instead of refusing. Separately, an operator may require
 a **code-proved address before an account is created**
@@ -1056,6 +1057,10 @@ booleans" below), `services.email.emailChallengeTemplate`.
 
 No `proposals/<slug>.md` mirror: the work is **shipped**, not planned, so it
 carries no `planned:` chips.
+
+The short code of the verification mail and the email proof of
+`delegations.createAccount` (merged or on branches after 2.0.0-rc.98) are
+walked in "Email proof of created accounts, verification codes, ..." below.
 
 ### Consent offers requiring a verified email (SHIPPED in open-pryv.io 2.0.0-rc.88; rows walked 2026-11-25)
 
@@ -3219,6 +3224,180 @@ At release (DONE 2026-12-02):
   not on npm at this step; no row names it, nothing to do.
 - `npm run validate`: 0 errors, 0 warnings. Nothing of this walk is
   pending.
+
+### Email proof of created accounts, verification codes, one counterparty per short name, node-local introspection reads (open-pryv.io, a release after 2.0.0-rc.98, not yet released; rows walked 2026-12-03)
+
+**Where the work lives.** Four open-pryv.io changes to ship in one release
+after 2.0.0-rc.98 (its name, rc.99 or rc.100, is undecided):
+- **Email proof** (branch `fix/delegated-account-email-proof`, merged with the
+  next one in `43ce0325`; not on master at this walk):
+  `components/api-server/src/methods/helpers/delegationAccounts.ts` (rule of
+  the creating core, pending address, what waits for the commit),
+  `methods/helpers/verificationMail.ts`, `methods/helpers/mailing.ts`
+  (`mailLanguage`), `methods/account.ts` (promotion, no reset mail without an
+  email), `methods/delegations.ts` (deletion guard reads the primary email),
+  `components/business/src/emails/operations.ts` (`promoteToPrimaryIfNone`),
+  `components/delegation/src/createAccount.ts`.
+- **Verification code** (branch `feat/verify-email-code`, merged in
+  `a19cefd8`; not on master at this walk):
+  `components/business/src/emails/verificationCode.ts`, `operations.ts`
+  (`verifyCode`), the `verify-email` and `welcome-email` templates,
+  `components/business/src/MethodContext.ts` (a `code` query parameter is
+  dropped from the audit record).
+- **One counterparty per short name** (merged on master in `3d87e585`):
+  `components/cmc/src/counterpartyConflict.ts`, `anchorStreams.ts`,
+  `handleAccept.ts`, `handleIncomingAccept.ts`, `relationshipRecord.ts`,
+  `errorIds.ts`.
+- **Node-local introspection reads** (branch
+  `fix/oauth-introspection-local-reads`, `98bf0e85`; not on master at this
+  walk; https://github.com/pryv/open-pryv.io/issues/178):
+  `storages/engines/rqlite/src/DBrqlite.ts`,
+  `components/oauth2/src/{introspection,storage,clientRegistry}.ts`,
+  `components/api-server/src/routes/oauth2/perUserIssuer.ts`.
+
+Public evidence: the `## Unreleased` sections of CHANGELOG-v2 and
+CHANGELOG-v2-back ("`delegations.createAccount` no longer takes an unproved
+address...", "a short code next to the link", "the language of a mail cannot
+change the mail-service URL", "the first proved address of an account without
+email becomes its email", "one counterparty per relationship slug", "token
+introspection no longer waits on the platform leader"),
+`components/cmc/{README,INTERNALS,IMPLEMENTERS-GUIDE}.md`,
+`config/default-config.yml`, INSTALL.md, SINGLE-TO-MULTIPLE.md.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added to a row says "a release after open-pryv.io
+2.0.0-rc.98" ("after 2.0.0-rc.98" on A.8.21) and "not yet released at this
+walk"; the context notes say "not yet released at this note's update". The test
+codes stay in prose and the config keys out of `config_keys:` until the release
+step.
+
+What changed:
+- **`delegations.createAccount` and the email** (security, behaviour change
+  where `account.emailVerification.requireAtRegistration: true`): a proved
+  address with the new parameter `emailProof`, `403` with
+  `data.emailVerificationRequired: true` on an invalid one, otherwise a pending
+  address that reserves nothing, whatever
+  `delegation.accountCreation.followRegistrationPolicy`; answer `emailStatus`
+  and `emailVerificationSent` `[DCEP1]`..`[DCEP16]`, `[DCEM1]`..`[DCEM4]`. The
+  first proved address of an account without primary email becomes it (`primary:
+  true`) `[DCEV1]`..`[DCEV4]`. A pending address is no email for the deletion
+  guard and `hasEmail` `[DCEP13]`; a password reset request of an account
+  without email mails nobody and answers as usual.
+- **Mail language** (security): anything but a language tag is replaced by the
+  default `[MLNG1]`, `[MLNG2]`.
+- **Verification code**: `account.verifyEmail` takes exactly one of `token` and
+  `code` (`400` otherwise `[VECDD]`), `email` optional; `401` uniform refusal
+  `[VECD6]`; `verificationMethod: "email-code"` `[VECD2]`. The code is an HMAC in
+  the platform store, never on the account's record `[VECD1]`; none is minted
+  when the mail is off and one whose mail is not sent dies `[VECDG]`, `[VECDH]`;
+  budgets `[VECD7]`, `[VECDA]`, `[VECDI]`; a link value of 16 characters or less
+  is read as a code `[VECD4]`, `[VECDK]`, `[VCU01]`; templates `[WEL08]`,
+  `[WVLC1]`..`[WVLC3]`.
+- **One counterparty per short name** (security, behaviour change): new failure
+  ids `cmc-counterparty-identity-conflict` (not retried) and
+  `cmc-counterparty-conflict-check-failed` (retried) `[SLGC1]`..`[SLGCT]`;
+  per-peer streams carry `clientData.cmc.counterparty`.
+- **Introspection** (availability, revocation latency): node-local reads
+  `[RQLR1]`..`[RQLR9]`, `[RQLI1]`..`[RQLI4]`, `[OXI09]`, `[OXI10]`; with
+  `oauth.perUserIssuer` the issuer lookup uses the routing cache, a miss
+  confirmed by the store `[PUIR1]`.
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the release |
+|---|---|---|---|---|
+| gdpr | Art.7 | consent records: a relationship and its record belong to one counterparty | none | `SLGCG`, `SLGCH`, `SLGCC` |
+| gdpr | Art.17 | "One refusal": an address awaiting proof counts as no email | none | `DCEP13` |
+| gdpr | Art.32 | keyed rows: verification code rows; CMC: second counterparty of a short name refused; account email: a delegate's address no longer stored unproved (pointer to `soc2.CC6.2`) | none | `VECD1`, `SLGCG`, `SLGCH`, `DCEP3`, `DCEP6` |
+| hipaa-security | 164.312(a)(1) | new paragraph "One counterparty per short name"; suspended client: pointer to `soc2.CC6.3` for introspection | none | `SLGC1`, `SLGC2`, `SLGC3`, `SLGC5`, `SLGC8`, `SLGC9`, `SLGCD`, `SLGCE`, `SLGCF`, `SLGCG`, `SLGCL`, `SLGCT` |
+| soc2 | CC6.2 | new paragraph "The address of an account a delegate creates" | none | `DCEP1`, `DCEP3`, `DCEP4`, `DCEP5`, `DCEP6`, `DCEP7`, `DCEP11`, `DCEP12`, `DCEP15`, `DCEP16`, `DCEV1`, `DCEV2` |
+| soc2 | CC6.3 | new paragraph "What a resource server sees through introspection" | none | `OXI09`, `OXI10`, `RQLI2`, `RQLI3`, `RQLR6`, `RQLR7`, `RQLR8`, `RQLR9` |
+| iso-27001 | A.8.11 | keyed rows: verification code rows | none | `VECD1` |
+| iso-27001 | A.8.14 | new paragraph "Node-local reads for token introspection" | none | `RQLR1`, `RQLR2`, `RQLR4`, `RQLI1`, `RQLI2`, `RQLI4` |
+| iso-27001 | A.8.21 | verification code budgets; one creation mail per address per cooldown | none | `VECD6`, `VECD7`, `VECD8`, `VECDA`, `VECDB`, `VECDC`, `VECDI`, `VECDJ`, `DCEP16` |
+| iso-27001 | A.8.26 | mail language cannot change the mail-service URL | none | `MLNG1`, `MLNG2`, `DCEP14` |
+
+Also updated: `context/delegation-model.md` ("The email of a created
+account"), `context/rate-limiting-and-dos-protection.md` (verification codes),
+`context/cross-border-platformdb-implications.md` (`access-state/` row),
+`context/cmc-consent-primitives.md` (new section "One counterparty per short
+name"), the `EMAIL-VERIFICATION` entry above (pointer).
+
+Walked without change:
+- **Guardian and delegate rows** (`gdpr.Art.8`, `hipaa-privacy.164.502(g)`,
+  `iso-27001.A.5.16`, the `delegation` primitive): they say the account may be
+  seeded with an email and a password, not that the address is proved; the rule
+  is on `soc2.CC6.2`.
+- **Identity assurance** (`soc2.CC6.1`, `hipaa-security.164.312(a)(1)` and
+  `164.312(d)`, `iso-27001.A.8.5`): no row claims how strongly an address is
+  proved (the claim the `EMAIL-VERIFICATION` entry leaves to the matrix
+  owner); no row states a code length.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): no new
+  audit action. The dropped `code` query parameter narrows what a misplaced
+  credential leaves in a record; no row lists the dropped parameters by name
+  for `account.verifyEmail`, which takes its code in the body.
+- **Erasure** (`gdpr.Art.17`, beyond the guard): the code rows of an erased
+  account are not deleted with it; they carry its id and keyed hashes, and
+  expire within `account.emailVerification.tokenMaxAgeMs` or a day. Same class
+  as the other expiring platform rows, recorded in
+  `context/cross-border-platformdb-implications.md`.
+- **Relationship review rows** (`iso-27001.A.5.18`, `soc2.CC6.3`, `P6.2`): they
+  read the relationship records, whose shape is unchanged.
+- **OAuth rows elsewhere** (`gdpr.Art.32` "reaches the app's live tokens",
+  `soc2.CC6.1`, `hipaa-security.164.312(d)`, `iso-27001.A.5.16`): the data API
+  check, `/oauth2/revoke`, consent withdrawal and client authentication at
+  `/oauth2/token` are unchanged. `iso-27001.A.8.6` (routing lookups cached): the
+  per-user issuer lookup joins the same cache; on a core an account has left it
+  names that account's issuer for up to `cluster.userCoreCache` `positiveTtlMs`,
+  where no consent or token can be issued for it.
+
+Section B: B.1 one changed method (`account.verifyEmail`: `code`, `email`,
+`primary`), one changed method (`delegations.createAccount`: `emailProof`,
+`emailStatus`, `emailVerificationSent`), no new method; B.8 none (verify-email
+keeps no token); B.9 as `soc2.CC6.3` above; B.7 none. B.2 to B.6, B.10: none
+(no event type: `clientData.cmc.counterparty` is on streams). B.11:
+- **New keys `account.emailVerification.codeMaxAttempts`** (default 5, 1 to 20)
+  and **`account.emailVerification.codeFailuresPerDay`** (default 10, 1 to 100):
+  platform-wide policy, same value on every core; a value below 1 means the
+  default. **Security-relevant** (the code's strength rests on them).
+- **New key `storages.engines.rqlite.localReadFreshnessMs`** (per core, whole
+  ms, default 1000, at most 60000, 0 = always the leader; anything else refuses
+  the start `[RQLR6]`). **Security-relevant**: how old a client revocation seen
+  by introspection can be.
+- **New mail variable `VERIFY_CODE`**: stored templates are not changed by an
+  upgrade; one without it keeps printing the long token.
+- **Platform DB**: `email-verify-code*` and `email-promote/` expiring rows (see
+  above), no clear address or code. Backup rows: not walked (expiring rows;
+  confirm at the release whether the platform backup carries them).
+No response header changes.
+
+At release:
+1. **Merge.** Record here the master SHAs of the email proof, verification code
+   and introspection branches. If a merge changes a contract (ids, defaults,
+   refusal shapes, what a pending address allows), re-walk its paragraph. Run
+   `npm run validate` against the merged tree.
+2. **Other walk.** `walk/delegation-invite-bounds` adds to
+   `context/delegation-model.md` a bullet "Residual: the address is not proved"
+   and to its B.1 entry "the email given to `createAccount` is not proved".
+   Both stop being true with the email proof on platforms that require a proved
+   address: when the two walks are merged, reword them to "not proved where the
+   platform does not require it (`emailStatus: asserted`); elsewhere see 'The
+   email of a created account'", and drop its "a proof on this path is a
+   separate decision".
+3. **Release.** Replace "a release after open-pryv.io 2.0.0-rc.98" (and "after
+   2.0.0-rc.98" on A.8.21) with the tagged version, and remove "not yet released
+   at this walk" / "not yet released at this note's update", in the ten rows and
+   the four context notes (the words may be split by line breaks). Add the codes
+   of the last column to the rows' `tests:`; add
+   `account.emailVerification.codeMaxAttempts` and
+   `account.emailVerification.codeFailuresPerDay` to the `config_keys:` of
+   `iso-27001.A.8.21`, `storages.engines.rqlite.localReadFreshnessMs` to those
+   of `iso-27001.A.8.14` and `soc2.CC6.3`, and
+   `account.emailVerification.requireAtRegistration` to those of `soc2.CC6.2`;
+   `docs/oauth2.md` and the developer site pages the release adds are checked
+   then. Run `npm run validate` against the tag, rename this heading with the
+   tag and its date.
+4. **Split or withdrawn.** The four changes are independent: each sentence
+   names its own release, so one that ships in another tag takes that tag, and
+   one withdrawn is removed with its row of the table.
 
 ### OAuth review: separation of duties covers team members of the owner's account (open-pryv.io 2.0.0-rc.98, tag on `195e7bbd`, released 2026-12-03; rows walked 2026-12-02 on branch `fix/oauth-review-team-members`)
 
