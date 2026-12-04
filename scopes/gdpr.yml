@@ -224,6 +224,12 @@ requirements:
         summary: "Account transfer to a beneficiary (release after the deletion one): §1(c) minimisation of the beneficiary's data (email required; name and date of birth optional, encrypted, erased with the transfer)"
         proposal: proposals/account-auto-deletion.md
         impact: low
+      - kind: feature
+        summary: "§1(e): the platform trail (administrators' acts, accounts by id and keyed hash, IP addresses of opted-in public calls) gets a per-core retention period, default keep (2.0.0-rc.99, not yet released)"
+        proposal: proposals/platform-trail-retention.md
+        backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
+        impact: medium
     overview: |
       Several Art.5 principles are technically enforced for you by Pryv
       rather than left to policy: purpose limitation (per-stream
@@ -313,6 +319,25 @@ requirements:
         (kept until you purge it) `[MGW2]`, `[MGD6]`: that data is
         yours as controller, so set the period your basis for keeping
         it allows (billing, say) and state it in your notice.
+
+        Planned, a fourth (open-pryv.io 2.0.0-rc.99, not yet released
+        at this walk; see the planned chip): the platform trail, each
+        core's record of its administration acts (administrators'
+        account ids, accounts by id and keyed username hash, the IP
+        addresses of public calls you opt in), kept until now with no
+        period. `audit.platformTrail.retentionDays`, per core and in the
+        configuration files only, sets one (30 to 36500 days; `null`,
+        the default, keeps it): a daily pass removes the older records,
+        oldest first, after recording the removal in the trail
+        `[PTRT2]`, `[PTRT3]`. The boot warns under 365 days, and when
+        public calls are kept in the trail with no period `[PTRC2]`. The
+        default stays "keep" because the trail is security evidence
+        whose loss cannot be undone; storage limitation is met by your
+        decision, not by default: choose the period your security policy
+        and any sector rule (HIPAA's six years) require, state it in your
+        records (Art.30), and keep the exports (`bin/admin.js audit
+        export`) under the same period, since they hold the same
+        personal data.
 
         Account auto-deletion, since open-pryv.io 2.0.0-rc.66
         (`8521c8d5`): an account is deleted at a date its holder
@@ -2597,6 +2622,13 @@ requirements:
     config_keys: [accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays]
     tests: [ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11]
     docs: [customer-resources/account-auto-deletion.md]
+    planned:
+      - kind: feature
+        summary: "Retention of the platform trail becomes a per-core setting (default keep, boot warning when public calls are kept with no period) (2.0.0-rc.99, not yet released)"
+        proposal: proposals/platform-trail-retention.md
+        backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
+        impact: low
     overview: |
       Pryv's whole
       architecture leans privacy-by-design, per-user storage
@@ -2688,6 +2720,14 @@ requirements:
           `dryRun: true` shows what a preset would do before you arm it
           (`[ADSW13]`), and `maxDeletionsPerPass` caps the deletions of
           one pass (`[ADSW12]`).
+          Planned for open-pryv.io 2.0.0-rc.99 (not yet released at
+          this walk): the platform trail, kept with no period until
+          then, gets `audit.platformTrail.retentionDays` (per core;
+          default `null`, keep). The default is not a storage limit,
+          by choice (the trail is security evidence); the boot and
+          `bin/check-config.js` warn when the trail keeps public calls
+          (IP addresses) with no period, and under 365 days `[PTRC2]`.
+          Set the period your policy states.
         - Is your auth UI surface using the opt-in pattern
           (privacy-by-default UX from the dev-site
           reference) rather than the standard "by continuing
@@ -2928,6 +2968,12 @@ requirements:
         backlog: AUDIT-LOG-CHAINING
         tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=190467766&issue=pryv%7Copen-pryv.io%7C74
         impact: low
+      - kind: feature
+        summary: "Register entry of the platform trail: its retention becomes a per-core setting and its export a recorded command (2.0.0-rc.99, not yet released)"
+        proposal: proposals/platform-trail-retention.md
+        backlog: PLATFORM-TRAIL-RETENTION
+        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
+        impact: low
     overview: |
       The combination of access + clientData + audit + (cross-account)
       CMC + data-residency IS your Article 30 register: who, what, why,
@@ -3002,7 +3048,16 @@ requirements:
       `audit:read` on that core (every read of it is recorded since
       2.0.0-rc.96 `[SYAU20]`); retention: none set by Pryv (kept like
       every audit trail, outside the accounts' erasure); export:
-      `bin/admin.js audit tail`. It records your administrators' acts on
+      `bin/admin.js audit tail`. Planned for open-pryv.io 2.0.0-rc.99
+      (not yet released at this walk; see the planned chip): retention
+      becomes `audit.platformTrail.retentionDays` per core (`null`, the
+      default, keeps; else 30 to 36500 days), each removal recorded in
+      the trail (`admin.platformTrail.pruned`) `[PTRT3]`; export becomes
+      `bin/admin.js audit export` (the whole trail or a time range,
+      with a SHA-256 manifest, itself recorded in the trail)
+      `[PTRE1]`, `[PTRE6]`. Write the period you set in this entry, and
+      list the exports as part of the same processing (same data, same
+      period). It records your administrators' acts on
       accounts, which also documents the processing they carry out
       (support, erasure, OAuth review). See Art.32 and the developer
       site guide "Administration audit trail".
