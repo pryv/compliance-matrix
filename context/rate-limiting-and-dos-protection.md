@@ -190,6 +190,19 @@ Rows whose `detail` should call out the operator-side responsibility
   namespace key can test candidate values of a small id space. Since
   2.0.0-rc.59 the `not-holder` refusals of a forced-mode sign-in count
   in the same budget (a `token-invalid` refusal does not) `[XIDFF8]`.
+  From open-pryv.io 2.0.0-rc.100 (master `c0b31a3e`, `2389869b`, not
+  released at this note's update) the budget no longer depends on the
+  transport: the claim methods count their refusals themselves (before,
+  only the HTTP route did, so a batch call or socket.io carried
+  refusals uncounted), the claims are also budgeted per account (10
+  refusals a minute), and `auth.extIdCores` is refused inside a batch
+  call or over socket.io `[XIDLU4]`, `[XIDLU5]`, `[XIDLU6]`. What that
+  means for an implementer: users behind one NAT, or a bridge server
+  claiming for many accounts, share one address budget (ten lookups or
+  refusals refuse every claim from that address, successful ones
+  included, for up to a minute), and claims sent at the same time each
+  pass the check before any refusal is counted, so a concurrent burst
+  can exceed 10 by its concurrency.
 - **Per-account caps**: `services.mfa.sessions.maxPendingPerUser`
   pending MFA logins (default 5) `[MCPU1]`; SMS sends per session,
   per user, per destination (platform-wide since 2.0.0-rc.50) and per
@@ -434,6 +447,48 @@ Rows whose `detail` should call out the operator-side responsibility
   list the DNS re-reads every 30 s, so these answers cost no platform
   read (a core change is seen within 30 s; a list older than 90 s is not
   used) `[DCIC1]`..`[DCIC4]`.
+- **Sizes of stored fields** (open-pryv.io 2.0.0-rc.100, merged on master
+  `ad471bb2`, not released at this note's update; on by default, `0` turns
+  each off). `limits.events.maxContentBytes` (10 MiB),
+  `limits.fields.maxClientDataBytes` and `maxDescriptionBytes` (64 KiB),
+  `limits.accesses.maxPermissions` (1000), `limits.events.maxAttachments`
+  (100). Counted as UTF-8 bytes of the JSON (the text for a description), on
+  an update of the merged value `[FSZE1]`, `[FSZE2]`, `[FSZE5]`, `[FSZS1]`;
+  same rule in a batch call and over socket.io `[FSZE6]`, `[FSZE9]`. New
+  writes only: a larger stored item stays readable, updatable and deletable,
+  and can shrink or stay, never grow `[FSZE4]`, `[FSZS2]`, `[FSZS6]`. A
+  client-side encrypted payload counts as sent (base64: 4/3 of its plain
+  size). Media belongs in attachments; an app keeping base64 pictures in
+  `content` needs the limit raised or a change.
+- **Account quotas** (same release; off by default).
+  `limits.account.maxEvents`, `maxAttachmentBytes`, `maxAccesses`, the same on
+  every core. Past one, creating an event, attaching a file or creating an
+  access answers `403 quota-exceeded` (`data.quota`, `data.limit`)
+  `[QTAE2]`, `[QTAE7]`, `[QTAE8]`; with none set nothing is counted
+  `[QTAE1]`. Not counted: sign-in and OAuth sessions, the platform's own
+  accesses, account fields, other stores (managed, custom) `[QTAE6]`,
+  `[MGQT]`.
+  *Data protection side*: access, export, rectification and erasure paths
+  (GDPR Art. 15, 16, 17, 20) are never refused for a quota, and neither is a
+  withdrawal: a `consent/revoke-cmc` naming a relationship the account holds,
+  the closing of an open link and a refusal pass (16 KiB each, bounded in
+  number), as do a counterparty's deliveries (100 per type and relationship,
+  256 KiB each); `accesses.delete` is never refused `[QTAX2]`, `[QTAX3]`,
+  `[QTAX5]`..`[QTAX7]`. An update cannot turn such an event into an ordinary
+  one `[QTAX4]`. An OAuth consent the account has no room for is refused
+  before anything is written or withdrawn `[OEQT]`, `[OPSQ1]`..`[OPSQ3]`.
+  *Limits of the claim*: approximate (calls processed at once, and up to 5 s
+  of other workers, 1 s for files); not a bound on storage (updates, history
+  versions, deletion records); a figure that cannot be counted refuses the
+  creation `[QTAE10]`.
+- **The report** (same release): `node bin/admin.js limits report`, per core:
+  what is stored above each size limit and each account's quota figures,
+  usernames and counts only, read-only `[LRPT1]`..`[LRPT5]`. Its output names
+  accounts: treat it as personal data.
+- **Boot check** (same release): every `limits.*` key must be an integer of 0
+  or more, or the core refuses to start; until then an invalid value silently
+  became the default `[CKLM1]`, `[CKLM2]`, `[CKLM3]`. A custom storage engine
+  must implement the `baseStorage` interface version 3.
 - **Recovery**: a worker that keeps crashing is replaced after a
   delay doubling up to 30 s (2.0.0-rc.50) `[WRBO1]`.
 

@@ -686,7 +686,12 @@ requirements:
       older or ended consent (`cmc-incoming-accept-superseded`,
       `cmc-accept-withdrawn`) `[CSA30]`, `[CSA40]`, `[CSA41]`, and a
       retried accept the requester refuses for good no longer deletes a
-      grant the requester already paired `[CSA47]`. The marker is server-owned, written only once the
+      grant the requester already paired `[CSA47]`; from open-pryv.io
+      2.0.0-rc.100 (master `e6636c6a`, not released at this walk) a
+      redelivery whose earlier answer was lost, meeting its own consumed
+      link before the back-channel arrived, is retried instead of
+      deleting the grant, and released only if still unpaired when the
+      retries run out `[CSA48]`. The marker is server-owned, written only once the
       grant is gone and never overwritten once set `[DCH25]`. It is an ordinary
       event update: with `versioning.forceKeepHistory: true` the accept
       event's history keeps the version before it ended; otherwise the
@@ -700,6 +705,37 @@ requirements:
       succeeds `[HR34]`, `[CD26]`. If your app lists a person's
       consents, treat an accept event carrying `withdrawal` as ended;
       the `@pryv/cmc` client does so by default since 3.18.0.
+      A withdrawal names the access it ends (`accessId`). After an
+      `accesses.update` the API gives that id with a serial
+      (`<base>:<serial>`). Since open-pryv.io 2.0.0-rc.100 (merged on
+      master `08401ce4`, not released at this walk) the revoke takes it
+      in any form, whatever the serial, and ends that relationship and
+      no other, by the accepter, the requester, a group removing a
+      member or a member leaving `[CSER1]`, `[CSER2]`, `[CSERG1]`,
+      `[CSERG4]`; the write gate judges that same access, so no
+      authority is gained `[CSER3]`. From 2.0.0-rc.10 to 2.0.0-rc.99
+      the revoke of an updated consent, with the id as `accesses.get`
+      returns it, failed (`cmc-revoke-counterparty-access-not-found`)
+      and the relationship stood; `accesses.delete` was not affected.
+      If your app recorded revocations that failed with that reason,
+      send them again once the platform is upgraded: those persons had
+      withdrawn and the consent was still in force.
+      A change of scope (`consent/scope-update-cmc`) takes the grant's
+      current serial or none; one decided on an outdated reading fails
+      (`stale-access-id`) and changes nothing `[CSER4]`. From the same
+      release (merge `aecfef5a`, not released at this walk) a scope
+      update versions the grant as `accesses.update` does: serial
+      raised, the version before kept in the history, the writer
+      stamped `[CSER6]`, two of them decided on one version giving one
+      applied and one refused `[CSER8]`, `[CSER10]`. Before, a scope
+      update wrote in place: for a scope changed that way on an earlier
+      release, the access's history does not hold the version before,
+      and the record you demonstrate is the `consent/scope-*` events
+      and the audit trail. A scope narrowed this way now also narrows
+      what the requester had made through the grant, deleting what is
+      left with nothing `[CSERG6]`; before, those accesses kept the
+      reach the person had withdrawn until their own expiry or the end
+      of the relationship.
       Who may write a cross-account withdrawal (`consent/revoke-cmc`):
       a personal token, the relationship access itself unless its
       `selfRevoke` is forbidden, and an app access that created it (the
@@ -1024,7 +1060,14 @@ requirements:
       consent grant given through the relationship being removed,
       otherwise the whole call is refused (`400`,
       `delegation-invalid-keep-list`) before anything is written
-      `[DCH23]`. A kept consent loses its delegation lineage and becomes
+      `[DCH23]`. From open-pryv.io 2.0.0-rc.100 (merges `08401ce4` and
+      `aecfef5a`, not released at this walk) each id must be the
+      grant's current one, with its serial once updated: a delegate can
+      widen a grant it gave after the holder reviewed it, and such a
+      grant is refused as outdated (or, if it changes while the detach
+      runs, not kept) `[CSERD1]`, `[CSERD2]`, `[DDK11]`, `[DDK12]`;
+      before, an id with a serial made the whole call fail and the
+      bare id kept the grant whatever its version. A kept consent loses its delegation lineage and becomes
       the account holder's own (`access-info` no longer reports a
       delegation, the requester is told nothing), and its accept event
       records `content.ownerConfirmedAt` `[DCH21]`. A consent not kept
@@ -3690,8 +3733,34 @@ requirements:
           documents (rc.74) Pryv fetches go through the same guard,
           https only, size, time and per-host bounded `[OCMD03B]`,
           `[OCMD03G]`; a host listed in `cmc.allowedPrivateHosts` is
-          allowed for them too. Keeping your own network's egress
-          filtering stays yours.
+          allowed for them too. From open-pryv.io 2.0.0-rc.100 (merge
+          `aecfef5a`, not released at this walk) the read of a consent
+          offer by `GET /oauth2/authorize` goes through it as well
+          (before, it refused redirects and bounded the answer, with no
+          address check): a name that resolves to a private address is
+          refused before any request and the answer carries no detail of
+          it `[OFRR1]`, `[OFRR2]`, `[OFRR3]`. Keeping your own network's
+          egress filtering stays yours.
+        - Closed deployments: CONFIGURABLE, off by default, from
+          open-pryv.io 2.0.0-rc.100 (merge `75f08e4d`, not released at
+          this walk). `cmc.allowedPeerHosts` limits consent, chat and
+          system exchanges to your platform and the identity hosts you
+          list, compared exactly, in both directions and before
+          anything is read from another host
+          (`cmc-peer-host-not-allowed`, not retried; `403` for what a
+          counterparty of another host writes) `[CAPH1]`, `[CAPH2]`,
+          `[CAPH5]`, `[CAPHD]`, `[CAPHG]`, `[CAPHK]`. A value that is
+          no list refuses the start `[CAPHI]`, and a check without its
+          policy refuses `[CAPHJ]`. A relationship that exists with a
+          host outside the list stays readable and either side can
+          revoke it; the access its counterparty holds keeps its data
+          permissions until revoked `[CAPHF]`. `node bin/admin.js cmc
+          audit-peers`, on each core, lists those relationships and the
+          ones whose counterparty does not verify against the host it
+          names, relationships recorded before that check included
+          (§1(d)) `[CMAP2]`, `[CMAP4]`, `[CMAP6]`: which platforms you
+          exchange with, and what to do with the findings, are your
+          decisions.
         - Webhook calls: IMPLEMENTED, signal-only (no personal data in
           the body, see `context/webhooks-signal-only.md`) and, from the
           release open-pryv.io 2.0.0-rc.90, signed: a per-webhook
@@ -4237,6 +4306,21 @@ requirements:
       `context/transfer-basis-convention.md`. The data-at-rest
       residency is preserved (no Tier-2 copy in the US); only
       the access path + Tier-1 routing-state crosses.
+
+      **Limiting the recipient platforms** (open-pryv.io 2.0.0-rc.100,
+      merge `75f08e4d`, not released at this walk; off by default).
+      With `cmc.allowedPeerHosts` a platform exchanges cross-account
+      consents, messages and data grants only with itself and the
+      identity hosts you list `[CAPHD]`, `[CAPHE]`. It is a technical
+      restriction of new onward exchanges to named platforms, useful to
+      hold your Chapter V decisions; it does not decide whether a
+      transfer is lawful, says nothing of where a listed platform
+      stores data, and does not end a grant already given to another
+      platform (it stays readable by its holder until revoked)
+      `[CAPHF]`, `[CAPHB]`. Apps with an access of their own are not
+      concerned. `node bin/admin.js cmc audit-peers` lists the
+      relationships outside the list, per core, with the peer hosts and
+      their counts `[CMAP4]`.
 
       **Off-host backups.** A backup stored with a provider in a
       third country is a transfer to assess, encrypted or not: the
