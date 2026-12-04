@@ -461,7 +461,7 @@ consent is recorded on the subject's account:
   consent grant of the relationship being removed (a CMC data grant carrying
   this relationship's lineage), otherwise the whole call is refused before
   anything is written: `400`, `delegation-invalid-keep-list` `[DCH23]`.
-  From open-pryv.io 2.0.0-rc.100 (merges `08401ce4` and `@@SHA-F@@`, not
+  From open-pryv.io 2.0.0-rc.100 (merges `08401ce4` and `aecfef5a`, not
   released at this note's update) each id must be the grant's current one:
   with its serial once updated, bare only when never updated; otherwise the
   same refusal, with `data.currentSerial`, nothing changed `[CSERD1]`,

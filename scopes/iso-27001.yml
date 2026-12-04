@@ -217,7 +217,7 @@ requirements:
       and becomes the holder's own `[DCH21]`, a list naming any other
       access is refused whole before any change `[DCH23]`, and every
       other access granted through the delegation is removed as before.
-      From 2.0.0-rc.100 (merges `08401ce4` and `@@SHA-F@@`, not
+      From 2.0.0-rc.100 (merges `08401ce4` and `aecfef5a`, not
       released at this walk) a kept grant is named by its current id
       `[CSERD1]`, `[CSERD2]`.
       Grant paths that still cannot record the
@@ -1526,7 +1526,7 @@ requirements:
       `[WHSG6]` (see `context/webhooks-signal-only.md`).
 
       **Which platforms are exchanged with** (open-pryv.io 2.0.0-rc.100,
-      merge `@@SHA-A@@`, not released at this walk). Off by default;
+      merge `75f08e4d`, not released at this walk). Off by default;
       with `cmc.allowedPeerHosts` set, cross-account consents and
       messages go to and come from your platform and the listed identity
       hosts only (exact names, no wildcard), decided before any call:
@@ -1535,7 +1535,7 @@ requirements:
       identity it claims is refused `[CAPH6]`. Queued deliveries to a
       host taken off the list are retired unsent, revocations are sent
       `[CAPHA]`. The read of a consent offer by the OAuth2 authorization
-      endpoint joins the guarded calls above (merge `@@SHA-F@@`)
+      endpoint joins the guarded calls above (merge `aecfef5a`)
       `[OFRR1]`, `[CAPHP]`.
 
       **Inter-core certificates (open-pryv.io 2.0.0-rc.90).** A newly created cluster CA is a CA that may sign

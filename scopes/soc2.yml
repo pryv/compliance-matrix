@@ -955,7 +955,7 @@ requirements:
       its writer `[CSER6]`, and two updates of one access at the same
       time can no longer both be written under one version: the second
       is refused whole (`409 stale-resource`) `[ACVR1]`, `[CSER11]`
-      (merge `@@SHA-F@@`).
+      (merge `aecfef5a`).
 
       Expiry removes derived access too: a `shared` access managed by an
       app access can no longer outlive it (it inherits the app access's
@@ -1106,9 +1106,9 @@ requirements:
       list in `cmc.allowedPrivateHosts` is allowed for them too. From
       open-pryv.io 2.0.0-rc.100 (not released at this walk) so does the
       read of a consent offer by the OAuth2 authorization endpoint
-      (merge `@@SHA-F@@`) `[OFRR1]`, and you can close the boundary to
+      (merge `aecfef5a`) `[OFRR1]`, and you can close the boundary to
       named platforms with `cmc.allowedPeerHosts` (off by default, merge
-      `@@SHA-A@@`): nothing is read from, taken from or delivered to
+      `75f08e4d`): nothing is read from, taken from or delivered to
       another one, revocations excepted `[CAPHD]`, `[CAPHE]`, `[CAPHF]`.
 
       Webhook calls leaving the boundary are signed from the release

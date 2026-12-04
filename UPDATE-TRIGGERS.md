@@ -3783,11 +3783,11 @@ Applied 2026-12-04, **released in 2.0.0-rc.99** (tag on `896d4a86`):
   `components/delegation/src/detach.ts`.
 - **Small fixes and reserved route names** (merged on master `2a648f14`).
 - **CMC names, allowed peer hosts, peers audit** (branch `feat/cmc-names-peers`,
-  merge `@@SHA-A@@`): `components/business/src/outbound/peerAllowList.ts`,
+  merge `75f08e4d`): `components/business/src/outbound/peerAllowList.ts`,
   `components/cmc/src/slug.ts`,
   `components/api-server/src/methods/helpers/cmcPeersAudit.ts`, `bin/admin.js`
   (`cmc audit-peers`).
-- **CMC follow-ups** (branch `fix/cmc-followups`, merge `@@SHA-F@@`):
+- **CMC follow-ups** (branch `fix/cmc-followups`, merge `aecfef5a`):
   `components/cmc/src/mallAccessesAdapter.ts`, `handleSystem.ts`, `validators.ts`,
   `components/api-server/src/methods/accesses.ts`, `components/oauth2/src/offerResolver.ts`.
 
@@ -3879,7 +3879,7 @@ Section B:
 No response header changes; no platform DB row; backups unchanged.
 
 At release:
-1. **Merges.** Replace `@@SHA-A@@` and `@@SHA-F@@` with the master SHAs (`git grep
+1. **Merges.** Replace `75f08e4d` and `aecfef5a` with the master SHAs (`git grep
    '@@SHA-'` must then find nothing). If a merge changes a contract (ids, defaults,
    which version a scope update or a keep list must name, what an excluded host may
    still do), re-walk its sentences. Other walks waiting (`walk/delegation-invite-bounds`,
@@ -3900,7 +3900,7 @@ At release:
    read on their branches.
 4. **Split or withdrawn.** The changes are independent except that the keep list rule
    and the sentences of `gdpr.Art.7` on scope updates rest on both `08401ce4` and
-   `@@SHA-F@@`: a change withdrawn is removed with its sentences and its codes.
+   `aecfef5a`: a change withdrawn is removed with its sentences and its codes.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

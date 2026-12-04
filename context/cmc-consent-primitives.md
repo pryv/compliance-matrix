@@ -305,7 +305,7 @@ every update, including `clientData`. So:
 - `serial` chain = full audit of scope changes
 
 A `consent/scope-update-cmc` that changes the permissions versions the access
-as `accesses.update` does from open-pryv.io 2.0.0-rc.100 (merge `@@SHA-F@@`,
+as `accesses.update` does from open-pryv.io 2.0.0-rc.100 (merge `aecfef5a`,
 not released at this note's update): serial raised, the version before in the
 history, `modifiedBy` the access that wrote the trigger, `accessRef` (the
 current id) on the trigger beside `accessId` (the base id) `[CSER6]`, `[CSER7]`,
@@ -343,7 +343,7 @@ The API gives an updated access's id as `<base>:<serial>`. From open-pryv.io
 - **Detach keep list**: see `delegation-model.md`.
 - **Accesses made through a grant** (a group member's included) are narrowed
   with it by a scope update, deleted when nothing is left `[CSERG6]` (merge
-  `@@SHA-F@@`); they kept the withdrawn reach until their expiry or the end of
+  `aecfef5a`); they kept the withdrawn reach until their expiry or the end of
   the relationship before.
 
 ## Same-account / non-cross-account consent
@@ -684,7 +684,7 @@ revoke notice to a refused destination is not re-sent by the retry loop (see
 
 ## Closed deployments: `cmc.allowedPeerHosts`, and the audit of counterparties
 
-From open-pryv.io 2.0.0-rc.100 (merge `@@SHA-A@@`, not released at this note's
+From open-pryv.io 2.0.0-rc.100 (merge `75f08e4d`, not released at this note's
 update). Default `null`: no restriction. A list, even empty, limits consent,
 chat and system exchanges to this platform (always allowed) and the listed
 identity hosts (the host of `user@host`, port included, exact) `[CAPH1]`,
