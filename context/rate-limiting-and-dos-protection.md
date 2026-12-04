@@ -215,6 +215,18 @@ Rows whose `detail` should call out the operator-side responsibility
   An `info` log line (`cmc/memberMintBudget`) marks a membership that
   falls below half its new-access burst, for operators who alert on
   bulk minting.
+- **Delegation invites and created accounts** (2.0.0-rc.99, not yet
+  released at this note's update): an account holds at most
+  `delegation.maxPendingInvitesReceived` pending delegation invites
+  received (default 50) and `delegation.maxPendingInvitesSent` sent
+  (default 20), past either `429 delegation-too-many-pending-invites`;
+  invites expire after 30 days; one account creates at most
+  `delegation.accountCreation.maxPerDay` controlled accounts a day
+  (default 20, `429 delegation-too-many-accounts-created` with
+  `Retry-After`), counted in the platform store; a creation refused for a
+  wrong invitation token or for an email held by another account counts.
+  0 or below means the default, not "off"; a malformed value stops the
+  delegation methods from starting. See `context/delegation-model.md`.
 - **Resource bounds**: `events.get` `limit` / `skip` within 0..100000
   and PostgreSQL results streamed through a cursor `[EGLV1]`,
   `[EGLC1]`; uploads limited to one event part and `uploads.maxFiles`

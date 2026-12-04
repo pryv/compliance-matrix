@@ -3392,7 +3392,15 @@ requirements:
           internal credentials are no longer listed by the accesses
           methods `[DNT1]`, `[DNT2]`; app ids starting with `delegation:`
           are reserved `[DRAP1]`; a client-written delegation marker is
-          refused whatever the setting `[DFRG2]`. See
+          refused whatever the setting `[DFRG2]`. From open-pryv.io
+          2.0.0-rc.99 (not yet released at this walk) pending invites,
+          which any account can send, can no longer hide an account's
+          active relationships from its own calls and from the checks made
+          at its deletion (records read by status), are bounded per
+          account and expire after 30 days; a delegate's refusal no longer
+          removes its record of an active relationship; and creating a
+          controlled account follows the platform's registration policy
+          (invitation token, setup) with a daily limit per account. See
           `context/delegation-model.md`.
           Account auto-deletion (open-pryv.io 2.0.0-rc.66,
           `8521c8d5`): a delegate can read the controlled account's

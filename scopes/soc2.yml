@@ -655,8 +655,19 @@ requirements:
       reserved to the controlled account: a delegate can never remove a
       delegation, and detach is gated on a genuine login of the
       controlled account. Issuance and teardown are audited per
-      delegate on the controlled account (same-core + cross-core). See
-      `context/delegation-model.md`.
+      delegate on the controlled account (same-core + cross-core). From
+      open-pryv.io 2.0.0-rc.99 (not yet released at this walk)
+      create-from-delegate is registration under the platform's own
+      rules: where registration needs an invitation token, so does the
+      creation (`400 invitationToken-invalid` without a valid one, a
+      stored token consumed), it is closed while the platform setup is
+      pending (`403`, also checked by the core that creates the account,
+      whoever asks it), and one account creates at most
+      `delegation.accountCreation.maxPerDay` accounts a day (default 20,
+      `429`; a wrong token or a taken email counts); the operator may let any account create them whatever the
+      registration policy (`delegation.accountCreation.followRegistrationPolicy:
+      false`). Before, any account could provision accounts without a
+      token and without bound. See `context/delegation-model.md`.
 
       Credentials a delegate issues to apps for the controlled account
       follow the same lifecycle: each is an ordinary app access on the
