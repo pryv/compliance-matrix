@@ -1661,7 +1661,11 @@ under the reserved id `platform-trail` `[SYAU1]`, `[SYAU2]`,
 scope used, the setup session, the CLI with the OS user), on what,
 and the result; never a request body, a token, a code or a
 username in clear (accounts by id and keyed hash; a mail template
-by size and digest) `[SYAU4]`, `[SYAU5]`, `[ADMR9]`. The routes
+by size and digest, and from open-pryv.io 2.0.0-rc.100, master
+`19028696`, not released at this walk, the digest of the row it
+replaces, whether it carries a one-time secret, its secret
+variables and the hosts it names, never its text `[MA67]`)
+`[SYAU4]`, `[SYAU5]`, `[ADMR9]`. The routes
 that had no audited method (certificates, mail templates, users
 validate / update / delete, delegation invite) have one since
 that release. An administrator's act is also written to the

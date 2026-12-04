@@ -3751,6 +3751,27 @@ Per-aspect:
     records written before the upgrade. Upgrade, key change and
     rollback: see
     `iso-27001.A.8.5`.
+    Tokens left by earlier writers (open-pryv.io 2.0.0-rc.100,
+    master `81f49a1c` and `3a2e3571`, not released at this walk):
+    `bin/cmc-scrub-credentials.js --legacy-collector` removes the
+    access tokens a client library wrote before 2026-05-27 in plain
+    legacy collector events (`response/collector-v1`,
+    `invite/collector-v1`, `request/collector-client-v1`: the token
+    of `content.apiEndpoint`, a stored `access-info` token, the user
+    part of other URLs), trashed and deleted records and version
+    rows included, keeping `modified` and recomputing an
+    `integrity` that verified; a dry run and a JSON Lines report
+    (mode 0600, account identifiers, never a token) come first, per
+    account before its first write `[LGC1]`, `[LGC2]`, `[LGC4]`,
+    `[LGC5]`, `[LGC7]`, `[LGC8]`, `[LGC9]`, `[LGCD]`, `[LGCE]`,
+    `[LGU1]`, `[LGU2]`, `[LGU3]`, `[LGR1]`, `[LGR7]`, `[LGR9]`; the
+    plain run of the tool also rewrites the tokens in version rows
+    and in deleted CMC records whose content was kept `[CSV1]`,
+    `[CSV2]`, `[CSV3]`, `[CSV6]`. Not reached: copies in an access's
+    `clientData` (counted only), other cores, managed-store events,
+    storage residue (dead tuples, WAL, free pages), backups and
+    dumps: run it on every core, then take a new full backup (an
+    incremental one does not carry the rewritten rows).
   - Data residency: CONFIGURABLE, multi-hosting puts data where
     your subjects (or your policy) require, bounding exposure
     surface.

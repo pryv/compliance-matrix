@@ -89,7 +89,12 @@ describe them:
   rejected value (rc.49), errors and debug output masked, log files created
   `0640` (rc.50); the admin key fingerprint in the boot log keyed (rc.50).
 - **Admin, cluster and platform**: rqlite HTTP bound to loopback, core URLs and
-  ids validated, mail templates validated, bootstrap bundles staged (rc.43);
+  ids validated, mail templates validated, bootstrap bundles staged (rc.43;
+  from rc.100, not released at this note's update, the check also covers
+  where a template places a one-time secret and which hosts its links and
+  images name, and the templates that carry one are owner-only: until then an
+  `operator` could place the password reset or verification secret in a link
+  to a host of its choice, and raw HTML escaped the tag rule);
   multi-core nodes without Raft TLS refuse to start (rc.45); embedded DNS
   request validation and bounded TCP (rc.46); `integrity.algorithm` limited to
   `sha256` / `sha512` (rc.50).
