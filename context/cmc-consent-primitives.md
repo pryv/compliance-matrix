@@ -219,6 +219,72 @@ For the consent record this means that a relationship, its channels and its
 record belong to one counterparty, for every relationship made from that
 release on, within the limits above.
 
+## Who the counterparty is: identity bound to its endpoint
+
+From open-pryv.io 2.0.0-rc.99 (merge `166dbb42`). In the handshake each side
+names itself (`user@host`): the requester in the offer the accepter reads
+through the invite link (`requesterUsername`, `requesterHost`), the accepter in
+the accept (`from`) the requester receives. Up to 2.0.0-rc.98 that name was
+taken as written, so any server could present itself as an account of another
+host, in both directions: on the accepter's side the person's grant and its
+token went to the impersonating server; on the requester's side a relationship
+was recorded in a real account's name.
+
+- **The identity is checked against the endpoint.** A core takes the
+  counterparty's identity only when the endpoint the traffic uses (invite
+  link, granted `apiEndpoint`, back-channel endpoint) is the one the named
+  host's platform gives that user: this platform's own `service.api` for its
+  own accounts; for another host, the `api` template it publishes at
+  `https://<host>/reg/service/info` (then `https://reg.<host>/service/info`),
+  which must sit on that host or `{username}.<host>`; or a pin in
+  `cmc.trustedPeers` (`[{ host, api }]`, checked at boot). Nothing is
+  provisioned, minted or delivered before `[CSPF1]`, `[CSPF3]`..`[CSPF8]`,
+  `[CSPFE]`, `[PIDV1]`..`[PIDV9]`, `[PIDVA]`..`[PIDVF]`, `[CHID1]`..`[CHID3]`.
+  There is no switch that turns the check off.
+- **The grant must be minted for this account.** Before an incoming accept
+  records, heals or re-pairs a relationship, the requester's core reads
+  `access-info` with the granted token and requires the role
+  (`counterparty`, or `member` for a membership), the exact identity it
+  stamped on its own offer, the invite's scope and the named account
+  (`cmc-incoming-accept-grant-mismatch`, permanent;
+  `cmc-incoming-accept-grant-unreadable`, retried) `[CSPFG]`, `[CSPFH]`,
+  `[CIAV1]`..`[CIAV4]`. A holder of an invite link can therefore no longer
+  record a relationship in another account's name on a grant that account
+  gave the holder.
+- **The offer is the requester core's.** An offer counts only in the offer
+  stream of its own invite link, and its identity fields are always stamped
+  by the requester's core; no token, a personal one included, writes into an
+  offer stream, and an app or shared access cannot grant a permission under
+  `:_cmc:_internal` (`cmc-protected-stream-grant`) `[CSPF9]`, `[CSPFB]`,
+  `[CSPFD]`, `[CMIN1]`, `[CMIN2]`, `[CHID4]`.
+- **Back-channels and replacements follow the verified endpoint.** The
+  verified endpoint is stamped on new grants and back-channels
+  (`clientData.cmc.counterparty.verifiedEndpoint`, server-owned); a
+  back-channel on another endpoint is refused, and a newer accept ends an
+  older grant only on the same endpoint `[CBCE1]`, `[CBCE2]`, `[CRGE1]`,
+  `[CSPFF]`.
+- **Failure ids** (permanent unless marked): `cmc-counterparty-unverified`
+  (`detail.cause`: `invalid-claim`, `service-info-invalid`,
+  `host-not-anchored`, `endpoint-mismatch`, `destination-refused`,
+  `no-verifier`), `cmc-counterparty-verification-unavailable` (retried),
+  `cmc-capability-offer-not-minted`, `cmc-back-channel-endpoint-mismatch`,
+  `cmc-mint-identity-unavailable`, `cmc-protected-stream-grant`,
+  `cmc-incoming-accept-grant-mismatch`,
+  `cmc-incoming-accept-grant-unreadable` (retried).
+- **Limits.** A core is still trusted about its own users: it can mint, on its
+  own account, a grant naming any requester, and serve offers for its own
+  accounts. Peer cores of earlier releases make no such check on their side.
+  Relationships recorded before the release are not re-verified (an older
+  grant is verified when its back-channel next arrives). Invites minted by an
+  earlier release that could not stamp the requester's identity are refused at
+  accept: they are issued again. An incoming accept costs one more
+  `access-info` read, and each core must reach its peers' service information
+  over https.
+
+For the consent record this means that the accept event and the relationship
+record name the account that actually holds the grant, for every relationship
+made from that release on.
+
 ## What the access carries (as consent record)
 
 Per [`access-versioning.md`](./access-versioning.md), fully snapshotted on
@@ -660,6 +726,46 @@ Pattern 3. What it means for the consent record:
   `cmc-member-chat-rate-limited`. `sentBy` is the group core's claim
   about its member, of the same trust as the member stamp on a member
   access; a patient core of an earlier release stores it unchecked.
+- **What a member's reply discloses: `memberAttribution`** (open-pryv.io
+  2.0.0-rc.99, merge `b78613c3`). The group chooses, with
+  `account.setGroupSettings` (`PUT /<username>/account/group-settings`; read
+  with `account.getGroupSettings`; the owner's or a delegate
+  administrator's personal token only; both methods audited, every change
+  kept as a version of the account field), what `sentBy` the patient
+  receives: `member` (the default, also for a group that never set it:
+  `{ username, host }`), `pseudonym` (`{ pseudonym }`, `mp_` and 22
+  base64url characters, an HMAC-SHA256 of the member's identity under a
+  random per-group key held in a hidden plugin stream no API returns:
+  stable for one member across the group's patients, unrelated between
+  groups) or `none` (no `sentBy`) `[MSBA1]`..`[MSBA5]`, `[MSBA8]`,
+  `[SBPS1]`..`[SBPS4]`, `[SBPS9]`. The group's own copy always keeps the
+  member's account, with `sentBy.disclosure`, so the group maps a pseudonym
+  back on its own chat streams. The mode is applied when the member writes
+  and delivery follows what the message recorded; a setting or key that
+  cannot be read refuses the write, and an unknown stored setting reads as
+  `none` `[SBPS5]`, `[SBPS6]`, `[SBPSB]`. The patient's back-channel access
+  reads the forwarded shape only `[MSBA7]`, `[SBPSC]`; a receiving core
+  keeps a well-formed `{ pseudonym }`, drops a malformed one, and drops one
+  delivered to an account that is itself a group `[SBPS7]`, `[SBPS8]`. The
+  format is in event-type catalogue 1.6.0 (published with the release:
+  `message/chat-cmc` `sentBy` gains `pseudonym` and `disclosure`, additive)
+  `[MSBA6]`; a core still validating against an older catalogue refuses a
+  pseudonym, and the group's core then sends the message once more without
+  `sentBy` `[SBPSD]`, `[MSBAA]`. Not covered: the access a member opens on a
+  patient's data still names the member; a group restored from a backup gets
+  a new key (new pseudonyms).
+- **A counterparty changes only the messages it wrote** (open-pryv.io
+  2.0.0-rc.99, `011b1314`). A counterparty access (the peer's back-channel,
+  or the grant the requester's core delivers through) may update, trash,
+  delete, or add or delete attachments of a chat or system message
+  (`message/chat-cmc`, `notification/alert-cmc`, `notification/ack-cmc`,
+  the scope request and update) or of any event on a `chats` /
+  `collectors` stream only when it created it (`createdBy`, any serial or
+  caller id); otherwise `403 forbidden`, `cmc-counterparty-not-author`
+  `[CPWR1]`, `[MSBAB]`, `[MSBAC]`. Before, the patient's core could edit or
+  trash a group member's reply on the group's copy, and such an edit
+  re-stamped its `content.from` as the patient. Permission levels are
+  unchanged; every delivery between cores is a create.
 - **The relationship record** (open-pryv.io 2.0.0-rc.97). For each accept it processes, the
   requester's core (single-use and open-link invites; the member's core
   for a membership, `membership: true`) keeps one

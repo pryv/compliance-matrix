@@ -1366,6 +1366,18 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   compare across cores. The platform trail keeps the bare domain's values before
   and after; `bin/dns-records.js` writes its own trail records
   (`admin.cli.dnsRecords.set` / `.delete`).
+- **Platform configuration changes** (rc.99): a history of the last 100
+  changes with revert (`GET /system/admin/platform-config/history`,
+  `config:read`; `bin/platform-config.js history | revert`) `[SYPC22]`;
+  `validateOnly` dry runs (`system.platformConfig.validate`, not audited) and a
+  write refused when the boot checks of its area would refuse the value
+  `[SYPC20]`; new permission `config:security` (owner only, scope platform) to
+  write keys marked owner-only and to see the fingerprints of the cores'
+  platform-wide secrets `[SYPC21]`, `[MC07C]`; the cores to restart after a
+  change of a key read at boot (`restartPending`) and `POST
+  /system/admin/core/restart-workers` (`cores:write`, recent second factor,
+  refused by the `cores` lockdown, audited as `system.coreWorkers.restart`),
+  which replaces a core's workers one at a time `[SYPC23]`, `[SYPC25]`.
 - **Account erasure by an administrator** (rc.96): `users:erase` (owner only,
   recent second factor, strict deletion guards, home core only, erasure ledger
   row, recorded by id and keyed name hash) `[ADER2]`, `[ADER3]`, `[ADER4]`,

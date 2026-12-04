@@ -1570,7 +1570,7 @@ requirements:
     draft: true
     pryv_primitives: [letsEncrypt-integration, encryption-at-rest-secrets, multi-core-mTLS, backup-payload-encryption]
     config_keys: [letsEncrypt.atRestKey, auth.accessTokensKey]
-    tests: [ACMEINT, ATRENC, BUNDLEENC, AREV1, AREV2, AREV3, BNEV1, BKSM4, SCTK1, SCTK2, CLCX1, CLCX2, CLCX3, WHSG1, WHSG8, WHSR5, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2]
+    tests: [ACMEINT, ATRENC, BUNDLEENC, AREV1, AREV2, AREV3, BNEV1, BKSM4, SCTK1, SCTK2, CLCX1, CLCX2, CLCX3, WHSG1, WHSG8, WHSR5, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, CVWS2B]
     planned:
       - kind: feature
         summary: "End-to-end encryption adds a customer-key flow (CMEK / BYOK) to the cryptography catalogue"
@@ -1591,6 +1591,17 @@ requirements:
       cryptography policy (key custody, rotation cadence, algorithm
       choice for engine-side at-rest encryption) is layered on top.
     detail: |
+      **The at-rest key of the certificates is checked at boot
+      (open-pryv.io 2.0.0-rc.99).** With Let's Encrypt on,
+      `letsEncrypt.atRestKey` (the key the TLS and ACME keys are
+      encrypted under in the platform store) is held to the rule of the
+      other required secrets: a published development value, or in
+      production a value shorter than 16 characters, refuses the start
+      and is listed by `bin/check-config.js`; a 32-byte base64 key
+      passes `[CVWS2B]`. Run the check with the new release before
+      restarting; replacing a weak key is a key-management act of
+      yours.
+
       **Changes in open-pryv.io 2.0.0-rc.86.** Backups: encrypted files
       carry authenticated data naming their file, run and chain, with a
       marked final block; each run's manifest lists every file's
@@ -1929,8 +1940,9 @@ requirements:
     pryv_effort_saved: medium
     facilitation_mode: evidence
     draft: true
-    pryv_primitives: [audit]
-    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8]
+    pryv_primitives: [audit, platform-administrators]
+    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2]
+    docs: [customer-resources/platform-configuration.md]
     overview: |
       Pryv configuration lives in
       `default-config.yml` + `override-config.yml` + `host-config.yml`
@@ -1978,6 +1990,46 @@ requirements:
       process alone sets, which are not in it (it is the view of the
       API worker that answers). It shows configuration, not that a
       control is effective.
+
+      **Changing the platform configuration: history, checks, restarts**
+      (open-pryv.io 2.0.0-rc.99; developer site, "Platform
+      configuration"). For the keys held in the platform store (written
+      through `/system/admin/platform-config` or
+      `bin/platform-config.js`):
+        - **History and revert.** `GET
+          /system/admin/platform-config/history` (`config:read`) lists the
+          last 100 changes, newest first, with who made each, the value
+          before and after (a sensitive one as set, with a fingerprint at
+          most); a revert writes the earlier value back through the same
+          checks `[SYPC22]`, `[SYPC27]`. A write of the value a row holds
+          changes nothing and records nothing `[PLCM2]`.
+        - **Checked before written.** `validateOnly` runs every check of
+          a write and writes nothing (its method id,
+          `system.platformConfig.validate`, is not audited, as the reads
+          are); a value the boot checks of its area would refuse is
+          refused at write (`400 platform-config-cross-check`)
+          `[SYPC20]`. A key marked owner-only needs the new permission
+          `config:security` (owner role, platform scope) besides
+          `config:write` `[SYPC21]`.
+        - **Applied by restarts the platform tracks.** A change of a key
+          read at boot lists the cores to restart (`restartPending`) until
+          each records a restart of its workers `[SYPC23]`; `POST
+          /system/admin/core/restart-workers` (`cores:write`, a recent
+          second factor, refused by the `cores` lockdown, audited as
+          `system.coreWorkers.restart`) replaces a core's workers one at a
+          time while it keeps answering `[SYPC25]`, `[WRRS1]`, `[WRRS2]`.
+        - **Files report and secret drift.** The effective configuration
+          says, for each line of a core's own files, whether it can be
+          removed, moved to the store or must stay, with no value
+          `[SYPC26]`, `[PLCF1]`; each core publishes 8-hex keyed
+          fingerprints of its platform-wide secrets (only strong ones), so
+          an owner holding `config:security` can see whether the cores
+          hold the same secrets without any value leaving them `[PLCF3]`,
+          `[MC07B]`, `[MC07C]`.
+      Still yours: who holds `config:write` and `config:security`, the
+      approval behind a change, and the keys that stay in each core's
+      files (the platform trail's retention, the store's own connection,
+      the core's identity), which only host access changes.
 
   - ref: A.8.11
     title: A.8.11 Data masking

@@ -1846,10 +1846,10 @@ requirements:
     coverage: implemented
     pryv_effort_saved: high
     draft: true
-    pryv_primitives: [access, MFA, system-streams, delegation, platform-administrators]
+    pryv_primitives: [access, MFA, system-streams, delegation, platform-administrators, CMC]
     docs: [customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md]
-    config_keys: [admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth]
-    tests: [ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14]
+    config_keys: [admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers]
+    tests: [ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21]
     planned:
       - kind: enhancement
         summary: "Reference MFA plugins (TOTP / WebAuthn) + primitive-catalogue doc surface the pluggability"
@@ -2138,6 +2138,46 @@ requirements:
       rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,
       "Turning on the cluster credentials". Key handling: `iso-27001.A.5.17`.
 
+      **The account at the other end of a consent relationship
+      (open-pryv.io 2.0.0-rc.99).** A cross-account relationship pairs an
+      account of this platform with an account another core names
+      (`user@host`). Up to 2.0.0-rc.98 that name was taken as written:
+      any server could present itself as an account of another host,
+      in both directions, and receive the grant (and its token) a person
+      gave that account, or have a relationship recorded in its name. A
+      core now accepts the identity only when the endpoint the handshake
+      uses (invite link, granted `apiEndpoint`, back-channel endpoint) is
+      the one the named host's platform gives that user: this platform's
+      own `service.api` for its accounts, the `api` template the host
+      publishes in its service information (anchored on that host), or a
+      `cmc.trustedPeers` pin; nothing is minted or delivered before
+      `[CSPF1]`, `[CSPF3]`, `[CSPF4]`, `[CSPF5]`, `[CSPF6]`, `[CSPF8]`,
+      `[PIDV3]`, `[PIDV8]`, `[CHID1]`, `[CHID3]`. An incoming accept must
+      carry a grant minted for this account: the requester's core reads
+      `access-info` with the granted token and compares the role, the
+      identity it stamped on its offer, the invite's scope and the
+      account (`cmc-incoming-accept-grant-mismatch`, permanent;
+      `cmc-incoming-accept-grant-unreadable`, retried) `[CSPFG]`,
+      `[CSPFH]`, `[CIAV3]`. An offer counts only in the offer stream of
+      its own invite link and its identity fields are stamped by the
+      requester's core `[CSPF9]`, `[CMIN1]`, `[CHID4]`; a back-channel on
+      another endpoint than the verified one is refused `[CBCE2]`. New
+      failure ids: `cmc-counterparty-unverified`,
+      `cmc-counterparty-verification-unavailable`,
+      `cmc-capability-offer-not-minted`,
+      `cmc-back-channel-endpoint-mismatch`,
+      `cmc-mint-identity-unavailable`, `cmc-protected-stream-grant`.
+      Limits: a core is still trusted about its own users (it can mint,
+      on its own account, a grant naming any requester); peer cores of
+      earlier releases make no such check on their side; relationships
+      recorded before the release are not re-verified (an older grant
+      is checked when its back-channel next arrives); invites minted by
+      an earlier release that could not stamp the requester's identity
+      are refused at accept and must be issued again. The OAuth review
+      reads memberships through the same check: a member's account id
+      is recorded only for a member of this platform verified on its own
+      endpoint `[CSPFA]`, `[RCON21]`.
+
   - ref: 164.312(e)(1)
     title: Transmission security, standard
     text: |
@@ -2148,8 +2188,8 @@ requirements:
     pryv_effort_saved: medium
     draft: true
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, shared-secrets]
-    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth]
-    tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2]
+    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers]
+    tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE]
     overview: |
       You choose where TLS terminates, and you must choose. The core
       serves HTTPS when you configure it to: a certificate at
@@ -2236,6 +2276,25 @@ requirements:
       a non-local address, since that traffic, credentials included,
       travels in clear: use `https:` or keep the sidecar on the host
       `[ADRC03]`, `[ADRI13]`.
+
+      **Checking a counterparty before calling it** (open-pryv.io
+      2.0.0-rc.99). The consent handshake now reads, before it records
+      or delivers anything, the named host's public service information
+      (`https://<host>/reg/service/info`, then
+      `https://reg.<host>/service/info`) to learn the endpoint that
+      host's platform gives the named account, and, for an incoming
+      accept, the granted access's `access-info` with the granted token.
+      Both reads go through the same guard as the other counterparty
+      calls (no private or reserved address unless listed, https only
+      unless `cluster.allowInsecurePeerUrl`), carry no credential to the
+      service information, are capped in size and time and cached per
+      host; an endpoint with a query or fragment is refused `[PIDV1]`,
+      `[PIDV6]`, `[PIDV7]`, `[PIDVA]`, `[PIDVF]`, `[CIAV4]`. A peer
+      platform that publishes its service information elsewhere is
+      pinned in `cmc.trustedPeers` (`{ host, api }`, https, checked at
+      boot) `[PIDVC]`, `[PIDVE]`. Each core must reach its peers'
+      service information over https. Who the counterparty is, as an
+      authentication question: 164.312(d).
 
       **Credential hand-off between parties.** TLS protects the pipe;
       the shared-secrets primitive

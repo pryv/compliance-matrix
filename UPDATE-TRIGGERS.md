@@ -5003,6 +5003,120 @@ Applied 2026-12-04, **released in 2.0.0-rc.99 (tag on `896d4a86`,
    `iso-27001.A.8.6` and `context/delegation-model.md` until the transfer
    ships.
 
+**Walked 2026-12-04 for the CMC counterparty identity check, group
+`memberAttribution` and the counterparty-author rule (open-pryv.io
+2.0.0-rc.99, tag on `896d4a86`, released 2026-12-04; merges `166dbb42`
+(identity, the grant check, OAuth review memberships), `b78613c3`
+(`memberAttribution`), `011b1314` (author rule)).** Public evidence:
+CHANGELOG-v2 2.0.0-rc.99 "Security: a CMC counterparty is verified against
+the host it names", "Behaviour change (CMC): handshakes the identity check
+refuses, and `cmc.trustedPeers`", "Security: a counterparty changes only the
+messages it wrote", "Group accounts: what a member's chat reply discloses to
+the patient (`memberAttribution`)", "OAuth review: a membership's member id is
+recorded for verified members only"; the developer site's cross-account
+messaging and group accounts guides. Code:
+`components/business/src/outbound/peerIdentity.ts`,
+`components/cmc/src/counterpartyIdentity.ts`, `handleAccept.ts`,
+`handleIncomingAccept.ts`, `handleIncomingBackChannel.ts`, `capability.ts`,
+`hooks.ts` (`counterpartyNotAuthorRefusal`,
+`createAccessInternalPermissionsGuardHook`, `chatEventForReader`),
+`memberPseudonym.ts`, `components/business/src/cmcGroupSettings.ts`,
+`components/api-server/src/methods/accountGroupSettings.ts`. No Section A
+slug, no `planned:` chip, no tier shift; `reviewed_at` unchanged. Released
+at this walk, so codes and keys went straight into the rows.
+- **New API methods** `account.getGroupSettings` and
+  `account.setGroupSettings` (`GET` / `PUT /<username>/account/group-settings`,
+  personal token of the owner or of a delegate administrator only; both
+  audited, listed in `components/audit/src/ApiMethods.ts`)
+  `[MSBA1]`, `[MSBA2]`, `[MSBA5]`.
+- **New failure and error ids:** `cmc-counterparty-unverified`,
+  `cmc-counterparty-verification-unavailable`,
+  `cmc-capability-offer-not-minted`, `cmc-back-channel-endpoint-mismatch`,
+  `cmc-mint-identity-unavailable`, `cmc-protected-stream-grant`,
+  `cmc-incoming-accept-grant-mismatch`, `cmc-incoming-accept-grant-unreadable`,
+  `cmc-counterparty-not-author`.
+- **Behaviour changes:** a peer platform whose service information is at
+  neither well-known URL is refused until pinned in `cmc.trustedPeers`;
+  invites minted by an earlier release without the requester's identity are
+  refused at accept; a counterparty access no longer edits messages it did
+  not write.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| gdpr | Art.7 | new paragraph "Who the counterparty is": identity bound to the endpoint, grant minted for this account, offer provenance; the accept event and record name the grant's holder | `CSPF1`, `CSPF3`, `CSPF4`, `CSPF9`, `CSPFG`, `CSPFH`, `CHID1`, `CIAV3`; key `cmc.trustedPeers` |
+| gdpr | Art.25 | by-default item 10: `memberAttribution`, default `member`, the group's choice of less | `MSBA1`..`MSBA5`, `MSBA7`, `SBPS2`, `SBPS3`, `SBPS6`, `SBPSB`; primitive `CMC`, docs `guides/group-accounts.md` |
+| gdpr | Art.32 | access control: the counterparty-author rule; identity bound to the endpoint | `CPWR1`, `MSBAB`, `MSBAC`, `CSPF1`, `CSPF3`, `CSPFG` |
+| hipaa-security | 164.312(d) | new paragraph "The account at the other end of a consent relationship", limits, OAuth review memberships | `CSPF1`, `CSPF3`..`CSPF6`, `CSPF8`, `CSPF9`, `CSPFG`, `CSPFH`, `CSPFA`, `PIDV3`, `PIDV8`, `CHID1`, `CHID3`, `CHID4`, `CIAV3`, `CMIN1`, `CBCE2`, `RCON21`; key `cmc.trustedPeers`, primitive `CMC` |
+| hipaa-security | 164.312(e)(1) | new paragraph "Checking a counterparty before calling it": the service information and `access-info` reads, their guard, the pin | `PIDV1`, `PIDV6`, `PIDV7`, `PIDVA`, `PIDVC`, `PIDVE`, `PIDVF`, `CIAV4`; key `cmc.trustedPeers` |
+| soc2 | CC6.3 | separation of duties: the member id recorded for verified members only, the membership offer checked (closes the limit stated with 2.0.0-rc.98) | `CSPFA`, `RCON21` |
+
+Also updated: `context/cmc-consent-primitives.md` (new section "Who the
+counterparty is: identity bound to its endpoint"; group accounts bullets
+"What a member's reply discloses: `memberAttribution`" and "A counterparty
+changes only the messages it wrote").
+
+Walked without change:
+- **Group-account rows** (`gdpr.Art.26` reading, `context/workforce-access-patterns.md`):
+  the member access a member opens on a patient's data still names the member;
+  `memberAttribution` covers chat only.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): the two new
+  methods are audited like any account method; a refused handshake is a
+  failed trigger on the account, not an audit act.
+B.2: catalogue 1.6.0 (below). B.3, B.4 (no new primitive), B.5 to B.10: none.
+B.11: `cmc.trustedPeers` (below).
+
+**Walked 2026-12-04 for the platform configuration foundations and the DNS
+rows of the platform backup (open-pryv.io 2.0.0-rc.99, tag on `896d4a86`,
+released 2026-12-04; branch `feat/platform-config-foundations` merged up to
+`e1fecab6` and `4ac21b05`, the backup rows `48df3b2a` through `edf49459`,
+the CMC loop handover `8591059b` through `f5aeaae1`, the `atRestKey` boot
+check `0c886c39`).** Public evidence: CHANGELOG-v2 2.0.0-rc.99 "Platform
+configuration: restarts from the API, history, validation, files report",
+"Operators: the platform backup carries the runtime DNS records"; the
+developer site's platform configuration, administrator roles, backup and DNS
+pages. No Section A slug, no chip, no tier shift.
+- **New routes and method ids:** `POST` / `GET
+  /system/admin/core/restart-workers` (`system.coreWorkers.restart`,
+  audited, `cores:write` with a recent second factor, refused by the `cores`
+  lockdown; `system.coreWorkers.get`, `cores:read`, not audited); `GET
+  /system/admin/platform-config/history` (`system.platformConfig.history`,
+  `config:read`, not audited); `validateOnly` on `PUT
+  /system/admin/platform-config/<key>` answers as
+  `system.platformConfig.validate`, **not audited** (a dry run writes
+  nothing; listed in `notAudited` of
+  `components/audit/src/apiMethods/platformConfig.ts`). `GET
+  /system/admin/cores` gains `release` and `secretFingerprints` (to
+  `config:security` holders only); the effective configuration gains
+  `files`.
+- **New permission `config:security`** (owner role only, platform scope):
+  writes keys marked owner-only (none in this release) and deletes the row of
+  a key the release does not know; sees the secret fingerprints.
+- **Configuration check:** `letsEncrypt.atRestKey` with Let's Encrypt on is
+  held to the rule of the other required secrets (B.11).
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| iso-27001 | A.8.9 | new paragraph "Changing the platform configuration: history, checks, restarts" | `SYPC20`..`SYPC23`, `SYPC25`..`SYPC27`, `PLCF1`, `PLCF3`, `PLCM2`, `MC07B`, `MC07C`, `WRRS1`, `WRRS2`; primitive `platform-administrators`, docs `customer-resources/platform-configuration.md` |
+| iso-27001 | A.8.24 | the at-rest key of the certificates checked at boot | `CVWS2B` |
+
+Also updated: `docs/pryv-primitives.md` (`platform-administrators`, new
+bullet "Platform configuration changes"). The DNS rows of the backup were
+walked on 2026-12-03 (B.1 DNS walk, "Applied" item 4) and are released (item
+5).
+
+Walked without change:
+- **Privileged access rows** (`iso-27001.A.8.2`, `A.5.15`, `soc2.CC6.3`):
+  they describe the role model and the step-up, which the new permission and
+  route follow; `config:security` is listed in the primitive.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): the
+  restart is recorded in the platform trail like the other administration
+  acts; reads and dry runs are not, as before for reads.
+- **Availability rows** (`iso-27001.A.8.14`, `soc2.A1.2`): the rolling
+  restart keeps a core answering, but each old worker gets 10 seconds to
+  finish, during which a webhook can be sent twice; no row claims
+  exactly-once webhooks (see `context/webhooks-signal-only.md`).
+B.2 to B.10: none. B.11: below.
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -5111,6 +5225,18 @@ the release that bundles 1.5.0.
 Release applied 2026-12-02: open-pryv.io 2.0.0-rc.97 (tag on
 `57b61fe5`) bundles catalogue 1.5.0 (published 2026-12-01); the format
 count reads eleven in the context note and in `gdpr.Art.7`.
+
+**Walked 2026-12-04 for data-types 1.6.0** (published with open-pryv.io
+2.0.0-rc.99, served at `https://pryv.github.io/event-types/flat.json`; the
+core's bundled copies carry it): `message/chat-cmc` `sentBy` gains
+`pseudonym` and `disclosure` and requires either `username` and `host` or
+`pseudonym` (additive: every content valid before stays valid) `[MSBA6]`.
+Rows: the `memberAttribution` paragraph of `gdpr.Art.25` and
+`context/cmc-consent-primitives.md` name the catalogue. A core still
+validating against an older catalogue refuses a pseudonym and the group's
+core sends the message once more without `sentBy` `[SBPSD]`, `[MSBAA]`. The
+published catalogue holds no account-transfer field (transfer-free line of
+the catalogue, as for 1.4.0 and 1.5.0).
 
 ### B.3: New storage engine (`storages/engines/<new>/`)
 
@@ -7735,6 +7861,43 @@ starts the daily creation counts again.
 No response header changes. Released in 2.0.0-rc.99 (tag on `896d4a86`,
 2026-12-04): both keys are in the rows' `config_keys:` (Section A,
 `PLATFORM-TRAIL-RETENTION`, "Applied").
+
+**Walked 2026-12-04 for open-pryv.io 2.0.0-rc.99 (tag on `896d4a86`,
+released 2026-12-04): CMC peers and the platform configuration** (rows in
+the two B.1 walks of the same date):
+- **New key `cmc.trustedPeers`** (default `[]`, checked at boot
+  `[PIDVE]`): `[{ host, api }]`, `host` as the peer names itself, `api` its
+  URL template with `{username}` once, https (http only with
+  `cluster.allowInsecurePeerUrl`). A pin replaces the service-information
+  lookup for that host; the endpoint must still be the pin's `[PIDVC]`.
+  **Security-relevant**: a pin decides which endpoint speaks for a whole
+  peer platform's accounts; there is no switch that turns the check off.
+  In the `config_keys:` of `gdpr.Art.7`, `hipaa-security.164.312(d)` and
+  `164.312(e)(1)`.
+- **`letsEncrypt.atRestKey` checked like the other required secrets**
+  (`0c886c39`): with Let's Encrypt on, a published development value or, in
+  production, a value shorter than 16 characters refuses the start and is
+  listed by `bin/check-config.js` `[CVWS2B]` (`iso-27001.A.8.24`, already
+  in its `config_keys:`).
+- **New permission `config:security`** (an admin permission, not a config
+  key): see the B.1 walk; the owner-only marking of keys is in the
+  platform store's schema (no key of this release is marked).
+- **Platform DB:** the configuration history (`platform-config-history/<rev>`,
+  the last 100, sensitive values as set with a fingerprint at most), the
+  restart revisions (`platform-config-restart-rev`, `core-config-rev/<coreId>`
+  boot fields), the cores' `secretFingerprints` and `release` on their rows
+  (fingerprints are 8 hex characters of a keyed HMAC, only for strong
+  secrets), and for `memberAttribution` the account field `cmcGroup` (on the
+  account, not the platform store); no account data in the new platform
+  rows. **Backup:** the platform data of `bin/backup.js` carries the
+  `dns-record/` rows from this release (B.1 DNS walk, item 5); the
+  configuration rows are not in it (the platform configuration has its own
+  `bin/platform-config.js export`).
+- **Operational:** a rolling restart gives each old worker 10 seconds to
+  finish its requests, during which a webhook can be sent twice; the CMC
+  retry loop is handed from a replaced worker to its replacement without
+  overlap (`8591059b`).
+No response header changes.
 
 ## Section C: Maintenance reminders
 
