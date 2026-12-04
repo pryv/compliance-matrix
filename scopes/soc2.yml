@@ -735,7 +735,7 @@ requirements:
     pryv_primitives: [access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels]
     docs: [customer-resources/admin-roles.md, customer-resources/oauth-review.md]
     config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs]
-    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21]
+    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3]
     overview: |
       Least privilege is native: an access carries only the
@@ -943,7 +943,7 @@ requirements:
       grant that adopted it (rc.76) `[OPAL4]`.
 
       **Modification and removal of cross-account access (open-pryv.io
-      2.0.0-rc.100, not released at this walk).** Removing a
+      2.0.0-rc.100).** Removing a
       relationship or a membership whose access was updated works by
       the id the API gives it, and narrowing a membership removes the
       accesses outside it (merged on master `08401ce4`; both failed on
@@ -1066,8 +1066,8 @@ requirements:
     draft: true
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, access]
     docs: [customer-resources/adapter-routes.md]
-    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth]
-    tests: [ACMEINT, ACMEORCH, BUNDLEENC, PFR1, PFR2, PFR3, PFR5, CO22, OCMD03B, OCMD03G, OCMD03H, ADRI03, ADRI06, ADRI09, ADRU3, ADRU4, WHSG2, WHSG6, WHSR1, WHSR2, WHSR3, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8]
+    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.allowedPeerHosts]
+    tests: [ACMEINT, ACMEORCH, BUNDLEENC, PFR1, PFR2, PFR3, PFR5, CO22, OCMD03B, OCMD03G, OCMD03H, ADRI03, ADRI06, ADRI09, ADRU3, ADRU4, WHSG2, WHSG6, WHSR1, WHSR2, WHSR3, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, OFRR1, CAPHD, CAPHE, CAPHF, ADCR12, DPRN3]
     derives_from: [iso-27001.A.8.20, hipaa-security.164.312(e)(1)]
     overview: |
       Every API request is token-gated, whatever the deployment. The
@@ -1104,7 +1104,7 @@ requirements:
       Pryv fetches for OAuth2 clients, https only, size, time and
       per-host bounded `[OCMD03B]`, `[OCMD03G]`, `[OCMD03H]`; a host you
       list in `cmc.allowedPrivateHosts` is allowed for them too. From
-      open-pryv.io 2.0.0-rc.100 (not released at this walk) so does the
+      open-pryv.io 2.0.0-rc.100 so does the
       read of a consent offer by the OAuth2 authorization endpoint
       (merge `aecfef5a`) `[OFRR1]`, and you can close the boundary to
       named platforms with `cmc.allowedPeerHosts` (off by default, merge
@@ -1120,8 +1120,7 @@ requirements:
       `webhooks.update` (another app's access and a delegate barred
       from the webhook's full URL are refused) `[WHSR2]`, `[WHSR3]`;
       webhooks created earlier stay unsigned until rotated `[WHSG6]`.
-      From open-pryv.io 2.0.0-rc.100 (master `5908be7f`, not released
-      at this walk) a delegate's personal access may update, delete or
+      From open-pryv.io 2.0.0-rc.100 (master `5908be7f`) a delegate's personal access may update, delete or
       test only the webhooks it created (those of the accesses it
       created), so it cannot point the owner's webhooks at another
       receiver: `403 forbidden` on the owner's `[ADCR12]`, `[DPRN3]`.

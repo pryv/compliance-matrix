@@ -190,8 +190,7 @@ Rows whose `detail` should call out the operator-side responsibility
   namespace key can test candidate values of a small id space. Since
   2.0.0-rc.59 the `not-holder` refusals of a forced-mode sign-in count
   in the same budget (a `token-invalid` refusal does not) `[XIDFF8]`.
-  From open-pryv.io 2.0.0-rc.100 (master `c0b31a3e`, `2389869b`, not
-  released at this note's update) the budget no longer depends on the
+  From open-pryv.io 2.0.0-rc.100 (master `c0b31a3e`, `2389869b`) the budget no longer depends on the
   transport: the claim methods count their refusals themselves (before,
   only the HTTP route did, so a batch call or socket.io carried
   refusals uncounted), the claims are also budgeted per account (10
@@ -228,8 +227,7 @@ Rows whose `detail` should call out the operator-side responsibility
   An `info` log line (`cmc/memberMintBudget`) marks a membership that
   falls below half its new-access burst, for operators who alert on
   bulk minting.
-- **Delegation invites and created accounts** (2.0.0-rc.99, not yet
-  released at this note's update): an account holds at most
+- **Delegation invites and created accounts** (2.0.0-rc.99): an account holds at most
   `delegation.maxPendingInvitesReceived` pending delegation invites
   received (default 50) and `delegation.maxPendingInvitesSent` sent
   (default 20), past either `429 delegation-too-many-pending-invites`;
@@ -448,7 +446,7 @@ Rows whose `detail` should call out the operator-side responsibility
   read (a core change is seen within 30 s; a list older than 90 s is not
   used) `[DCIC1]`..`[DCIC4]`.
 - **Sizes of stored fields** (open-pryv.io 2.0.0-rc.100, merged on master
-  `ad471bb2`, not released at this note's update; on by default, `0` turns
+  `ad471bb2`; on by default, `0` turns
   each off). `limits.events.maxContentBytes` (10 MiB),
   `limits.fields.maxClientDataBytes` and `maxDescriptionBytes` (64 KiB),
   `limits.accesses.maxPermissions` (1000), `limits.events.maxAttachments`

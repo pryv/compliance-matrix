@@ -137,8 +137,7 @@ seeing the identifier. Since open-pryv.io 2.0.0-rc.58
   credentials) answers the core that holds an id, never the account; an
   unknown namespace and an unclaimed id give the same 404. Lookups and
   refused claims share a per-address budget (10 a minute per core, then
-  `429`). From open-pryv.io 2.0.0-rc.100 (not released at this note's
-  update) the refused claims count whatever the transport and per account
+  `429`). From open-pryv.io 2.0.0-rc.100 the refused claims count whatever the transport and per account
   too, and the lookup is refused inside a batch call or over socket.io
   `[XIDLU4]`..`[XIDLU6]`.
 - **Sign-in and registration**: an auth request (`/reg/access`) or a
@@ -168,8 +167,7 @@ seeing the identifier. Since open-pryv.io 2.0.0-rc.58
   (`services.email.sendExternalIdReleased` from open-pryv.io
   2.0.0-rc.91, `services.email.enabled.externalIdReleased`
   up to rc.90; `externalIdReleasedTemplate`); a failed mail never undoes the release
-  `[XIDAR1]`..`[XIDAR6]`, `[XIDS19]`. From open-pryv.io 2.0.0-rc.100 (not
-  released at this note's update) the mail is not sent to a stored address
+  `[XIDAR1]`..`[XIDAR6]`, `[XIDS19]`. From open-pryv.io 2.0.0-rc.100 the mail is not sent to a stored address
   another account holds now (an account restored from an older backup):
   `notified: 'audit-only'` `[XIDAR8]`.
 - **Where it lives**: the replicated platform DB holds
@@ -569,8 +567,7 @@ flow.
   `encryption-at-rest-secrets`); a webhook whose secret does not open
   reads `inactive`, unsigned, and makes no call until
   `webhooks.rotateSecret`.
-- **Scopes and delegates** (open-pryv.io 2.0.0-rc.100, not released at
-  this note's update): a webhook or socket.io scope cannot name the
+- **Scopes and delegates** (open-pryv.io 2.0.0-rc.100): a webhook or socket.io scope cannot name the
   internal streams of CMC or account delegation (`400`; a stored one is
   dropped at the next rescope) `[WHSI1]`, `[WHSI2]`; a delegate's
   personal access changes (update, delete, test, rotate) only the
@@ -1390,7 +1387,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   /system/admin/core/restart-workers` (`cores:write`, recent second factor,
   refused by the `cores` lockdown, audited as `system.coreWorkers.restart`),
   which replaces a core's workers one at a time `[SYPC23]`, `[SYPC25]`.
-  From rc.100 (not released at this note's update) the store also holds the
+  From rc.100 the store also holds the
   sign-in pages, the allow-lists and the portal's address (`service.account`,
   `auth.*PageURL`, `access.*`, `oauth.consentUrl`, `oauth.logoHosts`,
   `portal.site`, `portal.url`, `portal.cors.allowedOrigins`, all owner-only
@@ -1400,8 +1397,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   (`notApplied`) `[PCB3]`; `POST /system/admin/platform-config/seed`
   (`system.platformConfig.seed`, audited, recent second factor) takes values
   over from a core's files `[PCXD]`, `[PCXE]`.
-- **Mail templates that carry a one-time secret** (rc.100, not released at
-  this note's update): written or removed with `config:security` (owner) and a
+- **Mail templates that carry a one-time secret** (rc.100): written or removed with `config:security` (owner) and a
   recent second factor, `mail:write` alone keeping the other notices
   `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),
   a stored row that breaks them replaced by the shipped template at send

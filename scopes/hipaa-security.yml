@@ -55,7 +55,7 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [audit, audit-event-stream, observability-provider]
-    tests: [AT01, AT02, AT03, AT51]
+    tests: [AT01, AT02, AT03, AT51, CMAP2, CMAP7, CMAP8, LRPT1]
     overview: |
       API calls on an account are captured by Pryv's per-user audit log;
       the `audit.get` method exposes it for periodic review. Observability
@@ -71,7 +71,7 @@ requirements:
       streams, useful when the subject participates in review.
 
       Two read-only operator reports add to the review, per core
-      (open-pryv.io 2.0.0-rc.100, not released at this walk):
+      (open-pryv.io 2.0.0-rc.100):
       `node bin/admin.js cmc audit-peers` (merge `75f08e4d`) lists the
       cross-account relationships whose counterparty does not verify
       against the host it names, or is outside `cmc.allowedPeerHosts`;
@@ -97,7 +97,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, audit, CMC, platform-administrators]
     config_keys: [cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs, auth.adminAccessKeyScope]
-    tests: [ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23]
+    tests: [ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3]
     overview: |
       Workforce access to ePHI is mediated by Pryv accesses. Termination
       is a single API call (`accesses.delete`) which immediately revokes
@@ -159,8 +159,7 @@ requirements:
       `accesses.update` swept nothing: the member kept the accesses
       opened on the patients of the teams dropped until each expired
       (at most `cmc.memberAccess.maxTtl` after it was made). Since
-      open-pryv.io 2.0.0-rc.100 (merged on master `08401ce4`, not
-      released at this walk) they are deleted and the sweep is recorded
+      open-pryv.io 2.0.0-rc.100 (merged on master `08401ce4`) they are deleted and the sweep is recorded
       `[CSERG2]`. For a membership narrowed on an earlier release the
       periodic pass does not end them: any later `accesses.update` of
       the membership (a rename is enough) `[CSERG5]`, or its
@@ -738,7 +737,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12]
     overview: |
       Per-stream permissions are enforced at every API call; an access
       can read or write only the streams its `permissions[]` lists, at
@@ -929,7 +928,7 @@ requirements:
       list naming any other access is refused whole before any change
       `[DCH23]`, and every other access granted through the delegation
       is deleted as before. From open-pryv.io 2.0.0-rc.100 (merges
-      `08401ce4` and `aecfef5a`, not released at this walk) a grant is
+      `08401ce4` and `aecfef5a`) a grant is
       kept only when named by its current id, so one the delegate
       widened after the individual read the list is not kept
       `[CSERD1]`, `[CSERD2]`, `[DDK11]`, `[DDK12]`. Grant paths that still cannot
@@ -1337,7 +1336,7 @@ requirements:
     pryv_primitives: [audit, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md]
     config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67]
     planned:
       - kind: feature
         summary: "Chained / signed audit log strengthens tamper-resistance evidence"
@@ -1584,7 +1583,7 @@ requirements:
       2.0.0-rc.59), both reads that name no account. (`auth.cores` by
       email answered, on a single core in cleartext mode, the account's
       API endpoint, which holds its username; from open-pryv.io
-      2.0.0-rc.100, master `8c12c1f9`, not released at this walk, it
+      2.0.0-rc.100, master `8c12c1f9`, it
       answers a core URL only `[ELAC2]`, `[MC02C]`.)
 
       **Account auto-deletion, administrator's reset** (the release
@@ -1615,7 +1614,7 @@ requirements:
       and the result; never a request body, a token, a code or a
       username in clear (accounts by id and keyed hash; a mail template
       by size and digest, and from open-pryv.io 2.0.0-rc.100, master
-      `19028696`, not released at this walk, the digest of the row it
+      `19028696`, the digest of the row it
       replaces, whether it carries a one-time secret, its secret
       variables and the hosts it names, never its text `[MA67]`)
       `[SYAU4]`, `[SYAU5]`, `[ADMR9]`. The routes
@@ -2229,8 +2228,8 @@ requirements:
     pryv_effort_saved: medium
     draft: true
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, shared-secrets]
-    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers]
-    tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE]
+    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts]
+    tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF]
     overview: |
       You choose where TLS terminates, and you must choose. The core
       serves HTTPS when you configure it to: a certificate at
@@ -2312,7 +2311,7 @@ requirements:
       (`jwks_uri`, open-pryv.io 2.0.0-rc.70) and client metadata
       documents (2.0.0-rc.74) are fetched over https only, whatever
       `cluster.allowInsecurePeerUrl` says `[OCMD03B]`, `[OCMD03G]`.
-      From open-pryv.io 2.0.0-rc.100 (not released at this walk) the
+      From open-pryv.io 2.0.0-rc.100 the
       read of a consent offer by the OAuth2 authorization endpoint
       follows the same rules (merge `aecfef5a`) `[OFRR1]`, and
       `cmc.allowedPeerHosts` (off by default, merge `75f08e4d`) limits

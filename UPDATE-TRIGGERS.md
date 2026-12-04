@@ -3769,7 +3769,7 @@ Applied 2026-12-04, **released in 2.0.0-rc.99** (tag on `896d4a86`):
    the chaining residual (the `AUDIT-LOG-CHAINING` chips stand) and the
    `exportRef` of a removal several exports cover.
 
-### Account limits, updated accesses in consents, closed deployments, versioned scope updates (open-pryv.io 2.0.0-rc.100, merged or about to be, not released; rows walked 2026-12-03)
+### Account limits, updated accesses in consents, closed deployments, versioned scope updates (open-pryv.io 2.0.0-rc.100, tag on `e557689a`, released 2026-12-04; rows walked 2026-12-03)
 
 **Where the work lives.** Five open-pryv.io changes to ship in 2.0.0-rc.100:
 - **Account limits** (merged on master `ad471bb2`):
@@ -3902,7 +3902,29 @@ At release:
    and the sentences of `gdpr.Art.7` on scope updates rest on both `08401ce4` and
    `aecfef5a`: a change withdrawn is removed with its sentences and its codes.
 
-### Webhook and notification scopes, delegate webhooks, lookups by email and external id, accept timing (open-pryv.io 2.0.0-rc.100, master up to `c9f9d5b0`, not released; rows walked 2026-12-04)
+Applied 2026-12-04, all five changes **released in 2.0.0-rc.100** (tag on
+`e557689a`):
+1. **Merges.** `ad471bb2`, `08401ce4`, `2a648f14`, `75f08e4d` and `aecfef5a` are
+   open-pryv.io master SHAs, all in the tag; no `@@SHA-` placeholder is left. None
+   was withdrawn or split.
+2. **Release.** "Not released at this walk" and "not released at this note's
+   update" are removed from the rows and the four context notes, the version kept.
+   The codes of the last column joined the rows' `tests:` (every one is in the tag's
+   test files; `gdpr.Art.44` gets its first `tests:` line). The eight `limits.*`
+   keys joined the `config_keys:` of `iso-27001.A.8.6`; on `A.8.21` the size keys
+   of "Sizes of stored fields" in `context/rate-limiting-and-dos-protection.md`
+   (`limits.events.maxContentBytes`, `limits.fields.maxClientDataBytes`,
+   `maxDescriptionBytes`, `limits.accesses.maxPermissions`,
+   `limits.events.maxAttachments`: five, the step said four); `cmc.allowedPeerHosts`
+   on `gdpr.Art.32`, `Art.44` (its first `config_keys:` line),
+   `hipaa-security.164.312(e)(1)`, `iso-27001.A.8.20` and `soc2.CC6.6`. Every key is
+   in the tag's `config/default-config.yml`. The developer site pages ("Stored sizes
+   and account quotas", "Closed deployments") are on the dev-site2 default branch
+   with the rc.100 change log.
+3. **Codes checked.** Every `OFRR*`, `CSER*`, `ACVR1`, `MAAV*`, `HSVR*`, `RQSU1`,
+   `CAPH*`, `CMAP*` and `SLGE*` code the matrix cites is in the tag's test files.
+
+### Webhook and notification scopes, delegate webhooks, lookups by email and external id, accept timing (open-pryv.io 2.0.0-rc.100, tag on `e557689a`, released 2026-12-04; rows walked 2026-12-04)
 
 **Where the work lives.** open-pryv.io master, all merged, to ship in
 2.0.0-rc.100 with the block above: the accept through an invite link
@@ -3992,7 +4014,16 @@ At release:
 3. **Withdrawn before release.** A change withdrawn is removed with its
    sentences and its codes; the changes are independent.
 
-### Sign-in pages and portal address in the platform store, mail templates that carry a one-time secret, legacy collector tokens (open-pryv.io 2.0.0-rc.100, master up to `c9f9d5b0`, not released; rows walked 2026-12-04)
+Applied 2026-12-04, **released in 2.0.0-rc.100** (tag on `e557689a`; master
+up to `c9f9d5b0` is in the tag, nothing withdrawn): the release wording is
+removed from the rows, the context notes and the primitives; the codes of the
+last column joined the rows' `tests:` (all in the tag's test files, as are the
+codes cited in prose: `EGDR*`, `XIDAR8`, `ADRV10`, `ADCR13`, `SEP8`). The
+developer site pages (webhooks "Delegates", account delegation "Webhooks of
+the controlled account", cross-account messaging "When the accept reads
+`completed`") are on the dev-site2 default branch with the rc.100 change log.
+
+### Sign-in pages and portal address in the platform store, mail templates that carry a one-time secret, legacy collector tokens (open-pryv.io 2.0.0-rc.100, tag on `e557689a`, released 2026-12-04; rows walked 2026-12-04)
 
 **Where the work lives.** open-pryv.io master, all merged, to ship in
 2.0.0-rc.100 with the two blocks above:
@@ -4108,6 +4139,22 @@ At release:
    there); no sentence of this block depends on them.
 3. **Withdrawn before release.** The three changes are independent: a change
    withdrawn is removed with its sentences and its codes.
+
+Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
+`e557689a`; `52bc2a19`, `19028696`, `8dcffb33`, `cc57f95f`, `2dd8483f`,
+`e4d9e18c`, `81f49a1c` and `3a2e3571` are in the tag, nothing withdrawn):
+1. The release wording is removed from the rows, the context note and the
+   primitives; the codes of the last column joined the rows' `tests:` (all in
+   the tag's test files, as are `DCEW*` and `DCEL*` cited above);
+   `services.email.templateLinkHosts` joined the `config_keys:` of
+   `iso-27001.A.8.5` and the thirteen keys those of `iso-27001.A.8.9` (its
+   first `config_keys:` line). The developer site pages (email configuration
+   "Templates that carry a one-time secret", platform configuration "Sign-in
+   pages, allow-lists and the portal's address", cross-account messaging "For
+   platform operators: tokens left in stored records") are on the dev-site2
+   default branch with the rc.100 change log.
+2. The release keeps the account transfer out; no sentence of this block
+   depends on it.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

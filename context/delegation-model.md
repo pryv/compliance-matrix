@@ -95,8 +95,7 @@ holds once every core runs that release.
   still identifies them `[DNT1]`..`[DNT5]`. Before, a delegate could read the
   notify credential and remove its own record of a delegation while its token
   kept working, and the controlled account could read its delegate's token.
-- **The owner's webhooks** (open-pryv.io 2.0.0-rc.100, master `5908be7f`, not
-  released at this note's update). A delegate token reads every webhook of the
+- **The owner's webhooks** (open-pryv.io 2.0.0-rc.100, master `5908be7f`). A delegate token reads every webhook of the
   account, with the URL reduced to scheme, host and path on those it did not
   create (already so); from that release it may also update, delete or test
   only the webhooks it created (those of the accesses it created), as for
@@ -468,8 +467,7 @@ consent is recorded on the subject's account:
   consent grant of the relationship being removed (a CMC data grant carrying
   this relationship's lineage), otherwise the whole call is refused before
   anything is written: `400`, `delegation-invalid-keep-list` `[DCH23]`.
-  From open-pryv.io 2.0.0-rc.100 (merges `08401ce4` and `aecfef5a`, not
-  released at this note's update) each id must be the grant's current one:
+  From open-pryv.io 2.0.0-rc.100 (merges `08401ce4` and `aecfef5a`) each id must be the grant's current one:
   with its serial once updated, bare only when never updated; otherwise the
   same refusal, with `data.currentSerial`, nothing changed `[CSERD1]`,
   `[DDK11]`. The delegate's token can widen a grant it gave after the holder

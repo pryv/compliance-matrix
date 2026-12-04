@@ -112,7 +112,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, CMC]
     derives_from: [gdpr.Art.7]
-    tests: [AA02, ACCP, CN58, CN59, CN60]
+    tests: [AA02, ACCP, CN58, CN59, CN60, CSER1, CSER2, CSER6]
     overview: |
       Withdrawal = `accesses.delete`; modification = `accesses.update`
       with new permissions / clientData. Both are versioned and
@@ -122,8 +122,7 @@ requirements:
       open-pryv.io 2.0.0-rc.36 the principal's own
       accept event records each withdrawal, whichever party and path
       ended it (`content.withdrawal`, server-owned, never overwritten)
-      `[CN58]`, `[CN59]`, `[CN60]`. From open-pryv.io 2.0.0-rc.100 (not
-      released at this walk) a consent that was updated is withdrawn by
+      `[CN58]`, `[CN59]`, `[CN60]`. From open-pryv.io 2.0.0-rc.100 a consent that was updated is withdrawn by
       the id the API gives it (merged on master `08401ce4`; the revoke
       failed since 2.0.0-rc.10, `accesses.delete` did not) `[CSER1]`,
       `[CSER2]`, and a cross-account scope change is a version of the
