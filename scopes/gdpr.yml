@@ -686,7 +686,12 @@ requirements:
       older or ended consent (`cmc-incoming-accept-superseded`,
       `cmc-accept-withdrawn`) `[CSA30]`, `[CSA40]`, `[CSA41]`, and a
       retried accept the requester refuses for good no longer deletes a
-      grant the requester already paired `[CSA47]`. The marker is server-owned, written only once the
+      grant the requester already paired `[CSA47]`; from open-pryv.io
+      2.0.0-rc.100 (master `e6636c6a`, not released at this walk) a
+      redelivery whose earlier answer was lost, meeting its own consumed
+      link before the back-channel arrived, is retried instead of
+      deleting the grant, and released only if still unpaired when the
+      retries run out `[CSA48]`. The marker is server-owned, written only once the
       grant is gone and never overwritten once set `[DCH25]`. It is an ordinary
       event update: with `versioning.forceKeepHistory: true` the accept
       event's history keeps the version before it ended; otherwise the

@@ -137,7 +137,10 @@ seeing the identifier. Since open-pryv.io 2.0.0-rc.58
   credentials) answers the core that holds an id, never the account; an
   unknown namespace and an unclaimed id give the same 404. Lookups and
   refused claims share a per-address budget (10 a minute per core, then
-  `429`).
+  `429`). From open-pryv.io 2.0.0-rc.100 (not released at this note's
+  update) the refused claims count whatever the transport and per account
+  too, and the lookup is refused inside a batch call or over socket.io
+  `[XIDLU4]`..`[XIDLU6]`.
 - **Sign-in and registration**: an auth request (`/reg/access`) or a
   registration (`POST /users`) may carry `externalId`. Hint mode
   (2.0.0-rc.58): the page offers the link, the user may decline. Forced
@@ -165,7 +168,10 @@ seeing the identifier. Since open-pryv.io 2.0.0-rc.58
   (`services.email.sendExternalIdReleased` from open-pryv.io
   2.0.0-rc.91, `services.email.enabled.externalIdReleased`
   up to rc.90; `externalIdReleasedTemplate`); a failed mail never undoes the release
-  `[XIDAR1]`..`[XIDAR6]`, `[XIDS19]`.
+  `[XIDAR1]`..`[XIDAR6]`, `[XIDS19]`. From open-pryv.io 2.0.0-rc.100 (not
+  released at this note's update) the mail is not sent to a stored address
+  another account holds now (an account restored from an older backup):
+  `notified: 'audit-only'` `[XIDAR8]`.
 - **Where it lives**: the replicated platform DB holds
   `ext-id-ns/<namespace>` rows (label, default mode, salt) and
   `ext-id/<nsToken>/<valueToken>` rows that map a token of the blinded
@@ -563,6 +569,12 @@ flow.
   `encryption-at-rest-secrets`); a webhook whose secret does not open
   reads `inactive`, unsigned, and makes no call until
   `webhooks.rotateSecret`.
+- **Scopes and delegates** (open-pryv.io 2.0.0-rc.100, not released at
+  this note's update): a webhook or socket.io scope cannot name the
+  internal streams of CMC or account delegation (`400`; a stored one is
+  dropped at the next rescope) `[WHSI1]`, `[WHSI2]`; a delegate's
+  personal access changes (update, delete, test, rotate) only the
+  webhooks it created `[ADCR12]`, `[DPRN3]`.
 - **Compliance role**: notification primitive for any row about
   "real-time change detection" / event-driven integrations
   (GDPR Art.32, HIPAA-Security 164.312(e)(1) transmission security,

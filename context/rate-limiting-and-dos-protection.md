@@ -190,6 +190,19 @@ Rows whose `detail` should call out the operator-side responsibility
   namespace key can test candidate values of a small id space. Since
   2.0.0-rc.59 the `not-holder` refusals of a forced-mode sign-in count
   in the same budget (a `token-invalid` refusal does not) `[XIDFF8]`.
+  From open-pryv.io 2.0.0-rc.100 (master `c0b31a3e`, `2389869b`, not
+  released at this note's update) the budget no longer depends on the
+  transport: the claim methods count their refusals themselves (before,
+  only the HTTP route did, so a batch call or socket.io carried
+  refusals uncounted), the claims are also budgeted per account (10
+  refusals a minute), and `auth.extIdCores` is refused inside a batch
+  call or over socket.io `[XIDLU4]`, `[XIDLU5]`, `[XIDLU6]`. What that
+  means for an implementer: users behind one NAT, or a bridge server
+  claiming for many accounts, share one address budget (ten lookups or
+  refusals refuse every claim from that address, successful ones
+  included, for up to a minute), and claims sent at the same time each
+  pass the check before any refusal is counted, so a concurrent burst
+  can exceed 10 by its concurrency.
 - **Per-account caps**: `services.mfa.sessions.maxPendingPerUser`
   pending MFA logins (default 5) `[MCPU1]`; SMS sends per session,
   per user, per destination (platform-wide since 2.0.0-rc.50) and per

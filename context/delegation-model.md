@@ -95,6 +95,13 @@ holds once every core runs that release.
   still identifies them `[DNT1]`..`[DNT5]`. Before, a delegate could read the
   notify credential and remove its own record of a delegation while its token
   kept working, and the controlled account could read its delegate's token.
+- **The owner's webhooks** (open-pryv.io 2.0.0-rc.100, master `5908be7f`, not
+  released at this note's update). A delegate token reads every webhook of the
+  account, with the URL reduced to scheme, host and path on those it did not
+  create (already so); from that release it may also update, delete or test
+  only the webhooks it created (those of the accesses it created), as for
+  `webhooks.rotateSecret`: before, it could point an owner's webhook at a
+  receiver of its own choice `[ADCR12]`, `[DPRN3]`.
 - **Reserved app ids.** A delegate token is the session of the app id
   `delegation:<delegate>@<host>` on the account it manages; sign-in and
   registration refuse an app id starting with `delegation:` (any case), so the

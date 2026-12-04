@@ -3902,6 +3902,96 @@ At release:
    and the sentences of `gdpr.Art.7` on scope updates rest on both `08401ce4` and
    `aecfef5a`: a change withdrawn is removed with its sentences and its codes.
 
+### Webhook and notification scopes, delegate webhooks, lookups by email and external id, accept timing (open-pryv.io 2.0.0-rc.100, master up to `c9f9d5b0`, not released; rows walked 2026-12-04)
+
+**Where the work lives.** open-pryv.io master, all merged, to ship in
+2.0.0-rc.100 with the block above: the accept through an invite link
+answered once handled (`e6636c6a`, with `edca08a0`, `83c69d49`), the
+review of the methods' doc comments and its fixes (`c0b31a3e` to
+`9e8c82a9`), the CMC member sweep in-process (`7e16ad4b`) and the
+streams cache fix (`c9f9d5b0`, with `01ad176d`). Code:
+`components/api-server/src/methods/webhooks.ts`,
+`methods/helpers/scopeQueryUtils.ts`, `webhookScopes.ts`,
+`components/api-server/src/methods/auth/register.ts`,
+`methods/externalIds.ts`, `routes/reg/extIdLookupBudget.ts`,
+`components/cmc/src/` (accept handling, in-process transport). Public
+evidence: CHANGELOG-v2 `## Unreleased`, "Fixes found while checking the
+methods' doc comments", "Review fixes and decisions on the methods
+(2026-12-04)", "CMC: an accept through an invite link is answered once
+handled", "Fix: concurrent stream creates under a just-created parent".
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.100" with the master SHA and "not released
+at this walk"; context notes and the primitives say "not released at this
+note's update". Test codes stay in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| soc2 | CC6.6 | a delegate changes only the webhooks it created (update, delete, test, as rotation already) | `ADCR12`, `DPRN3` |
+| gdpr | Art.7 | §3: a redelivered accept meeting its own consumed link keeps its unpaired grant and retries | `CSA48` |
+| hipaa-security | 164.312(b) | `auth.cores` by email answers a core URL only (it named the account on a single cleartext core) | `ELAC2`, `MC02C` |
+| iso-27001 | A.8.21 | external-id probe budget: any transport, per account, lookup refused in a batch; shared address and burst | `XIDLU4`, `XIDLU5`, `XIDLU6` |
+
+Also updated: `context/webhooks-signal-only.md` (internal streams refused
+in scopes, `400` for invalid conditions, rescope keeps scopes on a passing
+failure; the delegate rule), `context/delegation-model.md` (the owner's
+webhooks), `context/cmc-consent-primitives.md` (accept answered once
+handled, awaiting pairing, in-process notices),
+`context/rate-limiting-and-dos-protection.md` (external-id budget),
+`context/code-security-review-2026.md` (two disclosures: scopes could name
+internal streams, `events.getOne` answered a deletion record to any token
+until this release), `docs/pryv-primitives.md` (`external-id-index`:
+budget and release notice; `webhooks`: scopes and delegates).
+
+Walked without change:
+- **`events.getOne` on a deletion record** (`19685a66`, `[EGDR1]`,
+  `[EGDR2]`): no row states who reads a deletion record by id; the
+  disclosure is in `context/code-security-review-2026.md`.
+- **Mails to an address another account holds** (external-id release
+  notice `b43de587` `[XIDAR8]`, OAuth review decision `fec94b99`
+  `[ADRV10]`): `gdpr.Art.32` and the notice rows describe the mails, not
+  this guard; the primitive carries the release notice.
+- **`accesses.getOne` history rows** (`37e3ed60`, `[ADCR13]`): the rows on
+  URL credentials in `clientData` (rc.90) state the rule for the access's
+  own read; the history now follows it.
+- **`events.get` merged reads** (`f9ab7caf`, `1285c582`, `b86655b2`), the
+  streams cache (`01ad176d`, `[SEP8]`), concurrent stream creates: no row
+  states them; no API change.
+- **Consent rows on the invite link** (`gdpr.Art.7` §2, `hipaa-security.164.312(d)`):
+  who may accept and the single use are unchanged; only when `consumed`
+  reads changed (a display lag, a second accepter was refused before too).
+- **Rights of the person, audit rows**: no read, export, erasure or audit
+  path changes.
+
+Section B:
+- **B.1**: no new method. Behaviour changes: `webhooks.create` /
+  `webhooks.update` (scope refusals `400`, internal streams refused),
+  socket.io `subscribe` (same), `webhooks.update` / `.delete` / `.test`
+  (delegate `403`), `events.getOne` (deletion record `404` to a partial
+  reader), `auth.cores` by email (a core URL only),
+  `account.externalIds.claim` / `.replace` (per account budget, any
+  transport), `auth.extIdCores` (refused in a batch or over socket.io).
+  New CMC failure reason `cmc-handler-accept-awaiting-pairing`
+  (retryable). No new error id, no new audit method id.
+- **B.8** (gates on consent triggers): token classes unchanged; the
+  accept delivered through an invite link is handled before it is
+  answered (no wire change; an accept the requester refuses is still
+  answered `201`).
+- **B.11**: no new config key, no response header, no platform DB row;
+  backups unchanged.
+- **B.2 to B.7, B.9, B.10**: none.
+
+At release:
+1. Remove "not released at this walk" / "not released at this note's
+   update" from the sentences of this block, keep the version; add the
+   codes of the last column to the rows' `tests:`. Check the developer site
+   pages the release adds (webhooks "Delegates", account delegation
+   "Webhooks of the controlled account", cross-account messaging "When the
+   accept reads `completed`").
+2. Run `npm run validate` against the tag's tree.
+3. **Withdrawn before release.** A change withdrawn is removed with its
+   sentences and its codes; the changes are independent.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

@@ -1581,7 +1581,11 @@ requirements:
       audited, like `auth.cores`: the unauthenticated lookup
       `auth.extIdCores` and the core-to-core holder answer
       `system.extIdHolds` used by forced-mode sign-ins (open-pryv.io
-      2.0.0-rc.59), both reads that name no account.
+      2.0.0-rc.59), both reads that name no account. (`auth.cores` by
+      email answered, on a single core in cleartext mode, the account's
+      API endpoint, which holds its username; from open-pryv.io
+      2.0.0-rc.100, master `8c12c1f9`, not released at this walk, it
+      answers a core URL only `[ELAC2]`, `[MC02C]`.)
 
       **Account auto-deletion, administrator's reset** (the release
       open-pryv.io 2.0.0-rc.90). An administrator stopping or

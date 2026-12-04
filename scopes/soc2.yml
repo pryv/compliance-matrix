@@ -1120,6 +1120,11 @@ requirements:
       `webhooks.update` (another app's access and a delegate barred
       from the webhook's full URL are refused) `[WHSR2]`, `[WHSR3]`;
       webhooks created earlier stay unsigned until rotated `[WHSG6]`.
+      From open-pryv.io 2.0.0-rc.100 (master `5908be7f`, not released
+      at this walk) a delegate's personal access may update, delete or
+      test only the webhooks it created (those of the accesses it
+      created), so it cannot point the owner's webhooks at another
+      receiver: `403 forbidden` on the owner's `[ADCR12]`, `[DPRN3]`.
       From open-pryv.io 2.0.0-rc.94 the secret is stored sealed, bound
       to the account; a
       webhook whose secret does not open makes no call until rotated.

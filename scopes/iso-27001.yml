@@ -3171,6 +3171,15 @@ requirements:
       (`services.mfa.attempts.backoff`), see A.8.5. The per-address
       budgets read the client address through `http.trustedProxies`
       only: behind your reverse proxy, list it there `[CEPI2]`. The
+      external-id probe budget (lookups and refused claims, 10 a minute
+      per address since 2.0.0-rc.58) counts whatever the transport from
+      open-pryv.io 2.0.0-rc.100 (master `c0b31a3e`, `2389869b`, not
+      released at this walk; before, a batch call or socket.io carried
+      refused claims uncounted), also per account, and the lookup is
+      refused in a batch or over socket.io `[XIDLU4]`, `[XIDLU5]`,
+      `[XIDLU6]`; users behind one NAT or a bridge server share the
+      address budget, and a concurrent burst can exceed it by its
+      concurrency. The
       embedded DNS server validates requests and bounds its TCP
       connections (`dns.tcpMaxConnections`, 2.0.0-rc.46) `[DNR01]`.
       From 2.0.0-rc.90 it also limits the UDP answers

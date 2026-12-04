@@ -962,7 +962,21 @@ the grant.
     core refuses a queued retry of an accept replaced or ended since
     (`cmc-accept-withdrawn`) `[CSA40]`, `[CSA41]`, `[CSA46]`, and a
     retried accept the requester refuses for good no longer deletes a
-    grant it already paired `[CSA47]`. The marker sits on the person's side (the one who accepted);
+    grant it already paired `[CSA47]`. From open-pryv.io 2.0.0-rc.100
+    (master `e6636c6a`; not released at this note's update) the requester's core handles an accept delivered
+    through an invite link before it answers (up to 5 s), so a single-use
+    link normally reads `consumed` when the person's trigger reads
+    `completed` (before, a display lag; a second accepter was refused all
+    the same; at most 6 deliveries of one account wait at a time)
+    `[CD34]`..`[CD39]`, `[CAA1]`, `[CAA2]`; and a redelivery of an
+    accept whose answer was lost, meeting its own consumed link before the
+    back-channel arrived, is retried (`cmc-handler-accept-awaiting-pairing`)
+    instead of deleting the grant; a grant still unpaired when the retries
+    run out is released as before `[CSA48]`. The same
+    release reaches a counterparty on the same core in-process on every
+    notice path (scope update, revocation at a delegation detach, member
+    sweep), so a core that cannot reach its own public URL no longer loses
+    those notices `[CN23B]`, `[LDFT1]`, `[LDFT2]`, `[IPAU10]`. The marker sits on the person's side (the one who accepted);
     the requester's record stays its request event and the revocation it
     wrote or received. It is written only once the grant is actually gone,
     never overwritten once set (the first teardown to record it wins), and
