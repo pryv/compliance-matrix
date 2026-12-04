@@ -795,6 +795,9 @@ deleted with the personal token only `[OPAL2]`. A suspended client,
 or one under review after the operator changed its registration
 (rc.71), is refused at every OAuth2 step and on the data API within
 `oauth.clientRevokeCheckSeconds` (default 30 s) `[ORF1]`.
+From open-pryv.io 2.0.0-rc.99 token introspection on a core that is not the platform
+database leader sees that change after the replication delay: see
+`soc2.CC6.3`.
 **Token exchange** (RFC 8693, rc.73): only a client registered
 `--can-exchange` may trade a user's token for its own, only for a
 token issued for one of its registered audiences (checked before
@@ -942,6 +945,36 @@ system messaging is off (`cmc-system-messaging-disabled`)
 their chat stream; the refusal applies to them when their recorded
 features exclude chat.
 
+**One counterparty per short name** (open-pryv.io 2.0.0-rc.99, merge `3d87e585`). The
+per-peer chat and collector streams, the choice of the relationship
+access and the relationship record are keyed by a short form of the
+counterparty: its user name and host, without the port, each dot of
+the host as a dash. Two different hosts can share it, and such
+counterparties related to one account got the same streams. A new
+relationship is now refused when its short form is the one of
+another counterparty of the account: one with a live relationship,
+in any scope `[SLGC1]`, `[SLGC2]`, `[SLGCL]`, or the one the
+scope's per-peer streams were made for, also after its relationship
+ended `[SLGC5]`, `[SLGCE]`. The accept fails with
+`cmc-counterparty-identity-conflict`, not retried, on whichever side
+finds it: the accepting account mints no grant `[SLGCD]`, the
+requesting account no relationship access `[SLGCG]`; the failure
+does not name the other counterparty. A check that cannot be made
+refuses for now (`cmc-counterparty-conflict-check-failed`, retried)
+`[SLGCF]`, `[SLGCT]`. User name and host are compared exactly
+(case aside, one trailing dot of the host dropped, the port kept);
+the same account verified on the same endpoint under another
+spelling is not a conflict `[SLGC3]`. Limits: relationships that
+already shared a short form keep working in the scopes they hold,
+with a warning in the core's log naming the accesses `[SLGC9]`; a
+channel stream made by an earlier release with no relationship
+record goes to the first that uses it `[SLGC8]`; first come, first
+served, so a lookalike that related first keeps the other out until
+the owner ends the relationship (and, for streams already made,
+deletes them); a refused peer can infer that the account relates to
+a counterparty of that short form; two lookalikes accepting in two
+scopes at the same instant are not stopped.
+
 **Member accesses of a group account** (open-pryv.io 2.0.0-rc.53,
 release commit `61fb28dd`,
 https://github.com/pryv/open-pryv.io/issues/158). A team sharing
@@ -1014,7 +1047,7 @@ Pattern 3.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2
+- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT
 - config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: access, permissions, system-streams, delegation, CMC
 - context notes: per-engine-isolation, delegation-model, workforce-access-patterns
@@ -1605,9 +1638,19 @@ username also needs `users:read`) per core, no aggregation
 across cores `[SYAU6]`, `[SYAU14]`, `[SYAU18]`; each first read
 of a session with a given filter set in an hour is itself
 recorded, with the filters and never the results `[SYAU20]`. The
-platform trail has no retention period (as every audit trail), is
-not part of an account backup, and is not chained (see the
-planned chip). From 2.0.0-rc.98
+platform trail has no retention period by default (as every audit
+trail; an opt-in one since 2.0.0-rc.99:
+`audit.platformTrail.retentionDays`, `null` by default, 30 to 36500
+days per core, a daily removal of the oldest records that first
+writes `admin.platformTrail.pruned` in the trail and removes
+nothing when that record cannot be written `[PTRT2]`, `[PTRT4]`,
+`[PTRT5]`; `bin/admin.js audit export` for the archive, recorded
+with its SHA-256 `[PTRE6]`; `bin/admin.js audit prune` for a
+removal by hand, recorded first with the operating-system user,
+never a record younger than the retention, or than 30 days with
+none `[PTRP2]`, `[PTRP4]`; see `iso-27001.A.8.15` and
+`164.316(b)(2)(i)`), is not part of an account backup, and is not
+chained (see the planned chip). From 2.0.0-rc.98
 a DNS write keeps the bare domain's values before and after
 (public DNS data; other names keep the record kinds), and
 `bin/dns-records.js` records its own writes and removals with the
@@ -1688,9 +1731,9 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4
 - docs: customer-resources/admin-audit.md
-- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active
+- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays
 - primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics, delegation-model, workforce-access-patterns
 
@@ -2148,12 +2191,52 @@ and `cluster.peerKey` must differ from the admin key. Rollout in
 rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,
 "Turning on the cluster credentials". Key handling: `iso-27001.A.5.17`.
 
+**The account at the other end of a consent relationship
+(open-pryv.io 2.0.0-rc.99).** A cross-account relationship pairs an
+account of this platform with an account another core names
+(`user@host`). Up to 2.0.0-rc.98 that name was taken as written:
+any server could present itself as an account of another host,
+in both directions, and receive the grant (and its token) a person
+gave that account, or have a relationship recorded in its name. A
+core now accepts the identity only when the endpoint the handshake
+uses (invite link, granted `apiEndpoint`, back-channel endpoint) is
+the one the named host's platform gives that user: this platform's
+own `service.api` for its accounts, the `api` template the host
+publishes in its service information (anchored on that host), or a
+`cmc.trustedPeers` pin; nothing is minted or delivered before
+`[CSPF1]`, `[CSPF3]`, `[CSPF4]`, `[CSPF5]`, `[CSPF6]`, `[CSPF8]`,
+`[PIDV3]`, `[PIDV8]`, `[CHID1]`, `[CHID3]`. An incoming accept must
+carry a grant minted for this account: the requester's core reads
+`access-info` with the granted token and compares the role, the
+identity it stamped on its offer, the invite's scope and the
+account (`cmc-incoming-accept-grant-mismatch`, permanent;
+`cmc-incoming-accept-grant-unreadable`, retried) `[CSPFG]`,
+`[CSPFH]`, `[CIAV3]`. An offer counts only in the offer stream of
+its own invite link and its identity fields are stamped by the
+requester's core `[CSPF9]`, `[CMIN1]`, `[CHID4]`; a back-channel on
+another endpoint than the verified one is refused `[CBCE2]`. New
+failure ids: `cmc-counterparty-unverified`,
+`cmc-counterparty-verification-unavailable`,
+`cmc-capability-offer-not-minted`,
+`cmc-back-channel-endpoint-mismatch`,
+`cmc-mint-identity-unavailable`, `cmc-protected-stream-grant`.
+Limits: a core is still trusted about its own users (it can mint,
+on its own account, a grant naming any requester); peer cores of
+earlier releases make no such check on their side; relationships
+recorded before the release are not re-verified (an older grant
+is checked when its back-channel next arrives); invites minted by
+an earlier release that could not stamp the requester's identity
+are refused at accept and must be issued again. The OAuth review
+reads memberships through the same check: a member's account id
+is recorded only for a member of this platform verified on its own
+endpoint `[CSPFA]`, `[RCON21]`.
+
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21
 - docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
-- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
-- primitives: access, MFA, system-streams, delegation, platform-administrators
+- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers
+- primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
 - context notes: delegation-model
 
 **Planned changes**
@@ -2251,6 +2334,25 @@ a non-local address, since that traffic, credentials included,
 travels in clear: use `https:` or keep the sidecar on the host
 `[ADRC03]`, `[ADRI13]`.
 
+**Checking a counterparty before calling it** (open-pryv.io
+2.0.0-rc.99). The consent handshake now reads, before it records
+or delivers anything, the named host's public service information
+(`https://<host>/reg/service/info`, then
+`https://reg.<host>/service/info`) to learn the endpoint that
+host's platform gives the named account, and, for an incoming
+accept, the granted access's `access-info` with the granted token.
+Both reads go through the same guard as the other counterparty
+calls (no private or reserved address unless listed, https only
+unless `cluster.allowInsecurePeerUrl`), carry no credential to the
+service information, are capped in size and time and cached per
+host; an endpoint with a query or fragment is refused `[PIDV1]`,
+`[PIDV6]`, `[PIDV7]`, `[PIDVA]`, `[PIDVF]`, `[CIAV4]`. A peer
+platform that publishes its service information elsewhere is
+pinned in `cmc.trustedPeers` (`{ host, api }`, https, checked at
+boot) `[PIDVC]`, `[PIDVE]`. Each core must reach its peers'
+service information over https. Who the counterparty is, as an
+authentication question: 164.312(d).
+
 **Credential hand-off between parties.** TLS protects the pipe;
 the shared-secrets primitive
 (`open-pryv.io/components/shared-secrets/`) protects the
@@ -2286,8 +2388,8 @@ allows TLS 1.2 and 1.3. Checked against open-pryv.io 2.0.0-rc.34.
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2
-- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth
+- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE
+- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers
 - primitives: letsEncrypt-integration, multi-core-mTLS, shared-secrets
 - context notes: webhooks-signal-only
 
@@ -2635,11 +2737,39 @@ admin-key rotations: records under an older key stay listed but
 no longer match a lookup by id or name (the lookup counts them)
 `[ERLA6]`.
 
+**Retention of the platform trail** (open-pryv.io 2.0.0-rc.99).
+Each core's record of its administration acts (the platform trail,
+see `164.312(b)`) is kept by default, as every audit trail. That
+release added `audit.platformTrail.retentionDays`, per core and in
+the configuration files only: `null` (the default) keeps it; a
+period removes, once a day, the records older than it. The boot
+refuses anything under 30 days (and `0`) and warns under 365
+`[PTRC1]`, `[PTRC4]`; the documentation recommends **2190 days (six
+years) or more for a HIPAA-regulated core**, or when you do not know
+yet. Each removal is first recorded in the trail
+(`admin.platformTrail.pruned`: period, cut-off, count, first and
+last record) and is not done when that record cannot be written
+`[PTRT3]`, `[PTRT4]`, `[PTRT5]`. To keep six years while holding
+less online, export before the cut with `bin/admin.js audit
+export` (JSON Lines, a manifest with the SHA-256, the export
+recorded in the trail with its digest `[PTRE2]`, `[PTRE6]`) and keep
+the archive six years yourself; with
+`audit.platformTrail.pruneOnlyExported` (`false` by default) the
+server removes nothing that a recorded export does not hold
+`[PTRW1]`, `[PTRW4]`, otherwise it does not check that an export
+was made. `bin/admin.js audit prune` removes by hand under the
+same rules and, with no retention set, records older than 30 days
+`[PTRP2]`: for six-year records, restrict shell access as the
+server's user and forward the audit syslog channel off the host.
+Whether these records
+are documentation under §164.316(b)(2)(i) is your covered entity's
+reading; the conservative one keeps them six years.
+
 **Evidence**
 
-- tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2
-- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
-- config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey
+- tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2
+- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md
+- config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported
 - primitives: backup-restore, audit, account-auto-deletion
 - context notes: audit-archival-via-custom-datastore
 

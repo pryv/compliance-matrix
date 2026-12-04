@@ -637,8 +637,19 @@ account at the same time. De-provisioning is authoritative and
 reserved to the controlled account: a delegate can never remove a
 delegation, and detach is gated on a genuine login of the
 controlled account. Issuance and teardown are audited per
-delegate on the controlled account (same-core + cross-core). See
-`context/delegation-model.md`.
+delegate on the controlled account (same-core + cross-core). From
+open-pryv.io 2.0.0-rc.99
+create-from-delegate is registration under the platform's own
+rules: where registration needs an invitation token, so does the
+creation (`400 invitationToken-invalid` without a valid one, a
+stored token consumed), it is closed while the platform setup is
+pending (`403`, also checked by the core that creates the account,
+whoever asks it), and one account creates at most
+`delegation.accountCreation.maxPerDay` accounts a day (default 20,
+`429`; a wrong token or a taken email counts); the operator may let any account create them whatever the
+registration policy (`delegation.accountCreation.followRegistrationPolicy:
+false`). Before, any account could provision accounts without a
+token and without bound. See `context/delegation-model.md`.
 
 Credentials a delegate issues to apps for the controlled account
 follow the same lifecycle: each is an ordinary app access on the
@@ -648,6 +659,31 @@ delegation: detach deletes every access granted through it, and
 nothing the account holder granted `[DCH12]`. So credentials
 issued under a delegate's authority do not survive the end of
 that authority. In open-pryv.io 2.0.0-rc.23.
+
+**The address of an account a delegate creates** (open-pryv.io 2.0.0-rc.99). Where
+registration requires a proved address
+(`account.emailVerification.requireAtRegistration: true`),
+`delegations.createAccount` follows the same rule, whatever
+`delegation.accountCreation.followRegistrationPolicy` `[DCEP12]`:
+with `emailProof`, the proof a registration sends, the address is
+the account's email, proved `[DCEP6]`, and a proof not valid for it
+is refused (`403`) with nothing created `[DCEP7]`; without it the
+account is created with no email and the address is recorded as
+pending. A pending address reserves nothing, so its owner can still
+register with it `[DCEP4]`, and receives no password reset until
+the link (or the short code) of the verification mail is used
+`[DCEP3]`, `[DCEP5]`. Before, the address was stored and reserved
+as the account's email with no proof. The rule is the one of the
+core that creates the account `[DCEP11]`: during an upgrade a core
+of an earlier release still stores the address as before. The proof
+is spent and the mail sent only once the creation is complete
+`[DCEP15]`, and creations giving the same address mail it once per
+`account.emailVerification.resendCooldownMs` `[DCEP16]`. The first
+address proved on an account with no primary email becomes it
+`[DCEV1]`, `[DCEV2]`. A proof shows that someone reads that inbox,
+not who they are. Platforms that do not require a proved address
+are unchanged: the answer says so (`emailStatus: "asserted"`)
+`[DCEP1]`.
 
 **Group accounts over CMC** (open-pryv.io 2.0.0-rc.53, release
 commit `61fb28dd`, https://github.com/pryv/open-pryv.io/issues/158).
@@ -669,9 +705,9 @@ credentials on every patient account and records the outcome
 
 **Evidence**
 
-- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO
+- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2
 - docs: customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md
-- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits
+- config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, account.emailVerification.requireAtRegistration
 - derives from: iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)
 - primitives: access, system-streams, audit, delegation, CMC, oauth-control-levels, platform-administrators
 - context notes: delegation-model, workforce-access-patterns
@@ -737,7 +773,12 @@ core cannot tell apart from the administrator, or a member with
 1000 active delegation records or more, is refused as
 `member-delegation-unverified`; a failed lookup refuses the act;
 only active delegation records are read) `[ASEP10]`..`[ASEP12]`,
-`[RCON15]`..`[RCON20]`;
+`[RCON15]`..`[RCON20]`; from 2.0.0-rc.99 a membership's member
+account id is recorded only for a member of this platform verified
+on its own endpoint, the offer behind a membership is checked, and a
+membership whose recorded id is not the reviewer's while its
+verified name resolves to the reviewer counts as the reviewer's
+`[CSPFA]`, `[RCON21]`;
 an account with a delegate holds no administrator grant
 (2.0.0-rc.95) `[ADDG7]`, `[ADDG9]`; account erasure from a session
 is an owner permission (`users:erase`) `[ADER4]`. Not covered: the
@@ -841,6 +882,29 @@ propagation window (open-pryv.io `7b6321aa`). For DPoP-bound apps
 the same is available per client key (`revoke-key <jkt>`,
 open-pryv.io `4c0a5ade`).
 
+**What a resource server sees through introspection** (open-pryv.io 2.0.0-rc.99). On
+a core whose platform database node is not the leader, `POST
+/oauth2/introspect` reads the client records, the client
+revocations and the token index from that core's own copy of the
+platform database `[OXI09]`, so an operator's `revoke` or `suspend`
+of a client (the token's, or the resource server's own) made on
+another core shows after the replication delay, milliseconds in
+normal operation, where every introspection asked the leader
+before `[OXI10]`, `[RQLI3]`. A token revoked at `/oauth2/revoke`, a
+deleted or expired session and a withdrawn consent still read
+`active: false` at once: the token's own core checks its own data
+`[OXI10]`. The copy is used only after it was seen to have applied
+what the leader had committed `[RQLR9]`, and while it heard from
+the leader within
+`storages.engines.rqlite.localReadFreshnessMs` (default 1000 ms)
+`[RQLI2]`; a process that got no answer, or had no answered
+exchange for 5 s, checks again first `[RQLR7]`, `[RQLR8]`. Not
+covered: an outage of the platform node of a few seconds that the
+process did not notice, during which the older copy can answer
+until it has caught up. `localReadFreshnessMs: 0` asks the leader
+every time, as before `[RQLR6]`. The data API check above is
+unchanged.
+
 **Removal and modification reach live tokens (open-pryv.io
 2.0.0-rc.64 to 2.0.0-rc.76).** Deleting a consent grant deletes
 the app's live sessions and the accesses they created at once
@@ -898,9 +962,9 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21
 - docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
-- config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope
+- config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3
 - primitives: access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model

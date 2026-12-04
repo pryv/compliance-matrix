@@ -52,6 +52,32 @@ streams.** (Whole accounts: account auto-deletion, since
   secrets nobody retrieved before their expiry, dropping their payload;
   the item event itself stays, payload-free, until the account or the
   event is deleted.
+- **Audit trails have no retention**, with one exception: from
+  open-pryv.io 2.0.0-rc.99, the
+  **platform trail** (each core's record of its administration acts,
+  under the reserved audit id `platform-trail`) has an opt-in period,
+  `audit.platformTrail.retentionDays`, per core and in the configuration
+  files only. `null` (the default) keeps it; otherwise 30 to 36500 days
+  (the boot refuses `0` and anything outside the range, and warns under
+  365 days). The pass that follows each account auto-deletion sweep
+  removes, once a day per core, the oldest records past the period, at
+  most 50,000 per pass, after writing the record of the removal in the
+  trail itself (`admin.platformTrail.pruned`); a removal whose record
+  cannot be written is not done. `bin/admin.js audit export` archives
+  the trail (or a time range) as JSON Lines with a SHA-256 manifest,
+  recorded in the trail; `audit.platformTrail.pruneOnlyExported` (`false`
+  by default) removes nothing that a recorded export does not hold;
+  `bin/admin.js audit prune` removes by hand under the same rules (30-day
+  floor with no retention), for whoever has shell access as the server's
+  user. **Still yours:** the period (the docs suggest
+  2190 days for a HIPAA-regulated core or when unsure, 1095 otherwise,
+  a written reason under 365; GDPR itself sets no figure, only that
+  the period be necessary and stated), the
+  archive and its own retention (it holds the same personal data), and
+  stating both in your records of processing. Accounts' own audit
+  trails keep no period: they go with the account (`audit.onUserDelete:
+  erase`) or stay after it (`keep`) until you remove them. Matrix:
+  `proposals/platform-trail-retention.md`.
 - Account inactivity is measured for account auto-deletion only
   (since 2.0.0-rc.66): the latest `lastUsed` of the account's
   personal accesses (app accesses too only with

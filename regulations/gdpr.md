@@ -310,6 +310,24 @@ Per-principle breakdown, what Pryv does for you, what you do:
   yours as controller, so set the period your basis for keeping
   it allows (billing, say) and state it in your notice.
 
+  A fourth, from open-pryv.io 2.0.0-rc.99: the platform trail, each
+  core's record of its administration acts (administrators'
+  account ids, accounts by id and keyed username hash, the IP
+  addresses of public calls you opt in), kept with no period
+  before that release. `audit.platformTrail.retentionDays`, per core and in the
+  configuration files only, sets one (30 to 36500 days; `null`,
+  the default, keeps it): a daily pass removes the older records,
+  oldest first, after recording the removal in the trail
+  `[PTRT2]`, `[PTRT3]`. The boot warns under 365 days, and when
+  public calls are kept in the trail with no period `[PTRC2]`. The
+  default stays "keep" because the trail is security evidence
+  whose loss cannot be undone; storage limitation is met by your
+  decision, not by default: choose the period your security policy
+  and any sector rule (HIPAA's six years) require, state it in your
+  records (Art.30), and keep the exports (`bin/admin.js audit
+  export`) under the same period, since they hold the same
+  personal data.
+
   Account auto-deletion, since open-pryv.io 2.0.0-rc.66
   (`8521c8d5`): an account is deleted at a date its holder
   picks, or after a period without use of its personal
@@ -426,10 +444,10 @@ Per-principle breakdown, what Pryv does for you, what you do:
 
 **Evidence**
 
-- tests: GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6
+- tests: GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6, PTRT2, PTRT3, PTRC2
 - specs: EVENT.BASE, STREAM.BASE
-- docs: customer-resources/account-auto-deletion.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays
+- docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays, audit.platformTrail.retentionDays
 - primitives: access, permissions, clientData, stream, audit, account-auto-deletion, managed-storage
 - samples: scheduled-retention-job
 - context notes: event-history, data-accuracy-structural-vs-semantic, data-retention-operator-owned, access-versioning
@@ -721,6 +739,33 @@ change or delete it, and relationships accepted before that release
 have none `[RLRC1]`, `[RLRC4]`, `[RLRC5]`, `[RLRC9]`. It lets you
 demonstrate who holds a consent given through an open link without
 reading the accesses.
+A relationship and its record are keyed by a short form of the
+counterparty (user name and host, without port, dots as dashes)
+that two different hosts can share. From open-pryv.io 2.0.0-rc.99 a new
+relationship with a second counterparty of the same short form is
+refused on the account that already relates to the first
+(`cmc-counterparty-identity-conflict`) `[SLGCG]`, `[SLGCH]`, and
+two that already shared one each keep their own record `[SLGCC]`;
+before, the two shared the channel streams, the relationship key
+and the record (see `hipaa-security.164.312(a)(1)`).
+Who the counterparty is (open-pryv.io 2.0.0-rc.99, merge
+`166dbb42`): in the handshake each side names itself
+(`user@host`), and up to 2.0.0-rc.98 that name was taken as
+written, so a server could present itself as an account of another
+host, receive the grant a person gave that account, or have a
+relationship recorded in its name. A core now takes the identity
+only when the endpoint the handshake uses is the one the named
+host's platform gives that user (its published service
+information, or a pin in `cmc.trustedPeers`); before an incoming
+accept is recorded, it checks that the granted access was minted
+for this account; an offer counts only in the offer stream of its
+own invite link, with identity fields its core stamped. A refused
+handshake records and grants nothing `[CSPF1]`, `[CSPF3]`,
+`[CSPF4]`, `[CSPF9]`, `[CSPFG]`, `[CSPFH]`, `[CHID1]`, `[CIAV3]`.
+The accept event and the relationship record therefore name the
+party that holds the grant. Relationships recorded before that
+release are not re-verified, and a peer core is still trusted
+about its own users.
 Since open-pryv.io 2.0.0-rc.38 (merge `461f3c4c`) these
 server-written records also survive a concurrent client write: a
 client updating or trashing the accept event while the server
@@ -1054,9 +1099,9 @@ text names the members' access is yours to write. See
 
 **Evidence**
 
-- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3
 - docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
-- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels
+- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels, cmc.trustedPeers
 - primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
 - samples: who-has-access-to-my-data, cross-account-share
 - context notes: cmc-consent-primitives, delegation-model, access-versioning
@@ -2042,6 +2087,9 @@ What an account deletion reaches, as of open-pryv.io 2.0.0-rc.50
     would be left with no way in); setting an email on it lifts
     the refusal, and a deletion with the admin key goes through
     and is logged `[DADL08]`.
+    From open-pryv.io 2.0.0-rc.99 an address still awaiting proof counts as no
+    email, since no password reset can be sent to it; proving it
+    lifts the refusal `[DCEP13]`.
   - **External ids are released** (2.0.0-rc.58,
     `external-id-index` primitive): the account's links to
     third-party record ids are removed from its home core and from
@@ -2254,7 +2302,7 @@ auth/delete.ts` (middleware registration).
 
 **Evidence**
 
-- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9
+- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
 - config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays
 - primitives: event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage
@@ -2736,7 +2784,23 @@ specific purpose are processed":
     `[HA43]`, `[HA44]`, `[CN62]`, `[CN63]`. Chat and system
     messaging are on unless your offer turns them off, so
     leaving out a channel your purpose does not need is your
-    offer-design choice.
+    offer-design choice. From open-pryv.io 2.0.0-rc.99 a group
+    account (a practice or a team sharing one account) also
+    chooses what a member's chat reply discloses to the patient,
+    with `memberAttribution` (`account.setGroupSettings`, the
+    owner's or a delegate administrator's personal token,
+    audited, each change kept as a version): `member` (the
+    default, unchanged: the member's account), `pseudonym` (a
+    stable id of the member within the group, keyed per group,
+    never an account) or `none`. The group's own copy keeps the
+    member's account; the patient's side reads only the shape
+    the group forwards; a setting or key that cannot be read
+    refuses the reply rather than disclose more `[MSBA1]`,
+    `[MSBA2]`, `[MSBA3]`, `[MSBA4]`, `[MSBA5]`, `[MSBA7]`,
+    `[SBPS2]`, `[SBPS3]`, `[SBPS6]`, `[SBPSB]`. The default
+    names the member, so choosing less is your setting; the
+    access a member opens on a patient's data still names the
+    member.
 11. **PlatformDB encrypted secrets** (LE + observability
     patterns).
 12. **Withdrawal API exists by default** (Q19,
@@ -2766,6 +2830,14 @@ by-default settings)**:
     `dryRun: true` shows what a preset would do before you arm it
     (`[ADSW13]`), and `maxDeletionsPerPass` caps the deletions of
     one pass (`[ADSW12]`).
+    From open-pryv.io 2.0.0-rc.99 the platform trail, kept with
+    no period before that release, has
+    `audit.platformTrail.retentionDays` (per core;
+    default `null`, keep). The default is not a storage limit,
+    by choice (the trail is security evidence); the boot and
+    `bin/check-config.js` warn when the trail keeps public calls
+    (IP addresses) with no period, and under 365 days `[PTRC2]`.
+    Set the period your policy states.
   - Is your auth UI surface using the opt-in pattern
     (privacy-by-default UX from the dev-site
     reference) rather than the standard "by continuing
@@ -2831,10 +2903,10 @@ path).
 
 **Evidence**
 
-- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11
-- docs: customer-resources/account-auto-deletion.md
-- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays
-- primitives: access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage
+- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB
+- docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, guides/group-accounts.md
+- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays
+- primitives: access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage, CMC
 - context notes: privacy-by-design-and-default
 
 ## GDPR Art.28: Processor
@@ -3080,9 +3152,17 @@ never a name, a body or a token; the result) `[SYAU3]`,
 (Art.5 §2, Art.32); data subjects: the administrators and the
 accounts acted on; recipients: administrators holding
 `audit:read` on that core (every read of it is recorded since
-2.0.0-rc.96 `[SYAU20]`); retention: none set by Pryv (kept like
-every audit trail, outside the accounts' erasure); export:
-`bin/admin.js audit tail`. It records your administrators' acts on
+2.0.0-rc.96 `[SYAU20]`); retention: none set by Pryv by default
+(kept like every audit trail, outside the accounts' erasure);
+export: `bin/admin.js audit tail`. From open-pryv.io 2.0.0-rc.99
+the retention is `audit.platformTrail.retentionDays` per core
+(`null`, the default, keeps; else 30 to 36500 days), each removal
+recorded in the trail (`admin.platformTrail.pruned`) `[PTRT3]`;
+the export is `bin/admin.js audit export` (the whole trail or a time range,
+with a SHA-256 manifest, itself recorded in the trail)
+`[PTRE1]`, `[PTRE6]`. Write the period you set in this entry, and
+list the exports as part of the same processing (same data, same
+period). It records your administrators' acts on
 accounts, which also documents the processing they carry out
 (support, erasure, OAuth review). See Art.32 and the developer
 site guide "Administration audit trail".
@@ -3135,9 +3215,9 @@ not the subject's data. See
 
 **Evidence**
 
-- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1
+- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1, PTRT3, PTRE1, PTRE6
 - docs: customer-resources/audit-setup.md, guides/audit-logs.md, customer-resources/admin-audit.md
-- config keys: managedStorage.onUserDelete, managedStorage.retentionDays
+- config keys: managedStorage.onUserDelete, managedStorage.retentionDays, audit.platformTrail.retentionDays
 - primitives: access, clientData, audit, CMC, data-residency, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics
 
@@ -3256,6 +3336,11 @@ Per-aspect:
     through it. The keyed hash holds against whoever reads the
     rows without the admin key; a holder of that key can still
     test candidates.
+    From open-pryv.io 2.0.0-rc.99 the short verification code of an account address
+    is kept the same way: rows of the platform database keyed by
+    the account id and the keyed hash of the address, holding a
+    keyed hash of the code, until the code expires; the account's
+    own email record holds no trace of it `[VECD1]`.
   - Record-bound sign-in: IMPLEMENTED, since open-pryv.io
     2.0.0-rc.59 (release commit `927919ba`) an auth request that
     carries an external id in forced mode delivers the app's
@@ -3300,7 +3385,12 @@ Per-aspect:
     alert) directly with its relationship token is refused `403`
     (`cmc-chat-disabled`, `cmc-system-messaging-disabled`)
     (open-pryv.io 2.0.0-rc.38, merge `7aab1e85`) `[CN63]`,
-    `[CN65]`, `[CH07]`, `[CH10]`. Since open-pryv.io 2.0.0-rc.53
+    `[CN65]`, `[CH07]`, `[CH10]`.
+    Two counterparties whose short names coincide (lookalike
+    hosts, a port variant) no longer get the same channel streams:
+    from open-pryv.io 2.0.0-rc.99 the second new relationship is refused
+    `[SLGCG]`, `[SLGCH]` (see `hipaa-security.164.312(a)(1)`).
+    Since open-pryv.io 2.0.0-rc.53
     (release commit `61fb28dd`,
     https://github.com/pryv/open-pryv.io/issues/158), members of
     a group account get, from the group's core, their own
@@ -3335,7 +3425,11 @@ Per-aspect:
     store-prefixed spelling of an account field was not
     recognised by them, so an access holding `contribute` on the
     email field could change the primary email (the
-    password-reset address) through the events API. From
+    password-reset address) through the events API.
+    From open-pryv.io 2.0.0-rc.99, where registration requires a proved address,
+    the address a delegate gives to an account it creates is no
+    longer stored as that account's email unproved: see
+    `soc2.CC6.2`. From
     open-pryv.io 2.0.0-rc.92 `events.update`, `events.delete`
     and `events.deleteAttachment` refuse an event that
     `events.getOne` hides from the access (one of its streams
@@ -3370,7 +3464,20 @@ Per-aspect:
     relationship's scope stream may end that relationship (a shared
     access never may by that rule; `create-only` does not suffice,
     and an app holding `*` at `contribute` or `manage` covers every
-    scope) `[HRAP2]`, `[HRAP3]`, `[HRAP6]`, `[HRAP7]`.
+    scope) `[HRAP2]`, `[HRAP3]`, `[HRAP6]`, `[HRAP7]`. From
+    open-pryv.io 2.0.0-rc.99 a counterparty access (the other
+    side's back-channel, or the grant its core delivers through)
+    may update, trash or delete a chat or system message, or an
+    event on a per-peer `chats` / `collectors` stream, only when it
+    wrote it (`403`, `cmc-counterparty-not-author`): before, the
+    patient's core could edit or trash a group member's reply on
+    the group's copy of the conversation, re-stamped as the
+    patient's `[CPWR1]`, `[MSBAB]`, `[MSBAC]`. The same release
+    binds a counterparty's identity to the endpoint its own
+    platform gives it, so a server can no longer obtain a grant,
+    or have a relationship recorded, in the name of an account of
+    another host (see Art.7 and `hipaa-security.164.312(d)`)
+    `[CSPF1]`, `[CSPF3]`, `[CSPFG]`.
   - Integrity of stored records: IMPLEMENTED for the built-in
     stores, an `events.update`, a trash (a shared-secret event
     excepted, trashed by compare-and-set) or an attachment
@@ -3486,7 +3593,15 @@ Per-aspect:
     internal credentials are no longer listed by the accesses
     methods `[DNT1]`, `[DNT2]`; app ids starting with `delegation:`
     are reserved `[DRAP1]`; a client-written delegation marker is
-    refused whatever the setting `[DFRG2]`. See
+    refused whatever the setting `[DFRG2]`. From open-pryv.io
+    2.0.0-rc.99 pending invites,
+    which any account can send, can no longer hide an account's
+    active relationships from its own calls and from the checks made
+    at its deletion (records read by status), are bounded per
+    account and expire after 30 days; a delegate's refusal no longer
+    removes its record of an active relationship; and creating a
+    controlled account follows the platform's registration policy
+    (invitation token, setup) with a daily limit per account. See
     `context/delegation-model.md`.
     Account auto-deletion (open-pryv.io 2.0.0-rc.66,
     `8521c8d5`): a delegate can read the controlled account's
@@ -3775,7 +3890,7 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
 - config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels

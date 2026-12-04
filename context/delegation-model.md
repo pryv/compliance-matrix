@@ -64,7 +64,7 @@ oversight by removing a co-delegate.
 
 ## One level only: no chains of delegates (open-pryv.io 2.0.0-rc.98)
 
-Not yet released at this note's update. Up to 2.0.0-rc.97 a delegate token,
+Up to 2.0.0-rc.97 a delegate token,
 used on the account it manages, could ask a delegate token for the accounts
 that account itself manages, accept a delegation invite for it, or create a
 controlled account for it: the delegate of a delegate then held an
@@ -105,6 +105,76 @@ holds once every core runs that release.
   off, it was accepted and would have been trusted once delegation was turned
   on) `[DFRG1]`..`[DFRG3]`.
 
+## Bounded invites and controlled-account creation (open-pryv.io 2.0.0-rc.99)
+
+Any account can send any other a
+delegation invite, and creating a controlled account is a way to register an
+account. Up to 2.0.0-rc.98 neither was bounded:
+
+- **Pending invites could hide active relationships.** An account's
+  delegation records were read newest first, up to 1000. An account that
+  received more than 1000 invites (any account can send them) lost its older
+  relationships from `getToken`, `acceptAttach`, `refuseAttach`,
+  `listControlled` and from the checks made when it is deleted (the
+  "controlled accounts without email" guard). From 2.0.0-rc.99 records are
+  read by status and by relationship id: an active relationship is always
+  found, whatever the number of pending invites. A list cut at 20 000
+  records of one status answers `truncated: true`, and the deletion guard
+  holds the deletion (fails closed) when it cannot read them all.
+- **Pending invites are bounded per account.** At most
+  `delegation.maxPendingInvitesReceived` invites received (default 50) and
+  `delegation.maxPendingInvitesSent` sent (default 20; both at most 500);
+  past either, `requestAttach` answers `429
+  delegation-too-many-pending-invites` with the side that is full
+  (`received`: the delegate answers some; `sent`: the account cancels
+  some). Until then every refusal by the delegate's core was answered `503`.
+  An account
+  already holding 1000 or more pending invites (written before the release)
+  is refused every new invite the same way, whatever the configured limit,
+  until enough of them have expired and been deleted. Known disclosure:
+  `side: received` tells the requesting account that the named account is
+  at its limit.
+- **Invites expire.** An invite not answered within 30 days is left out of
+  both lists, no longer blocks a new invite to the same delegate, and its
+  accept answers `410 delegation-invite-expired` and deletes it. Expired
+  invites are deleted, at most 200 per write and with no periodic job, on
+  the requesting account by its next invite request, and on the delegate's
+  account by the next invite it receives, accepts or refuses; cancelling an
+  invite and the lists delete none. Invites made by earlier releases follow
+  the same rule from the day they were made.
+- **A refusal applies to a pending invite only.** `refuseAttach` used to
+  delete the delegate's record whatever its status: a delegate could drop
+  its record of an active relationship, leaving the controlled account with
+  an active delegate and a control access nobody could use (the "delegate
+  walks away from a password-less dependant" case the deletion guard is
+  there for). From 2.0.0-rc.99 it answers `404 delegation-not-found` on an
+  active or stale relationship; an active relationship ends by the
+  controlled account's genuine-login detach, as before.
+- **Creating a controlled account follows the registration policy** of the
+  core that creates it: where registration needs an invitation token, so
+  does `createAccount` (`400 invitationToken-invalid` without a valid one; a
+  stored token is consumed, and given back when the creation fails), and it
+  is closed while the platform setup is pending (`403 forbidden`), as
+  registration is, checked by the core the request reaches and again by the
+  core that creates the account, whatever asked it. The operator may opt out
+  (`delegation.accountCreation.followRegistrationPolicy: false`). One account
+  creates at most `delegation.accountCreation.maxPerDay` accounts a day
+  (default 20, `429 delegation-too-many-accounts-created` with
+  `Retry-After`); a failed creation does not count, except one refused for
+  a wrong token or for an email held by another account, which bounds token
+  guessing and address probing through this path. An email held by another
+  account is answered `409 item-already-exists` with the field, as
+  registration answers it (it was answered as a taken username).
+- **Configuration is checked.** The limits take a positive integer (a
+  decimal string too); 0 or below means the default; any other value stops
+  the delegation methods from starting, so a typo never silently becomes a
+  default.
+- **Residual: the address is not proved where the platform does not
+  require it** (`emailStatus: asserted`): the email given to `createAccount`
+  is then stored as given, as a registration stores it; an account without
+  email is the feature (a dependant), and the delegate is named on the new
+  account's records. Elsewhere see "The email of a created account" below.
+
 ## Handshake, create-from-delegate, cross-core
 
 - **Controlled-account-initiated attach.** The controlled account requests
@@ -118,6 +188,28 @@ holds once every core runs that release.
   email/password so the subject can later log in genuinely (and thus retain the
   power to detach). Useful for a guardian setting up an account on a
   dependant's behalf.
+- **The email of a created account** (open-pryv.io 2.0.0-rc.99). Where registration
+  requires a proved address
+  (`account.emailVerification.requireAtRegistration: true`), the core that
+  creates the account no longer stores the given address as its email without
+  a proof, whatever `delegation.accountCreation.followRegistrationPolicy`
+  `[DCEP11]`, `[DCEP12]`. With `emailProof` (the proof of
+  `POST {register}email-challenge/verify`) the address is the account's email,
+  proved `[DCEP6]`; an invalid proof answers `403` and creates nothing
+  `[DCEP7]`. Without it the account has no email: the address is pending,
+  reserves nothing, and a verification mail goes to it once the creation is
+  complete, when the verification mail is on `[DCEP3]`, `[DCEP4]`, `[DCEP9]`,
+  `[DCEP15]`, at most one per address per resend cooldown whatever the account
+  `[DCEP16]`. The answer says what became of it: `emailStatus` (`proved`,
+  `pending`, or `asserted` where the platform asks no proof) and
+  `emailVerificationSent`. The first address proved on an account without a
+  primary email becomes it, with no signed-in call `[DCEV1]`..`[DCEV4]`, so the
+  password reset then reaches its holder `[DCEP5]`. An address still pending is
+  not an email for the deletion guard below: a delegate whose controlled account
+  has only a pending address is held, as with none `[DCEP13]`. `email`,
+  `emailProof` and `language` are type- and length-checked on both entries
+  `[DCEP14]`. Before, the address was stored and reserved unproved. A core of an
+  earlier release still does so during an upgrade.
 - **How a relationship was made, shown in the listings.** From
   open-pryv.io 2.0.0-rc.93, each item of `delegations.listDelegates` (the controlled
   account's view of its delegates) and of `delegations.listControlled` (the
@@ -467,3 +559,7 @@ either).
 - **Audit rows** (HIPAA-Security §164.312(b)): actions taken by an app
   granted through a delegation name the delegate on the controlled account's
   audit record.
+- **Capacity and provisioning rows** (ISO 27001 A.8.6, SOC 2 CC6.2, GDPR
+  Art.32), from open-pryv.io 2.0.0-rc.99: pending invites bounded and expiring, relationships read by status,
+  controlled-account creation under the registration policy and a daily
+  limit (see "Bounded invites and controlled-account creation" above).

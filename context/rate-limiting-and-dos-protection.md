@@ -215,6 +215,18 @@ Rows whose `detail` should call out the operator-side responsibility
   An `info` log line (`cmc/memberMintBudget`) marks a membership that
   falls below half its new-access burst, for operators who alert on
   bulk minting.
+- **Delegation invites and created accounts** (2.0.0-rc.99, not yet
+  released at this note's update): an account holds at most
+  `delegation.maxPendingInvitesReceived` pending delegation invites
+  received (default 50) and `delegation.maxPendingInvitesSent` sent
+  (default 20), past either `429 delegation-too-many-pending-invites`;
+  invites expire after 30 days; one account creates at most
+  `delegation.accountCreation.maxPerDay` controlled accounts a day
+  (default 20, `429 delegation-too-many-accounts-created` with
+  `Retry-After`), counted in the platform store; a creation refused for a
+  wrong invitation token or for an email held by another account counts.
+  0 or below means the default, not "off"; a malformed value stops the
+  delegation methods from starting. See `context/delegation-model.md`.
 - **Resource bounds**: `events.get` `limit` / `skip` within 0..100000
   and PostgreSQL results streamed through a cursor `[EGLV1]`,
   `[EGLC1]`; uploads limited to one event part and `uploads.maxFiles`
@@ -352,6 +364,21 @@ Rows whose `detail` should call out the operator-side responsibility
   registration mails). The per-address code budget reads the client
   address through `http.trustedProxies` like the others: behind a
   shared address (clinic or campus NAT) raise it.
+- **Verification codes of account addresses** (open-pryv.io 2.0.0-rc.99).
+  The short code of a verification mail (`XXXX-XXXX`) is accepted by
+  `POST /{username}/account/verify-email` with no access token. A code
+  dies after `account.emailVerification.codeMaxAttempts` wrong tries
+  (default 5, bounds 1 to 20) `[VECD7]`; past
+  `account.emailVerification.codeFailuresPerDay` wrong tries on one
+  address of one account within a day (default 10, bounds 1 to 100)
+  codes for it are refused uncompared and new mails carry the link only
+  `[VECDA]`, `[VECDI]`. A value below 1 means the default: the budgets
+  cannot be turned off. They are kept in the platform store, so they hold
+  across cores. There is no per-client-address budget: anyone who knows
+  a username can spend an address's code budget for the day (one try on
+  every address awaiting proof when the call names none `[VECDJ]`); the
+  link is not affected `[VECD7]`. Rate-limit `/account/verify-email` at
+  the edge.
 - **Routing lookups and DNS answers, multi-core** (same release; on by
   default, `0` turns each off). Which core hosts a username used to be
   read from the platform database at its most expensive consistency
