@@ -52,10 +52,10 @@ streams.** (Whole accounts: account auto-deletion, since
   secrets nobody retrieved before their expiry, dropping their payload;
   the item event itself stays, payload-free, until the account or the
   event is deleted.
-- **Audit trails have no retention**, with one planned exception: from
-  open-pryv.io 2.0.0-rc.99 (not yet released at this note's update), the
+- **Audit trails have no retention**, with one exception: from
+  open-pryv.io 2.0.0-rc.99, the
   **platform trail** (each core's record of its administration acts,
-  under the reserved audit id `platform-trail`) gets an opt-in period,
+  under the reserved audit id `platform-trail`) has an opt-in period,
   `audit.platformTrail.retentionDays`, per core and in the configuration
   files only. `null` (the default) keeps it; otherwise 30 to 36500 days
   (the boot refuses `0` and anything outside the range, and warns under

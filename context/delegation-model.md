@@ -64,7 +64,7 @@ oversight by removing a co-delegate.
 
 ## One level only: no chains of delegates (open-pryv.io 2.0.0-rc.98)
 
-Not yet released at this note's update. Up to 2.0.0-rc.97 a delegate token,
+Up to 2.0.0-rc.97 a delegate token,
 used on the account it manages, could ask a delegate token for the accounts
 that account itself manages, accept a delegation invite for it, or create a
 controlled account for it: the delegate of a delegate then held an
@@ -107,7 +107,7 @@ holds once every core runs that release.
 
 ## Bounded invites and controlled-account creation (open-pryv.io 2.0.0-rc.99)
 
-Not yet released at this note's update. Any account can send any other a
+Any account can send any other a
 delegation invite, and creating a controlled account is a way to register an
 account. Up to 2.0.0-rc.98 neither was bounded:
 
@@ -128,7 +128,7 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   delegation-too-many-pending-invites` with the side that is full
   (`received`: the delegate answers some; `sent`: the account cancels
   some). Until then every refusal by the delegate's core was answered `503`.
-  Invites sent for an account transfer are outside both limits. An account
+  An account
   already holding 1000 or more pending invites (written before the release)
   is refused every new invite the same way, whatever the configured limit,
   until enough of them have expired and been deleted. Known disclosure:
@@ -141,8 +141,7 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   the requesting account by its next invite request, and on the delegate's
   account by the next invite it receives, accepts or refuses; cancelling an
   invite and the lists delete none. Invites made by earlier releases follow
-  the same rule from the day they were made. An expired account-transfer
-  invite is kept for its owner and sent again.
+  the same rule from the day they were made.
 - **A refusal applies to a pending invite only.** `refuseAttach` used to
   delete the delegate's record whatever its status: a delegate could drop
   its record of an active relationship, leaving the controlled account with
@@ -170,12 +169,11 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   decimal string too); 0 or below means the default; any other value stops
   the delegation methods from starting, so a typo never silently becomes a
   default.
-- **Residual: the address is not proved.** The email given to
-  `createAccount` is stored unproved, also where
-  `account.emailVerification.requireAtRegistration` is on: an account
-  without email is the feature (a dependant), and the delegate is named on
-  the new account's records. The address is reserved as the new account's
-  unique email; a proof on this path is a separate decision.
+- **Residual: the address is not proved where the platform does not
+  require it** (`emailStatus: asserted`): the email given to `createAccount`
+  is then stored as given, as a registration stores it; an account without
+  email is the feature (a dependant), and the delegate is named on the new
+  account's records. Elsewhere see "The email of a created account" below.
 
 ## Handshake, create-from-delegate, cross-core
 
@@ -190,8 +188,7 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   email/password so the subject can later log in genuinely (and thus retain the
   power to detach). Useful for a guardian setting up an account on a
   dependant's behalf.
-- **The email of a created account** (a release after open-pryv.io
-  2.0.0-rc.98, not yet released at this note's update). Where registration
+- **The email of a created account** (open-pryv.io 2.0.0-rc.99). Where registration
   requires a proved address
   (`account.emailVerification.requireAtRegistration: true`), the core that
   creates the account no longer stores the given address as its email without
@@ -563,7 +560,6 @@ either).
   granted through a delegation name the delegate on the controlled account's
   audit record.
 - **Capacity and provisioning rows** (ISO 27001 A.8.6, SOC 2 CC6.2, GDPR
-  Art.32), from open-pryv.io 2.0.0-rc.99 (not yet released at this note's
-  update): pending invites bounded and expiring, relationships read by status,
+  Art.32), from open-pryv.io 2.0.0-rc.99: pending invites bounded and expiring, relationships read by status,
   controlled-account creation under the registration policy and a daily
   limit (see "Bounded invites and controlled-account creation" above).

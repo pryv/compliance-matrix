@@ -364,8 +364,7 @@ Rows whose `detail` should call out the operator-side responsibility
   registration mails). The per-address code budget reads the client
   address through `http.trustedProxies` like the others: behind a
   shared address (clinic or campus NAT) raise it.
-- **Verification codes of account addresses** (a release after
-  open-pryv.io 2.0.0-rc.98, not yet released at this note's update).
+- **Verification codes of account addresses** (open-pryv.io 2.0.0-rc.99).
   The short code of a verification mail (`XXXX-XXXX`) is accepted by
   `POST /{username}/account/verify-email` with no access token. A code
   dies after `account.emailVerification.codeMaxAttempts` wrong tries

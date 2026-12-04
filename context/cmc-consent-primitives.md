@@ -174,8 +174,7 @@ mistaken for one `[DH24]`. The `@pryv/cmc` client
 
 ## One counterparty per short name
 
-From a release after open-pryv.io 2.0.0-rc.98 (merge `3d87e585`, not yet
-released at this note's update). The per-peer streams
+From open-pryv.io 2.0.0-rc.99 (merge `3d87e585`). The per-peer streams
 (`<scope>:chats:<peer>`, `<scope>:collectors:<peer>`), the choice of a
 relationship access and the relationship record name a counterparty by a slug,
 `<username>--<host>` without the port and with each `.` of the host as `-`:

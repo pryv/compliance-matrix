@@ -1059,7 +1059,7 @@ No `proposals/<slug>.md` mirror: the work is **shipped**, not planned, so it
 carries no `planned:` chips.
 
 The short code of the verification mail and the email proof of
-`delegations.createAccount` (merged or on branches after 2.0.0-rc.98) are
+`delegations.createAccount` (released in 2.0.0-rc.99) are
 walked in "Email proof of created accounts, verification codes, ..." below.
 
 ### Consent offers requiring a verified email (SHIPPED in open-pryv.io 2.0.0-rc.88; rows walked 2026-11-25)
@@ -3225,7 +3225,7 @@ At release (DONE 2026-12-02):
 - `npm run validate`: 0 errors, 0 warnings. Nothing of this walk is
   pending.
 
-### Email proof of created accounts, verification codes, one counterparty per short name, node-local introspection reads (open-pryv.io, a release after 2.0.0-rc.98, not yet released; rows walked 2026-12-03)
+### Email proof of created accounts, verification codes, one counterparty per short name, node-local introspection reads (open-pryv.io 2.0.0-rc.99, tag on `896d4a86`, released 2026-12-04; rows walked 2026-12-03)
 
 **Where the work lives.** Four open-pryv.io changes to ship in one release
 after 2.0.0-rc.98 (its name, rc.99 or rc.100, is undecided):
@@ -3398,6 +3398,31 @@ At release:
 4. **Split or withdrawn.** The four changes are independent: each sentence
    names its own release, so one that ships in another tag takes that tag, and
    one withdrawn is removed with its row of the table.
+
+Applied 2026-12-04, all four changes **released in 2.0.0-rc.99** (tag on
+`896d4a86`):
+1. **Merge.** On open-pryv.io master: email proof `43ce0325`, verification
+   code `a19cefd8`, one counterparty per short name `3d87e585`, introspection
+   `98bf0e85` with the review follow-up `13b8e958`; all in the tag. The
+   contract is the one the tag's CHANGELOG-v2 states (`emailVerificationSent:
+   false` also on a failed delivery; the conflict check also fails, retried,
+   on an unreadable relationship record).
+2. **Other walk.** `walk/delegation-invite-bounds` merged with this one: its
+   residual in `context/delegation-model.md` and its B.1 bullet now say the
+   address is not proved only where the platform does not require it
+   (`emailStatus: asserted`), with a pointer to "The email of a created
+   account"; "a proof on this path is a separate decision" is gone.
+3. **Release.** "A release after open-pryv.io 2.0.0-rc.98" and "not yet
+   released" are replaced by open-pryv.io 2.0.0-rc.99 in the ten rows and the
+   four context notes. The codes of the last column joined the rows' `tests:`
+   (every one is in the tag's test files); the config keys joined
+   `iso-27001.A.8.21`, `iso-27001.A.8.14`, `soc2.CC6.3` and `soc2.CC6.2` as
+   listed. The developer site pages of the release (email verification, the
+   short code, account delegation, cross-account messaging, OAuth2) are
+   published with the rc.99 docs. Backup (B.11): the platform data of
+   `bin/backup.js` (account rows, external-id namespaces, erasure ledger,
+   DNS records) holds no `email-verify-code*` or `email-promote/` row; they
+   expire and a restored store simply has none.
 
 ### OAuth review: separation of duties covers team members of the owner's account (open-pryv.io 2.0.0-rc.98, tag on `195e7bbd`, released 2026-12-03; rows walked 2026-12-02 on branch `fix/oauth-review-team-members`)
 
@@ -3602,7 +3627,7 @@ Release applied 2026-12-03 through the team-member walk above:
 code of the last column is in the tag's test files. Nothing of this walk
 is pending.
 
-### `PLATFORM-TRAIL-RETENTION` (open-pryv.io branch `feat/platform-trail-retention`, not merged at this walk, to ship in 2.0.0-rc.99; 6 chips added, rows walked 2026-12-03)
+### `PLATFORM-TRAIL-RETENTION` (SHIPPED in open-pryv.io 2.0.0-rc.99, tag on `896d4a86`, released 2026-12-04; 6 chips added 2026-12-03 and discharged at the release, rows walked 2026-12-03)
 
 **Where the work lives.** open-pryv.io branch `feat/platform-trail-retention`
 (phase 1: the setting, the pass, the export), not merged at this walk, to
@@ -3726,6 +3751,23 @@ At release:
 3. **Withdrawn before release.** If the change does not ship, remove the
    chips, the "Planned" paragraphs and the primitive and context
    sentences; the rc.92 text stands on its own.
+
+Applied 2026-12-04, **released in 2.0.0-rc.99** (tag on `896d4a86`):
+1. **Merge.** Phase 1 on open-pryv.io master up to `6bd4584e`, phase 2 up
+   to `1f8d4417`, both in the tag; the contract is the one walked above
+   (the removal record also says what started it, `result.trigger`; `<when>`
+   is read strictly). The codes and config keys of both tables joined the
+   rows' `tests:` and `config_keys:`, and `customer-resources/admin-audit.md`
+   their `docs:` where listed. `ATRP1`..`ATRP6` stay in prose.
+2. **rc.99 release.** The six chips are discharged (removed from
+   `iso-27001.A.8.15`, `hipaa-security.164.312(b)`, `164.316(b)(2)(i)`,
+   `gdpr.Art.5`, `Art.25`, `Art.30`); each "Planned" paragraph is rewritten
+   as shipped in 2.0.0-rc.99, and so are the `platform-administrators`
+   primitive and `context/data-retention-operator-owned.md`;
+   `proposals/platform-trail-retention.md` says shipped. Every code of the
+   last columns is in the tag's test files. What is left of the proposal:
+   the chaining residual (the `AUDIT-LOG-CHAINING` chips stand) and the
+   `exportRef` of a removal several exports cover.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -4820,12 +4862,16 @@ Applied 2026-12-03:
    `gdpr.Art.44`, `gdpr.Art.46` and `docs/implementer-faq.md`. At the
    release that carries `48df3b2a`, name the release in the A.8.13
    paragraph and the coverage row.
+5. **Released in 2.0.0-rc.99 (tag on `896d4a86`, 2026-12-04).** `48df3b2a`
+   reached master through `9107ae1c` and `edf49459`, both in the tag. The
+   A.8.13 paragraph and the coverage row name 2.0.0-rc.99; the codes of item
+   4 (and `DNSB4`, cited in the coverage row) are in the tag's test files.
 
 **Walked 2026-12-02 for the delegation invite and creation bounds
 (open-pryv.io branch `fix/delegation-invite-bounds`, commits
 `ad17ed15`..`9630cfda` on master `f832cdca`, then the review follow-up
-`f3ecc0ae`, `9c2b4676` (walk text updated 2026-12-03), not merged at this
-walk, to ship in 2.0.0-rc.99).** Public evidence once merged: CHANGELOG-v2 "Security,
+`f3ecc0ae`, `9c2b4676` (walk text updated 2026-12-03); released in
+2.0.0-rc.99, tag on `896d4a86`, 2026-12-04, see "Applied" below).** Public evidence once merged: CHANGELOG-v2 "Security,
 behaviour change: pending delegation invites are bounded, expire, and no
 longer hide active relationships" and "Security, behaviour change:
 `delegations.createAccount` follows the registration policy", INSTALL.md
@@ -4882,8 +4928,10 @@ validator resolves `tests:` against the default branch). What changed:
   delegation methods from starting (0 or below means the default)
   `[DLIM1]`.
 - **Not changed, now stated**: the email given to `createAccount` is not
-  proved, also with `account.emailVerification.requireAtRegistration` on
-  (residual in `context/delegation-model.md`).
+  proved where the platform does not require it (`emailStatus: asserted`);
+  elsewhere see "The email of a created account" in
+  `context/delegation-model.md` (reworded at the rc.99 release, when the
+  email proof walked in Section A shipped in the same tag).
 - Config keys: B.11 below.
 
 | Scope | Ref | What changed | Tests added at this walk | To add at the merge |
@@ -4937,6 +4985,23 @@ At release:
 3. **Not in rc.99.** If the branch does not ship in the tag, rename the
    release in each sentence to the release that carries it (or remove the
    sentences if withdrawn).
+
+Applied 2026-12-04, **released in 2.0.0-rc.99 (tag on `896d4a86`,
+2026-12-04)**:
+1. **Merge.** The branch reached open-pryv.io master as `97565cc4`..
+   `a0dbb241`, all in the tag (the branch's own SHAs, `f3ecc0ae` and
+   `9c2b4676` included, were rewritten on the way and are not on master);
+   the contract walked above is the one the CHANGELOG of the tag states. The codes of the last column joined the rows'
+   `tests:`, except `DEXP7`: it lives in the account-transfer test file,
+   which the release branch reverts (the account transfer is not released),
+   so no row cites it. The config keys joined `iso-27001.A.8.6` and
+   `soc2.CC6.2` as listed.
+2. **rc.99 release.** The release wording is removed from the three rows
+   and the two context notes. The account-transfer exemption of the invite
+   limits and the re-sent expired transfer invite (stated in the prose
+   above) are master behaviour only: they are removed from
+   `iso-27001.A.8.6` and `context/delegation-model.md` until the transfer
+   ships.
 
 ### B.2: New event-type formats (`data-types` repo)
 
@@ -7632,7 +7697,12 @@ The four keys join the `config_keys:` of the rows named in the B.1 walk's
 "At release" step 1. Config comments on the branch:
 `config/default-config.yml` (`delegation` block), `bin/init.js` appendix,
 INSTALL.md (invitation tokens). No response header change beyond
-`Retry-After` on the new 429.
+`Retry-After` on the new 429. Released in 2.0.0-rc.99 (tag on
+`896d4a86`, 2026-12-04): the keys are in the `config_keys:` of
+`iso-27001.A.8.6` and `soc2.CC6.2`. The platform data of `bin/backup.js`
+(account rows, external-id namespaces, erasure ledger and, from this
+release, the DNS records) holds no windowed counter, so a restored store
+starts the daily creation counts again.
 
 **Walked 2026-12-03 for the platform trail retention (open-pryv.io branch
 `feat/platform-trail-retention`, not merged at this walk, to ship in
@@ -7662,7 +7732,9 @@ INSTALL.md (invitation tokens). No response header change beyond
   daily window of the pass; `trail-prune-run/<coreId>`, one removal at a time); no account data. **Backup:** unchanged; the
   platform trail is still outside account backups, the export is its
   archive path.
-No response header changes.
+No response header changes. Released in 2.0.0-rc.99 (tag on `896d4a86`,
+2026-12-04): both keys are in the rows' `config_keys:` (Section A,
+`PLATFORM-TRAIL-RETENTION`, "Applied").
 
 ## Section C: Maintenance reminders
 

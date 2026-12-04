@@ -1070,7 +1070,7 @@ requirements:
       what only the platform held.
 
       **The operator DNS records in the platform backup (open-pryv.io
-      `48df3b2a`, after 2.0.0-rc.98).** A whole-core `bin/backup.js`
+      `48df3b2a`, 2.0.0-rc.99).** A whole-core `bin/backup.js`
       run also carries the runtime DNS records of the platform store
       (`bin/dns-records.js` and `/reg/records` records, the bare
       domain's `@` included); the ACME challenge records are left out,
@@ -1206,8 +1206,8 @@ requirements:
     draft: true
     pryv_primitives: [audit, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md]
-    config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13]
+    config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4]
     planned:
       - kind: feature
         summary: "Chained / signed audit log adds the software-side tamper-resistance signal A.8.15 expects"
@@ -1215,12 +1215,6 @@ requirements:
         backlog: AUDIT-LOG-CHAINING
         tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=190467766&issue=pryv%7Copen-pryv.io%7C74
         impact: low
-      - kind: feature
-        summary: "Platform trail retention per core (audit.platformTrail.retentionDays, default keep), each removal recorded in the trail before the cut, and an export with a witnessed SHA-256 (2.0.0-rc.99, not yet released)"
-        proposal: proposals/platform-trail-retention.md
-        backlog: PLATFORM-TRAIL-RETENTION
-        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=327450157&issue=pryv%7Copen-pryv.io%7C179
-        impact: medium
     overview: |
       Per-user audit log captures the API calls on an account (scope in
       the `audit` primitive; calls without a user go to the syslog
@@ -1259,14 +1253,13 @@ requirements:
       administrator's act is also recorded in the administrator's own
       trail, and an act on an account in that account's. There is no
       central copy (each core answers for itself), no retention period
-      (as for every audit trail; a setting comes with 2.0.0-rc.99, next
-      paragraphs) and no chaining yet. Guide:
+      by default (as for every audit trail; a setting since 2.0.0-rc.99,
+      next paragraphs) and no chaining yet. Guide:
       "Administration audit trail" on the developer site.
 
-      **Planned: platform trail retention and export** (open-pryv.io
-      2.0.0-rc.99, not yet released at this walk; see the planned chip).
-      Your retention policy for these logs becomes a setting of each
-      core, `audit.platformTrail.retentionDays`: `null` by default (kept,
+      **Platform trail retention and export** (open-pryv.io
+      2.0.0-rc.99). Your retention policy for these logs is a setting of
+      each core, `audit.platformTrail.retentionDays`: `null` by default (kept,
       as before), else 30 to 36500 days, in the configuration files only
       (an administrator session cannot shorten the record of its own
       acts through the platform configuration); the boot refuses `0` and
@@ -1998,7 +1991,7 @@ requirements:
     facilitation_mode: primitive
     draft: true
     pryv_primitives: [randomAlias, stream, system-streams, event, external-id-index]
-    tests: [XIDC1, XIDC7, XIDG1, XIDN4, AL13, OPSE5, SKHA1, SKHA2, SKHA3, SKHA4]
+    tests: [XIDC1, XIDC7, XIDG1, XIDN4, AL13, OPSE5, SKHA1, SKHA2, SKHA3, SKHA4, VECD1]
     overview: |
       Pryv enforces masking by **projection**, not transformation:
       stream-level isolation + permission-scoped access tokens hide
@@ -2047,8 +2040,7 @@ requirements:
           reverses by enumerating addresses or running a mailing list
           through it; the keyed hash leaves that to holders of the
           admin key.
-          From a release after open-pryv.io 2.0.0-rc.98 (not yet released
-          at this walk) the rows of the short verification codes of
+          From open-pryv.io 2.0.0-rc.99 the rows of the short verification codes of
           account addresses use the same keyed hash, for the address in
           their key and for the code; the account id in the key is in
           clear.
@@ -2683,8 +2675,8 @@ requirements:
     draft: true
     pryv_primitives: [observability-provider, multi-core-mTLS]
     docs: [customer-resources/rate-limiting.md]
-    config_keys: [limits.batch.maxTotalItems, uploads.maxFiles, socketIO.maxMessageBytes, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.postgresql.statementTimeoutMs, storages.engines.postgresql.idleInTransactionTimeoutMs, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.events.maxStreamIds, http.responseIdleTimeoutMs, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, services.email.maxPerHour, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, limits.routing.unknownNamesPerClientPerMinute, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes]
-    tests: [CEDB5, CEDB6, EGLV1, EGLC1, MPLM3, MPLD1, SION1, SION4, PVPX1, PVRQ1, WRBO1, CLIM1, CLIM2, CLIM3, CLIB2, PCLM1, PCLM2, STMC1, MNSC1, UNXS1, APLM1, APLM2, APLM3, APLM5, APLM9, SIOL1, SIOL3, SIOL5, SIOL6, SIOL8, STLM1, STLM2, STLM3, STLM4, STLM6, RIDL1, RIDL3, RIDL4, RIDL5, MLBG3, PUCC1, PUCC2, PUCC4, PUCC6, PUCC7, DRRL5, CUCB2, WHLM1, WHLM2, WHLM3]
+    config_keys: [limits.batch.maxTotalItems, uploads.maxFiles, socketIO.maxMessageBytes, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.postgresql.statementTimeoutMs, storages.engines.postgresql.idleInTransactionTimeoutMs, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.events.maxStreamIds, http.responseIdleTimeoutMs, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, services.email.maxPerHour, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, limits.routing.unknownNamesPerClientPerMinute, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.maxPerDay]
+    tests: [CEDB5, CEDB6, EGLV1, EGLC1, MPLM3, MPLD1, SION1, SION4, PVPX1, PVRQ1, WRBO1, CLIM1, CLIM2, CLIM3, CLIB2, PCLM1, PCLM2, STMC1, MNSC1, UNXS1, APLM1, APLM2, APLM3, APLM5, APLM9, SIOL1, SIOL3, SIOL5, SIOL6, SIOL8, STLM1, STLM2, STLM3, STLM4, STLM6, RIDL1, RIDL3, RIDL4, RIDL5, MLBG3, PUCC1, PUCC2, PUCC4, PUCC6, PUCC7, DRRL5, CUCB2, WHLM1, WHLM2, WHLM3, DCAP8, DCAP9, DCAP13, DEXP8, DCAL6, DCAL7, DCAL13, ICAP1, DLIM1]
     overview: |
       Pryv-side capacity
       surfaces: per-core observability metrics (memory, CPU, latency,
@@ -2823,7 +2815,7 @@ requirements:
       A.8.14.
 
       **Delegation invites and created accounts (open-pryv.io
-      2.0.0-rc.99, not yet released at this walk).** Any account can send
+      2.0.0-rc.99).** Any account can send
       another one delegation invites. An account holds at most
       `delegation.maxPendingInvitesReceived` pending invites as a delegate
       (default 50) and `delegation.maxPendingInvitesSent` sent (default
@@ -2839,8 +2831,7 @@ requirements:
       its deletion). One account creates at most
       `delegation.accountCreation.maxPerDay` controlled accounts a day
       (default 20, `429` with `Retry-After`); a creation refused for a
-      wrong invitation token or a taken email counts. Invites sent for an
-      account transfer are outside the invite limits. A malformed limit
+      wrong invitation token or a taken email counts. A malformed limit
       stops the delegation methods from starting.
 
   - ref: A.8.14
@@ -2854,8 +2845,8 @@ requirements:
     draft: true
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)]
-    config_keys: [storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs]
-    tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4]
+    config_keys: [storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs]
+    tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4]
     overview: |
       Multi-core Raft replication
       makes the platform DB (user-to-core index, shared settings,
@@ -2916,8 +2907,7 @@ requirements:
       your clients and load balancer, and size `readWaitMs` to your
       measured election time.
 
-      **Node-local reads for token introspection** (a release after
-      open-pryv.io 2.0.0-rc.98, not yet released at this walk). On a core
+      **Node-local reads for token introspection** (open-pryv.io 2.0.0-rc.99). On a core
       whose platform database node is not the leader, the platform reads
       of `POST /oauth2/introspect` no longer each cost a round trip to
       the leader: they are answered by the core's own copy once it was
@@ -3033,8 +3023,8 @@ requirements:
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, observability-provider]
     derives_from: [iso-27001.A.8.20]
     docs: [customer-resources/rate-limiting.md]
-    config_keys: [auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond]
-    tests: [CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12]
+    config_keys: [auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay]
+    tests: [CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12, VECD6, VECD7, VECD8, VECDA, VECDB, VECDC, VECDI, VECDJ, DCEP16]
     overview: |
       Pryv's external
       network surface is the TLS-terminating HTTPS API + the embedded
@@ -3136,7 +3126,7 @@ requirements:
       registration and account mails (`services.email.maxPerHour`, 500),
       so a flood of registration codes cannot stop password resets
       `[MLBG3]`. Notices the platform sends on its own are not counted.
-      From a release after 2.0.0-rc.98 (not yet released at this walk)
+      From open-pryv.io 2.0.0-rc.99
       the verification mail also carries a short code (`XXXX-XXXX`, about
       40 bits) that `POST /{username}/account/verify-email` accepts with
       no access token, so its strength rests on budgets: a code dies
@@ -3177,7 +3167,7 @@ requirements:
     docs: [customer-resources/adapter-routes.md]
     derives_from: [iso-27001.A.8.25]
     config_keys: [cmc.allowedPrivateHosts, oauth.clientMetadataDocuments.maxDocumentBytes, adapterRoutes, access.returnOrigins, services.email.mergeLanguage, access.requesterDisplay, access.logoHosts]
-    tests: [ACTY, MC04D, RAO3, RAO8, RTO10, RTO12, RSLK7, CKML1, RQDC, RQDD, RQDE, RQDF, RQDG, RQDI, RQDL, RQDM, RQDN, RQDO, RAL5, HTC1, HSPE1, QPR2, PFR1, PFR2, PFR4, PFR5, PFR6, PFR10, CO21, CO22, RQ33, OCMD01, OCMD03B, OCMD03D, OCMD03G, OCMD03H, OCMDE17, ADRI03, ADRI06, ADRI09, ADRI13, ADRC03, ADRC08, ADRU3, ADRU4]
+    tests: [ACTY, MC04D, RAO3, RAO8, RTO10, RTO12, RSLK7, CKML1, RQDC, RQDD, RQDE, RQDF, RQDG, RQDI, RQDL, RQDM, RQDN, RQDO, RAL5, HTC1, HSPE1, QPR2, PFR1, PFR2, PFR4, PFR5, PFR6, PFR10, CO21, CO22, RQ33, OCMD01, OCMD03B, OCMD03D, OCMD03G, OCMD03H, OCMDE17, ADRI03, ADRI06, ADRI09, ADRI13, ADRC03, ADRC08, ADRU3, ADRU4, MLNG1, MLNG2, DCEP14]
     overview: |
       For the operator running
       Pryv as one of its applications, this compliance matrix IS the
@@ -3255,8 +3245,7 @@ requirements:
 
       The language of a mail is account data, and with
       `services.email.method: microservice` a path segment of the URL the
-      mail is posted to. From a release after open-pryv.io 2.0.0-rc.98
-      (not yet released at this walk) a language that is not a language
+      mail is posted to. From open-pryv.io 2.0.0-rc.99 a language that is not a language
       tag (`en`, `pt-BR`) is replaced by `services.email.defaultLang`
       (else `en`) for every mail and delivery method, so a crafted value
       can no longer post a mail (service key, recipient, link or reset

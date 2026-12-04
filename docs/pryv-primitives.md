@@ -1336,8 +1336,8 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   administrator's and the target account's own trails `[SYAU1]`, `[SYAU3]`,
   `[SYAU5]`, `[ADMR7]`, `[ADMR9]`. Read per core with `GET /system/admin/audit`
   (`audit:read`) `[SYAU6]`; reads of the trail are themselves recorded since
-  rc.96 `[SYAU20]`. No retention period (as every audit trail), not chained.
-  From rc.99 (not yet released at this note's update): an opt-in retention per
+  rc.96 `[SYAU20]`. No retention period by default (as every audit trail), not
+  chained. From rc.99: an opt-in retention per
   core, `audit.platformTrail.retentionDays` (`null` keeps; 30 to 36500 days;
   configuration files only), applied by a daily pass that records each removal
   in the trail before it (`admin.platformTrail.pruned`; no record, no removal)

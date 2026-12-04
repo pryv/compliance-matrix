@@ -1,8 +1,10 @@
 # Proposal: platform trail retention, pruning and export
 
-**Status: phases 1 and 2 merged, not released.** open-pryv.io master
-`6bd4584e` (phase 1) and `1f8d4417` (phase 2), to ship in 2.0.0-rc.99 (version
-name unconfirmed at this writing). Mirror of the workspace backlog item
+**Status: shipped in open-pryv.io 2.0.0-rc.99** (tag on `896d4a86`, 2026-12-04;
+phases 1 and 2, open-pryv.io master `6bd4584e` and `1f8d4417`). The six chips
+are discharged; what is left is the chaining residual (tamper evidence of the
+online trail, the `AUDIT-LOG-CHAINING` chips) and the `exportRef` of a removal
+that several exports cover. Mirror of the workspace backlog item
 `COMPLIANCE-PLATFORM-TRAIL-RETENTION` (matrix slug `platform-trail-retention`).
 Chips added 2026-12-03 (`UPDATE-TRIGGERS.md` Section A
 `PLATFORM-TRAIL-RETENTION`). Tracked publicly in
