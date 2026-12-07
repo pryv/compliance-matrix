@@ -1853,9 +1853,11 @@ requirements:
       still goes unnoticed), and
       the audit record of an access creation names the access by its key
       only (it no longer copies the value). With access integrity off, a
-      deletion record keeps the value it had, which no longer verifies;
+      deletion record kept the value it had, which no longer verified;
       `bin/integrity-check.js` reports such records if integrity is
-      switched on again. The
+      switched on again (from open-pryv.io 2.0.0-rc.101, see below, a
+      deletion made while access integrity is off removes the value of
+      the history rows whose token it drops `[IOFE]`). The
       upgrade recomputes the stored values once (a PostgreSQL migration,
       a one-shot pass on SQLite), rewriting a row only when it holds the
       previous form's value; anything else is left for
@@ -1880,6 +1882,23 @@ requirements:
       written before 2.0.0-rc.84 by that path are reported, not
       recomputed. Run the migration before trusting the check when
       `migrations.autoRunOnStart` is `false`.
+
+      **Integrity off, then on again (open-pryv.io 2.0.0-rc.101,
+      `de9cb973`, not released at this walk).** With
+      `integrity.isActive.events` or `.accesses` off, an update of an
+      event or an access kept the value stored while integrity was on,
+      which no longer matched the item: once integrity was on again,
+      `bin/integrity-check.js` reported it as an `integrity mismatch`,
+      the same report as data changed behind the server's back. Such an
+      update now removes the stored value (access updates on both
+      engines and versioned, event updates, the token drop of a deleted
+      access's history rows, the move of peer endpoints out of
+      `clientData`) `[IOFA]`..`[IOFE]`, `[PCCD16]`: the item then reads
+      as `missing integrity property` until its next update with
+      integrity on, so a mismatch keeps meaning a change outside the API.
+      With integrity on nothing changes. Values an earlier release left
+      stale still read as a mismatch: after switching integrity back on,
+      tell those apart from tampering by the period it was off.
 
       Audit-log tamper resistance itself is **voluntarily missing
       today**: rows are append-only by convention in the audit-write

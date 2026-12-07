@@ -857,6 +857,32 @@ Pattern 3. What it means for the consent record:
   single-use invite's `acceptedBy` did not already (who accepted, the
   invite, the state). Relationships accepted before that release have
   none, and none is written for them later.
+- **A single-use invite pairs one relationship, retries included**
+  (open-pryv.io 2.0.0-rc.101, master `715f193d` and `b0b46f97`, not
+  released at this note's update). A consumed single-use link records
+  which relationship consumed it (an opaque reference in the capability's
+  `clientData`, no access id), and an accept, delivered or retried by the
+  requester's retry loop, passes on it only for that relationship; any
+  other is refused `cmc-capability-consumed` before anything is written
+  `[CAR2]`, `[IA36]`..`[IA45]`. Before, a retried accept skipped those
+  checks: retried after another account had consumed the link, it made a
+  second relationship on a link meant for one. An accept refused that way
+  after its relationship was made (two accepters side by side, or a
+  handling cut while another account took the link) has that relationship
+  ended by the requester's core: record `ended` with `endedBy: 'self'`,
+  the access holding the losing accepter's grant deleted, then a
+  `consent/revoke-cmc` sent to the accepter (queued when its core is
+  down), whose core deletes the grant and records `withdrawal.by:
+  'peer-revoke'` on its accept `[CAR4]`..`[CAR7]`, `[IA46]`..`[IA55]`.
+  The invite, the link and the winning relationship are untouched. An
+  accepter core older than 2.0.0-rc.19 receives the revoke but keeps the
+  grant. The same release records an accept received through an invite
+  link before handling it, so the retry loop finishes one whose handling
+  was cut (relationship, link consumed, invite stamped, inbox copy,
+  back-channel, each once) `[CD40]`..`[CD43]`, `[CAR1]`, `[CAR3]`; not
+  covered: a requester core down longer than the accepter's retries
+  (about 22 minutes), after which the accepter releases its grant as
+  before.
 - **One app-code on both sides** (open-pryv.io 2.0.0-rc.98). The accepting account's data grant took its
   `clientData.cmc.appCode` (and its default access name) from the request's
   self-declared `requesterMeta.appId`, while the requester's side took the app

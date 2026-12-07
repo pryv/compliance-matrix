@@ -4391,6 +4391,114 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
+### Erasure after a rename, integrity off then on, single-use links and cut accepts in CMC (open-pryv.io 2.0.0-rc.101; rows walked 2026-12-07)
+
+**Where the work lives.** open-pryv.io master, merged before the
+2.0.0-rc.101 cut: `715f193d` (an accept cut on the requester's core
+finished; a retried accept judged against a consumed single-use link),
+`efb1d47b` (business doc-comment pass and its fixes, the two erasure
+changes among them), `aeb8fdd4` (command-line tools log to stderr),
+`de9cb973` (integrity off), `64ead5a0` (statement time limit answered 503
+in batch and socket.io calls), `b0b46f97` (the losing accepter's
+relationship ended). Code: `components/cmc/src/handleIncomingAccept.ts`,
+`components/cmc/src/losingAccept.ts`, `components/cmc/src/dispatch.ts`,
+`components/business/src/auth/deletion.ts` (erasure record takeover, last
+series drop), `components/business/src/integrity/integrity.ts`,
+`components/mall/src/MallUserEvents.ts`,
+`storages/engines/{postgresql,sqlite}/src/user/Accesses*.ts`,
+`storages/engines/postgresql/src/tokensAtRest.ts`,
+`components/api-server/src/Result.ts` (`toObject`). Public evidence:
+CHANGELOG-v2 `## Unreleased`, "Security (CMC): an accept retried from the
+queue could open a second relationship on a single-use link", "Fix (CMC):
+the requester ends the relationship of an accepter that lost a single-use
+link, and tells it", "Fix (CMC): an accept whose handling is cut on the
+requester's core is finished after a restart", "Fix: an access or event
+updated while its integrity is off keeps no stale `integrity`", "Fix: a
+statement stopped by the database time limit answers 503 in a batch and
+over socket.io", "Fixes found while checking the business component's doc
+comments"; CHANGELOG-v2-back "Business component: doc comments checked
+against the code, and the fixes it found" (the two "Account erasure"
+items), "CMC: the relationship of a losing accept is ended at its
+refusal", "CMC: a received accept is recorded before it is handled; a
+re-run is judged". Developer site wording on dev-site2 `main` `7059bac`
+(change log 2.0.0-rc.101, CMC retries, reference), not published at this
+walk.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.101" with the commit and "not released at this
+walk"; context notes say "not released at this note's update". Test codes stay
+in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| gdpr | Art.17 | the last series drop looks up again which names other accounts hold; an unfinished erasure under a former name taken over (history kept, every step again, recorded series names dropped unless held) | `ADSW14E`, `ADSW14F`, `ADSW14G` |
+| gdpr | Art.7 | a cut accept finished by the requester's loop; a single-use invite pairs one relationship, retries included; a losing accepter's relationship ended and its grant deleted (`withdrawal.by: 'peer-revoke'`) | `CD40`, `CD41`, `CD42`, `CD43`, `CAR1`, `CAR2`, `CAR3`, `CAR4`, `CAR5`, `CAR6`, `CAR7`, `IA36` to `IA55` (the codes that exist in that range) |
+| hipaa-security | 164.312(c)(2) | with integrity off, updates (and the token drop of a deleted access's history rows, the peer-endpoints move) clear the stored value: "missing", not a false mismatch, once integrity is on again | `IOFA`, `IOFB`, `IOFC`, `IOFD`, `IOFE`, `PCCD16` |
+| iso-27001 | A.8.10 | an erasure interrupted before a rename completes under the new name | `ADSW14E`, `ADSW14F` |
+
+Also updated: `context/cmc-consent-primitives.md` (new bullet "A
+single-use invite pairs one relationship, retries included", with the
+losing accepter ended and the cut accept finished),
+`context/data-retention-operator-owned.md` (an erasure interrupted half-way
+also completes after a rename), `context/rate-limiting-and-dos-protection.md`
+("Database time per API request": `503` in batch calls and over socket.io).
+
+Walked without change:
+- **Erasure ledger rows** (`hipaa-security.164.316(b)(2)(i)`,
+  `gdpr.Art.17` "Proof of erasure", `iso-27001.A.8.10` ledger paragraph,
+  `ccpa`): "every erasure leaves one record" holds; the takeover keeps the
+  earlier record's trigger, so a run started by a registration rollback no
+  longer risks writing none. Nothing to change in their text.
+- **CMC review and identity rows** (`hipaa-security.164.308(a)(4)(ii)(C)`,
+  `164.312(b)`, `164.312(d)`, `iso-27001.A.5.18`): they read the
+  relationship records (`live` / `ended`, from which side), which now also
+  show a losing relationship ended `endedBy: 'self'`; the counterparty
+  identity check is unchanged. The security fix (one relationship per
+  single-use link, retries included) is stated on `gdpr.Art.7` and in
+  `context/cmc-consent-primitives.md`; no other row describes how a
+  single-use link is consumed.
+- **Other integrity rows** (`iso-27001.A.8.5` sealed access integrity,
+  `iso-27001.A.8.10` managed-store check): with integrity on nothing
+  changes; the sealing and the managed-store check are unchanged.
+- **`context/code-security-review-2026.md`**: lists the review's fix areas;
+  the single-use link entry is reported through SECURITY-AUDIT at the
+  release, not as a review finding.
+- **Statement time limit in batch / socket.io** (`64ead5a0`): an
+  availability answer (`503` instead of `500 unexpected-error`) for reads
+  already limited since 2.0.0-rc.87; `context/rate-limiting-and-dos-protection.md`
+  ("Database time per API request") now says so `[STMC3]`, `[RS2T]`. No row
+  states the answer per transport; no row changes.
+- **Command-line tools on stderr** (`aeb8fdd4`), the batch call's
+  authorization header and `421 wrong-core`, `force-renew` with another
+  hostname (`400`), HF `toDeltaTime=0`, forced external-id link before the
+  account write, `bin/backup.js --include-ephemeral` ignored: no row states
+  them; no access, consent or erasure path changes beyond the rows above.
+
+Section B:
+- **B.1**: no new API method. Behaviour changes: `callBatch` (`POST
+  /{username}` reads Bearer / Basic / `auth`, answers `421 wrong-core` for
+  another core's account, per-call `503 api-unavailable` on a statement
+  time limit), `POST /system/admin/certs/force-renew` (`400` for another
+  hostname), `hfs.get` (`toDeltaTime=0`). New retryable CMC reasons
+  `cmc-incoming-accept-unfinished`, `cmc-incoming-accept-link-claimed`,
+  `cmc-incoming-accept-capability-unreadable` (retry queue only). No new
+  error id on the wire.
+- **B.11**: no new config key, no response header; no platform DB row
+  (the erasure record is the existing one); backups unchanged.
+- **B.2 to B.10**: none.
+
+At release:
+1. **Release.** Remove "not released at this walk" and "not released at
+   this note's update" (the words may be split by line breaks) and keep the
+   version; add the codes of the last column to the rows' `tests:` (check
+   each `IA` code of the range exists). Check that dev-site2 `7059bac` was
+   published with the release. Run `npm run validate` against the tag's
+   tree, rename this heading with the tag and its date.
+2. **Codes to check then**: every code of the last column was read on
+   master `b0b46f97`.
+3. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
