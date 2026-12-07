@@ -4156,6 +4156,120 @@ Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
 2. The release keeps the account transfer out; no sentence of this block
    depends on it.
 
+### The data policy in the platform store, the legacy collector scrub reaching every field (open-pryv.io 2.0.0-rc.101, not released; rows walked 2026-12-07)
+
+**Where the work lives.**
+- **Data policy in the platform store**: open-pryv.io master merge
+  `e71dcc26` of branch `feat/platform-config-data-policy` (head
+  `c5a96316`; `f3225afd`, `d50f0b6b`, `4a71f71b`, `92e574a0`, the shell
+  flag `19bc16ea`), not released at this walk:
+  `components/business/src/platformConfig/schema.ts` (the keys, `GUARDED`,
+  `ABUSE_LIMIT`, `NOT_IN_STORE`, `lengthenOnly`), `index.ts`
+  (`LengthenOnlyError`, `allowShortening`),
+  `components/api-server/src/methods/systemPlatformConfig.ts`
+  (`409 platform-config-lengthen-only`), `bin/platform-config.js`
+  (`--shorten-ledger-retention`, recorded as
+  `admin.cli.platformConfig.ledgerRetentionShortened`),
+  `components/audit/src/apiMethods/platformConfig.ts`,
+  `components/mall/src/index.ts` and the local stores (`versioning.*` read
+  at each change), `components/api-server/src/expressApp.ts` (JSON body
+  parser at the first request), `config/lockdown-profiles/gitops.yml`.
+- **Legacy collector scrub reaching every field and the `clientData`
+  copies**: open-pryv.io master `10a5006c` (merge of
+  `fix/legacy-collector-scrub-reach`), not released at this walk:
+  `bin/cmc-scrub-credentials.js`, `components/cmc/src/legacyCollectorScrub.ts`,
+  `legacyCollectorRun.ts`, the accesses storages of PostgreSQL and SQLite.
+
+Public evidence: CHANGELOG-v2 `## Unreleased`, "Platform configuration: the
+data policy in the platform store" and "Operator tools:
+`cmc-scrub-credentials --legacy-collector` reaches every field of a record
+(security)". Developer site: dev-site2 default branch (merged from
+`docs/rc101`; platform configuration "Data policy", "The erasure ledger's retention only
+lengthens", "What stays in the files, and why"; cross-account messaging
+"For platform operators: tokens left in stored records").
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.101" with the master SHA and "not released at
+this walk". Test codes
+stay in prose and the keys out of `config_keys:` until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| iso-27001 | A.8.2 | `config:security` and a second factor for the data policy keys that decide what is kept, deleted or recorded; mail-path limits not 0 from the store; audit and erasure proof never in the store | `PCD1`, `PCD5`, `PCD7`, `PDX9`, `PDX10` |
+| iso-27001 | A.8.9 | the data policy keys in the platform store, bounds, checks of the area, `restartPending`, what stays in the files | `PCD1`, `PCD2`, `PCD4`, `PCD5`, `PCD6`, `PDX1`, `PDX2`, `PDX3`, `PDX4`, `PDX5`, `PDX5B`, `PDX6`, `PDX7`, `PDX9`, `PDX9B`, `PDX11`, `PDX12` |
+| iso-27001 | A.8.10 | the deletion policy in the store, owner only; the erasure ledger's retention only lengthens through the API, shortened only from a core's shell, recorded in the platform trail | `PCD1`, `PCD3`, `PCD5`, `PCD8`, `PDX2`, `PDX6`, `PDX8`, `PDX9`, `PDX10`, `PDX11`, `PDX13`, `PDX14` |
+| gdpr | Art.17 | the erasure ledger's retention in the store only lengthens through the API; the shell shortening recorded; `accountErasure.ledger.enabled` never in the store | `PCD3`, `PCD5`, `PCD8`, `PDX8`, `PDX13`, `PDX14` |
+| hipaa-security | 164.316(b)(2)(i) | the six-year retention of the erasure records held in the store, only lengthening through the API; a shell shortening recorded with before and after | `PCD3`, `PCD8`, `PDX8`, `PDX13`, `PDX14` |
+| hipaa-security | 164.312(b) | the shell shortening of the erasure ledger's retention recorded in the platform trail | `PDX14` |
+| iso-27001 | A.8.15 | the same record | `PDX14` |
+| gdpr | Art.32 | the legacy collector rewrite reaches every field of a record and the copies in accesses' `clientData` | `LGCG`, `LGCH`, `LGRE`, `LGUE`, `LGUF`, `LGUG`, `LGUH`, `LGUI`, `LGRL`, `LGRM`, `LGRN`, `LGRO` |
+
+Walked without change:
+- **Rows citing `versioning.forceKeepHistory` / `deletionMode`** (gdpr
+  Art.5, Art.7, Art.12, Art.15, Art.16, Art.17, Art.32; ccpa; hds): what the
+  settings do is unchanged; only where the value may be held and who may
+  write it changed (A.8.2, A.8.9, A.8.10).
+- **Rows citing `accessTracking.isActive`** (gdpr Art.5 and Art.15, hipaa
+  164.312(b)): meaning unchanged; owner-only in the store (A.8.2).
+- **Rows citing `webhooks.allowedPrivateHosts`**: it stays in each core's
+  files, as those rows say.
+- **The platform trail's retention** (`PLATFORM-TRAIL-RETENTION` rows): it
+  stays per core, in the files, as before; the store refuses `audit.*`.
+- **The other rc.101 changes on master** (an accept of an invite link
+  finished by the retry loop after a cut, console logs of the tools on
+  stderr, the fixes found in the business doc comments): no row states how
+  a cut accept is resumed, how a tool prints, nor those method details; the
+  developer site documents them. The single-use link rule and the cut
+  accept are walked in gdpr Art.7 by the block "Erasure after a rename,
+  integrity off then on, single-use links and cut accepts in CMC".
+
+Section B:
+- **B.1**: no new method. Changed: `system.platformConfig.set` / `.delete`
+  (`409 platform-config-lengthen-only`, `data: { key, current }`; new
+  error id; no API parameter lifts it). New audit method id
+  `admin.cli.platformConfig.ledgerRetentionShortened` (an administration
+  act of `bin/platform-config.js --shorten-ledger-retention`, in the core's
+  platform trail: key, before, after, `shortening: true`, subject `cli`
+  with the OS user; the tool does nothing when it cannot write it), cited
+  in hipaa-security 164.312(b) and iso-27001 A.8.15 next to the other
+  recorded shell acts.
+- **B.11** (config keys): store keys `versioning.forceKeepHistory`,
+  `versioning.deletionMode`, `uploads.maxSizeMb`, `uploads.maxFiles`,
+  `webhooks.minIntervalMs`, `webhooks.maxRetries`, `webhooks.maxPerAccess`,
+  `webhooks.maxPerUser`, `webhooks.maxScopes`, `webhooks.requestTimeoutMs`,
+  `accessTracking.isActive`, `user-account.delete`,
+  `updates.ignoreProtectedFields`, `auth.usernameChangeLimit`,
+  `account.maxEmails`, the thirteen `account.emailVerification.*` leaves,
+  `account.storageUsed.intervalHours`, the fourteen `account.autoDeletion.*`
+  leaves, `managedStorage.onUserDelete`, `managedStorage.retentionDays`,
+  `accountErasure.ledger.retentionDays`: `iso-27001.A.8.9` (all);
+  **security-relevant** ones (owner only): `iso-27001.A.8.2`, and the
+  deletion ones `iso-27001.A.8.10`. Never in the store, by decision:
+  `audit.*`, `accountErasure.ledger.enabled`, `webhooks.allowedPrivateHosts`,
+  `integrity.*`, `storages.contentIndexes`. Platform DB: rows of these keys
+  under the existing platform configuration keyspace; no new row kind. No
+  response header changes; backups unchanged (the scrub asks for a new full
+  backup after its rewrite, as in rc.100).
+- **B.2 to B.10**: none.
+
+At release:
+1. Check that the tag contains `e71dcc26` and `10a5006c`.
+2. Remove "not released at this walk" from the sentences of this block
+   (the words may be split by line breaks), keep the version and the SHAs; add the codes of the last column to the rows' `tests:`;
+   add the store keys above to the `config_keys:` of `iso-27001.A.8.9`,
+   the owner-only ones to `iso-27001.A.8.2` where that row lists keys, and
+   check that `accountErasure.ledger.retentionDays` is already in
+   `iso-27001.A.8.10`, `gdpr.Art.17` and `hipaa-security.164.316(b)(2)(i)`
+   (it is at this walk).
+3. Check the developer site pages (platform configuration "Data policy",
+   "The erasure ledger's retention only lengthens", "What stays in the
+   files, and why"; cross-account messaging "For platform operators:
+   tokens left in stored records") are on the dev-site2 default branch.
+4. Run `npm run validate` against the tag's tree, rename this heading with
+   the tag and its date.
+5. **Withdrawn before release.** The two changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ### Access scopes in notifications, invitation listing in the platform trail, cores without a usable address, adapter route timeouts (open-pryv.io 2.0.0-rc.101; rows walked 2026-12-07)
 
 **Where the work lives.** open-pryv.io fixes on a branch to be merged to
