@@ -2203,9 +2203,8 @@ requirements:
       1825, `0` keeps them) `[ERLT4]`; every core purges the shared
       ledger with its own value, so the shortest one set on any core
       applies: set the same everywhere, at least as long as your
-      longest backup retention. From open-pryv.io 2.0.0-rc.101 (branch
-      `feat/platform-config-data-policy` `f9b05926`, not merged nor
-      released at this walk) it can be held once in the platform store,
+      longest backup retention. From open-pryv.io 2.0.0-rc.101 (master
+      `e71dcc26`, not released at this walk) it can be held once in the platform store,
       written by an owner with a recent second factor, where it only
       lengthens: a write that lowers the row in force (0 to a number of
       days included) or deletes it is refused (`409
@@ -3376,14 +3375,6 @@ requirements:
           races an accept wins) `[CN100]`, `[CN102]`
           (https://github.com/pryv/open-pryv.io/issues/160); earlier
           releases accepted the withdrawal of an open link only.
-          From open-pryv.io 2.0.0-rc.101 (master `715f193d`, not released
-          at this walk) a consumed single-use link records which
-          relationship consumed it and admits only that accept: any other,
-          delivered or retried from the queue, is refused before anything
-          is written, so a link meant for one person can no longer open a
-          second relationship through a retried accept `[CAR2]`, `[CC39]`,
-          `[IA36]`, `[IA37]`, `[IA43]`; a retried accept takes the link's
-          claim as a delivered one does `[IA39]`.
           Moving a stream (a new `parentId`) with an app or shared
           access needs manage rights on every stream of the moved
           subtree, since the same release `[SMV1]`, `[SMV10]`: before

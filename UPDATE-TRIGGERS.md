@@ -4156,13 +4156,13 @@ Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
 2. The release keeps the account transfer out; no sentence of this block
    depends on it.
 
-### The data policy in the platform store, the legacy collector scrub reaching every field, a consumed single-use link admitting one accept (open-pryv.io 2.0.0-rc.101, not released; rows walked 2026-12-07)
+### The data policy in the platform store, the legacy collector scrub reaching every field (open-pryv.io 2.0.0-rc.101, not released; rows walked 2026-12-07)
 
 **Where the work lives.**
-- **Data policy in the platform store**: open-pryv.io branch
-  `feat/platform-config-data-policy`, head `f9b05926` (on `f3225afd`,
-  `d50f0b6b`, `4a71f71b`, `92e574a0`, the shell flag `19bc16ea`, master
-  merged in `aa7ce382` and `f9b05926`), not merged to master at this walk:
+- **Data policy in the platform store**: open-pryv.io master merge
+  `e71dcc26` of branch `feat/platform-config-data-policy` (head
+  `c5a96316`; `f3225afd`, `d50f0b6b`, `4a71f71b`, `92e574a0`, the shell
+  flag `19bc16ea`), not released at this walk:
   `components/business/src/platformConfig/schema.ts` (the keys, `GUARDED`,
   `ABUSE_LIMIT`, `NOT_IN_STORE`, `lengthenOnly`), `index.ts`
   (`LengthenOnlyError`, `allowShortening`),
@@ -4179,22 +4179,18 @@ Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
   `fix/legacy-collector-scrub-reach`), not released at this walk:
   `bin/cmc-scrub-credentials.js`, `components/cmc/src/legacyCollectorScrub.ts`,
   `legacyCollectorRun.ts`, the accesses storages of PostgreSQL and SQLite.
-- **A consumed single-use link admits only its own accept**: open-pryv.io
-  master `715f193d` (merge of `fix/accept-resume`), not released at this
-  walk: `components/cmc/` (capability consume reference, retry of an
-  incoming accept).
 
 Public evidence: CHANGELOG-v2 `## Unreleased`, "Platform configuration: the
-data policy in the platform store" (branch) and "Operator tools:
+data policy in the platform store" and "Operator tools:
 `cmc-scrub-credentials --legacy-collector` reaches every field of a record
-(security)" (master). Developer site: dev-site2 branch `docs/rc101`
-(platform configuration "Data policy", "The erasure ledger's retention only
+(security)". Developer site: dev-site2 default branch (merged from
+`docs/rc101`; platform configuration "Data policy", "The erasure ledger's retention only
 lengthens", "What stays in the files, and why"; cross-account messaging
 "For platform operators: tokens left in stored records").
 
 No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
-unchanged. Rows say "2.0.0-rc.101" with the branch or master SHA and "not
-merged nor released at this walk" / "not released at this walk". Test codes
+unchanged. Rows say "2.0.0-rc.101" with the master SHA and "not released at
+this walk". Test codes
 stay in prose and the keys out of `config_keys:` until the release step.
 
 | Scope | Ref | What changed | To add to `tests:` at the release |
@@ -4207,7 +4203,6 @@ stay in prose and the keys out of `config_keys:` until the release step.
 | hipaa-security | 164.312(b) | the shell shortening of the erasure ledger's retention recorded in the platform trail | `PDX14` |
 | iso-27001 | A.8.15 | the same record | `PDX14` |
 | gdpr | Art.32 | the legacy collector rewrite reaches every field of a record and the copies in accesses' `clientData` | `LGCG`, `LGCH`, `LGRE`, `LGUE`, `LGUF`, `LGUG`, `LGUH`, `LGUI`, `LGRL`, `LGRM`, `LGRN`, `LGRO` |
-| gdpr | Art.32 | a consumed single-use invite link admits only the accept that consumed it (master `715f193d`) | `CAR2`, `CC39`, `IA36`, `IA37`, `IA39`, `IA43` |
 
 Walked without change:
 - **Rows citing `versioning.forceKeepHistory` / `deletionMode`** (gdpr
@@ -4224,8 +4219,9 @@ Walked without change:
   finished by the retry loop after a cut, console logs of the tools on
   stderr, the fixes found in the business doc comments): no row states how
   a cut accept is resumed, how a tool prints, nor those method details; the
-  developer site branch documents them. The single-use link rule is walked
-  in gdpr Art.32 (above).
+  developer site documents them. The single-use link rule and the cut
+  accept are walked in gdpr Art.7 by the block "Erasure after a rename,
+  integrity off then on, single-use links and cut accepts in CMC".
 
 Section B:
 - **B.1**: no new method. Changed: `system.platformConfig.set` / `.delete`
@@ -4257,16 +4253,9 @@ Section B:
 - **B.2 to B.10**: none.
 
 At release:
-1. Check that the branch is merged to master (the SHAs to cite then: the
-   merge commit on master, and the tag) and that `f9b05926` is in it; if
-   the branch changed after this walk (more commits of the same work),
-   re-read the CHANGELOG section "Platform configuration: the data policy
-   in the platform store" and the codes cited (`PCD*`, `PDX*`) against the
-   merged tree.
-2. Remove "not merged nor released at this walk" / "not released at this
-   walk" from the sentences of this block (the words may be split by line
-   breaks), replace the branch name and `f9b05926` by the merge SHA, keep
-   the version; add the codes of the last column to the rows' `tests:`;
+1. Check that the tag contains `e71dcc26` and `10a5006c`.
+2. Remove "not released at this walk" from the sentences of this block
+   (the words may be split by line breaks), keep the version and the SHAs; add the codes of the last column to the rows' `tests:`;
    add the store keys above to the `config_keys:` of `iso-27001.A.8.9`,
    the owner-only ones to `iso-27001.A.8.2` where that row lists keys, and
    check that `accountErasure.ledger.retentionDays` is already in
@@ -4278,7 +4267,7 @@ At release:
    tokens left in stored records") are on the dev-site2 default branch.
 4. Run `npm run validate` against the tag's tree, rename this heading with
    the tag and its date.
-5. **Withdrawn before release.** The three changes are independent: a change
+5. **Withdrawn before release.** The two changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
 ### Access scopes in notifications, invitation listing in the platform trail, cores without a usable address, adapter route timeouts (open-pryv.io 2.0.0-rc.101; rows walked 2026-12-07)

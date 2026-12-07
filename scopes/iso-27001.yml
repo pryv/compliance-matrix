@@ -398,8 +398,8 @@ requirements:
       sign-in page, a consent page or a mailed credential. A change after
       which the requesting portal would be refused is itself refused
       (`409 would-lock-out`) `[PCXA]`, `[PCXF]`.
-      From 2.0.0-rc.101 (branch `feat/platform-config-data-policy`
-      `f9b05926`, not merged nor released at this walk) `config:security`
+      From 2.0.0-rc.101 (master `e71dcc26`, not released at this walk)
+      `config:security`
       with a recent second factor also gates the data policy keys that
       decide what is kept of the data, what is deleted and whether
       account use is recorded: `versioning.*`, `accessTracking.isActive`,
@@ -971,8 +971,8 @@ requirements:
       account. See gdpr.Art.17.
 
       The deletion policy in the platform store (open-pryv.io
-      2.0.0-rc.101, branch `feat/platform-config-data-policy` `f9b05926`,
-      not merged nor released at this walk; developer site, "Platform
+      2.0.0-rc.101, master `e71dcc26`, not released at this walk;
+      developer site, "Platform
       configuration", "Data policy"). `user-account.delete`, the
       `account.autoDeletion.*` settings, `managedStorage.onUserDelete`,
       `managedStorage.retentionDays`, `versioning.*` and
@@ -1393,8 +1393,8 @@ requirements:
       Shell access stays yours to restrict (see A.8.18).
 
       **Shortening the erasure ledger's retention** (open-pryv.io
-      2.0.0-rc.101, branch `feat/platform-config-data-policy` `f9b05926`,
-      not merged nor released at this walk). The API refuses to lower the
+      2.0.0-rc.101, master `e71dcc26`, not released at this walk). The
+      API refuses to lower the
       stored value (see A.8.10); `bin/platform-config.js
       --shorten-ledger-retention`, run on a core's shell, is the one way,
       and records each such write in that core's platform trail
@@ -2170,9 +2170,8 @@ requirements:
       cores that use it, and which core's files a seed takes over from.
 
       **The data policy in the platform store** (open-pryv.io
-      2.0.0-rc.101, branch `feat/platform-config-data-policy` `f9b05926`,
-      not merged nor released at this walk; developer site, "Platform
-      configuration", "Data policy"). One key per setting can be held once
+      2.0.0-rc.101, master `e71dcc26`, not released at this walk;
+      developer site, "Platform configuration", "Data policy"). One key per setting can be held once
       for every core: `versioning.*`, `uploads.maxSizeMb`,
       `uploads.maxFiles`, the webhook limits, `accessTracking.isActive`,
       `user-account.delete`, `updates.ignoreProtectedFields`,
