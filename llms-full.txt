@@ -3602,7 +3602,22 @@ Records are kept `accountErasure.ledger.retentionDays` (default
 1825, `0` keeps them) `[ERLT4]`; every core purges the shared
 ledger with its own value, so the shortest one set on any core
 applies: set the same everywhere, at least as long as your
-longest backup retention.
+longest backup retention. From open-pryv.io 2.0.0-rc.101 (master
+`e71dcc26`, not released at this walk) it can be held once in the platform store,
+written by an owner with a recent second factor, where it only
+lengthens: a write that lowers the row in force (0 to a number of
+days included) or deletes it is refused (`409
+platform-config-lengthen-only`; no API parameter, the portal nor the
+shell tool's `--force` lifts it), and a row applies on a core only
+when it keeps the records at least as long as that core's own value
+`[PCD3]`, `[PCD8]`, `[PDX8]`, `[PDX13]`;
+`accountErasure.ledger.enabled` cannot be written there `[PCD5]`.
+Shortening is a host act: each core's files, or from a core's shell
+`bin/platform-config.js --shorten-ledger-retention`, which records
+the change in that core's platform trail
+(`admin.cli.platformConfig.ledgerRetentionShortened`, before and
+after) and does nothing when it cannot `[PDX14]`; the next pass of
+the sweep then purges the records past the shorter retention.
 The ledger also keeps restores from undoing an erasure:
 `bin/backup.js --restore` refuses an account erased after its
 backup, whether the ledger records it (and no restore since)
@@ -5120,6 +5135,26 @@ Per-aspect:
     storage residue (dead tuples, WAL, free pages), backups and
     dumps: run it on every core, then take a new full backup (an
     incremental one does not carry the rewritten rows).
+    From open-pryv.io 2.0.0-rc.101 (master `10a5006c`, not released
+    at this walk) the rewrite reaches every field of a record: the
+    user part of every URL at any depth, then every occurrence of
+    each token so found (a Pryv token's shape, 8 characters or more)
+    cut out of every string of that record, a query `?auth=` or a
+    field of no known shape included, each place reported, never the
+    token `[LGCG]`, `[LGRE]`, `[LGUE]`, `[LGUF]`, `[LGUI]`; a record
+    where such a token sits inside a longer run of letters and
+    digits is refused and listed `[LGUG]`. The copies of a request
+    record in accesses' `clientData` are rewritten too (head and
+    history rows, live, expired and deleted accesses, PostgreSQL and
+    SQLite; only `clientData` and the integrity change; no access is
+    revoked) `[LGCH]`, `[LGUH]`, `[LGRL]`, `[LGRM]`, `[LGRN]`,
+    `[LGRO]`. Still yours: restarting the workers of each core after
+    the rewrite (a worker may serve a cached `clientData` for up to
+    `caching:accessMaxAgeSeconds`), running it again on platforms
+    that ran the 2.0.0-rc.100 rewrite, checking by hand the fields
+    listed `NOT CLEANED` (a token held only as plain text, or equal
+    to an identity value of the record, cannot be told from other
+    text), and the new full backup.
   - Data residency: CONFIGURABLE, multi-hosting puts data where
     your subjects (or your policy) require, bounding exposure
     surface.
@@ -9424,8 +9459,14 @@ a DNS write keeps the bare domain's values before and after
 (public DNS data; other names keep the record kinds), and
 `bin/dns-records.js` records its own writes and removals with the
 OS user (`admin.cli.dnsRecords.set` / `.delete`), refusing a write
-it cannot record; see `iso-27001.A.8.15`. Guide: "Administration
-audit trail" on the developer site.
+it cannot record; see `iso-27001.A.8.15`. From 2.0.0-rc.101 (master
+`e71dcc26`, not released at this walk) `bin/platform-config.js
+--shorten-ledger-retention`, the only way to lower the erasure
+ledger's retention held in the platform store, records each such
+write the same way (`admin.cli.platformConfig.ledgerRetentionShortened`:
+the key, the values before and after, the OS user) and does nothing
+when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. Guide:
+"Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
 `managedStorage.active`).** The
@@ -10529,7 +10570,21 @@ says. Its default retention, `accountErasure.ledger.retentionDays:
 are part of your documentation, set it to 2190 or more, or `0`
 (kept forever), on every core: each core purges the shared
 ledger with its own value, so the shortest one set applies
-`[ERLT4]`. Keep `accountErasure.ledger.hmacKey` set across
+`[ERLT4]`. From open-pryv.io 2.0.0-rc.101 (master
+`e71dcc26`, not released at this walk) the six-year value can also be held once in
+the platform store, by an owner with a recent second factor; there
+it only lengthens: lowering the row in force or deleting it is
+refused through the API (`409 platform-config-lengthen-only`), and a
+row applies on a core only when it keeps the records at least as
+long as that core's own files `[PCD3]`, `[PCD8]`, `[PDX8]`,
+`[PDX13]`. Only a host act shortens it (`bin/platform-config.js
+--shorten-ledger-retention` from a core's shell), recorded in that
+core's platform trail with the values before and after
+(`admin.cli.platformConfig.ledgerRetentionShortened`) `[PDX14]`:
+review those records with your documentation. A row put
+straight into the platform database bypasses the write check and
+still applies wherever it is at least the core's own value, so
+keep the six-year value in each core's files too. Keep `accountErasure.ledger.hmacKey` set across
 admin-key rotations: records under an older key stay listed but
 no longer match a lookup by id or name (the lookup counts them)
 `[ERLA6]`.
@@ -11591,6 +11646,21 @@ grant and who may administer from a browser (`service.account`,
 sign-in page, a consent page or a mailed credential. A change after
 which the requesting portal would be refused is itself refused
 (`409 would-lock-out`) `[PCXA]`, `[PCXF]`.
+From 2.0.0-rc.101 (master `e71dcc26`, not released at this walk)
+`config:security`
+with a recent second factor also gates the data policy keys that
+decide what is kept of the data, what is deleted and whether
+account use is recorded: `versioning.*`, `accessTracking.isActive`,
+`user-account.delete`, `auth.usernameChangeLimit`, every
+`account.autoDeletion.*` key, `managedStorage.onUserDelete`,
+`managedStorage.retentionDays` and
+`accountErasure.ledger.retentionDays`; the limits of the
+unauthenticated mail paths need a recent second factor and cannot
+be set to 0 from the store `[PCD1]`, `[PCD7]`, `[PDX10]`. What
+records the administrators' own acts (`audit.*`) and proves
+erasures (`accountErasure.ledger.enabled`) cannot be written
+through the store at all, so an administration session cannot
+weaken them `[PCD5]`, `[PDX9]`.
 
 **Use of privileged rights.** A session is opened on the
 account's home core from a personal sign-in, stored as a hash,
@@ -12164,6 +12234,34 @@ looks orphaned `[MGO1]`, `[MGO2]`, `[MGO8]`, `[MGO9]`.
 `onUserDelete: erase` deletes it with the
 account. See gdpr.Art.17.
 
+The deletion policy in the platform store (open-pryv.io
+2.0.0-rc.101, master `e71dcc26`, not released at this walk;
+developer site, "Platform
+configuration", "Data policy"). `user-account.delete`, the
+`account.autoDeletion.*` settings, `managedStorage.onUserDelete`,
+`managedStorage.retentionDays`, `versioning.*` and
+`accountErasure.ledger.retentionDays` can be held once for every
+core, written by an owner only (`config:security`) with a recent
+second factor `[PCD1]`, `[PDX2]`, `[PDX6]`, `[PDX10]`, `[PDX11]`;
+nothing changes until a value is written. The proof of erasures is
+protected from the store: `accountErasure.ledger.enabled` cannot be
+written there, nor is a row of it loaded `[PCD5]`, `[PDX9]`; and
+`accountErasure.ledger.retentionDays` there only lengthens: a write
+that lowers the row in force (from 0, forever, to any number of
+days included) or deletes it is refused (`409
+platform-config-lengthen-only`), and no API parameter, the portal
+nor the shell tool's `--force` lifts it `[PCD8]`, `[PDX13]`; a row
+applies on a core only when it keeps the records at least as long as
+that core's own value `[PCD3]`, `[PDX8]`. Shortening the stored
+value is a host act only: `bin/platform-config.js` with
+`--shorten-ledger-retention`, from a core's shell, and each such
+write is recorded in that core's platform trail
+(`admin.cli.platformConfig.ledgerRetentionShortened`, values before
+and after, the OS user), nothing done when the record cannot be
+written `[PDX14]`. Still yours: who may run that command on your
+hosts, reviewing those trail records, and keeping the retention at
+least as long as your longest backup retention.
+
 **Evidence**
 
 - tests: MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1, DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD
@@ -12560,6 +12658,16 @@ subject `cli` with the OS user, `force` when run with `--force`)
 and refuses a write whose record it cannot write; when the trail
 becomes unwritable during a run, the tool ends with exit status 3.
 Shell access stays yours to restrict (see A.8.18).
+
+**Shortening the erasure ledger's retention** (open-pryv.io
+2.0.0-rc.101, master `e71dcc26`, not released at this walk). The
+API refuses to lower the
+stored value (see A.8.10); `bin/platform-config.js
+--shorten-ledger-retention`, run on a core's shell, is the one way,
+and records each such write in that core's platform trail
+(`admin.cli.platformConfig.ledgerRetentionShortened`: the key, the
+values before and after, `shortening: true`, subject `cli` with the
+OS user), doing nothing when it cannot write that record `[PDX14]`.
 
 **OAuth2 events added in open-pryv.io 2.0.0-rc.66 to 2.0.0-rc.77**:
 `oauth.nonce.reused`, `oauth.token.exchanged` (subject's trail),
@@ -13365,6 +13473,32 @@ release `[PCXD]`, `[PCXE]`, `[PCB7]`, `[PCBA]`, `[PCB8]`. Nothing
 changes until a value is written; the `gitops` lockdown profile
 lists the new keys. Still yours: copying the profile again on the
 cores that use it, and which core's files a seed takes over from.
+
+**The data policy in the platform store** (open-pryv.io
+2.0.0-rc.101, master `e71dcc26`, not released at this walk;
+developer site, "Platform configuration", "Data policy"). One key per setting can be held once
+for every core: `versioning.*`, `uploads.maxSizeMb`,
+`uploads.maxFiles`, the webhook limits, `accessTracking.isActive`,
+`user-account.delete`, `updates.ignoreProtectedFields`,
+`auth.usernameChangeLimit`, `account.maxEmails`, the
+`account.emailVerification.*` and `account.autoDeletion.*` settings,
+`account.storageUsed.intervalHours`, `managedStorage.onUserDelete`,
+`managedStorage.retentionDays`, `accountErasure.ledger.retentionDays`
+`[PCD1]`, `[PCD2]`, `[PDX1]`..`[PDX7]`, `[PDX5B]`, `[PDX11]`,
+`[PDX12]`. Each value is bounded by its schema; a value the boot
+checks of its area would refuse is refused at write and not loaded
+on a core where it fails (`notApplied`) `[PCD4]`; the keys read at
+boot list the cores to restart (`restartPending`) `[PDX1]`. Owner
+only for what decides what is kept or deleted (see A.8.2). Stay in
+each core's files, by decision: `audit.*` and
+`accountErasure.ledger.enabled` (the record of the administrators'
+own acts and the proof of erasures), `webhooks.allowedPrivateHosts`
+(it opens a core's private network), `integrity.*` and
+`storages.contentIndexes` (read before the store answers); a write
+of them answers `404` and a row of them is not loaded `[PCD5]`,
+`[PCD6]`, `[PDX9]`, `[PDX9B]`. Still yours: copying the `gitops`
+profile again (it lists the new keys), and which value each key
+should hold.
 
 **Evidence**
 

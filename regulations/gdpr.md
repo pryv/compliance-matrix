@@ -2285,7 +2285,22 @@ Records are kept `accountErasure.ledger.retentionDays` (default
 1825, `0` keeps them) `[ERLT4]`; every core purges the shared
 ledger with its own value, so the shortest one set on any core
 applies: set the same everywhere, at least as long as your
-longest backup retention.
+longest backup retention. From open-pryv.io 2.0.0-rc.101 (master
+`e71dcc26`, not released at this walk) it can be held once in the platform store,
+written by an owner with a recent second factor, where it only
+lengthens: a write that lowers the row in force (0 to a number of
+days included) or deletes it is refused (`409
+platform-config-lengthen-only`; no API parameter, the portal nor the
+shell tool's `--force` lifts it), and a row applies on a core only
+when it keeps the records at least as long as that core's own value
+`[PCD3]`, `[PCD8]`, `[PDX8]`, `[PDX13]`;
+`accountErasure.ledger.enabled` cannot be written there `[PCD5]`.
+Shortening is a host act: each core's files, or from a core's shell
+`bin/platform-config.js --shorten-ledger-retention`, which records
+the change in that core's platform trail
+(`admin.cli.platformConfig.ledgerRetentionShortened`, before and
+after) and does nothing when it cannot `[PDX14]`; the next pass of
+the sweep then purges the records past the shorter retention.
 The ledger also keeps restores from undoing an erasure:
 `bin/backup.js --restore` refuses an account erased after its
 backup, whether the ledger records it (and no restore since)
@@ -3803,6 +3818,26 @@ Per-aspect:
     storage residue (dead tuples, WAL, free pages), backups and
     dumps: run it on every core, then take a new full backup (an
     incremental one does not carry the rewritten rows).
+    From open-pryv.io 2.0.0-rc.101 (master `10a5006c`, not released
+    at this walk) the rewrite reaches every field of a record: the
+    user part of every URL at any depth, then every occurrence of
+    each token so found (a Pryv token's shape, 8 characters or more)
+    cut out of every string of that record, a query `?auth=` or a
+    field of no known shape included, each place reported, never the
+    token `[LGCG]`, `[LGRE]`, `[LGUE]`, `[LGUF]`, `[LGUI]`; a record
+    where such a token sits inside a longer run of letters and
+    digits is refused and listed `[LGUG]`. The copies of a request
+    record in accesses' `clientData` are rewritten too (head and
+    history rows, live, expired and deleted accesses, PostgreSQL and
+    SQLite; only `clientData` and the integrity change; no access is
+    revoked) `[LGCH]`, `[LGUH]`, `[LGRL]`, `[LGRM]`, `[LGRN]`,
+    `[LGRO]`. Still yours: restarting the workers of each core after
+    the rewrite (a worker may serve a cached `clientData` for up to
+    `caching:accessMaxAgeSeconds`), running it again on platforms
+    that ran the 2.0.0-rc.100 rewrite, checking by hand the fields
+    listed `NOT CLEANED` (a token held only as plain text, or equal
+    to an identity value of the record, cannot be told from other
+    text), and the new full backup.
   - Data residency: CONFIGURABLE, multi-hosting puts data where
     your subjects (or your policy) require, bounding exposure
     surface.
