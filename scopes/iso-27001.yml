@@ -871,7 +871,10 @@ requirements:
       inactivity preset, with reminder mails (`[ACXP3]`) and a minimum
       notice (`[ACXP8]`) before, through the same erasure as
       `system.users.delete`, guards included (`[ADSW8]`); an erasure
-      interrupted halfway is completed at a later pass (`[ADSW19]`).
+      interrupted halfway is completed at a later pass (`[ADSW19]`),
+      from open-pryv.io 2.0.0-rc.101 (`efb1d47b`, not released at this
+      walk) also after a rename of the account, every step run again
+      under the new name (`[ADSW14E]`, `[ADSW14F]`).
 
       Unfinished registrations (open-pryv.io 2.0.0-rc.90). Rows a failed or
       interrupted registration left behind are no longer required by

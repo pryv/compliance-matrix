@@ -273,7 +273,12 @@ Rows whose `detail` should call out the operator-side responsibility
   `503 api-unavailable` (no `Retry-After`: the statement was rolled
   back) and logs one warning line with the statement text, never its
   parameters. Streamed reads are limited per batch of rows, so a long
-  download is not cut. Account deletion, the background jobs, boot-time
+  download is not cut. Up to 2.0.0-rc.100 a streamed read (`events.get`,
+  the audit reads) stopped this way inside a batch call, over socket.io
+  or in an in-process call answered `unexpected-error` instead; from
+  open-pryv.io 2.0.0-rc.101 (`64ead5a0`, not released at this note's
+  update) it answers `503 api-unavailable` there too, the batch's other
+  calls served `[STMC3]`, `[RS2T]`. Account deletion, the background jobs, boot-time
   schema work, `system.checkPlatformIntegrity` and the command-line
   tools are not limited; they run on a small separate pool (up to 2
   more connections per pool: leave the headroom in `max_connections`).
