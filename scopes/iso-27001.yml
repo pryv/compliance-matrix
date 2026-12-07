@@ -398,6 +398,21 @@ requirements:
       sign-in page, a consent page or a mailed credential. A change after
       which the requesting portal would be refused is itself refused
       (`409 would-lock-out`) `[PCXA]`, `[PCXF]`.
+      From 2.0.0-rc.101 (branch `feat/platform-config-data-policy`
+      `92e574a0`, not merged nor released at this walk) `config:security`
+      with a recent second factor also gates the data policy keys that
+      decide what is kept of the data, what is deleted and whether
+      account use is recorded: `versioning.*`, `accessTracking.isActive`,
+      `user-account.delete`, `auth.usernameChangeLimit`, every
+      `account.autoDeletion.*` key, `managedStorage.onUserDelete`,
+      `managedStorage.retentionDays` and
+      `accountErasure.ledger.retentionDays`; the limits of the
+      unauthenticated mail paths need a recent second factor and cannot
+      be set to 0 from the store `[PCD1]`, `[PCD7]`, `[PDX10]`. What
+      records the administrators' own acts (`audit.*`) and proves
+      erasures (`accountErasure.ledger.enabled`) cannot be written
+      through the store at all, so an administration session cannot
+      weaken them `[PCD5]`, `[PDX9]`.
 
       **Use of privileged rights.** A session is opened on the
       account's home core from a personal sign-in, stored as a hash,
@@ -954,6 +969,29 @@ requirements:
       looks orphaned `[MGO1]`, `[MGO2]`, `[MGO8]`, `[MGO9]`.
       `onUserDelete: erase` deletes it with the
       account. See gdpr.Art.17.
+
+      The deletion policy in the platform store (open-pryv.io
+      2.0.0-rc.101, branch `feat/platform-config-data-policy` `92e574a0`,
+      not merged nor released at this walk; developer site, "Platform
+      configuration", "Data policy"). `user-account.delete`, the
+      `account.autoDeletion.*` settings, `managedStorage.onUserDelete`,
+      `managedStorage.retentionDays`, `versioning.*` and
+      `accountErasure.ledger.retentionDays` can be held once for every
+      core, written by an owner only (`config:security`) with a recent
+      second factor `[PCD1]`, `[PDX2]`, `[PDX6]`, `[PDX10]`, `[PDX11]`;
+      nothing changes until a value is written. The proof of erasures is
+      protected from the store: `accountErasure.ledger.enabled` cannot be
+      written there, nor is a row of it loaded `[PCD5]`, `[PDX9]`; and
+      `accountErasure.ledger.retentionDays` there only lengthens: a write
+      that lowers the row in force (from 0, forever, to any number of
+      days included) or deletes it is refused (`409
+      platform-config-lengthen-only`), through the API and the shell tool
+      alike `[PCD8]`, `[PDX13]`, and a row applies on a core only when it
+      keeps the records at least as long as that core's own value
+      `[PCD3]`, `[PDX8]`. Still yours: shortening the retention, which is
+      done in each core's files (pinning the key there while a longer
+      row is in the store), and keeping it at least as long as your
+      longest backup retention.
 
   - ref: A.8.13
     title: A.8.13 Information backup
@@ -2115,6 +2153,33 @@ requirements:
       changes until a value is written; the `gitops` lockdown profile
       lists the new keys. Still yours: copying the profile again on the
       cores that use it, and which core's files a seed takes over from.
+
+      **The data policy in the platform store** (open-pryv.io
+      2.0.0-rc.101, branch `feat/platform-config-data-policy` `92e574a0`,
+      not merged nor released at this walk; developer site, "Platform
+      configuration", "Data policy"). One key per setting can be held once
+      for every core: `versioning.*`, `uploads.maxSizeMb`,
+      `uploads.maxFiles`, the webhook limits, `accessTracking.isActive`,
+      `user-account.delete`, `updates.ignoreProtectedFields`,
+      `auth.usernameChangeLimit`, `account.maxEmails`, the
+      `account.emailVerification.*` and `account.autoDeletion.*` settings,
+      `account.storageUsed.intervalHours`, `managedStorage.onUserDelete`,
+      `managedStorage.retentionDays`, `accountErasure.ledger.retentionDays`
+      `[PCD1]`, `[PCD2]`, `[PDX1]`..`[PDX7]`, `[PDX5B]`, `[PDX11]`,
+      `[PDX12]`. Each value is bounded by its schema; a value the boot
+      checks of its area would refuse is refused at write and not loaded
+      on a core where it fails (`notApplied`) `[PCD4]`; the keys read at
+      boot list the cores to restart (`restartPending`) `[PDX1]`. Owner
+      only for what decides what is kept or deleted (see A.8.2). Stay in
+      each core's files, by decision: `audit.*` and
+      `accountErasure.ledger.enabled` (the record of the administrators'
+      own acts and the proof of erasures), `webhooks.allowedPrivateHosts`
+      (it opens a core's private network), `integrity.*` and
+      `storages.contentIndexes` (read before the store answers); a write
+      of them answers `404` and a row of them is not loaded `[PCD5]`,
+      `[PCD6]`, `[PDX9]`, `[PDX9B]`. Still yours: copying the `gitops`
+      profile again (it lists the new keys), and which value each key
+      should hold.
 
   - ref: A.8.11
     title: A.8.11 Data masking
