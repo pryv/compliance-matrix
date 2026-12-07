@@ -2019,7 +2019,24 @@ grant the requester already paired `[CSA47]`; from open-pryv.io
 redelivery whose earlier answer was lost, meeting its own consumed
 link before the back-channel arrived, is retried instead of
 deleting the grant, and released only if still unpaired when the
-retries run out `[CSA48]`. The marker is server-owned, written only once the
+retries run out `[CSA48]`. From open-pryv.io 2.0.0-rc.101 (master
+`715f193d` and `b0b46f97`, not released at this walk): an accept
+whose handling was cut on the requester's core (a worker stopped
+between two writes) is finished by its retry loop, each step once,
+instead of leaving the person's grant unpaired until it is released
+`[CD40]`..`[CD43]`, `[CAR1]`, `[CAR3]`; a single-use invite pairs
+one relationship only, retries included: a consumed link records
+which relationship consumed it and any other accept is refused
+`cmc-capability-consumed` before anything is written `[CAR2]`,
+`[IA36]`..`[IA45]` (before, an accept retried by the requester's
+loop after another account had consumed the link could make a
+second relationship on it); and an accept refused that way after
+its relationship was made is ended by the requester's core, which
+deletes the access holding that person's grant and sends the
+revocation, so the person's core deletes the grant and the accept
+records `by: 'peer-revoke'` `[CAR4]`..`[CAR7]`, `[IA46]`..`[IA55]`.
+Before, that relationship stayed `live` with an access holding a
+grant the person's side never saw paired. The marker is server-owned, written only once the
 grant is gone and never overwritten once set `[DCH25]`. It is an ordinary
 event update: with `versioning.forceKeepHistory: true` the accept
 event's history keeps the version before it ended; otherwise the
@@ -3420,7 +3437,21 @@ What an account deletion reaches, as of open-pryv.io 2.0.0-rc.50
     series are dropped again as the last step, so points written
     during the deletion do not survive it (2.0.0-rc.50) `[DLLW1]`.
     Before 2.0.0-rc.47 a deletion addressed by an alias, or made
-    after a username change, left series behind.
+    after a username change, left series behind. From
+    open-pryv.io 2.0.0-rc.101 (`efb1d47b`, not released at this
+    walk) that last step looks up again which names another
+    account holds, so an account that registered a name the
+    erasure had just freed keeps its series `[ADSW14G]`; and an
+    erasure left unfinished under a former name of the account
+    (renamed meanwhile) is taken over rather than overwritten:
+    refused while it still moves, then every step runs again under
+    the new name and the series of the recorded names are dropped
+    with the account's own, unless another account holds that name
+    now `[ADSW14E]`, `[ADSW14F]`. Before, the takeover lost the
+    earlier record's trigger and series names (a takeover by a
+    registration rollback would have written no erasure-ledger
+    record), and the running erasure it overwrote stopped at its
+    next update.
   - **Relationships with other accounts** (2.0.0-rc.47): as a
     delegate, its tokens, control accesses and what it granted
     through the delegation are removed on each controlled account
@@ -9586,9 +9617,11 @@ access it altered (putting back a whole earlier copy of the row
 still goes unnoticed), and
 the audit record of an access creation names the access by its key
 only (it no longer copies the value). With access integrity off, a
-deletion record keeps the value it had, which no longer verifies;
+deletion record kept the value it had, which no longer verified;
 `bin/integrity-check.js` reports such records if integrity is
-switched on again. The
+switched on again (from open-pryv.io 2.0.0-rc.101, see below, a
+deletion made while access integrity is off removes the value of
+the history rows whose token it drops `[IOFE]`). The
 upgrade recomputes the stored values once (a PostgreSQL migration,
 a one-shot pass on SQLite), rewriting a row only when it holds the
 previous form's value; anything else is left for
@@ -9613,6 +9646,23 @@ sha256 whatever the setting) `[AIWZ]`; with `sha512`, events
 written before 2.0.0-rc.84 by that path are reported, not
 recomputed. Run the migration before trusting the check when
 `migrations.autoRunOnStart` is `false`.
+
+**Integrity off, then on again (open-pryv.io 2.0.0-rc.101,
+`de9cb973`, not released at this walk).** With
+`integrity.isActive.events` or `.accesses` off, an update of an
+event or an access kept the value stored while integrity was on,
+which no longer matched the item: once integrity was on again,
+`bin/integrity-check.js` reported it as an `integrity mismatch`,
+the same report as data changed behind the server's back. Such an
+update now removes the stored value (access updates on both
+engines and versioned, event updates, the token drop of a deleted
+access's history rows, the move of peer endpoints out of
+`clientData`) `[IOFA]`..`[IOFE]`, `[PCCD16]`: the item then reads
+as `missing integrity property` until its next update with
+integrity on, so a mismatch keeps meaning a change outside the API.
+With integrity on nothing changes. Values an earlier release left
+stale still read as a mismatch: after switching integrity back on,
+tell those apart from tampering by the period it was off.
 
 Audit-log tamper resistance itself is **voluntarily missing
 today**: rows are append-only by convention in the audit-write
@@ -12027,7 +12077,10 @@ account holder (a date, or a period without use) or by your
 inactivity preset, with reminder mails (`[ACXP3]`) and a minimum
 notice (`[ACXP8]`) before, through the same erasure as
 `system.users.delete`, guards included (`[ADSW8]`); an erasure
-interrupted halfway is completed at a later pass (`[ADSW19]`).
+interrupted halfway is completed at a later pass (`[ADSW19]`),
+from open-pryv.io 2.0.0-rc.101 (`efb1d47b`, not released at this
+walk) also after a rename of the account, every step run again
+under the new name (`[ADSW14E]`, `[ADSW14F]`).
 
 Unfinished registrations (open-pryv.io 2.0.0-rc.90). Rows a failed or
 interrupted registration left behind are no longer required by

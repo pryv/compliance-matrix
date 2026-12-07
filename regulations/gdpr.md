@@ -702,7 +702,24 @@ grant the requester already paired `[CSA47]`; from open-pryv.io
 redelivery whose earlier answer was lost, meeting its own consumed
 link before the back-channel arrived, is retried instead of
 deleting the grant, and released only if still unpaired when the
-retries run out `[CSA48]`. The marker is server-owned, written only once the
+retries run out `[CSA48]`. From open-pryv.io 2.0.0-rc.101 (master
+`715f193d` and `b0b46f97`, not released at this walk): an accept
+whose handling was cut on the requester's core (a worker stopped
+between two writes) is finished by its retry loop, each step once,
+instead of leaving the person's grant unpaired until it is released
+`[CD40]`..`[CD43]`, `[CAR1]`, `[CAR3]`; a single-use invite pairs
+one relationship only, retries included: a consumed link records
+which relationship consumed it and any other accept is refused
+`cmc-capability-consumed` before anything is written `[CAR2]`,
+`[IA36]`..`[IA45]` (before, an accept retried by the requester's
+loop after another account had consumed the link could make a
+second relationship on it); and an accept refused that way after
+its relationship was made is ended by the requester's core, which
+deletes the access holding that person's grant and sends the
+revocation, so the person's core deletes the grant and the accept
+records `by: 'peer-revoke'` `[CAR4]`..`[CAR7]`, `[IA46]`..`[IA55]`.
+Before, that relationship stayed `live` with an access holding a
+grant the person's side never saw paired. The marker is server-owned, written only once the
 grant is gone and never overwritten once set `[DCH25]`. It is an ordinary
 event update: with `versioning.forceKeepHistory: true` the accept
 event's history keeps the version before it ended; otherwise the
@@ -2103,7 +2120,21 @@ What an account deletion reaches, as of open-pryv.io 2.0.0-rc.50
     series are dropped again as the last step, so points written
     during the deletion do not survive it (2.0.0-rc.50) `[DLLW1]`.
     Before 2.0.0-rc.47 a deletion addressed by an alias, or made
-    after a username change, left series behind.
+    after a username change, left series behind. From
+    open-pryv.io 2.0.0-rc.101 (`efb1d47b`, not released at this
+    walk) that last step looks up again which names another
+    account holds, so an account that registered a name the
+    erasure had just freed keeps its series `[ADSW14G]`; and an
+    erasure left unfinished under a former name of the account
+    (renamed meanwhile) is taken over rather than overwritten:
+    refused while it still moves, then every step runs again under
+    the new name and the series of the recorded names are dropped
+    with the account's own, unless another account holds that name
+    now `[ADSW14E]`, `[ADSW14F]`. Before, the takeover lost the
+    earlier record's trigger and series names (a takeover by a
+    registration rollback would have written no erasure-ledger
+    record), and the running erasure it overwrote stopped at its
+    next update.
   - **Relationships with other accounts** (2.0.0-rc.47): as a
     delegate, its tokens, control accesses and what it granted
     through the delegation are removed on each controlled account
