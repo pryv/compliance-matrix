@@ -4156,6 +4156,127 @@ Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
 2. The release keeps the account transfer out; no sentence of this block
    depends on it.
 
+### Access scopes in notifications, invitation listing in the platform trail, cores without a usable address, adapter route timeouts (open-pryv.io 2.0.0-rc.101; rows walked 2026-12-07)
+
+**Where the work lives.** open-pryv.io fixes on a branch to be merged to
+master before 2.0.0-rc.101 (commits `90ca9892`, `902c3535`, `68ffb322`,
+`f3703abe`, `b9ea41f0`, with a comments-only pass `519695b2`). Code:
+`components/utils/src/eventMatchQuery.ts` (`accessKey`),
+`components/utils/src/coreUrls.ts` (`usableCoreUrlOf`),
+`components/api-server/src/socket-io/Manager.ts`,
+`components/api-server/src/adapterIngress.ts`,
+`components/api-server/src/routes/reg/legacy.ts`, `routes/reg/userCore.ts`,
+`routes/system.ts`, `routes/oauth2/sessions.ts`, `routes/oauth2/introspect.ts`,
+`components/middleware/src/project_version.ts`. Public evidence: CHANGELOG-v2
+`## Unreleased`, "Fixes: access updates in `accessIds` scopes, invitations
+listing audit, another core's address", "Fixes: socket.io accesses scopes,
+adapter routes timeouts and placement, empty API version", "Fixes: registry
+lookups and redirects, administrator calls"; CHANGELOG-v2-back "Fixes:
+access-scope matching by base id, one usable-core-url check", "Small
+corrections: startup warning, custom auth step, registration and event update
+schemas", "OAuth2: introspection grant, DPoP binding at the code exchange".
+Developer site wording on the dev-site2 branch `docs/api-server-fixes`, not
+published at this walk.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.101" with the commit and "not released at this
+walk"; context notes say "not released at this note's update". Test codes stay
+in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| hipaa-security | 164.312(b) | the admin key's listing of invitation tokens recorded in the platform trail; the servers users list (and its record) names the core matched exactly | `SYAU25`, `MCCU2` |
+| iso-27001 | A.8.14 | adapter ingress `503` (was `500`) when the placement lookup gets no answer; a core without a usable address: `503` and `421` without `coreUrl` instead of a loop or `null/` | `ADPU1`, `MCCU1`, `ADCLM3`, `ADER22`, `ADMRU`, `ADMS12`, `CUCB6`, `OSGL3`, `OXI04`, `ORVK4`, `OTX06`, `UCRS1`, `UCRS2` |
+| iso-27001 | A.8.6 | an adapter route's longer `idleTimeoutMs` holds over `http.responseIdleTimeoutMs` | `ADIT1`, `ADIT2` |
+
+Also updated: `context/webhooks-signal-only.md` (new bullet "Access scopes
+follow their accesses": `accessIds` match every version of an access
+`[SNAC4]`, `[SNED10]`; the socket.io scope keeps its filter when resolved
+again `[SNAC3]`; the scoped-delivery claim did not hold for those scopes until
+this release, the read bound did), `context/rate-limiting-and-dos-protection.md`
+("Stalled readers": adapter routes), `context/core-affinity-architecture.md`
+(the external-id release answers `503` for a core without a usable address,
+where it said `307` only).
+
+Walked without change:
+- **Rows on webhooks and notifications** (those the table of
+  `context/webhooks-signal-only.md` lists): they rest on signal-only delivery,
+  unchanged. An `accesses` scope is open to a
+  personal access only, which reads every access of the account: the extra
+  socket.io signals never exceeded the token's reads, so no row and no
+  security-review disclosure (`context/code-security-review-2026.md`) changes;
+  the detail is in the context note.
+- **Other audit rows** (`iso-27001.A.8.15`, `gdpr.Art.30`): they
+  describe the platform trail, not its list of reads; `A.8.15` points to
+  `hipaa-security.164.312(b)` for the full list. The new id
+  `system.reg.invitations.list` belongs to the administration acts the default
+  filter keeps.
+- **OAuth2** (`hipaa-security.164.312(d)` DPoP paragraph, `soc2.CC6.3`
+  introspection paragraph): the DPoP binding at the code exchange now writes
+  only the exchanging client's own session access `[OSGL2]`, and introspection
+  reads the grant the session row names first `[OSGL1]`. Hardening of an
+  internal path (the access id came from the server-written code row); what the
+  rows state is unchanged.
+- **Rows on adapter routes** (`iso-27001.A.8.26`, `soc2.CC6.6`,
+  `hipaa-security.164.312(b)` "not audited"): `421` for an account of another
+  core, idle timeout and the sidecar's boundary stay true; the `421` without
+  `coreUrl` and the `503` are on `A.8.14`, the idle timeout on `A.8.6`.
+- **Routing lookups** (`iso-27001.A.8.6`, `context/core-affinity-architecture.md`
+  "What PlatformDB carries"): the cache and the `421 wrong-core` check are
+  unchanged.
+- **`/system/users` field maps** (`[GFNM1]`, `[GFNM2]`: `400` instead of `500`
+  for a null or non-object map), the empty `.api-version` (`[AV4E]`), the
+  startup warning key, the custom auth step (`[GCAF1]`) and the registration
+  and event update schema cleanups: no row states them; no access or data path
+  changes.
+- **Rights of the person**: no read, export or erasure path changes.
+
+Section B:
+- **B.1**: no new API method. New audit method id `system.reg.invitations.list`
+  (`GET /reg/admin/invitations`, admin key). Behaviour changes:
+  `GET /reg/{email}/username`, `/uid`, `GET|POST /reg/{username}/server`
+  (`503 api-unavailable` for a core without a usable address),
+  `GET /reg/admin/servers/{name}/users` (exact match),
+  `POST /system/users/validate`, `PUT /system/users` (`400` for a null or
+  non-object field map), `POST /system/admin/auto-deletion/clear`,
+  `POST /system/admin/ext-id/release`,
+  `GET /system/admin/roles/by-username/{username}`,
+  `POST /system/admin/users/erase`, the administrator session and role-claim
+  routes (`503` for a home core without a usable address), the API's
+  `421 wrong-core`, the adapter ingress's `421` and the OAuth2 `421 wrong_core`
+  (no `coreUrl` then), socket.io `subscribe` and `webhooks.*` `accesses` scopes
+  (`accessIds` match every version). No new error id.
+- **B.9** (OAuth2): `421 wrong_core` of introspection, revocation, token
+  exchange and `/oauth2/token` on an account's host without `coreUrl` for a
+  core without a usable address; DPoP binding limited to the client's own
+  session access; introspection grant order. No grant type, endpoint or client
+  rule changes.
+- **B.11**: no new config key. An adapter route's `idleTimeoutMs` above
+  `http.responseIdleTimeoutMs` now holds (**availability**: `iso-27001.A.8.6`).
+  No response header changes (the `API-Version` header is never empty), no
+  platform DB row; backups unchanged.
+- **B.2 to B.8, B.10**: none.
+
+At release:
+1. **Merge.** If the branch is merged with its commits rewritten (squash or
+   rebase), replace `90ca9892`, `902c3535`, `68ffb322`, `f3703abe` and
+   `b9ea41f0` in the rows and this block with the master SHAs. If the merge
+   changes a contract (which addresses count as unusable, the `503` routes, the
+   audit id), re-walk its sentences.
+2. **Release.** Remove "not released at this walk" and "not released at this
+   note's update" (the words may be split by line breaks) and keep the version;
+   add the codes of the last column to the rows' `tests:`. Check the developer
+   site pages the release adds (dev-site2 `docs/api-server-fixes` merged and
+   published: admin audit trail reads, adapter routes table and `421`, OAuth2
+   "A core without a usable address", webhooks `accessIds`). Run
+   `npm run validate` against the tag's tree, rename this heading with the tag
+   and its date.
+3. **Codes to check then**: every code of the last column and those cited in
+   the context notes (`SNAC3`, `SNAC4`, `SNED10`) and above (`OSGL1`, `OSGL2`,
+   `GFNM1`, `GFNM2`, `AV4E`, `GCAF1`) were read on the branch.
+4. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

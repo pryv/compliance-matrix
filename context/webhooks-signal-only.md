@@ -108,6 +108,17 @@ on two compliance-relevant axes:
   does (it answered `500`) `[WHRF1]`..`[WHRF3]`, and a rescope that fails for a
   reason other than a refusal keeps the stored scopes instead of dropping them
   for good `[WHRP1]`..`[WHRP3]`.
+- **Access scopes follow their accesses (open-pryv.io 2.0.0-rc.101, not
+  released at this note's update).** An `accesses` scope (open to a personal
+  access only, which reads every access of the account anyway) that lists
+  `accessIds` was told of a listed access's deletion but never of its updates,
+  since an update gives the access a new versioned id; a listed id now matches
+  every version of that access, with or without its serial `[SNAC4]`,
+  `[SNED10]`. On socket.io such a scope also lost its filter when the scopes
+  were resolved again (every 30 s by default, or after a stream or access
+  change), then waking the subscriber for the changes of other accesses: more
+  signals than it declared, never more than its token could read. Scopes are
+  now resolved again as they were at subscription `[SNAC3]`.
 
 This is a **data-minimisation** improvement (the receiver is woken only for the
 slices it declared, bounded by its grant) on top of the existing transmission-

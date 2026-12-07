@@ -1630,7 +1630,17 @@ requirements:
       username also needs `users:read`) per core, no aggregation
       across cores `[SYAU6]`, `[SYAU14]`, `[SYAU18]`; each first read
       of a session with a given filter set in an hour is itself
-      recorded, with the filters and never the results `[SYAU20]`. The
+      recorded, with the filters and never the results `[SYAU20]`.
+      From open-pryv.io 2.0.0-rc.101 (`68ffb322`, not released at this
+      walk) the admin key's listing of registration invitation tokens
+      (`GET /reg/admin/invitations`) is recorded too, as
+      `system.reg.invitations.list`: how many were listed, never a token
+      `[SYAU25]`; before, only their creation was. In the same release
+      (`902c3535`) `GET /reg/admin/servers/{name}/users` lists, and
+      records as its target, only the core its name matches exactly (id,
+      url, or that url's host): a fragment of a core url, such as the
+      platform domain, listed the accounts of the first core whose url
+      held it, and the record named that core `[MCCU2]`. The
       platform trail has no retention period by default (as every audit
       trail; an opt-in one since 2.0.0-rc.99:
       `audit.platformTrail.retentionDays`, `null` by default, 30 to 36500
