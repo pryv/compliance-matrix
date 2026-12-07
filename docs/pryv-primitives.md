@@ -419,9 +419,11 @@ TOTP works out of the box, no configuration); set `services.mfa.active: false`
 to disable. Nothing is forced on users (login only challenges enrolled
 accounts). `service.info().features.mfa.methods` advertises the active methods.
 
-**Multi-method, TOTP-default**: MFA is pluggable via an `MfaMethod`
-interface + a per-method registry in
-`components/business/src/mfa/`. When an operator enables MFA, an
+**Two built-in methods, TOTP-default**: every method implements the
+`MfaMethod` interface and is built by name from a closed registry in
+`components/business/src/mfa/` (a new method is a change to the core,
+not a plugin; the contributor contract is that folder's `README.md`).
+When an operator enables MFA, an
 **in-process authenticator-app factor (TOTP, RFC 6238) is the
 default method**; SMS remains fully supported. Config shape:
 `services.mfa.active` + `defaultMethod` + `methods.{totp,sms}`
@@ -437,16 +439,17 @@ Shipped methods:
   (AES-256-GCM) under an operator key (`methods.totp.secretsKey` or
   derived from `auth.adminAccessKey`); enrolment fails closed when no
   key is available.
-- **`ChallengeVerifyService`** / **`SingleService`** (SMS): HTTP-callable
-  external providers (two-step or single-step), generic over any
-  provider matching that shape (Twilio Authy, Auth0 MFA API, Duo Web
-  webhook, etc.) via config, or extend the `MfaMethod` interface in
-  code.
+- **`ChallengeVerifyService`** / **`SingleService`** (SMS): the code is
+  sent through any HTTP message provider configured by URL templates,
+  two-step (`challenge-verify`: the provider sends and verifies) or
+  one-step (`single`: the core generates and verifies, the provider only
+  sends). The contract is code-send and verify: push approvals do not
+  fit it.
 
-WebAuthn is not yet shipped; it plus the full "writing an MFA
-provider" guide are tracked under internal backlog slug
-`MFA-MODERN-METHODS` (matrix-side mirror at
-`proposals/mfa-modern-methods.md`).
+The developer site's MFA page ("Assurance level of each method")
+states the level each method reaches. WebAuthn is not yet shipped; it
+is tracked under backlog slug `MFA-MODERN-METHODS` (matrix-side mirror
+at `proposals/mfa-modern-methods.md`).
 
 - **Compliance role**: authentication strength control (ISO 27001
   A.8.5, HIPAA-Security 164.312(d), GDPR Art.32 multi-aspect, DiGA
