@@ -2204,16 +2204,22 @@ requirements:
       ledger with its own value, so the shortest one set on any core
       applies: set the same everywhere, at least as long as your
       longest backup retention. From open-pryv.io 2.0.0-rc.101 (branch
-      `feat/platform-config-data-policy` `92e574a0`, not merged nor
+      `feat/platform-config-data-policy` `f9b05926`, not merged nor
       released at this walk) it can be held once in the platform store,
       written by an owner with a recent second factor, where it only
       lengthens: a write that lowers the row in force (0 to a number of
       days included) or deletes it is refused (`409
-      platform-config-lengthen-only`), API and shell tool alike, and a row
-      applies on a core only when it keeps the records at least as long
-      as that core's own value `[PCD3]`, `[PCD8]`, `[PDX8]`, `[PDX13]`;
+      platform-config-lengthen-only`; no API parameter, the portal nor the
+      shell tool's `--force` lifts it), and a row applies on a core only
+      when it keeps the records at least as long as that core's own value
+      `[PCD3]`, `[PCD8]`, `[PDX8]`, `[PDX13]`;
       `accountErasure.ledger.enabled` cannot be written there `[PCD5]`.
-      Shortening stays a change of each core's files.
+      Shortening is a host act: each core's files, or from a core's shell
+      `bin/platform-config.js --shorten-ledger-retention`, which records
+      the change in that core's platform trail
+      (`admin.cli.platformConfig.ledgerRetentionShortened`, before and
+      after) and does nothing when it cannot `[PDX14]`; the next pass of
+      the sweep then purges the records past the shorter retention.
       The ledger also keeps restores from undoing an erasure:
       `bin/backup.js --restore` refuses an account erased after its
       backup, whether the ledger records it (and no restore since)

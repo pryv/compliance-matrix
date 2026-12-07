@@ -4160,13 +4160,17 @@ Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
 
 **Where the work lives.**
 - **Data policy in the platform store**: open-pryv.io branch
-  `feat/platform-config-data-policy`, `92e574a0` (on `f3225afd`,
-  `d50f0b6b`, `4a71f71b`, master merged in `aa7ce382`), not merged to
-  master at this walk: `components/business/src/platformConfig/schema.ts`
-  (the keys, `GUARDED`, `ABUSE_LIMIT`, `NOT_IN_STORE`, `lengthenOnly`),
-  `index.ts` (`LengthenOnlyError`),
+  `feat/platform-config-data-policy`, head `f9b05926` (on `f3225afd`,
+  `d50f0b6b`, `4a71f71b`, `92e574a0`, the shell flag `19bc16ea`, master
+  merged in `aa7ce382` and `f9b05926`), not merged to master at this walk:
+  `components/business/src/platformConfig/schema.ts` (the keys, `GUARDED`,
+  `ABUSE_LIMIT`, `NOT_IN_STORE`, `lengthenOnly`), `index.ts`
+  (`LengthenOnlyError`, `allowShortening`),
   `components/api-server/src/methods/systemPlatformConfig.ts`
-  (`409 platform-config-lengthen-only`), `bin/platform-config.js`,
+  (`409 platform-config-lengthen-only`), `bin/platform-config.js`
+  (`--shorten-ledger-retention`, recorded as
+  `admin.cli.platformConfig.ledgerRetentionShortened`),
+  `components/audit/src/apiMethods/platformConfig.ts`,
   `components/mall/src/index.ts` and the local stores (`versioning.*` read
   at each change), `components/api-server/src/expressApp.ts` (JSON body
   parser at the first request), `config/lockdown-profiles/gitops.yml`.
@@ -4197,9 +4201,11 @@ stay in prose and the keys out of `config_keys:` until the release step.
 |---|---|---|---|
 | iso-27001 | A.8.2 | `config:security` and a second factor for the data policy keys that decide what is kept, deleted or recorded; mail-path limits not 0 from the store; audit and erasure proof never in the store | `PCD1`, `PCD5`, `PCD7`, `PDX9`, `PDX10` |
 | iso-27001 | A.8.9 | the data policy keys in the platform store, bounds, checks of the area, `restartPending`, what stays in the files | `PCD1`, `PCD2`, `PCD4`, `PCD5`, `PCD6`, `PDX1`, `PDX2`, `PDX3`, `PDX4`, `PDX5`, `PDX5B`, `PDX6`, `PDX7`, `PDX9`, `PDX9B`, `PDX11`, `PDX12` |
-| iso-27001 | A.8.10 | the deletion policy in the store, owner only; the erasure ledger's retention only lengthens | `PCD1`, `PCD3`, `PCD5`, `PCD8`, `PDX2`, `PDX6`, `PDX8`, `PDX9`, `PDX10`, `PDX11`, `PDX13` |
-| gdpr | Art.17 | the erasure ledger's retention in the store only lengthens; `accountErasure.ledger.enabled` never in the store | `PCD3`, `PCD5`, `PCD8`, `PDX8`, `PDX13` |
-| hipaa-security | 164.316(b)(2)(i) | the six-year retention of the erasure records held in the store, only lengthening | `PCD3`, `PCD8`, `PDX8`, `PDX13` |
+| iso-27001 | A.8.10 | the deletion policy in the store, owner only; the erasure ledger's retention only lengthens through the API, shortened only from a core's shell, recorded in the platform trail | `PCD1`, `PCD3`, `PCD5`, `PCD8`, `PDX2`, `PDX6`, `PDX8`, `PDX9`, `PDX10`, `PDX11`, `PDX13`, `PDX14` |
+| gdpr | Art.17 | the erasure ledger's retention in the store only lengthens through the API; the shell shortening recorded; `accountErasure.ledger.enabled` never in the store | `PCD3`, `PCD5`, `PCD8`, `PDX8`, `PDX13`, `PDX14` |
+| hipaa-security | 164.316(b)(2)(i) | the six-year retention of the erasure records held in the store, only lengthening through the API; a shell shortening recorded with before and after | `PCD3`, `PCD8`, `PDX8`, `PDX13`, `PDX14` |
+| hipaa-security | 164.312(b) | the shell shortening of the erasure ledger's retention recorded in the platform trail | `PDX14` |
+| iso-27001 | A.8.15 | the same record | `PDX14` |
 | gdpr | Art.32 | the legacy collector rewrite reaches every field of a record and the copies in accesses' `clientData` | `LGCG`, `LGCH`, `LGRE`, `LGUE`, `LGUF`, `LGUG`, `LGUH`, `LGUI`, `LGRL`, `LGRM`, `LGRN`, `LGRO` |
 | gdpr | Art.32 | a consumed single-use invite link admits only the accept that consumed it (master `715f193d`) | `CAR2`, `CC39`, `IA36`, `IA37`, `IA39`, `IA43` |
 
@@ -4224,7 +4230,13 @@ Walked without change:
 Section B:
 - **B.1**: no new method. Changed: `system.platformConfig.set` / `.delete`
   (`409 platform-config-lengthen-only`, `data: { key, current }`; new
-  error id). No new audit method id.
+  error id; no API parameter lifts it). New audit method id
+  `admin.cli.platformConfig.ledgerRetentionShortened` (an administration
+  act of `bin/platform-config.js --shorten-ledger-retention`, in the core's
+  platform trail: key, before, after, `shortening: true`, subject `cli`
+  with the OS user; the tool does nothing when it cannot write it), cited
+  in hipaa-security 164.312(b) and iso-27001 A.8.15 next to the other
+  recorded shell acts.
 - **B.11** (config keys): store keys `versioning.forceKeepHistory`,
   `versioning.deletionMode`, `uploads.maxSizeMb`, `uploads.maxFiles`,
   `webhooks.minIntervalMs`, `webhooks.maxRetries`, `webhooks.maxPerAccess`,
@@ -4246,14 +4258,14 @@ Section B:
 
 At release:
 1. Check that the branch is merged to master (the SHAs to cite then: the
-   merge commit on master, and the tag) and that `92e574a0` is in it; if
+   merge commit on master, and the tag) and that `f9b05926` is in it; if
    the branch changed after this walk (more commits of the same work),
    re-read the CHANGELOG section "Platform configuration: the data policy
    in the platform store" and the codes cited (`PCD*`, `PDX*`) against the
    merged tree.
 2. Remove "not merged nor released at this walk" / "not released at this
    walk" from the sentences of this block (the words may be split by line
-   breaks), replace the branch name and `92e574a0` by the merge SHA, keep
+   breaks), replace the branch name and `f9b05926` by the merge SHA, keep
    the version; add the codes of the last column to the rows' `tests:`;
    add the store keys above to the `config_keys:` of `iso-27001.A.8.9`,
    the owner-only ones to `iso-27001.A.8.2` where that row lists keys, and

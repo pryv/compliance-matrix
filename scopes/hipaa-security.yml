@@ -1658,8 +1658,15 @@ requirements:
       (public DNS data; other names keep the record kinds), and
       `bin/dns-records.js` records its own writes and removals with the
       OS user (`admin.cli.dnsRecords.set` / `.delete`), refusing a write
-      it cannot record; see `iso-27001.A.8.15`. Guide: "Administration
-      audit trail" on the developer site.
+      it cannot record; see `iso-27001.A.8.15`. From 2.0.0-rc.101 (branch
+      `feat/platform-config-data-policy` `f9b05926`, not merged nor
+      released at this walk) `bin/platform-config.js
+      --shorten-ledger-retention`, the only way to lower the erasure
+      ledger's retention held in the platform store, records each such
+      write the same way (`admin.cli.platformConfig.ledgerRetentionShortened`:
+      the key, the values before and after, the OS user) and does nothing
+      when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. Guide:
+      "Administration audit trail" on the developer site.
 
       **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
       `managedStorage.active`).** The
@@ -2712,13 +2719,18 @@ requirements:
       (kept forever), on every core: each core purges the shared
       ledger with its own value, so the shortest one set applies
       `[ERLT4]`. From open-pryv.io 2.0.0-rc.101 (branch
-      `feat/platform-config-data-policy` `92e574a0`, not merged nor
+      `feat/platform-config-data-policy` `f9b05926`, not merged nor
       released at this walk) the six-year value can also be held once in
       the platform store, by an owner with a recent second factor; there
       it only lengthens: lowering the row in force or deleting it is
-      refused (`409 platform-config-lengthen-only`), and a row applies on
-      a core only when it keeps the records at least as long as that
-      core's own files `[PCD3]`, `[PCD8]`, `[PDX8]`, `[PDX13]`. A row put
+      refused through the API (`409 platform-config-lengthen-only`), and a
+      row applies on a core only when it keeps the records at least as
+      long as that core's own files `[PCD3]`, `[PCD8]`, `[PDX8]`,
+      `[PDX13]`. Only a host act shortens it (`bin/platform-config.js
+      --shorten-ledger-retention` from a core's shell), recorded in that
+      core's platform trail with the values before and after
+      (`admin.cli.platformConfig.ledgerRetentionShortened`) `[PDX14]`:
+      review those records with your documentation. A row put
       straight into the platform database bypasses the write check and
       still applies wherever it is at least the core's own value, so
       keep the six-year value in each core's files too. Keep `accountErasure.ledger.hmacKey` set across
