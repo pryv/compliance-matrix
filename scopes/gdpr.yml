@@ -4315,7 +4315,16 @@ requirements:
       PlatformDB layer (`platform.piiMode: hashed`, the default
       since open-pryv.io 2.0.0-rc.3),
       tokenisation with per-region mapping table (option C,
-      brainstorm-tier, not yet backlogged).
+      brainstorm-tier, not yet backlogged). One exception to the hashed
+      mode, closed in open-pryv.io 2.0.0-rc.102 (`5f1db8a0`, `a04cba2d`,
+      not released at this walk): a registration invitation token used to
+      create an account named that account by its plain username in the
+      replicated invitation row; it now names it by the username token,
+      as the other rows do, and `bin/platform-pii-rotate.js` re-keys it
+      `[INVH1]` to `[INVH5]`, `[INVR1]`, `[SYOP16]`. What stays yours:
+      once every core runs that release, run `node
+      bin/platform-pii-migrate.js up` once for the platform, on any core
+      (`status` first counts them), to rewrite the rows written before.
 
       **CMC counterparty nuance**: when an EU subject's stream is
       shared with a US-based counterparty via CMC, the US client
