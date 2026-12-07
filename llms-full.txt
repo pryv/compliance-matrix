@@ -9365,7 +9365,17 @@ with `GET /system/admin/audit` (`audit:read`; a search by
 username also needs `users:read`) per core, no aggregation
 across cores `[SYAU6]`, `[SYAU14]`, `[SYAU18]`; each first read
 of a session with a given filter set in an hour is itself
-recorded, with the filters and never the results `[SYAU20]`. The
+recorded, with the filters and never the results `[SYAU20]`.
+From open-pryv.io 2.0.0-rc.101 (`68ffb322`, not released at this
+walk) the admin key's listing of registration invitation tokens
+(`GET /reg/admin/invitations`) is recorded too, as
+`system.reg.invitations.list`: how many were listed, never a token
+`[SYAU25]`; before, only their creation was. In the same release
+(`902c3535`) `GET /reg/admin/servers/{name}/users` lists, and
+records as its target, only the core its name matches exactly (id,
+url, or that url's host): a fragment of a core url, such as the
+platform domain, listed the accounts of the first core whose url
+held it, and the record named that core `[MCCU2]`. The
 platform trail has no retention period by default (as every audit
 trail; an opt-in one since 2.0.0-rc.99:
 `audit.platformTrail.retentionDays`, `null` by default, 30 to 36500
@@ -14157,7 +14167,12 @@ connection with no traffic either way for
 `http.responseIdleTimeoutMs` (default 120 s) is closed, so a client
 that stopped reading no longer holds a database cursor and call
 slots `[RIDL1]`; keep it above your slowest call (websockets are
-not affected). One access runs one streamed audit read at a time
+not affected). From open-pryv.io 2.0.0-rc.101 (`90ca9892`, not
+released at this walk) the requests of an
+adapter route whose `idleTimeoutMs` is longer keep their client
+connection open that long, then get the server's value back
+`[ADIT1]`, `[ADIT2]`; before, the core cut them, unanswered, at
+`http.responseIdleTimeoutMs`. One access runs one streamed audit read at a time
 per worker (`limits.audit.maxConcurrentReadsPerAccess`, default 1);
 a further read waits for a slot, oldest first, up to
 `limits.audit.maxReadWaitMs` (default 30 s), so parallel reads run
@@ -14324,7 +14339,27 @@ waited in vain, the next fail at once until one is answered, so a
 long outage does not hold every request for the full wait
 `[RQNR4]`. What stays yours: retry on 503 with `Retry-After` in
 your clients and load balancer, and size `readWaitMs` to your
-measured election time.
+measured election time. One exception, closed in open-pryv.io
+2.0.0-rc.101 (`90ca9892`, not released at this walk): on a
+per-user address the adapter ingress answered `500` when the
+lookup of the account's core got no answer; it now answers the
+same `503` with `Retry-After` and forwards nothing `[ADPU1]`.
+
+**A core without a usable address** (open-pryv.io 2.0.0-rc.101,
+`902c3535`, `f3703abe`, `b9ea41f0`, not released at this walk).
+When the platform knows no usable address for another core (none,
+or one that leads back to the core that answers in any spelling,
+as for a core without `core.url` on a platform without
+`dns.domain`), the registry lookups `[MCCU1]` and the
+administrator calls that core serves `[ADCLM3]`, `[ADER22]`,
+`[ADMRU]`, `[ADMS12]` answer `503 api-unavailable`, and the `421`
+wrong-core answers of the API, the adapter ingress and OAuth2
+carry no `coreUrl` `[CUCB6]`, `[OSGL3]`, `[OXI04]`, `[ORVK4]`,
+`[OTX06]`; the core no longer calls itself back over HTTP for such
+a core `[UCRS1]`, `[UCRS2]`. Before, these answers could send the
+client back to the core that answered (a loop), to `null/` or to
+an empty url. What stays yours: give every core its `core.url`, or
+the platform its `dns.domain`.
 
 **Node-local reads for token introspection** (open-pryv.io 2.0.0-rc.99). On a core
 whose platform database node is not the leader, the platform reads
