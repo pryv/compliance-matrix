@@ -955,7 +955,15 @@ requirements:
       its writer `[CSER6]`, and two updates of one access at the same
       time can no longer both be written under one version: the second
       is refused whole (`409 stale-resource`) `[ACVR1]`, `[CSER11]`
-      (merge `aecfef5a`).
+      (merge `aecfef5a`). From open-pryv.io 2.0.0-rc.102 (`099ee44e`,
+      `0c49c480`, not released at this walk) a scope update or an accept
+      re-run by the retry loop is judged against the access that wrote
+      it, as that access is then, and a scope update keeps the grant's
+      forced streams `[HARP1]` to `[HARP3]`, `[ZKRW1]`, `[ZKRW2]`,
+      `[ZKFS1]` to `[ZKFS3]`; a removal received from the counterparty
+      whose delete failed is retried until the accesses are gone, where
+      the counterparty's token stayed valid before `[ZKIR1]` to
+      `[ZKIR3]` (see `gdpr.Art.7`).
 
       Expiry removes derived access too: a `shared` access managed by an
       app access can no longer outlive it (it inherits the app access's

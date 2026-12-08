@@ -301,7 +301,12 @@ anything.
    `grant-unknown` (a child recorded by an earlier release, whose
    relationship the patient ended), each bounded by the child's expiry
    `[CSA20]`, `[CSA22]`, `[CSA23]`, `[CSA35]`. On earlier releases such
-   children could be reported `absent`. A member who joined the same
+   children could be reported `absent`. From open-pryv.io 2.0.0-rc.102
+   (`099ee44e`, not released at this note's update) a record whose only
+   residuals are `grant-replaced` or `grant-unknown` (no call can delete
+   them) ends `completed` with them listed in `residuals`, instead of being
+   retried six times and ending `failed`: a `completed` record can list
+   residuals `[CSA10]`, `[CSA11]`, `[CSA16]`, `[MRVU1]`. A member who joined the same
    team twice is handled like a second accept: the earlier membership
    access is deleted and its children swept when the newer one is
    completed `[CSA14]`. When the group

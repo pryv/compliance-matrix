@@ -4499,6 +4499,140 @@ At release:
 3. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
+### Cross-account consent: what the plugin's own accesses may write, the offer's app scope, accepts and scope updates run again, incoming revokes retried (open-pryv.io 2.0.0-rc.102, not released; rows walked 2026-12-08)
+
+**Where the work lives.** open-pryv.io branch `docs/jsdoc-cmc`, to be merged
+to master before 2.0.0-rc.102 (commits `099ee44e`, `262ee92b`, `0c49c480`,
+`00514af1`, on top of the comments-only pass `8fb9f660`). Code:
+`components/cmc/src/cmcAcceptAccessGate.ts`, `capabilityMintHook.ts`
+(`offerScopeOf`), `capability.ts` (`originStreamId`),
+`handleIncomingAccept.ts`, `handleAccept.ts`, `handleSystem.ts`,
+`handleRevoke.ts` (`replayWriterOf`), `handleIncomingRevoke.ts`,
+`dispatch.ts`, `retryQueue.ts`, `handleMemberRevoke.ts`,
+`relationshipKey.ts`, `errorIds.ts`,
+`components/business/src/accesses/AccessLogic.ts`. Public evidence:
+CHANGELOG-v2 `## Unreleased`, "Security (CMC): what the plugin's own accesses
+may write, the offer's origin stream, accepts and scope updates run again"
+(with its "For integrators" paragraph) and "Fixes (CMC): forced streams on
+scope updates, incoming revokes retried, error ids, group accounts";
+CHANGELOG-v2-back "Security (CMC): write gates and re-runs judged like first
+runs" and "Fixes (CMC): scope updates, incoming revokes, error ids, group
+accounts". Integrator wording in `components/cmc/IMPLEMENTERS-GUIDE.md`
+(Step 2 "Where the request is written: the invite's app scope", error
+catalogue) and the `@pryv/cmc` `errorIds` mirror (lib-js `master`, not
+published at this walk).
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged (gdpr Art.7 is a reviewed row: the added prose awaits the next
+review pass). Rows say "2.0.0-rc.102" with the commits and "not released at
+this walk"; context notes say "not released at this note's update". Test
+codes stay in prose until the release step. Codes with a hyphen
+(`CMCAUTH-ACC-CP`, `CMCAUTH-CAP`, `CMCAUTH-CP`, `CMCIL-B`) do not fit the
+`tests:` pattern and stay in prose only.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| gdpr | Art.7 | a revocation received from the counterparty whose delete failed is retried until the accesses are gone (was only logged, token still valid); counterparty user names matched in any case; the plugin's accesses write only the type each delivers (no accept by a relationship access, no refuse outside the inbox); accepts and scope updates re-run judged against their writer and the offer; forced streams kept; the offer's app scope always server-set, an invite outside `:_cmc:apps:*` from the personal token only; an invite-link accept scoped from the offer alone | `ZKIR1`, `ZKIR2`, `ZKIR3`, `ZRVM1`, `ZRVM2`, `ZRVS1`, `ZRVS2`, `RKLC1`, `ZFRF1`, `ZFRF2`, `HARP1`, `HARP2`, `HARP3`, `ZKRW1`, `ZKRW2`, `ZKFS1`, `ZKFS2`, `ZKFS3`, `COSI1`, `COSI2`, `ZSCM1`, `ZSCM2`, `ZSCM3`, `ZSCM4`, `ZSCE1`, `ZSCE2`, `ZSCE3`, `ZRVS3` |
+| gdpr | Art.32 | the same write gates and re-run checks, as an access-control (integrity) measure | `ZFRF2`, `HARP1`, `ZKRW1`, `ZSCE2`, `ZSCE3` |
+| hipaa-security | 164.312(a)(1) | new paragraph "What the consent plugin's own accesses may write" | `ZFRF1`, `ZFRF2`, `ZSCM1`, `ZSCM2`, `ZSCM3`, `ZSCM4`, `ZSCE1`, `ZSCE2`, `ZSCE3`, `COSI1`, `COSI2`, `ZRVS3`, `HARP1`, `HARP2`, `HARP3`, `ZKRW1`, `ZKRW2`, `ZKFS1`, `ZKFS2`, `ZKFS3`, `ZKIR1`, `ZKIR2`, `ZKIR3`, `ZRVM1`, `ZRVS1` |
+| hipaa-security | 164.308(a)(3)(ii)(C) | a member sweep whose only residuals no call can delete ends `completed`, listing them | `CSA10`, `CSA16`, `MRVU1` |
+| iso-27001 | A.6.5 | the same, on the group-account offboarding paragraph | `CSA10`, `MRVU1` |
+| soc2 | CC6.3 | modification and removal of cross-account access: re-runs judged against the writer, forced streams kept, received removals retried | `HARP1`, `HARP2`, `HARP3`, `ZKRW1`, `ZKRW2`, `ZKFS1`, `ZKFS2`, `ZKFS3`, `ZKIR1`, `ZKIR2`, `ZKIR3` |
+
+Also updated: `context/cmc-consent-primitives.md` (gates section: the
+plugin's own accesses exempt only for the type each delivers, the refuse
+outside the inbox, re-runs judged like first runs, forced streams on scope
+updates; "The offer is the requester core's": the app scope server-set;
+"One app-code on both sides": a correction, since `requesterMeta.appId` names
+the scope of an owner's invite written outside the app streams and the
+`originStreamId` was client-chosen there up to 2.0.0-rc.101; the withdrawal
+paragraph: the receiving side of a revocation retried, user names in any
+case), `context/workforce-access-patterns.md` (Pattern 3: a `completed`
+sweep can list residuals).
+
+Walked without change:
+- **`iso-27001.A.8.3`**: the forced streams handed down to child accesses
+  are walked by the block "Forced streams handed down, OAuth2 revocation and
+  client authentication, forwarded headers read from the right, invitation
+  consumers in hashed mode, hosted sites of unavailable cores" on the branch
+  `walk/slice5-fixes` (not merged at this walk). The CMC part (a grant keeps
+  them on a re-run, a scope update keeps the grant's) is stated on
+  `hipaa-security.164.312(a)(1)`, `soc2.CC6.3` and `gdpr.Art.7`, not on
+  A.8.3, so the two walks do not touch the same lines.
+- **B.8 rows not changed** (`hipaa-security.164.312(d)`, `soc2.CC6.1`,
+  `soc2.CC6.2`, `iso-27001.A.5.15`, `iso-27001.A.5.16`): they state who
+  authenticates and the identity of the counterparty, unchanged; the token
+  classes accepted on consent writes are stated on `gdpr.Art.7`,
+  `gdpr.Art.32` and `hipaa-security.164.312(a)(1)`. `A.5.15` keeps its
+  group-account paragraph (the revoke gate of 2.0.0-rc.96); the new gates
+  are pointed to from `hipaa-security.164.312(a)(1)`.
+- **`iso-27001.A.5.18`** ("residuals recorded, retried by the retry loop and
+  the periodic pass"): still true for residuals a call can delete; the
+  `completed` outcome is on A.6.5 and `hipaa-security.164.308(a)(3)(ii)(C)`.
+- **Error ids** (`cmc-back-channel-create-failed`,
+  `cmc-capability-access-not-found` and its retry status,
+  `cmc-invalidate-link-failed`, `CmcErrorIds` complete) `[IA07]`,
+  `[CMCIL-B]`, `[ZKIL1]`, `[ZRVIL1]`, `[IR04]`, `[ZFNR1]`; the incoming
+  accept that cannot heal a same-name relationship access failing retryable
+  `[HIAH1]`; a delegate token issued while its access is deleted answering
+  `502 delegation-creation-failed` `[ZRVPM1]`; the member mint lock freed by
+  its own holder only; the `events.delete` guard on `:_cmc:_internal` for a
+  personal token (the route already answered `404`): no row states these
+  names or paths; no consent, access or erasure statement changes.
+- **Delegation rows** (`context/delegation-model.md`, `gdpr.Art.7` delegate
+  paragraphs): the delegation gates are unchanged; the `502` is an error
+  shape.
+- **`context/code-security-review-2026.md`**: lists the review's fix areas;
+  these fixes are reported through SECURITY-AUDIT at the release, not as
+  review findings.
+
+Section B:
+- **B.1**: no new API method. Behaviour changes on `events.create` of
+  `consent/request-cmc` with a capability (`400 invalid-operation`, new ids
+  `cmc-capability-request-app-scope-required` and
+  `cmc-capability-request-app-id-invalid`), of `consent/accept-cmc` and
+  `consent/scope-update-cmc` by a plugin access (`cmc-accept-requires-personal-token`
+  where a relationship access posts an accept on `:_cmc:inbox`, was
+  `cmc-event-type-not-allowed`), of `consent/refuse-cmc` by a relationship
+  access outside the inbox (`cmc-event-type-not-allowed`). Recorded on
+  triggers: `cmc-insufficient-permissions`, `cmc-handler-writer-unreadable`
+  (retryable), `cmc-dispatch-handler-threw` on a received revoke (was
+  `delivered`), `cmc-revoke-delete-failed` with `failedAccessIds` /
+  `failedPairings` / `incomingRevoke` on a received revoke,
+  `cmc-incoming-accept-back-channel-update-failed`,
+  `cmc-back-channel-create-failed` (was
+  `cmc-incoming-accept-back-channel-create-failed`),
+  `cmc-capability-access-not-found` (was `capability-access-not-found`), not
+  retried, `cmc-invalidate-link-failed`. `delegation-creation-failed` (`502`)
+  where an unexpected error answered.
+- **B.8** (token classes on consent-bearing writes): the plugin's own
+  accesses narrowed to the type each delivers; an invite outside
+  `:_cmc:apps:*` personal-token only. Rows walked as above.
+- **B.2** (event types): none (`consent/*` formats unchanged). **B.11**: no
+  config key, no response header, no platform DB row; backups unchanged.
+- **B.3 to B.7, B.9, B.10**: none.
+
+At release:
+1. **Merge.** If `docs/jsdoc-cmc` is merged with its commits rewritten
+   (squash or rebase), replace `099ee44e`, `262ee92b`, `0c49c480` and
+   `00514af1` in the rows, the context notes and this block with the master
+   SHAs. If the merge changes a contract (which tokens may write which
+   consent type, the app code rule, the error ids), re-walk its sentences.
+2. **Release.** This block assumes 2.0.0-rc.102. If the branch ships in
+   another release, replace "2.0.0-rc.102" (and "up to 2.0.0-rc.101") in the
+   rows, the context notes and this heading. Remove "not released at this
+   walk" and "not released at this note's update" (the words may be split by
+   line breaks) and keep the version; add the codes of the last column to the
+   rows' `tests:`. Check the IMPLEMENTERS-GUIDE wording and the developer site
+   pages the release adds. Run `npm run validate` against the tag's tree,
+   rename this heading with the tag and its date.
+3. **Codes to check then**: every code of the last column and those in
+   prose only (`CMCAUTH-ACC-CP`, `CMCAUTH-CAP`, `CMCAUTH-CP`, `CMCIL-B`,
+   `IA07`, `ZKIL1`, `ZRVIL1`, `IR04`, `ZFNR1`, `HIAH1`, `ZRVPM1`, `CSA11`)
+   were read on the branch head `00514af1`.
+4. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

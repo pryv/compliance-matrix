@@ -2849,7 +2849,11 @@ requirements:
       `[GA20]`, `[GA21]`, `[GA22]`, `[GA23]`. A residual is retried
       while `cmc.retryLoop.enabled` is `true` (the default) and cannot
       outlive the access's own expiry (at most
-      `cmc.memberAccess.maxTtl`, 7 d by default). Since the release
+      `cmc.memberAccess.maxTtl`, 7 d by default); from open-pryv.io
+      2.0.0-rc.102 (`099ee44e`, not released at this walk) one no call
+      can delete (made through a grant the patient replaced or ended) is
+      not retried: the record ends `completed` and lists it `[CSA10]`,
+      `[MRVU1]`. Since the release
       open-pryv.io 2.0.0-rc.90 (merged on master `42c6bd03`), an
       access is recorded `absent` only when the
       patient's core confirmed it gone (a refusal or an access out of
