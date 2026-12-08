@@ -4848,6 +4848,138 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
+### Account delegation: reserved records not forgeable through `events.update`, owner-written consent triggers, cancels racing an accept; log masking, inter-worker messages, previews cache (open-pryv.io 2.0.0-rc.102, not released; rows walked 2026-12-08)
+
+**Where the work lives.** open-pryv.io branch `docs/jsdoc-misc`, to be merged
+to master before 2.0.0-rc.102 (commits `1639bcf2`, `6742ca79`, `1d721b76`,
+`80b95a57`, `07e62c93`, on top of the comments-only pass `1af32eaa` and the
+test-code renames `ee87aad2`; branch head `717664e9`). Code:
+`components/delegation/src/hooks.ts` (`createEventsUpdateGuardHook`,
+`createDelegatedGrantGuardHook`), `attach.ts` (`sweepRacedGrants`,
+`cancelInvite`), `detach.ts`, `patMint.ts` (`handleIssueToken`), `store.ts`,
+`components/api-server/src/methods/events.ts` (update chain),
+`components/boiler/src/logging.ts` (`SENSITIVE_PAIR_REGEXP`,
+`SENSITIVE_QUERY_REGEXP`), `components/messages/src/tcp_pubsub.ts`, the
+previews server cache. Public evidence: CHANGELOG-v2 `## Unreleased`,
+"Operator notices: ... previews, delegation records, inter-worker messages,
+config order", "Security (delegation): an event updated into the delegation
+namespace", "Fixes: account delegation, previews, registration password
+message"; CHANGELOG-v2-back "Security (delegation): events.update judged on
+the updated event", "Fixes: account delegation, inter-worker messages,
+boiler, log masking, previews cache".
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged (gdpr Art.7 is a reviewed row: the added prose awaits the next
+review pass). Rows say "2.0.0-rc.102" with the commits and "not released at
+this walk"; context notes say "not released at this note's update". Test
+codes stay in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| hipaa-security | 164.312(a)(1) | `events.update` judged on the updated event: no move into `:_delegation:*`, no `delegation/*` type, any token (records forged before stay; the changelog query lists them); a pending invite cancelled while its delegate obtained a token removes that token, its grants and the control access; the grant paths refuse a delegation-derived `events.update` into an offer or scope update, or of one the individual wrote | `DEU04`, `DEU05`, `DEU06`, `DUPG1`, `DUPG2`, `DUPG3`, `DUPG4`, `DUPG5`, `DDG05`, `DCRC1`, `DCRC2`, `DCRC3`, `DCRC4`, `DCRC5`, `DCOL1` |
+| iso-27001 | A.5.15 | the same, short, pointing to `hipaa-security.164.312(a)(1)` | `DEU04`, `DUPG1`, `DUPG5`, `DDG05`, `DCRC3`, `DCRC4` |
+| soc2 | CC6.1 | the namespace guard on `events.update`, the cancel race, short | `DEU04`, `DUPG1`, `DCRC3`, `DCRC4` |
+| gdpr | Art.32 | the namespace guard on `events.update`, on the delegate-account control bullet | `DEU04`, `DUPG1` |
+| gdpr | Art.7 | a delegation-derived token can no longer reach `consent/request-cmc` / `consent/scope-update-cmc` through `events.update`, nor edit one the account holder wrote | `DDG05`, `DUPG4`, `DUPG5` |
+| iso-27001 | A.8.15 | log masking: a URL quoted in a log message no longer keeps its credential query values (only `auth=` was masked there); credential pairs with spaces around the separator or escaped quotes masked; log retention advice extended | `BLSP1`, `BLQK1` |
+
+Also updated: `context/delegation-model.md` ("Namespace guard posture": the
+`events.update` gap up to 2.0.0-rc.101 and the records it may have left;
+"How a relationship was made": "no client can write a delegation record"
+held through `events.update` only from 2.0.0-rc.102; new paragraph "A pending
+invite ended while it is accepted"; "Grant paths a delegation may not use":
+the `events.update` gap), `context/cmc-consent-primitives.md` (the
+delegation-token paragraph: the same `events.update` gap).
+
+Walked without change:
+- **Other delegation statements** (`gdpr.Art.8` guardian paragraphs,
+  `hipaa-privacy` personal-representative row, `docs/pryv-primitives.md`
+  `delegation`): they state the delegate token and the teardown, not the
+  namespace write rule. `acceptAttach` dropping a request the controlled
+  account no longer holds `[DA404]`, `[DA405]`, `getToken` marking a
+  relationship answered inactive `stale` `[DGTS1]`, `cancelInvite` on a stale
+  relationship `[DSTM1]`, removals matched by error id `[DIGN1]`, `[DIGN2]`,
+  a failed session end at detach logged `[DSDF1]`: no row states them.
+- **Controlled-account creation** (`context/delegation-model.md` "Creating a
+  controlled account", `hipaa-security.164.312(b)` `account.created`):
+  `createAccount` now writes the delegate's record with one retry and, when
+  it still fails, answers `502 delegation-creation-failed` and removes the
+  account it created on the same core (its name and any invitation token
+  given back) `[DCMW1]` to `[DCMW5]`, `[DUCA1]`; an account created on
+  another core stays, with its relationship. No row states the failure path;
+  the policy statements are unchanged.
+- **Availability and capacity rows** (`iso-27001.A.8.6`, `iso-27001.A.8.14`,
+  `context/rate-limiting-and-dos-protection.md`): no row states the
+  inter-worker message broker. The client now gives up on a broker port that
+  never answers (`2000 ms`, warns, retries) and keeps queued messages in
+  order; the broker disconnects a subscriber holding more than 32 MiB unread,
+  which reconnects and flushes its caches `[TCWT1]` to `[TCWT4]`, `[TCFP]`,
+  `[TCFU1]`, `[TCBL1]`.
+- **Previews** (`iso-27001.A.8.6` preview limits, audit rows excluding
+  preview reads): limits and audit scope unchanged. Previews are cached by
+  rendered size (two shapes of one event's image no longer share a file),
+  a `w` / `h` equal to a standard size is used as is, a failed last-access
+  stamp no longer answers an error `[PVSD1]`, `[PVGK1]`, `[PVLA1]`; the
+  nightly clean-up also removes stale `.tmp` files and empty directories
+  below `storages:engines:filesystem:previewsDirPath`, which must therefore
+  be dedicated to previews (operator notice) `[PVCU1]` to `[PVCU4]`. No row
+  states the cache naming or its clean-up; the earlier cache files are
+  removed once older than `eventFiles:previewsCacheMaxAge`.
+- **Configuration and boot** (`[BCTY1]`, `[BCAL1]`, `[BCAF1]`: no stray root
+  key, the console alignment key, a failed config source logged and fatal),
+  the registration `password-invalid` message stating 6 to 100 characters
+  `[ERPW1]`, `treeUtils` `[TRCR1]`, `[TRCR2]`, dead code removed, `AGENTS.md`
+  config order: no row states them; the password rule itself is unchanged.
+- **`context/code-security-review-2026.md`**: lists the review's fix areas;
+  these fixes are reported through SECURITY-AUDIT at the release.
+
+Section B:
+- **B.1**: no new API method, no new error id, no new audit method id.
+  Behaviour changes: `events.update` (`400 invalid-operation`,
+  `delegation-reserved-stream` for an update into the delegation namespace
+  or to a `delegation/*` type; `delegation-grant-requires-owner` for a
+  delegation-derived update of a gated consent type, stored or new),
+  `delegations.cancelInvite` and the pending branch of
+  `delegations.detachDelegate` (raced delegate token and grants removed),
+  `delegations.getToken` (`410 delegation-not-active` when the relationship
+  ended during the issue; `stale` marking), `delegations.acceptAttach`,
+  `delegations.createAccount` (`502 delegation-creation-failed`, same-core
+  undo), the core-to-core controlled status call (`410
+  delegation-not-active`).
+- **B.8** (token classes on consent-bearing writes): delegation-derived
+  tokens refused on `events.update` of `consent/request-cmc` /
+  `consent/scope-update-cmc`, stored or new type. Rows walked as above.
+- **B.11**: no new security-relevant config key (`logs:console:format:align`
+  is the existing alignment key; `aligned` no longer read). Log masking
+  extended (`iso-27001.A.8.15`). Operator notice: `previewsDirPath` must be
+  dedicated to previews. No response header, no platform DB row; backups
+  unchanged.
+- **B.2 to B.7, B.9, B.10**: none.
+
+At release:
+1. **Merge.** If `docs/jsdoc-misc` is merged with its commits rewritten
+   (squash or rebase), replace `1639bcf2`, `1d721b76` and `07e62c93` in the
+   rows, the context notes and this block (and `6742ca79`, `80b95a57` in
+   this block) with the master SHAs. If the merge changes a contract (the
+   `events.update` refusals and their error ids, the cancel sweep, the log
+   masking forms), re-walk its sentences.
+2. **Release.** This block assumes 2.0.0-rc.102. If the branch ships in
+   another release, replace "2.0.0-rc.102" (and "up to 2.0.0-rc.101") in the
+   rows, the context notes and this heading. Remove "not released at this
+   walk" and "not released at this note's update" (the words may be split by
+   line breaks) and keep the version; add the codes of the last column to the
+   rows' `tests:`. Run `npm run validate` against the tag's tree, rename this
+   heading with the tag and its date.
+3. **Codes to check then**: every code of the last column and those in prose
+   only (`DA404`, `DA405`, `DGTS1`, `DSTM1`, `DIGN1`, `DIGN2`, `DSDF1`,
+   `DCMW1` to `DCMW5`, `DUCA1`, `DCSA1`, `DCSA2`, `TCWT1` to `TCWT4`, `TCFP`,
+   `TCFU1`, `TCBL1`, `PVSD1`, `PVGK1`, `PVLA1`, `PVCU1` to `PVCU4`, `BCTY1`,
+   `BCAL1`, `BCAF1`, `ERPW1`, `TRCR1`, `TRCR2`) were read on the branch head
+   `717664e9`; `DCRC3` and `DCRC4` are titles built from a table in
+   `components/delegation/test/patMint.test.js`.
+4. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

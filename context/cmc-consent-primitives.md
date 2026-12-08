@@ -589,7 +589,12 @@ distinct gate shapes, chosen per trigger by what's at stake:
   the lineage-stamping path) is still refused to a delegate token and to
   any access granted through a delegation: `400 invalid-operation` +
   `error.data.id === 'delegation-grant-requires-owner'`, before the content
-  is validated `[DCH14]`, `[DCH17]`, `[DDG01-03]`. The same rule refuses
+  is validated `[DCH14]`, `[DCH17]`, `[DDG01-03]`. Up to 2.0.0-rc.101
+  `events.update` escaped this rule (a type changed into one of these two,
+  an offer the account holder wrote edited in place); from open-pryv.io
+  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this note's
+  update) it is refused the same way `[DDG05]`, `[DUPG4]`, `[DUPG5]` (see
+  `context/delegation-model.md`). The same rule refuses
   OAuth2 consent (`POST /oauth2/authorize/accept` answers `403
   access_denied`) `[OE27]`. Only the account holder, signed in genuinely,
   publishes offers, widens grants and gives OAuth2 consent; revoke is not

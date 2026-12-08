@@ -494,7 +494,14 @@ requirements:
       those credentials are no longer returned by `accesses.get` /
       `accesses.getOne` to any caller but the access itself `[DNT1]`,
       `[DNT2]`, and an app id starting with `delegation:` is refused at
-      sign-in `[DRAP1]`. See `context/delegation-model.md`.
+      sign-in `[DRAP1]`. From open-pryv.io 2.0.0-rc.102 (commits
+      `1639bcf2`, `07e62c93`; not released at this walk) the namespace
+      guard also judges the event an `events.update` produces (up to
+      2.0.0-rc.101 any token able to update an event of the account
+      could move it into the namespace) `[DEU04]`, `[DUPG1]`, and a
+      pending invite cancelled while its delegate obtained a token no
+      longer leaves that token alive `[DCRC3]`, `[DCRC4]`. See
+      `context/delegation-model.md`.
 
       **Privileged streams, by every spelling of an id** (open-pryv.io
       2.0.0-rc.56). The guards that isolate the account fields (the
