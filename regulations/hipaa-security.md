@@ -886,7 +886,28 @@ itself `[DNT1]`, `[DNT2]`, `[DNT3]`; app ids starting with
 controlled account cannot obtain its delegate's token by naming
 the delegate's app id `[DRAP1]`, `[DRAP2]`; and a client-written
 delegation marker is refused also with delegation off `[DFRG1]`,
-`[DFRG2]`. See `context/delegation-model.md`.
+`[DFRG2]`. Up to 2.0.0-rc.101 the namespace guard on
+`events.update` judged the stored event only: an update could move
+an event into a `:_delegation:*` stream or give it a
+`delegation/*` type, so any token able to update an event of the
+account (an app token with `manage` on `*` included) could write a
+record the plugin then read as one of its own. From open-pryv.io
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this
+walk) such an update answers `400 invalid-operation`
+(`delegation-reserved-stream`) for every token, the personal one
+included `[DEU04]` to `[DEU06]`, `[DUPG1]` to `[DUPG3]`. Records
+written that way before stay in place and the API can neither
+change nor delete them: the open-pryv.io changelog gives the query
+that lists them (records not written by the server), to review
+with the account owner before removing them. From the same
+release a pending invite cancelled (`delegations.cancelInvite`, or
+the owner's detach) while its delegate accepted it and obtained a
+token no longer leaves that owner-equivalent token alive: the
+delegate token, the accesses granted through it and the control
+access are removed with the invite, and a token issue that finds
+the relationship ended keeps no token (`410
+delegation-not-active`) `[DCRC1]` to `[DCRC5]`, `[DCOL1]`. See
+`context/delegation-model.md`.
 
 **Plugin-managed and account streams, by every spelling of an
 id** (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -980,7 +1001,12 @@ widened after the individual read the list is not kept
 `[CSERD1]`, `[CSERD2]`, `[DDK11]`, `[DDK12]`. Grant paths that still cannot
 record the lineage (OAuth2 consent, publishing a CMC offer,
 widening a CMC grant) refuse a delegation-derived token
-`[DCH17]`, `[OE27]`.
+`[DCH17]`, `[OE27]`; from open-pryv.io 2.0.0-rc.102 (commits
+`1639bcf2`, `07e62c93`; not released at this walk) also on
+`events.update`, which let such a token turn an event into an
+offer or a scope update, or edit one the individual wrote (read
+again when the counterparty accepts) `[DDG05]`, `[DUPG4]`,
+`[DUPG5]`.
 
 **Cross-account relationship accesses are bounded by the
 negotiated channels.** Since open-pryv.io 2.0.0-rc.38 (merge

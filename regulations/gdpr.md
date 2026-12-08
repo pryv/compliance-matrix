@@ -1180,8 +1180,14 @@ outlives the delegation: publishing an offer
 (`consent/request-cmc`) and widening a grant
 (`consent/scope-update-cmc`) answer
 `delegation-grant-requires-owner` `[DCH17]`, and OAuth2 consent
-answers `403 access_denied` `[OE27]`. Whether a given delegate may
-consent for the account it manages remains your determination.
+answers `403 access_denied` `[OE27]`. Up to 2.0.0-rc.101 such a
+token could still reach these records through `events.update`, by
+changing an event's type into one of them; from open-pryv.io
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this
+walk) that update is refused, and so is any update of an offer or
+scope update the account holder wrote, which is read again when the
+counterparty accepts `[DDG05]`, `[DUPG4]`, `[DUPG5]`. Whether a
+given delegate may consent for the account it manages remains your determination.
 
 Consent to a group account (§1, §3, open-pryv.io 2.0.0-rc.53,
 release commit `61fb28dd`,
@@ -3724,7 +3730,12 @@ Per-aspect:
     creating a stream under, or moving one into, the namespace
     `[CNRP6]`, `[DSC05]`, `[DSU02]`; before it a store-prefixed
     spelling (`:local:<id>`) was not recognised by these guards
-    and a stream could be placed under a namespace parent. The
+    and a stream could be placed under a namespace parent. Up to
+    2.0.0-rc.101 `events.update` could still move an event into
+    the namespace or give it a `delegation/*` type; from
+    open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not
+    released at this walk) that update is refused for every token
+    `[DEU04]`, `[DUPG1]`. The
     plugin-managed regions of the cross-account (CMC) namespace
     are closed the same way (`:_cmc:`, its inbox and internal
     streams; `:_cmc:apps` stays open to apps) `[CNRP1]`,

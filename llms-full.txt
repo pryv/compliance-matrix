@@ -2497,8 +2497,14 @@ outlives the delegation: publishing an offer
 (`consent/request-cmc`) and widening a grant
 (`consent/scope-update-cmc`) answer
 `delegation-grant-requires-owner` `[DCH17]`, and OAuth2 consent
-answers `403 access_denied` `[OE27]`. Whether a given delegate may
-consent for the account it manages remains your determination.
+answers `403 access_denied` `[OE27]`. Up to 2.0.0-rc.101 such a
+token could still reach these records through `events.update`, by
+changing an event's type into one of them; from open-pryv.io
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this
+walk) that update is refused, and so is any update of an offer or
+scope update the account holder wrote, which is read again when the
+counterparty accepts `[DDG05]`, `[DUPG4]`, `[DUPG5]`. Whether a
+given delegate may consent for the account it manages remains your determination.
 
 Consent to a group account (§1, §3, open-pryv.io 2.0.0-rc.53,
 release commit `61fb28dd`,
@@ -5041,7 +5047,12 @@ Per-aspect:
     creating a stream under, or moving one into, the namespace
     `[CNRP6]`, `[DSC05]`, `[DSU02]`; before it a store-prefixed
     spelling (`:local:<id>`) was not recognised by these guards
-    and a stream could be placed under a namespace parent. The
+    and a stream could be placed under a namespace parent. Up to
+    2.0.0-rc.101 `events.update` could still move an event into
+    the namespace or give it a `delegation/*` type; from
+    open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not
+    released at this walk) that update is refused for every token
+    `[DEU04]`, `[DUPG1]`. The
     plugin-managed regions of the cross-account (CMC) namespace
     are closed the same way (`:_cmc:`, its inbox and internal
     streams; `:_cmc:apps` stays open to apps) `[CNRP1]`,
@@ -8721,7 +8732,28 @@ itself `[DNT1]`, `[DNT2]`, `[DNT3]`; app ids starting with
 controlled account cannot obtain its delegate's token by naming
 the delegate's app id `[DRAP1]`, `[DRAP2]`; and a client-written
 delegation marker is refused also with delegation off `[DFRG1]`,
-`[DFRG2]`. See `context/delegation-model.md`.
+`[DFRG2]`. Up to 2.0.0-rc.101 the namespace guard on
+`events.update` judged the stored event only: an update could move
+an event into a `:_delegation:*` stream or give it a
+`delegation/*` type, so any token able to update an event of the
+account (an app token with `manage` on `*` included) could write a
+record the plugin then read as one of its own. From open-pryv.io
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this
+walk) such an update answers `400 invalid-operation`
+(`delegation-reserved-stream`) for every token, the personal one
+included `[DEU04]` to `[DEU06]`, `[DUPG1]` to `[DUPG3]`. Records
+written that way before stay in place and the API can neither
+change nor delete them: the open-pryv.io changelog gives the query
+that lists them (records not written by the server), to review
+with the account owner before removing them. From the same
+release a pending invite cancelled (`delegations.cancelInvite`, or
+the owner's detach) while its delegate accepted it and obtained a
+token no longer leaves that owner-equivalent token alive: the
+delegate token, the accesses granted through it and the control
+access are removed with the invite, and a token issue that finds
+the relationship ended keeps no token (`410
+delegation-not-active`) `[DCRC1]` to `[DCRC5]`, `[DCOL1]`. See
+`context/delegation-model.md`.
 
 **Plugin-managed and account streams, by every spelling of an
 id** (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -8815,7 +8847,12 @@ widened after the individual read the list is not kept
 `[CSERD1]`, `[CSERD2]`, `[DDK11]`, `[DDK12]`. Grant paths that still cannot
 record the lineage (OAuth2 consent, publishing a CMC offer,
 widening a CMC grant) refuse a delegation-derived token
-`[DCH17]`, `[OE27]`.
+`[DCH17]`, `[OE27]`; from open-pryv.io 2.0.0-rc.102 (commits
+`1639bcf2`, `07e62c93`; not released at this walk) also on
+`events.update`, which let such a token turn an event into an
+offer or a scope update, or edit one the individual wrote (read
+again when the counterparty accepts) `[DDG05]`, `[DUPG4]`,
+`[DUPG5]`.
 
 **Cross-account relationship accesses are bounded by the
 negotiated channels.** Since open-pryv.io 2.0.0-rc.38 (merge
@@ -11565,7 +11602,14 @@ a delegate token cannot obtain a delegate token for, accept an
 invite for, or create, an account controlled by the account it
 manages (`403 delegation-chain-not-allowed`) `[DCN1]`, `[DCN3]`,
 `[DCN4]`, `[DCN6]`, while the account's own sign-in still can
-`[DCN2]`. See `context/delegation-model.md`.
+`[DCN2]`. Up to 2.0.0-rc.101 `events.update` could move an event
+into the namespace or give it a `delegation/*` type, whatever the
+token; from open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`,
+`07e62c93`; not released at this walk) that update is refused, and
+a pending invite cancelled while its delegate obtained a token no
+longer leaves that token alive (detail on
+`hipaa-security.164.312(a)(1)`) `[DEU04]`, `[DUPG1]`, `[DCRC3]`,
+`[DCRC4]`. See `context/delegation-model.md`.
 
 **Plugin-managed and account streams, by every spelling of an id**
 (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -11620,7 +11664,10 @@ From 2.0.0-rc.100 (merges `08401ce4` and `aecfef5a`) a kept grant is named by it
 `[CSERD1]`, `[CSERD2]`.
 Grant paths that still cannot record the
 mark (OAuth2 consent, publishing a CMC offer, widening a CMC
-grant) refuse delegation-derived tokens `[DCH17]`, `[OE27]`.
+grant) refuse delegation-derived tokens `[DCH17]`, `[OE27]`; from
+2.0.0-rc.102 (not released at this walk) also on an
+`events.update` that turns an event into an offer or a scope
+update, or edits one the holder wrote `[DDG05]`, `[DUPG5]`.
 
 **Member accesses of a group account** (open-pryv.io 2.0.0-rc.53,
 release commit `61fb28dd`,
@@ -12934,7 +12981,16 @@ keys, `readToken`, `key` / `poll` and authorization-code `code` /
 `state` values are hidden; a parameter validation error is logged
 without the rejected value; the request trace prints no Basic-auth
 user name `[BLGM1]`, `[BLGM2]`, `[BLGM3]`, `[BLGM4]`, `[RDL5]`,
-`[RDL8]`, `[RDLA]`, `[RAL1]`. A server-side fault is answered to the
+`[RDL8]`, `[RDLA]`, `[RAL1]`. Up to 2.0.0-rc.101 two forms
+escaped the masking: a URL quoted in a log message kept the
+credential values a recorded request URL is stripped of
+(`readToken`, `resetToken`, `verifyToken`, `mfaToken`, `token`,
+`key`, `poll`, `code`, `state` and others; only `auth=` was masked
+there), and a quoted credential pair was missed when written with
+spaces around its separator (a pretty-printed dump) or holding an
+escaped quote. From open-pryv.io 2.0.0-rc.102 (commit `1d721b76`;
+not released at this walk) both are masked `[BLSP1]`, `[BLQK1]`.
+A server-side fault is answered to the
 client as `Unexpected error (ref <8 hex>)`, its detail logged under
 the same reference `[UNXR1]`. The boot log identifies the admin key
 by a keyed fingerprint, not a hash a log reader could test
@@ -12942,7 +12998,8 @@ candidate keys against `[PLFP1]`. Log files are created `0640`, and
 the log directories the core creates `0750` (2.0.0-rc.50; existing
 files and directories keep their modes)
 `[BLFM1]`. Check the retention of logs written by releases before
-2.0.0-rc.43, which may hold credential values; log shipping,
+2.0.0-rc.43, which may hold credential values (and, in the two
+forms above, by releases before 2.0.0-rc.102); log shipping,
 retention and access to the log host stay yours.
 
 **External ids** (`external-id-index` primitive): an
@@ -17610,7 +17667,14 @@ delegate token no longer acts as a delegate of a further account
 those credentials are no longer returned by `accesses.get` /
 `accesses.getOne` to any caller but the access itself `[DNT1]`,
 `[DNT2]`, and an app id starting with `delegation:` is refused at
-sign-in `[DRAP1]`. See `context/delegation-model.md`.
+sign-in `[DRAP1]`. From open-pryv.io 2.0.0-rc.102 (commits
+`1639bcf2`, `07e62c93`; not released at this walk) the namespace
+guard also judges the event an `events.update` produces (up to
+2.0.0-rc.101 any token able to update an event of the account
+could move it into the namespace) `[DEU04]`, `[DUPG1]`, and a
+pending invite cancelled while its delegate obtained a token no
+longer leaves that token alive `[DCRC3]`, `[DCRC4]`. See
+`context/delegation-model.md`.
 
 **Privileged streams, by every spelling of an id** (open-pryv.io
 2.0.0-rc.56). The guards that isolate the account fields (the
