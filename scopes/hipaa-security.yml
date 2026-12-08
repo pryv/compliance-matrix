@@ -897,6 +897,17 @@ requirements:
       a series event (no content returned), and `streams.delete` within
       its `manage` scope. See `iso-27001.A.8.3`.
 
+      **Forced streams handed down** (open-pryv.io 2.0.0-rc.102,
+      `e289f52e`, not released at this walk). Up to 2.0.0-rc.101 a
+      shared access created or updated by an access holding forced
+      streams (accesses migrated from v1) read events outside them, so a
+      program could be given ePHI its grantor could not read. From that
+      release the child gets its creator's forced streams and cannot
+      shed them on update `[PFI1]` to `[PFI3]`, `[FSRT1]` to `[FSRT4]`;
+      `bin/access-scope-audit.js`
+      lists the accesses made before that lack them, for you to recreate
+      or update `[SCFB1]`. See `iso-27001.A.8.3`.
+
       **Apps granted access through a delegation.** When a delegate
       grants a software program access to the controlled account, the
       program receives an ordinary `app` access bound to the requested
@@ -2120,6 +2131,24 @@ requirements:
       bounded) `[OCAK2]`, `[OCAK7]`, `[OCAK23]`, `[OTPA1]`, `[OTPA3]`; a
       secret rotation may keep the previous secret valid for at most 30
       days `[OCAK14]`. Every refusal is one uniform `invalid_client`.
+      From open-pryv.io 2.0.0-rc.102 (`246f648c`, `a04cba2d`, not
+      released at this walk) a registry client authenticates only by the
+      method it is registered with (`tokenEndpointAuthMethod`), at
+      `/oauth2/token`, `/oauth2/introspect` and `/oauth2/revoke`: a
+      `client_secret_basic` client by its secret (an assertion is
+      refused, whatever keys its row holds), a `private_key_jwt` client
+      by an assertion (a secret is refused), and a client registered with
+      either method whose credential is not on file is refused instead
+      of being taken for a public client `[OCAM1]` to `[OCAM4]`; an
+      inline key set is refused, when the row is written, on a client
+      that is not `private_key_jwt` `[ORKS1]`, `[RJWS1]`, `[RJWS2]`.
+      Before, a client authenticated by any credential its row held.
+      What stays yours: a row registered `client_secret_basic` that also
+      holds a key set (possible only with the tools of 2.0.0-rc.68) keeps
+      working by its secret, and any rewrite of it is refused until you
+      move it with `bin/oauth-client.js update <id> --auth-method`
+      (`private_key_jwt`, which keeps the keys and drops the secret, or
+      `none --yes`).
       OpenID Connect is on when `oauth.signingKeys` lists a key (RS256,
       per core, YAML only): the id token's `sub` is the user's internal
       id or a pairwise alias, never the username, its `nonce` is
@@ -2147,7 +2176,18 @@ requirements:
       freshness window is `oauth.dpop.clockSkewSeconds` (default 120 s);
       DEPLOYMENT NOTE: DPoP binds to the client-facing request URI, so a
       deployment accepting it must sit behind a proxy that overwrites the
-      X-Forwarded-Host / -Proto headers. Server-side landed in open-pryv.io
+      X-Forwarded-Host / -Proto headers. From open-pryv.io 2.0.0-rc.102
+      (`246f648c`, `a04cba2d`, not released at this walk) the core reads
+      the last entry of these headers from a trusted proxy, the one that
+      proxy wrote; before, it read the first, so behind a proxy that
+      appends to them a client could choose the host and scheme its DPoP
+      proof is checked against, and the host the per-user issuer and the
+      wrong-core check derive from `[EXU4]`, `[EXU5]`, `[XFHR1]` to
+      `[XFHR3]`. With proxies chained in front of the core, the edge one
+      overwrites both headers and the next ones pass them on unchanged: a
+      chain where each appends now ends with the inner proxy's view, and
+      DPoP proofs fail (open-pryv.io `INSTALL.md`, "Client addresses
+      behind a proxy"). Server-side landed in open-pryv.io
       `9a874599`; the client side ships in the `pryv` JS library 3.10.0
       (`SignedConnection`, `OAuth2Client` with `dpop: true`).
 

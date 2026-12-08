@@ -4497,6 +4497,160 @@ At release:
 2. **Codes to check then**: every code of the last column was read on
    master `b0b46f97`.
 3. **Withdrawn before release.** The changes are independent: a change
+### Forced streams handed down, OAuth2 revocation and client authentication, forwarded headers read from the right, invitation consumers in hashed mode, hosted sites of unavailable cores (open-pryv.io 2.0.0-rc.102; rows walked 2026-12-07)
+
+**Where the work lives.** open-pryv.io fixes on a branch to be merged to
+master before 2.0.0-rc.102 (commits `e289f52e`, `fe2ae4e0`, `246f648c`,
+`5f1db8a0`, `a04cba2d`, with a comments-only pass `3afe8c42`). Code:
+`components/business/src/accesses/AccessLogic.ts`
+(`inheritForcedStreams`), `components/business/src/accesses/scopeAudit.ts`,
+`bin/access-scope-audit.js`, `components/api-server/src/methods/accesses.ts`,
+`components/oauth2/src/grants/refresh_token.ts`, `grants/authorization_code.ts`,
+`grants/client_credentials.ts`, `revocation.ts`, `storage.ts`,
+`sessionIndex.ts`, `clientSecret.ts`, `clientRegistry.ts`, `externalUri.ts`,
+`developer/apps.ts`, `components/middleware/src/clientIp.ts`
+(`lastForwardedValue`), `components/api-server/src/workerIngress.ts`,
+`components/platform/src/invitationConsumers.ts`, `Platform.ts`,
+`accessIndex.ts`, `bin/platform-pii-migrate.js`, `bin/platform-pii-rotate.js`,
+`components/dns-server/src/DnsServer.ts`,
+`components/webhooks/src/service.ts`,
+`components/hfs-server/src/metadata_cache.ts`,
+`components/audit/src/syslog/templating.ts`,
+`components/audit/src/breachScopeReport.ts`, `INSTALL.md` ("Client addresses
+behind a proxy", "Pepper rotation"). Public evidence: CHANGELOG-v2
+`## Unreleased`, "Operator notices: OAuth2, invitation tokens, forced
+streams", "Fixes: forced streams handed down to child accesses", "Fixes:
+OAuth2 refresh, revocation, introspection, client authentication, forwarded
+headers", "Fixes: invitation tokens in hashed mode, hosted sites in the
+embedded DNS", "Fixes: webhooks, High-Frequency series cache, audit syslog
+formats, breach-scope report"; CHANGELOG-v2-back "Fixes: forced streams
+handed down to child accesses", "Fixes: OAuth2 grants, client tombstones,
+client authentication, registry clients", "Fixes: platform unique values,
+invitation consumers, access index, bootstrap notes", "Fixes: webhooks
+loading, HF metadata cache, syslog formats, mail template status".
+Developer site wording on the dev-site2 branch `docs/slice5-fixes`
+(`e32e342`), not published at this walk.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.102" with the commits and "not released at
+this walk"; the context note says "not released at this note's update". Test
+codes stay in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| iso-27001 | A.8.3 | a shared access created or updated by an access holding forced streams gets them (it read events outside them); the entry is server-owned on update; the scope audit lists the accesses made before that lack them | `PFI1`, `PFI2`, `PFI3`, `FSIH1`, `FSIH2`, `FSIH3`, `FSIH4`, `FSRT1`, `FSRT2`, `FSRT3`, `FSRT4`, `SCFS1`, `SCFS2`, `SCFB1` |
+| hipaa-security | 164.312(a)(1) | the same, short, pointing to `iso-27001.A.8.3` | `PFI1`, `PFI2`, `PFI3`, `FSRT1`, `FSRT2`, `FSRT3`, `FSRT4`, `SCFB1` |
+| soc2 | CC6.3 | `client_credentials` tokens revocable and introspectable (revocation answered `200` and left them working); `421` for another core's token; a DPoP refresh without the key no longer spends the token; a failed refresh or code exchange gives back or removes what it made; an unreadable client revoke tombstone refuses instead of refusing nothing | `CCIX1`, `CCRV1`, `CCRV2`, `RVWC1`, `RTDP1`, `RTDP2`, `DPT06`, `RTSF1`, `ACTH1`, `CRTB1` |
+| hipaa-security | 164.312(d) | client authentication by the registered method only (any credential on file was accepted, a missing one read as a public client); inline key set refused off `private_key_jwt`; `X-Forwarded-Host` / `-Proto` read from the last entry (DPoP deployment note, chained proxies) | `OCAM1`, `OCAM2`, `OCAM3`, `OCAM4`, `ORKS1`, `RJWS1`, `RJWS2`, `EXU4`, `EXU5`, `XFHR1`, `XFHR2`, `XFHR3` |
+| iso-27001 | A.8.26 | the scheme of `X-Adapter-Base` from the last `X-Forwarded-Proto` entry | `ADRU2` |
+| gdpr | Art.44 | the invitation row named the consuming account by its plain username in hashed mode; now the username token, migrated and re-keyed | `INVH1`, `INVH2`, `INVH3`, `INVH4`, `INVH5`, `INVR1`, `SYOP16` |
+| iso-27001 | A.8.14 | the embedded DNS no longer answers a hosted site with a core marked unavailable; names compare in any case | `DN78`, `DN79` |
+
+Also updated: `context/cross-border-platformdb-implications.md` (new
+keyspace row `invitation/<sha256 of the token>`, missing from the inventory;
+the hashed-mode sentence names the `consumedBy` exception up to
+2.0.0-rc.101).
+
+Walked without change:
+- **Other least-privilege rows** (`soc2.CC6.3` "Least privilege on events in
+  several streams", `docs/pryv-primitives.md` `permissions`): what they say
+  of forced streams (reads hide events outside them, writes refuse them)
+  stays true; the inheritance is on `iso-27001.A.8.3`. Rows citing
+  `bin/access-scope-audit.js` for accesses derived from a withdrawn
+  cross-account grant (`gdpr.Art.7`, `hipaa-security.164.312(a)(1)`
+  delegation paragraph): that listing is unchanged.
+- **Other OAuth2 rows** (`iso-27001.A.5.17`, `soc2.CC6.2`,
+  `gdpr.Art.32` OAuth bullet): the refresh-token, rotation and registration
+  statements hold. Developer applications: a held client (suspended or
+  under review) whose review stands no longer takes a draft at once when it
+  changes only fields outside the review, and a secret rotation that wrote
+  nothing no longer counts against the daily limit `[ODVH1]`, `[ODVH2]`;
+  `soc2.CC6.2` states the review rule for a standing review, unchanged.
+  Boot checks (`[ORNI1]`, `[CVOB1]`, `[CVOB2]`): no row states them.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): no row
+  states per-type syslog formats; records and what they carry are unchanged
+  (a format named after a record type is now used, and a template prints
+  every `{userid}`, `[SLTK1]`, `[SLTK2]`). The existing
+  `oauth.token.revoked` (reason `issuance failed`) is also written when a
+  failed refresh removes the access it minted.
+- **Breach rows** (`gdpr.Art.33`, `gdpr.Art.34`, `hipaa-breach.164.404`,
+  `soc2.P6.6`, `pipeda.s.10.1`, `swiss-nlpd.Art.24`): they already say the
+  reverse index is advisory and the home core's storage authoritative; the
+  report now says so when only the index disagrees with an existing row
+  (`access.rowFound`) `[BSRD1]`.
+- **Rows on webhooks and notifications**: signal-only delivery and its
+  scopes are unchanged. A failed lookup while loading a webhook stopped the
+  server worker (an unhandled rejection) and is now logged `[WHSE1]` to
+  `[WHSE3]`; no row states it.
+- **High-frequency series** (`iso-27001.A.8.3` "kept by design",
+  `hipaa-security.164.312(a)(1)`): two first loads of one series event
+  with two tokens at the same time could keep one token's cached
+  permissions after the event was trashed or moved, until the cache entry
+  expired, and a change made during a load could be cached over; both are
+  closed `[MCIN1]`, `[MCIN2]`. No row states how soon a permission change
+  reaches series reads and writes.
+- **Other pseudonymisation rows** (`gdpr.Art.46`, `gdpr.Art.32`
+  pseudonymisation bullet): they rest on the hashed mode; the exception is
+  on `gdpr.Art.44` and the context note.
+- **Other availability rows** (`iso-27001.A.8.21`, `iso-27001.A.8.6`): the
+  DNS answer limits and routing cache are unchanged.
+- **Platform unique values** (`[UVCD1]` to `[UVCD6]`: a release removes a
+  value only while the account holds it, in one statement), access index
+  logs (`[AIXW1]` to `[AIXW3]`), mail template status (`[MTS8]`), the
+  bootstrap `lsc` description: no row states them.
+- **Rights of the person**: no read, export or erasure path changes (the
+  invitation rows are still re-assigned at rename and deletion).
+
+Section B:
+- **B.1**: no new API method, no new error id, no new audit method id.
+  Behaviour changes: `accesses.create`, `accesses.update` (forced streams
+  handed down; on update the `forcedStreams` entry is kept when left out and
+  refused with `403 forbidden` when not held as sent),
+  `GET /reg/admin/invitations` (`consumedBy` is the username token in hashed
+  mode), and the OAuth2 endpoints of B.9.
+- **B.9** (OAuth2): `/oauth2/token` refresh (DPoP key checked before the
+  token is spent, `400 invalid_dpop_proof`; a failed write gives the token
+  back, `500 server_error`), authorization-code exchange (any failure after
+  the code is consumed removes the access minted at consent),
+  `client_credentials` (session index row: revocable, introspectable),
+  `/oauth2/revoke` (`421 wrong_core` for another core's token), client
+  authentication at `/oauth2/token`, `/oauth2/introspect`, `/oauth2/revoke`
+  (registered method only, `401 invalid_client`), registry rows (inline
+  `jwks` refused off `private_key_jwt` on write), client revoke tombstones
+  (unreadable fails closed), `X-Forwarded-Host` / `-Proto` read from the
+  right, developer application drafts on held clients and the rotation
+  count. No grant type or endpoint added.
+- **B.11**: no new config key. Request headers: `X-Forwarded-Host` and
+  `X-Forwarded-Proto` from a trusted proxy are read from their last entry
+  (**BREAKING** for a chain of proxies that each append; the scheme of
+  `X-Adapter-Base` follows): `hipaa-security.164.312(d)`,
+  `iso-27001.A.8.26`. Platform DB: the invitation rows' `consumedBy` in
+  hashed mode (`bin/platform-pii-migrate.js up` rewrites the rows written
+  before, `bin/platform-pii-rotate.js` re-keys them): `gdpr.Art.44`,
+  `context/cross-border-platformdb-implications.md`. No response header
+  change; backups unchanged.
+- **B.2 to B.8, B.10**: none.
+
+At release:
+1. **Merge.** If the branch is merged with its commits rewritten (squash or
+   rebase), replace `e289f52e`, `fe2ae4e0`, `246f648c`, `5f1db8a0` and
+   `a04cba2d` in the rows and this block with the master SHAs. If the merge
+   changes a contract (forced streams on update, client authentication by
+   method, the forwarded-header rule, the invitation consumer form),
+   re-walk its sentences. If these fixes ship in the same release as the
+   block above, replace "2.0.0-rc.102" with that version in the rows, the
+   context note and both headings.
+2. **Release.** Remove "not released at this walk" and "not released at this
+   note's update" (the words may be split by line breaks) and keep the
+   version; add the codes of the last column to the rows' `tests:`. Check
+   the developer site pages the release adds (dev-site2 `docs/slice5-fixes`
+   merged and published). Run `npm run validate` against the tag's tree,
+   rename this heading with the tag and its date.
+3. **Codes to check then**: every code of the last column and those cited
+   above (`ODVH1`, `ODVH2`, `ORNI1`, `CVOB1`, `CVOB2`, `SLTK1`, `SLTK2`,
+   `BSRD1`, `WHSE1` to `WHSE3`, `MCIN1`, `MCIN2`, `UVCD1` to `UVCD6`,
+   `AIXW1` to `AIXW3`, `MTS8`) were read on the branch.
+4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
 ## Section B: Trigger categories (no specific backlog slug yet)

@@ -510,6 +510,27 @@ requirements:
       in a stream the access cannot read. Tests `[WRHD]`, `[WRFD]`,
       `[SRCU]`, `[DLIW]`, `[CRFS]`.
 
+      **Forced streams handed down to child accesses** (open-pryv.io
+      2.0.0-rc.102, `e289f52e`, `5f1db8a0`, `a04cba2d`, not released at
+      this walk). An access migrated from v1 can carry forced streams
+      (the `forcedStreams` feature permission: its event reads are
+      limited to events also in those streams). Up to 2.0.0-rc.101 such
+      an access did not hand them down: a shared access it created or
+      updated read events outside them. From that release the child gets
+      the same entry (the union of its creator's) on `accesses.create`
+      and `accesses.update`, and its answers show it `[PFI1]` to
+      `[PFI3]`, `[FSIH1]` to `[FSIH4]`. A request still cannot ask for
+      forced streams itself, and on `accesses.update` the entry is set by
+      the server: sent back as read or left out, it is kept; one the
+      access does not hold as sent (created, changed, or given a
+      `setting`) is refused with `403 forbidden` `[FSRT1]` to `[FSRT4]`.
+      The fix applies to accesses created or updated from that release
+      on. What stays yours: run `node bin/access-scope-audit.js` (read
+      only), whose new section lists the existing accesses lacking forced
+      streams their creator holds, with the streams each lacks, then
+      recreate them or update them with the access that created them
+      `[SCFS1]`, `[SCFS2]`, `[SCFB1]`.
+
   - ref: A.8.5
     title: A.8.5 Secure authentication
     text: |
@@ -3192,6 +3213,15 @@ requirements:
       an empty url. What stays yours: give every core its `core.url`, or
       the platform its `dns.domain`.
 
+      **Hosted sites in the embedded DNS** (open-pryv.io 2.0.0-rc.102,
+      `5f1db8a0`, not released at this walk). A hosted site is no longer
+      answered with the address of a core marked unavailable
+      (pre-registered and not joined yet, or taken out), as the cluster
+      names already were not, and site names and core ids compare in any
+      letter case `[DN78]`, `[DN79]`. Before, visitors of a site could be
+      sent to a core taken out, and a site listed in capitals on a core's
+      row had no answer.
+
       **Node-local reads for token introspection** (open-pryv.io 2.0.0-rc.99). On a core
       whose platform database node is not the leader, the platform reads
       of `POST /oauth2/introspect` no longer each cost a round trip to
@@ -3602,7 +3632,12 @@ requirements:
       the sidecar when another core serves the account `[ADRU3]`,
       `[ADRU4]`. These two headers are an address, not an identity:
       upgrade each core before its sidecar relies on them, and do not let
-      an ingress route adapter paths around the core.
+      an ingress route adapter paths around the core. From open-pryv.io
+      2.0.0-rc.102 (`a04cba2d`, not released at this walk) the scheme of
+      `X-Adapter-Base` is taken from the last entry of a trusted proxy's
+      `X-Forwarded-Proto`, the one that proxy wrote, where it took the
+      first, which a client behind a proxy that appends could choose
+      `[ADRU2]` (see `hipaa-security.164.312(d)`).
 
   - ref: A.8.27
     title: A.8.27 Secure system architecture and engineering principles
