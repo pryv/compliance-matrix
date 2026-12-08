@@ -415,8 +415,8 @@ core, no cluster coordination (an account lives on one core).
    HIPAA §164.316(b)(2)(i) or any regime that keeps the audit under
    its own basis. With the default `erase`, your log retention is
    the record. An erasure interrupted half-way completes at the
-   next pass. From open-pryv.io 2.0.0-rc.101 (`efb1d47b`, not
-   released at this note's update) this also holds when the account
+   next pass. From open-pryv.io 2.0.0-rc.101 (`efb1d47b`) this also
+   holds when the account
    was renamed meanwhile: the unfinished record under the former name
    is taken over with its trigger, start time and series names, every
    step runs again, and the series of the former names are dropped

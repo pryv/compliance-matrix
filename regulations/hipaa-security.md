@@ -1977,7 +1977,7 @@ recomputed. Run the migration before trusting the check when
 `migrations.autoRunOnStart` is `false`.
 
 **Integrity off, then on again (open-pryv.io 2.0.0-rc.101,
-`de9cb973`, not released at this walk).** With
+`de9cb973`).** With
 `integrity.isActive.events` or `.accesses` off, an update of an
 event or an access kept the value stored while integrity was on,
 which no longer matched the item: once integrity was on again,
@@ -2008,7 +2008,7 @@ moves from `F: Evidence | Low` to `F: Evidence | Med`.
 
 **Evidence**
 
-- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10
+- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16
 - config keys: integrity.algorithm
 - primitives: event, audit
 - context notes: event-history
