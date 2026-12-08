@@ -80,8 +80,7 @@ keyed across the cluster:
   (`POST /system/admin/ext-id/release`) acts only on the core that
   holds the id: another core answers `307` with the holding core, and
   the holder's audit row and notice are written there (from
-  open-pryv.io 2.0.0-rc.101, not released at this note's update,
-  `503 api-unavailable` when the platform has no usable address for
+  open-pryv.io 2.0.0-rc.101, `503 api-unavailable` when the platform has no usable address for
   that core: none, or one that leads back to the core that answers). A core rename
   (`/reg/admin/servers/<old>/rename/<new>`) moves the core's
   `ext-id/` rows along with its accounts (only the rows that name the

@@ -347,8 +347,8 @@ Rows whose `detail` should call out the operator-side responsibility
   `[RIDL1]`. The timer runs on traffic: a call whose server-side work
   sends nothing for longer is cut as well, so keep the value above
   your slowest call; socket.io websocket connections are not
-  affected. From open-pryv.io 2.0.0-rc.101 (not released at this
-  note's update) the requests of an adapter route whose `idleTimeoutMs`
+  affected. From open-pryv.io 2.0.0-rc.101 the requests of an adapter
+  route whose `idleTimeoutMs`
   is longer keep their client connection open that long, then get the
   server's value back `[ADIT1]`, `[ADIT2]`. One access runs at most
   `limits.audit.maxConcurrentReadsPerAccess` streamed audit reads at

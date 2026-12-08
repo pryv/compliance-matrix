@@ -108,8 +108,8 @@ on two compliance-relevant axes:
   does (it answered `500`) `[WHRF1]`..`[WHRF3]`, and a rescope that fails for a
   reason other than a refusal keeps the stored scopes instead of dropping them
   for good `[WHRP1]`..`[WHRP3]`.
-- **Access scopes follow their accesses (open-pryv.io 2.0.0-rc.101, not
-  released at this note's update).** An `accesses` scope (open to a personal
+- **Access scopes follow their accesses (open-pryv.io 2.0.0-rc.101).** An
+  `accesses` scope (open to a personal
   access only, which reads every access of the account anyway) that lists
   `accessIds` was told of a listed access's deletion but never of its updates,
   since an update gives the access a new versioned id; a listed id now matches
