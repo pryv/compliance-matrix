@@ -886,7 +886,7 @@ requirements:
     pryv_primitives: [event, stream, backup-restore, account-auto-deletion, managed-storage]
     config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, accountErasure.ledger.retentionDays, managedStorage.onUserDelete, managedStorage.retentionDays]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md]
-    tests: [MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1,DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD]
+    tests: [MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1,DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F]
     overview: |
       Per-user erasure: `system.users.delete` removes the user's data
       from the live store. Engine-dependent backup behaviour (SQLite
@@ -908,8 +908,8 @@ requirements:
       notice (`[ACXP8]`) before, through the same erasure as
       `system.users.delete`, guards included (`[ADSW8]`); an erasure
       interrupted halfway is completed at a later pass (`[ADSW19]`),
-      from open-pryv.io 2.0.0-rc.101 (`efb1d47b`, not released at this
-      walk) also after a rename of the account, every step run again
+      from open-pryv.io 2.0.0-rc.101 (`efb1d47b`) also after a rename
+      of the account, every step run again
       under the new name (`[ADSW14E]`, `[ADSW14F]`).
 
       Unfinished registrations (open-pryv.io 2.0.0-rc.90). Rows a failed or

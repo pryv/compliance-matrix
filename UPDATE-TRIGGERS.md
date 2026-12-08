@@ -4391,7 +4391,7 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### Erasure after a rename, integrity off then on, single-use links and cut accepts in CMC (open-pryv.io 2.0.0-rc.101; rows walked 2026-12-07)
+### Erasure after a rename, integrity off then on, single-use links and cut accepts in CMC (open-pryv.io 2.0.0-rc.101, tag on `df19e87d`, released 2026-12-08; rows walked 2026-12-07)
 
 **Where the work lives.** open-pryv.io master, merged before the
 2.0.0-rc.101 cut: `715f193d` (an accept cut on the requester's core
@@ -4497,6 +4497,24 @@ At release:
 2. **Codes to check then**: every code of the last column was read on
    master `b0b46f97`.
 3. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
+Applied 2026-12-08, all six changes **released in 2.0.0-rc.101** (tag on
+`df19e87d`; `715f193d`, `efb1d47b`, `aeb8fdd4`, `de9cb973`, `64ead5a0` and
+`b0b46f97` are in the tag, nothing withdrawn):
+1. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `gdpr.Art.7`, `gdpr.Art.17`,
+   `hipaa-security.164.312(c)(2)`, `iso-27001.A.8.10` and the three context
+   notes, the version kept. The codes of the last column joined the rows'
+   `tests:`; every one is in the tag's test files, the `IA` range complete
+   (`IA36` to `IA55`), as are `STMC3` and `RS2T` cited in
+   `context/rate-limiting-and-dos-protection.md`. `npm run validate` is
+   clean against the tag's tree.
+2. **Developer site.** dev-site2 `7059bac` (the rc.101 change log, CMC
+   retries, reference) is on its default branch; the published developer
+   site was last rebuilt 2026-12-04, so those pages were not yet published
+   at this step.
+
 ### Forced streams handed down, OAuth2 revocation and client authentication, forwarded headers read from the right, invitation consumers in hashed mode, hosted sites of unavailable cores (open-pryv.io 2.0.0-rc.102; rows walked 2026-12-07)
 
 **Where the work lives.** open-pryv.io fixes on a branch to be merged to

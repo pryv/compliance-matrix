@@ -883,8 +883,8 @@ Pattern 3. What it means for the consent record:
   invite, the state). Relationships accepted before that release have
   none, and none is written for them later.
 - **A single-use invite pairs one relationship, retries included**
-  (open-pryv.io 2.0.0-rc.101, master `715f193d` and `b0b46f97`, not
-  released at this note's update). A consumed single-use link records
+  (open-pryv.io 2.0.0-rc.101, master `715f193d` and `b0b46f97`). A
+  consumed single-use link records
   which relationship consumed it (an opaque reference in the capability's
   `clientData`, no access id), and an accept, delivered or retried by the
   requester's retry loop, passes on it only for that relationship; any
