@@ -930,6 +930,32 @@ the revoke stays refused even if the id is registered again
 `[OCR02]`, `[OCMD18]`. Deleting an address alias withdraws the
 grant that adopted it (rc.76) `[OPAL4]`.
 
+**Revocation, refresh and client tombstones (open-pryv.io
+2.0.0-rc.102, `246f648c`, `a04cba2d`, not released at this
+walk).** Access tokens of the `client_credentials` grant issued
+from that release on can be revoked at `/oauth2/revoke` and read
+`active` at `/oauth2/introspect`; before, a revocation answered
+`200` while the token kept working until it expired
+(`oauth.accessTokenTTL`, 1 h by default), and introspection
+answered `active: false`. Tokens issued before the release stay
+so until they expire `[CCIX1]`, `[CCRV1]`, `[CCRV2]`. A revocation
+of a token that lives on another core answers `421 wrong_core`,
+never `200` with nothing revoked `[RVWC1]`. A refresh of a
+DPoP-bound chain without the chain's key (no proof, or a proof by
+another key) is refused (`400 invalid_dpop_proof`) without
+spending the refresh token: it used to consume it, so a holder of
+a leaked refresh token without the key could make the legitimate
+client's next refresh read as a reuse and end the user's grant
+`[RTDP1]`, `[RTDP2]`, `[DPT06]`. A refresh whose new token cannot be
+written gives the consumed token back and removes the access it
+minted (`500 server_error`, the client retries), and a code
+exchange that fails after the code was consumed removes the access
+minted at consent `[RTSF1]`, `[ACTH1]`. A client revoke tombstone
+that cannot be read (not JSON, or no positive `revokedAt`) now
+refuses every token of the client until an operator rewrites or
+removes it, and is kept by the pruning; before, it refused nothing
+and was pruned `[CRTB1]`.
+
 **Modification and removal of cross-account access (open-pryv.io
 2.0.0-rc.100).** Removing a
 relationship or a membership whose access was updated works by
@@ -943,7 +969,15 @@ with it `[CSERG6]`, `[CSER9]`; it is a version of the access, with
 its writer `[CSER6]`, and two updates of one access at the same
 time can no longer both be written under one version: the second
 is refused whole (`409 stale-resource`) `[ACVR1]`, `[CSER11]`
-(merge `aecfef5a`).
+(merge `aecfef5a`). From open-pryv.io 2.0.0-rc.102 (`099ee44e`,
+`0c49c480`, not released at this walk) a scope update or an accept
+re-run by the retry loop is judged against the access that wrote
+it, as that access is then, and a scope update keeps the grant's
+forced streams `[HARP1]` to `[HARP3]`, `[ZKRW1]`, `[ZKRW2]`,
+`[ZKFS1]` to `[ZKFS3]`; a removal received from the counterparty
+whose delete failed is retried until the accesses are gone, where
+the counterparty's token stayed valid before `[ZKIR1]` to
+`[ZKIR3]` (see `gdpr.Art.7`).
 
 Expiry removes derived access too: a `shared` access managed by an
 app access can no longer outlive it (it inherits the app access's

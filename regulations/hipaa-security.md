@@ -192,7 +192,13 @@ again (`grant-replaced`), and one recorded by an earlier release
 whose relationship the patient ended (`grant-unknown`), each
 bounded by its own expiry `[CSA20]`, `[CSA22]`, `[CSA23]`,
 `[CSA11]`. On earlier releases such accesses could be reported
-`absent`. A second accept by the same patient on the same scope
+`absent`. From open-pryv.io 2.0.0-rc.102 (`099ee44e`, not
+released at this walk) a sweep whose only residuals are accesses
+no call can delete (`grant-replaced`, `grant-unknown`) ends
+`completed` with them listed in `residuals`, where it was retried
+six times and ended `failed`; a `completed` record can therefore
+list residuals, each bounded by its expiry `[CSA10]`, `[CSA16]`,
+`[MRVU1]`. A second accept by the same patient on the same scope
 replaces the first: the earlier grant is ended with the member
 accesses made through it, so removing a member afterwards ends
 every access that member held `[CSA01]`; a member who joined the
@@ -926,6 +932,17 @@ by a producer with `create-only` or `contribute` on one stream of
 a series event (no content returned), and `streams.delete` within
 its `manage` scope. See `iso-27001.A.8.3`.
 
+**Forced streams handed down** (open-pryv.io 2.0.0-rc.102,
+`e289f52e`, not released at this walk). Up to 2.0.0-rc.101 a
+shared access created or updated by an access holding forced
+streams (accesses migrated from v1) read events outside them, so a
+program could be given ePHI its grantor could not read. From that
+release the child gets its creator's forced streams and cannot
+shed them on update `[PFI1]` to `[PFI3]`, `[FSRT1]` to `[FSRT4]`;
+`bin/access-scope-audit.js`
+lists the accesses made before that lack them, for you to recreate
+or update `[SCFB1]`. See `iso-27001.A.8.3`.
+
 **Apps granted access through a delegation.** When a delegate
 grants a software program access to the controlled account, the
 program receives an ordinary `app` access bound to the requested
@@ -976,6 +993,31 @@ system messaging is off (`cmc-system-messaging-disabled`)
 `[CN65]`, `[CH07]`, `[CH10]`. Relationships accepted earlier keep
 their chat stream; the refusal applies to them when their recorded
 features exclude chat.
+
+**What the consent plugin's own accesses may write** (open-pryv.io
+2.0.0-rc.102, `099ee44e`, `262ee92b`, `0c49c480`, `00514af1`, not
+released at this walk). Up to 2.0.0-rc.101 the relationship access
+a counterparty holds on an account could write a
+`consent/accept-cmc` where it held `contribute`, handled as that
+account's own accept. The plugin's accesses now write only the
+consent type each delivers (the invite link's capability access
+the accept, the relationship access the scope-update notice), and
+a refuse a relationship access writes outside the inbox is refused
+too `[CMCAUTH-ACC-CP]`, `[CMCAUTH-CAP]`, `[CMCAUTH-CP]`, `[ZFRF1]`,
+`[ZFRF2]`. An invite written outside the account's `:_cmc:apps:*`
+streams is taken from the personal token only, under the app scope
+it names, and the scope of a relationship comes from the offer the
+requester's core stamped, so neither an app or shared token nor
+the accepter chooses the scope under which the relationship's
+channels and back-channel permissions sit `[ZSCM1]` to `[ZSCM4]`,
+`[ZSCE1]` to `[ZSCE3]`, `[COSI1]`, `[COSI2]`, `[ZRVS3]`. An accept
+or scope update re-run by the retry loop is checked against the
+access that wrote it, as on the first run, and keeps forced streams
+`[HARP1]` to `[HARP3]`, `[ZKRW1]`, `[ZKRW2]`, `[ZKFS1]` to
+`[ZKFS3]`; a revocation received from a counterparty whose delete
+failed is retried until the relationship accesses are gone, where
+the counterparty's token stayed valid before `[ZKIR1]` to
+`[ZKIR3]`, `[ZRVM1]`, `[ZRVS1]`. See `gdpr.Art.7`.
 
 **One counterparty per short name** (open-pryv.io 2.0.0-rc.99, merge `3d87e585`). The
 per-peer chat and collector streams, the choice of the relationship
@@ -2173,6 +2215,24 @@ outbound call (https only, private addresses refused, size and time
 bounded) `[OCAK2]`, `[OCAK7]`, `[OCAK23]`, `[OTPA1]`, `[OTPA3]`; a
 secret rotation may keep the previous secret valid for at most 30
 days `[OCAK14]`. Every refusal is one uniform `invalid_client`.
+From open-pryv.io 2.0.0-rc.102 (`246f648c`, `a04cba2d`, not
+released at this walk) a registry client authenticates only by the
+method it is registered with (`tokenEndpointAuthMethod`), at
+`/oauth2/token`, `/oauth2/introspect` and `/oauth2/revoke`: a
+`client_secret_basic` client by its secret (an assertion is
+refused, whatever keys its row holds), a `private_key_jwt` client
+by an assertion (a secret is refused), and a client registered with
+either method whose credential is not on file is refused instead
+of being taken for a public client `[OCAM1]` to `[OCAM4]`; an
+inline key set is refused, when the row is written, on a client
+that is not `private_key_jwt` `[ORKS1]`, `[RJWS1]`, `[RJWS2]`.
+Before, a client authenticated by any credential its row held.
+What stays yours: a row registered `client_secret_basic` that also
+holds a key set (possible only with the tools of 2.0.0-rc.68) keeps
+working by its secret, and any rewrite of it is refused until you
+move it with `bin/oauth-client.js update <id> --auth-method`
+(`private_key_jwt`, which keeps the keys and drops the secret, or
+`none --yes`).
 OpenID Connect is on when `oauth.signingKeys` lists a key (RS256,
 per core, YAML only): the id token's `sub` is the user's internal
 id or a pairwise alias, never the username, its `nonce` is
@@ -2200,7 +2260,18 @@ Opt-in and additive (Bearer clients are unchanged). The proof's
 freshness window is `oauth.dpop.clockSkewSeconds` (default 120 s);
 DEPLOYMENT NOTE: DPoP binds to the client-facing request URI, so a
 deployment accepting it must sit behind a proxy that overwrites the
-X-Forwarded-Host / -Proto headers. Server-side landed in open-pryv.io
+X-Forwarded-Host / -Proto headers. From open-pryv.io 2.0.0-rc.102
+(`246f648c`, `a04cba2d`, not released at this walk) the core reads
+the last entry of these headers from a trusted proxy, the one that
+proxy wrote; before, it read the first, so behind a proxy that
+appends to them a client could choose the host and scheme its DPoP
+proof is checked against, and the host the per-user issuer and the
+wrong-core check derive from `[EXU4]`, `[EXU5]`, `[XFHR1]` to
+`[XFHR3]`. With proxies chained in front of the core, the edge one
+overwrites both headers and the next ones pass them on unchanged: a
+chain where each appends now ends with the inner proxy's view, and
+DPoP proofs fail (open-pryv.io `INSTALL.md`, "Client addresses
+behind a proxy"). Server-side landed in open-pryv.io
 `9a874599`; the client side ships in the `pryv` JS library 3.10.0
 (`SignedConnection`, `OAuth2Client` with `dpop: true`).
 
