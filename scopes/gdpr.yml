@@ -719,7 +719,21 @@ requirements:
       reads completed: it ends `failed`
       (`cmc-revoke-delete-failed`) and is retried without telling the
       peer twice, and nothing is recorded as withdrawn until the delete
-      succeeds `[HR34]`, `[CD26]`. If your app lists a person's
+      succeeds `[HR34]`, `[CD26]`. From open-pryv.io 2.0.0-rc.102
+      (`099ee44e`, `0c49c480`, not released at this walk) the same holds
+      for a revocation received from the counterparty: when the delete
+      of a relationship access fails (a storage error, or the accesses
+      could not be read), its arrival ends `failed`
+      (`cmc-revoke-delete-failed`) and is retried until those accesses
+      are gone, keeping what is left to delete through a further failure
+      and sparing an access the same counterparty paired again by a new
+      accept meanwhile `[ZKIR1]` to `[ZKIR3]`, `[ZRVM1]`, `[ZRVM2]`,
+      `[ZRVS1]`, `[ZRVS2]`. Before, the failure was only logged: the
+      withdrawal read as done while the counterparty's token on the
+      account stayed valid. The same release finds the relationship of
+      a counterparty whose user name holds an upper-case letter, which
+      revocations, chat and system messages missed before `[RKLC1]`.
+      If your app lists a person's
       consents, treat an accept event carrying `withdrawal` as ended;
       the `@pryv/cmc` client does so by default since 3.18.0.
       A withdrawal names the access it ends (`accessId`). After an
@@ -816,6 +830,51 @@ requirements:
       `[ESR4]`, and a CMC event's dispatch `status` and `failure` are
       server-owned, so a client cannot make a failed delivery read
       completed `[ESR5]`, `[APB13]`.
+      Who may write the consent itself, from open-pryv.io 2.0.0-rc.102
+      (`099ee44e`, `262ee92b`, `0c49c480`, `00514af1`, not released at
+      this walk). The accesses the consent plugin mints are exempt from
+      the personal-token rule on accepts and scope updates only for the
+      one type each delivers: the invite link's capability access for
+      the accept, the relationship access for the scope-update notice.
+      Before, a relationship access (the counterparty's token on the
+      person's account) holding `contribute` could write a
+      `consent/accept-cmc` there, stored and handled as an accept of the
+      person's account with only the handler's permission check left to
+      refuse it; it is now refused when written
+      (`cmc-accept-requires-personal-token`, nothing stored)
+      `[CMCAUTH-ACC-CP]`, `[CMCAUTH-CAP]`, `[CMCAUTH-CP]`, and so is a
+      `consent/refuse-cmc` a relationship access writes outside
+      `:_cmc:inbox` (`cmc-event-type-not-allowed`), which would have
+      delivered a refusal in the person's name `[ZFRF1]`, `[ZFRF2]`. An
+      accept or a scope update run again by the retry loop is judged as
+      on its first run: against the access that wrote it, as that access
+      is then (one deleted, expired or narrowed since is refused,
+      `cmc-insufficient-permissions`, nothing created or changed), and,
+      for an accept that chose its permissions, against the offer
+      `[HARP1]` to `[HARP3]`, `[ZKRW1]`, `[ZKRW2]`; before, a re-run
+      skipped both checks. A grant keeps the forced streams (accesses
+      migrated from v1) handed down to it, on a re-run too, and a scope
+      update keeps the grant's, whoever writes it `[ZKFS1]` to
+      `[ZKFS3]`. What an invite offers is stamped by the requester's
+      core: the app scope on the offer (`originStreamId`), from which
+      both sides name the app and the requester anchors the
+      relationship, is always set by the server, from the
+      `:_cmc:apps:*` stream the request was written on; an invite
+      written on any other stream is taken only from the account's
+      personal token, scoped `:_cmc:apps:<requesterMeta.appId>` (an app
+      code, else `cmc-capability-request-app-id-invalid`), any other
+      token being refused (`cmc-capability-request-app-scope-required`),
+      nothing stored or minted `[COSI1]`, `[COSI2]`, `[ZSCM1]` to
+      `[ZSCM4]`, `[ZSCE1]` to `[ZSCE3]`; and an accept arriving through
+      an invite link takes its scope from that offer alone, never from
+      what the accepter writes `[ZRVS3]`. Before, an invite written
+      outside the app streams kept the `originStreamId` its writer
+      chose, and an accept through a link whose offer had none named the
+      requester's scope itself, so a relationship could be anchored
+      under another app scope of the requester's account than the one
+      the request used. An invite link minted before that release on no
+      app stream still anchors its relationships under
+      `:_cmc:apps:unknown` on the requester's side.
       See `context/cmc-consent-primitives.md`.
 
       What a cross-account consent covers, and between whom (§1,
@@ -3472,7 +3531,20 @@ requirements:
           platform gives it, so a server can no longer obtain a grant,
           or have a relationship recorded, in the name of an account of
           another host (see Art.7 and `hipaa-security.164.312(d)`)
-          `[CSPF1]`, `[CSPF3]`, `[CSPFG]`.
+          `[CSPF1]`, `[CSPF3]`, `[CSPFG]`. From open-pryv.io
+          2.0.0-rc.102 (`099ee44e`, `262ee92b`, `0c49c480`,
+          `00514af1`, not released at this walk) a counterparty's
+          relationship access can no longer write an accept on the
+          account it was minted on (it could where it held
+          `contribute`, handled as the account's own accept), nor a
+          refuse outside the inbox; an accept or scope update re-run by
+          the retry loop is judged against the access that wrote it, as
+          a revoke already was; and an invite written outside the
+          account's `:_cmc:apps:*` streams is taken from the personal
+          token only, so no other token chooses the app scope a
+          relationship is anchored under `[CMCAUTH-ACC-CP]`, `[ZFRF2]`,
+          `[HARP1]`, `[ZKRW1]`, `[ZSCE2]`, `[ZSCE3]` (see Art.7 and
+          `hipaa-security.164.312(a)(1)`).
         - Integrity of stored records: IMPLEMENTED for the built-in
           stores, an `events.update`, a trash (a shared-secret event
           excepted, trashed by compare-and-set) or an attachment

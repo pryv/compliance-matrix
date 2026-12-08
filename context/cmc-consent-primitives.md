@@ -256,7 +256,9 @@ was recorded in a real account's name.
   by the requester's core; no token, a personal one included, writes into an
   offer stream, and an app or shared access cannot grant a permission under
   `:_cmc:_internal` (`cmc-protected-stream-grant`) `[CSPF9]`, `[CSPFB]`,
-  `[CSPFD]`, `[CMIN1]`, `[CMIN2]`, `[CHID4]`.
+  `[CSPFD]`, `[CMIN1]`, `[CMIN2]`, `[CHID4]`. Its app scope
+  (`originStreamId`) is server-set too from open-pryv.io 2.0.0-rc.102 (see
+  "One app-code on both sides" below).
 - **Back-channels and replacements follow the verified endpoint.** The
   verified endpoint is stamped on new grants and back-channels
   (`clientData.cmc.counterparty.verifiedEndpoint`, server-owned); a
@@ -491,6 +493,29 @@ distinct gate shapes, chosen per trigger by what's at stake:
   drive the orchestration to mint an arbitrarily broader data-grant
   access on the user's account from a colluding requester's offer, without
   a consent UI ever being shown to the user.
+
+  The accesses the plugin mints itself are exempt only for the one type
+  each delivers: the invite link's capability access for
+  `consent/accept-cmc`, the relationship access (`role: counterparty`) for
+  `consent/scope-update-cmc`. Up to open-pryv.io 2.0.0-rc.101 a relationship
+  access holding `contribute` could also write a `consent/accept-cmc` on
+  the account it was minted on, stored and handled as that account's
+  accept with only the handler's permission check left to refuse it; from
+  2.0.0-rc.102 (`099ee44e`, `262ee92b`, not released at this note's update)
+  any other accept or scope update they write is refused at write
+  (`cmc-accept-requires-personal-token`, nothing stored), and a
+  `consent/refuse-cmc` a relationship access (counterparty or membership)
+  writes outside `:_cmc:inbox` is refused (`cmc-event-type-not-allowed`)
+  `[CMCAUTH-ACC-CP]`, `[CMCAUTH-CAP]`, `[CMCAUTH-CP]`, `[ZFRF1]`, `[ZFRF2]`.
+  The same release judges an accept or scope update re-run by the retry
+  loop as on its first run: against the access that wrote it (rebuilt from
+  the stored trigger's `createdBy`; deleted, expired or narrowed since:
+  `cmc-insufficient-permissions`, not retried) and, for an accept sending
+  `grantedPermissions`, against the offer under the stream tree
+  (`cmc-granted-permissions-not-subset`) `[HARP1]`..`[HARP3]`, `[ZKRW1]`,
+  `[ZKRW2]`. Before, a re-run skipped both checks. Forced streams
+  (`forcedStreams`, accesses migrated from v1) are server-owned on a scope
+  update: one sent is ignored, the grant's are kept `[ZKFS1]`..`[ZKFS3]`.
 
 - **`consent/revoke-cmc` (delete a data-grant access)** uses the standard
   Pryv access-permission gate, NOT a token-class check. `handleRevoke`
@@ -896,6 +921,31 @@ Pattern 3. What it means for the consent record:
   delivered value is the app its own scope stream names `[BCAC1]`, `[BCAC2]`.
   For the consent record this means the app named on the person's side is the
   app whose scope the request used, not a name the requester chose.
+  **Correction (open-pryv.io 2.0.0-rc.102, `099ee44e`, `0c49c480`,
+  `00514af1`, not released at this note's update).** Up to 2.0.0-rc.101 the
+  server stamped `originStreamId` only when the request sat on a
+  `:_cmc:apps:*` stream: a request with a capability written on any other
+  stream kept the `originStreamId` its writer put in the content, and the
+  requester's core took that value as the invite's scope; and an accept
+  through an invite link whose offer had none named the requester's scope
+  itself (`requesterOriginStreamId` / `requesterAppCode`), so the accepter
+  could anchor the relationship, and the back-channel's permissions, under
+  any app scope of the requester's account. From 2.0.0-rc.102 the server
+  always sets it (a client value is dropped): from the request's
+  `:_cmc:apps:*` stream as before; on any other stream the request is taken
+  only from the account's personal token and scoped
+  `:_cmc:apps:<requesterMeta.appId>` (an app code: lower-case letters,
+  digits and `-`, at most 100 characters, not `chats` or `collectors`, else
+  `cmc-capability-request-app-id-invalid`); any other token is refused
+  (`cmc-capability-request-app-scope-required`), nothing stored or minted
+  `[COSI1]`, `[COSI2]`, `[ZSCM1]`..`[ZSCM4]`, `[ZSCE1]`..`[ZSCE3]`. So
+  `requesterMeta.appId` names the scope in that one case. An accept through
+  an invite link takes its scope from the offer copy alone (its
+  `originStreamId`, else `:_cmc:apps:unknown`, reached only by an offer
+  minted before that release on no app stream) `[ZRVS3]`. Both sides of
+  such an owner's invite anchor the relationship under the same app scope,
+  and the invite can be withdrawn (`consent/invalidate-link-cmc`) from that
+  scope.
 
 On a core older than 2.0.0-rc.53, a requester that wants per-member
 accesses on a patient account derives them from a delegable grant in
@@ -1019,7 +1069,22 @@ the grant.
     (`cmc-revoke-delete-failed`, naming the accesses still in place) and
     is retried without delivering the revocation again to a peer the
     first attempt reached, and nothing is recorded as withdrawn until the
-    delete succeeds `[HR34]`, `[CD26]`. Apps listing a person's consents
+    delete succeeds `[HR34]`, `[CD26]`. On the receiving side, up to
+    open-pryv.io 2.0.0-rc.101 a revocation received from the counterparty
+    whose delete of a relationship access failed (a storage error, or the
+    accesses could not be read) was only logged, and the counterparty's
+    token stayed valid. From
+    2.0.0-rc.102 (`099ee44e`, `0c49c480`, not released at this note's
+    update) the arrival ends `failed` (`cmc-revoke-delete-failed`,
+    `failure.detail.failedAccessIds`, `failedPairings`) and the retry loop
+    deletes what is left until it is gone, through a further failed read
+    or a handler error (`cmc-dispatch-handler-threw`), keeping an access
+    that a new accept of the same counterparty paired again meanwhile (that
+    relationship is new, not withdrawn), also for a revoke the counterparty
+    wrote outside the inbox `[ZKIR1]`..`[ZKIR3]`, `[ZRVM1]`, `[ZRVM2]`,
+    `[ZRVS1]`, `[ZRVS2]`. The same release matches a counterparty's user
+    name in any case, so a peer whose name holds an upper-case letter is
+    found by revocations, chat and system messages `[RKLC1]`. Apps listing a person's consents
     should treat an accept event carrying `withdrawal` as ended: the
     `@pryv/cmc` client's `listAcceptedRelationships` leaves those out by
     default since 3.18.0 (`includeWithdrawn:
