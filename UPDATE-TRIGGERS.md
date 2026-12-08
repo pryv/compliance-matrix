@@ -4156,7 +4156,7 @@ Applied 2026-12-04, all three changes **released in 2.0.0-rc.100** (tag on
 2. The release keeps the account transfer out; no sentence of this block
    depends on it.
 
-### The data policy in the platform store, the legacy collector scrub reaching every field (open-pryv.io 2.0.0-rc.101, not released; rows walked 2026-12-07)
+### The data policy in the platform store, the legacy collector scrub reaching every field (open-pryv.io 2.0.0-rc.101, tag on `df19e87d`, released 2026-12-08; rows walked 2026-12-07)
 
 **Where the work lives.**
 - **Data policy in the platform store**: open-pryv.io master merge
@@ -4270,7 +4270,33 @@ At release:
 5. **Withdrawn before release.** The two changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### Access scopes in notifications, invitation listing in the platform trail, cores without a usable address, adapter route timeouts (open-pryv.io 2.0.0-rc.101; rows walked 2026-12-07)
+Applied 2026-12-08, both changes **released in 2.0.0-rc.101** (tag on
+`df19e87d`; `e71dcc26` with the branch head `c5a96316` and `19bc16ea`, and
+`10a5006c` are in the tag, nothing withdrawn):
+1. **Release.** "Not released at this walk" is removed from `iso-27001.A.8.2`,
+   `A.8.9`, `A.8.10`, `A.8.15`, `gdpr.Art.17`, `Art.32`,
+   `hipaa-security.164.312(b)` and `164.316(b)(2)(i)`, the version and the
+   SHAs kept. The codes of the last column joined the rows' `tests:` (every
+   one is in the tag's test files).
+2. **Config keys.** The release carries 45 data policy keys in the platform
+   store, not the 46 of master at this walk: the account transfer stays out
+   of 2.0.0-rc.101, and with it `account.autoDeletion.transfer.claimWindowDays`
+   (thirteen `account.autoDeletion.*` leaves in the release, where B.11 above
+   says fourteen). The 45 keys joined the `config_keys:` of `iso-27001.A.8.9`;
+   the 21 owner-only ones (`versioning.*`, `accessTracking.isActive`,
+   `user-account.delete`, `auth.usernameChangeLimit`, the thirteen
+   `account.autoDeletion.*` leaves, `managedStorage.onUserDelete`,
+   `managedStorage.retentionDays`, `accountErasure.ledger.retentionDays`)
+   those of `iso-27001.A.8.2`. Every key is in the tag's
+   `config/default-config.yml` and in its store schema.
+   `accountErasure.ledger.retentionDays` was already in `iso-27001.A.8.10`,
+   `gdpr.Art.17` and `hipaa-security.164.316(b)(2)(i)`.
+3. **Developer site.** The pages named in step 3 are on the dev-site2
+   default branch and on the published developer site (rebuilt
+   2026-12-08 with the rc.101 change log). `npm run validate` is clean
+   against the tag's tree.
+
+### Access scopes in notifications, invitation listing in the platform trail, cores without a usable address, adapter route timeouts (open-pryv.io 2.0.0-rc.101, tag on `df19e87d`, released 2026-12-08; rows walked 2026-12-07)
 
 **Where the work lives.** open-pryv.io fixes on a branch to be merged to
 master before 2.0.0-rc.101 (commits `90ca9892`, `902c3535`, `68ffb322`,
@@ -4390,6 +4416,23 @@ At release:
    `GFNM1`, `GFNM2`, `AV4E`, `GCAF1`) were read on the branch.
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
+
+Applied 2026-12-08, all the changes **released in 2.0.0-rc.101** (tag on
+`df19e87d`; `90ca9892`, `902c3535`, `68ffb322`, `f3703abe`, `b9ea41f0` and
+`519695b2` are in the tag under the same SHAs, nothing withdrawn):
+1. **Merge.** The branch was merged without rewriting its commits: no SHA
+   changed in the rows or this block.
+2. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `hipaa-security.164.312(b)`,
+   `iso-27001.A.8.6`, `A.8.14` and the three context notes, the version
+   kept. The codes of the last column joined the rows' `tests:`. The
+   developer site pages (admin audit trail reads, adapter routes table and
+   `421`, OAuth2 "A core without a usable address", webhooks `accessIds`)
+   are on the dev-site2 default branch and on the published developer site
+   (rebuilt 2026-12-08). `npm run validate` is clean against the tag's tree.
+3. **Codes checked.** Every code of the last column and `SNAC3`, `SNAC4`,
+   `SNED10`, `OSGL1`, `OSGL2`, `GFNM1`, `GFNM2`, `AV4E`, `GCAF1` are in the
+   tag's test files.
 
 ### Erasure after a rename, integrity off then on, single-use links and cut accepts in CMC (open-pryv.io 2.0.0-rc.101, tag on `df19e87d`, released 2026-12-08; rows walked 2026-12-07)
 

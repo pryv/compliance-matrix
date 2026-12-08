@@ -331,8 +331,8 @@ requirements:
     draft: true
     pryv_primitives: [access, system-streams, platform-administrators]
     docs: [customer-resources/administrators.md, customer-resources/admin-roles.md]
-    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused]
-    tests: [LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF]
+    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass]
+    tests: [LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF, PCD1, PCD5, PCD7, PDX9, PDX10]
     overview: |
       From open-pryv.io 2.0.0-rc.91 (six roles and scopes from
       2.0.0-rc.92), Pryv administrators are named Pryv.io accounts
@@ -398,8 +398,7 @@ requirements:
       sign-in page, a consent page or a mailed credential. A change after
       which the requesting portal would be refused is itself refused
       (`409 would-lock-out`) `[PCXA]`, `[PCXF]`.
-      From 2.0.0-rc.101 (master `e71dcc26`, not released at this walk)
-      `config:security`
+      From 2.0.0-rc.101 (master `e71dcc26`) `config:security`
       with a recent second factor also gates the data policy keys that
       decide what is kept of the data, what is deleted and whether
       account use is recorded: `versioning.*`, `accessTracking.isActive`,
@@ -886,7 +885,7 @@ requirements:
     pryv_primitives: [event, stream, backup-restore, account-auto-deletion, managed-storage]
     config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, accountErasure.ledger.retentionDays, managedStorage.onUserDelete, managedStorage.retentionDays]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md]
-    tests: [MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1,DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F]
+    tests: [MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1,DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F, PCD1, PCD3, PCD5, PCD8, PDX2, PDX6, PDX8, PDX9, PDX10, PDX11, PDX13, PDX14]
     overview: |
       Per-user erasure: `system.users.delete` removes the user's data
       from the live store. Engine-dependent backup behaviour (SQLite
@@ -995,8 +994,7 @@ requirements:
       account. See gdpr.Art.17.
 
       The deletion policy in the platform store (open-pryv.io
-      2.0.0-rc.101, master `e71dcc26`, not released at this walk;
-      developer site, "Platform
+      2.0.0-rc.101, master `e71dcc26`; developer site, "Platform
       configuration", "Data policy"). `user-account.delete`, the
       `account.autoDeletion.*` settings, `managedStorage.onUserDelete`,
       `managedStorage.retentionDays`, `versioning.*` and
@@ -1319,7 +1317,7 @@ requirements:
     pryv_primitives: [audit, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md]
     config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14]
     planned:
       - kind: feature
         summary: "Chained / signed audit log adds the software-side tamper-resistance signal A.8.15 expects"
@@ -1417,8 +1415,7 @@ requirements:
       Shell access stays yours to restrict (see A.8.18).
 
       **Shortening the erasure ledger's retention** (open-pryv.io
-      2.0.0-rc.101, master `e71dcc26`, not released at this walk). The
-      API refuses to lower the
+      2.0.0-rc.101, master `e71dcc26`). The API refuses to lower the
       stored value (see A.8.10); `bin/platform-config.js
       --shorten-ledger-retention`, run on a core's shell, is the one way,
       and records each such write in that core's platform trail
@@ -2076,8 +2073,8 @@ requirements:
     facilitation_mode: evidence
     draft: true
     pryv_primitives: [audit, platform-administrators]
-    config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities]
-    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA]
+    config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass]
+    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12]
     docs: [customer-resources/platform-configuration.md]
     overview: |
       Pryv configuration lives in
@@ -2194,8 +2191,8 @@ requirements:
       cores that use it, and which core's files a seed takes over from.
 
       **The data policy in the platform store** (open-pryv.io
-      2.0.0-rc.101, master `e71dcc26`, not released at this walk;
-      developer site, "Platform configuration", "Data policy"). One key per setting can be held once
+      2.0.0-rc.101, master `e71dcc26`; developer site, "Platform
+      configuration", "Data policy"). One key per setting can be held once
       for every core: `versioning.*`, `uploads.maxSizeMb`,
       `uploads.maxFiles`, the webhook limits, `accessTracking.isActive`,
       `user-account.delete`, `updates.ignoreProtectedFields`,
@@ -2928,7 +2925,7 @@ requirements:
     pryv_primitives: [observability-provider, multi-core-mTLS]
     docs: [customer-resources/rate-limiting.md]
     config_keys: [limits.batch.maxTotalItems, uploads.maxFiles, socketIO.maxMessageBytes, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.postgresql.statementTimeoutMs, storages.engines.postgresql.idleInTransactionTimeoutMs, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.events.maxStreamIds, http.responseIdleTimeoutMs, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, services.email.maxPerHour, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, limits.routing.unknownNamesPerClientPerMinute, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.maxPerDay, limits.account.maxEvents, limits.account.maxAttachmentBytes, limits.account.maxAccesses, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments, limits.events.maxContentBytes]
-    tests: [CEDB5, CEDB6, EGLV1, EGLC1, MPLM3, MPLD1, SION1, SION4, PVPX1, PVRQ1, WRBO1, CLIM1, CLIM2, CLIM3, CLIB2, PCLM1, PCLM2, STMC1, MNSC1, UNXS1, APLM1, APLM2, APLM3, APLM5, APLM9, SIOL1, SIOL3, SIOL5, SIOL6, SIOL8, STLM1, STLM2, STLM3, STLM4, STLM6, RIDL1, RIDL3, RIDL4, RIDL5, MLBG3, PUCC1, PUCC2, PUCC4, PUCC6, PUCC7, DRRL5, CUCB2, WHLM1, WHLM2, WHLM3, DCAP8, DCAP9, DCAP13, DEXP8, DCAL6, DCAL7, DCAL13, ICAP1, DLIM1, FSZE1, FSZE4, FSZE7, FSZS1, FSZS2, FSZS3, FSZS4, FSZS6, FSZS7, QTAE2, QTAE7, QTAE8, QTAE10, QTAX2, QTAX3, QTAX5, QTAX6, LRPT1, LRPT2, LRPT3, CKLM1, CKLM2]
+    tests: [CEDB5, CEDB6, EGLV1, EGLC1, MPLM3, MPLD1, SION1, SION4, PVPX1, PVRQ1, WRBO1, CLIM1, CLIM2, CLIM3, CLIB2, PCLM1, PCLM2, STMC1, MNSC1, UNXS1, APLM1, APLM2, APLM3, APLM5, APLM9, SIOL1, SIOL3, SIOL5, SIOL6, SIOL8, STLM1, STLM2, STLM3, STLM4, STLM6, RIDL1, RIDL3, RIDL4, RIDL5, MLBG3, PUCC1, PUCC2, PUCC4, PUCC6, PUCC7, DRRL5, CUCB2, WHLM1, WHLM2, WHLM3, DCAP8, DCAP9, DCAP13, DEXP8, DCAL6, DCAL7, DCAL13, ICAP1, DLIM1, FSZE1, FSZE4, FSZE7, FSZS1, FSZS2, FSZS3, FSZS4, FSZS6, FSZS7, QTAE2, QTAE7, QTAE8, QTAE10, QTAX2, QTAX3, QTAX5, QTAX6, LRPT1, LRPT2, LRPT3, CKLM1, CKLM2, ADIT1, ADIT2]
     overview: |
       Pryv-side capacity
       surfaces: per-core observability metrics (memory, CPU, latency,
@@ -3028,9 +3025,8 @@ requirements:
       `http.responseIdleTimeoutMs` (default 120 s) is closed, so a client
       that stopped reading no longer holds a database cursor and call
       slots `[RIDL1]`; keep it above your slowest call (websockets are
-      not affected). From open-pryv.io 2.0.0-rc.101 (`90ca9892`, not
-      released at this walk) the requests of an
-      adapter route whose `idleTimeoutMs` is longer keep their client
+      not affected). From open-pryv.io 2.0.0-rc.101 (`90ca9892`) the
+      requests of an adapter route whose `idleTimeoutMs` is longer keep their client
       connection open that long, then get the server's value back
       `[ADIT1]`, `[ADIT2]`; before, the core cut them, unanswered, at
       `http.responseIdleTimeoutMs`. One access runs one streamed audit read at a time
@@ -3136,7 +3132,7 @@ requirements:
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)]
     config_keys: [storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs]
-    tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4]
+    tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2]
     overview: |
       Multi-core Raft replication
       makes the platform DB (user-to-core index, shared settings,
@@ -3196,14 +3192,13 @@ requirements:
       `[RQNR4]`. What stays yours: retry on 503 with `Retry-After` in
       your clients and load balancer, and size `readWaitMs` to your
       measured election time. One exception, closed in open-pryv.io
-      2.0.0-rc.101 (`90ca9892`, not released at this walk): on a
+      2.0.0-rc.101 (`90ca9892`): on a
       per-user address the adapter ingress answered `500` when the
       lookup of the account's core got no answer; it now answers the
       same `503` with `Retry-After` and forwards nothing `[ADPU1]`.
 
       **A core without a usable address** (open-pryv.io 2.0.0-rc.101,
-      `902c3535`, `f3703abe`, `b9ea41f0`, not released at this walk).
-      When the platform knows no usable address for another core (none,
+      `902c3535`, `f3703abe`, `b9ea41f0`). When the platform knows no usable address for another core (none,
       or one that leads back to the core that answers in any spelling,
       as for a core without `core.url` on a platform without
       `dns.domain`), the registry lookups `[MCCU1]` and the
