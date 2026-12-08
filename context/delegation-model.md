@@ -224,7 +224,9 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   the account invited an existing delegate, whatever the status (`invite`,
   `active`, `stale`). The core sets it when the relationship is made; an
   `origin` sent by a client is ignored, and no client can write a
-  delegation record `[DLOR1]`, `[DLOR2]`, `[DLOI1]`, `[DLOI2]`, `[DLOI4]`.
+  delegation record `[DLOR1]`, `[DLOR2]`, `[DLOI1]`, `[DLOI2]`, `[DLOI4]`
+  (through `events.update` only from 2.0.0-rc.102, see "Namespace guard
+  posture").
   Relationships made before that release carry no stored value: the
   listings answer the value of the rule `requestedAt === activatedAt`
   (`created`), else `attached`, computed at read time with no record
@@ -268,6 +270,24 @@ cannot exfiltrate them either. From open-pryv.io 2.0.0-rc.92
 `404 unknown-resource` for every access, personal included, as
 `events.getOne` does (they answered `400 delegation-managed-resource`); an
 event on the namespace root keeps `delegation-managed-resource`.
+
+Up to open-pryv.io 2.0.0-rc.101 the `events.update` guard judged the stored
+event only: an update could move an event into a `:_delegation:*` stream (the
+`:local:` form included) or give it a `delegation/*` type, whatever the token,
+the personal one included. "No `delegation/*`-typed event may be written by
+any token" held for `events.create` only, and any token able to update an
+event of the account (an app token with `manage` on `*` included) could write
+a record the plugin then read as one of its own. From open-pryv.io
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this note's
+update) the updated event is judged too: `400 invalid-operation`,
+`delegation-reserved-stream`, as on `events.create` `[DEU04]`..`[DEU06]`,
+`[DUPG1]`..`[DUPG3]`. Records written that way before stay in place, and the
+API can neither change nor delete them. The plugin writes its records as
+`system`, so the open-pryv.io changelog lists the others by their author (one
+query for PostgreSQL, one for SQLite); a record with no author predates the
+author stamps and was written by the server. A listed mirror names the core
+its account would ask for a delegate token: review it with the account owner
+before removing it.
 
 Since open-pryv.io 2.0.0-rc.56 these guards judge the stream an id resolves
 to, whatever spelling a request uses: the store-prefixed form (`:local:<id>`,
@@ -420,6 +440,19 @@ created it. This is a behaviour change for apps that held such an access
 (announced as breaking in the open-pryv.io changelog); the holder can grant
 the app again from a genuine login.
 
+**A pending invite ended while it is accepted** (open-pryv.io 2.0.0-rc.102,
+commits `1639bcf2`, `07e62c93`; not released at this note's update). Up to
+2.0.0-rc.101 a cancel (`delegations.cancelInvite`, or the owner's detach of a
+pending invite) that raced the delegate's accept could leave the control
+access, and a delegate token obtained meanwhile, alive without their record:
+an owner-equivalent token outliving the relationship it came from. The cancel
+now removes, after the record, the delegate token (its session first), the
+`delegated-child` accesses and the control accesses of that relationship; a
+token issue that finds the relationship ended while it ran removes the token
+it minted and answers `410 delegation-not-active` `[DCRC1]`..`[DCRC5]`,
+`[DCOL1]`. The core-to-core status call of a controlled account also answers
+only while its relationship is active `[DCSA1]`, `[DCSA2]`.
+
 **Cross-account consents a delegate gives (CMC accept).** Since open-pryv.io
 2.0.0-rc.30 (`9ba9c78c`), a delegate may give the consent a cross-account
 messaging request asks for, writing `consent/accept-cmc` on the controlled
@@ -515,6 +548,14 @@ delegation are refused on them, and only the account holder can grant there:
   back-channel accesses are written the same way): `400 invalid-operation`
   with `delegation-grant-requires-owner` `[DCH14]`, `[DCH17]`, `[DDG01-03]`.
   `consent/accept-cmc` left this list in open-pryv.io 2.0.0-rc.30 (above).
+  Up to 2.0.0-rc.101 `events.update` was not covered: such a token could
+  change an event's type into one of these two, or edit one the account
+  holder wrote, which is read again when the counterparty accepts (so an
+  edit could widen what the account grants, without the lineage). From
+  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this note's
+  update) an update by such a token of an event whose stored or new type is
+  one of them is refused the same way `[DDG05]`, `[DUPG4]`, `[DUPG5]`; the
+  exemption for a group member's own invites (below) is unchanged.
 
 **Delegates as administrators of a group account** (open-pryv.io
 2.0.0-rc.53, release commit `61fb28dd`,
