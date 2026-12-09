@@ -5607,6 +5607,49 @@ under the same SHAs, nothing withdrawn):
 3. **Codes checked.** Every code of the last column is in the tag's test
    files.
 
+### Operator revocation of one access: `bin/admin.js accesses revoke` (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-09)
+
+**Where the work lives.** open-pryv.io master `9f49edda` (branch
+`feat/admin-access-revoke` merged with its commits kept: `cb12e78f`, `c8d6979a`,
+`80f8f05a`). Code: `bin/admin.js`,
+`components/api-server/src/methods/helpers/operatorAccessRevoke.ts`,
+`accessWriteAudit.ts`. Public evidence: CHANGELOG-v2 `## Unreleased`,
+"Operator command: revoke one access of an account"; `docs/setup-and-administrators.md`.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.104" with the commits and "not released at this
+walk". Test codes `ADAR1` to `ADAR10` stay in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| hipaa-security | 164.312(b) | "Revoked by the operator" paragraph in the access-rights records: `accesses.deleted` source `operator-cli`, cause `operator-revoked`, the platform-trail record, the record outcome printed, the refused kinds; one sentence on the platform-trail acts list | `ADAR1`, `ADAR2`, `ADAR9`, `ADAR10` |
+| iso-27001 | A.8.18 | operator tools: the command for the compromised-token case, the running-core notice and the cache window, `--unused-since` limits | `ADAR1`, `ADAR3`, `ADAR8` |
+
+Walked without change: the `hfs-author-scrub --revoke` statement (its cause
+stays `credential-exposed`); `iso-27001.A.8.15` platform-trail rows (they
+list acts by group, `admin-acts`); the delegation and consent rows (the
+command refuses those accesses).
+
+Section B:
+- **B.1**: no API method, no error id. New audit method id
+  `admin.cli.access.revoked` (platform trail); new cause `operator-revoked` on
+  the server-written `accesses.deleted` record.
+- **B.11**: no config key, no response header.
+- **B.2 to B.10**: none.
+
+At release:
+1. **Merge.** If the branch is merged with its commits rewritten, replace
+   `cb12e78f` and `c8d6979a` in the two rows and this block.
+2. **Release.** This block assumes 2.0.0-rc.104. If it ships in another
+   release, replace "2.0.0-rc.104" in the rows and this heading. Remove "not
+   released at this walk" (the words may be split by line breaks), keep the
+   version, add the codes of the last column to the rows' `tests:` and drop
+   the "`ADAR1` to `ADAR10`" prose mentions in favour of the bracketed
+   form, run `npm run validate` against the tag's tree, rename this heading
+   with the tag and its date.
+3. **Codes to check then**: all of `ADAR1` to `ADAR10` in
+   `components/api-server/test/admin-cli-access-revoke.test.js`.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
