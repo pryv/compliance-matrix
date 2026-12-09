@@ -107,6 +107,20 @@ request paths unchanged; pepper shared cluster-wide.
 unique values; indexed values are stored as given, under a hashed
 username.
 
+**Rotating the pepper** (`bin/platform-pii-rotate.js`). From open-pryv.io
+2.0.0-rc.103 (not released at this note's update) a rotation re-keys every
+row an account owns in PlatformDB: the account fields, its aliases and their
+`user-core/` rows, every address of its emails container, its breach-scope
+index rows and its own name reservation. Up to 2.0.0-rc.102 the rows besides
+the account fields stayed under the retired pepper, where an erasure missed the
+index rows and another account could take a former name or
+a second address. Third-party sign-in bindings cannot be re-derived (the
+provider's subject is not held in clear) and are deleted, so users link again
+at their next sign-in from a proved address. A wrong `--old-pepper` is refused
+before any write. A backup taken before a rotation holds the rows under the
+old pepper: take a new one after it. The DNS records are not re-keyed (they
+are not hashed, see above).
+
 **Legal status under EDPB / WP29 Opinion 05/2014**: classified as
 **pseudonymisation**, NOT anonymisation. Re-identification by
 "reasonable means" is feasible because:

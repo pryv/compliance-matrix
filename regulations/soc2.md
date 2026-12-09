@@ -887,7 +887,11 @@ connections are swept and dropped too. So "remove access for app
 X, everywhere, now" is one operator command with a bounded
 propagation window (open-pryv.io `7b6321aa`). For DPoP-bound apps
 the same is available per client key (`revoke-key <jkt>`,
-open-pryv.io `4c0a5ade`).
+open-pryv.io `4c0a5ade`). From open-pryv.io 2.0.0-rc.103
+(`6a674404`, not released at this walk) `revoke` refuses a client
+id the platform does not know: it wrote a tombstone and printed
+OK, so a mistyped id read as a revocation while the app kept its
+access `[BQOC1]`.
 
 **What a resource server sees through introspection** (open-pryv.io 2.0.0-rc.99). On
 a core whose platform database node is not the leader, `POST
@@ -1553,6 +1557,14 @@ new directory. The same release checks every file of a run against
 the run's manifest before restoring it, optionally verifies an
 Ed25519 signature per run, and no longer leaves an account
 half-restored after a failed restore; see `iso-27001.A.8.13`.
+
+One open-pryv.io 2.0.0-rc.103 change to plan for (not released at
+this walk): `bin/backup.js` stops with exit 1 on an unknown option
+or a `--user` without its value, where it exited 0 or ran on every
+account; check the arguments of your scheduled backup jobs. The
+same release keeps the backup after a restore with
+`--delete-on-success` / `--move-on-success` unless the restore fully
+succeeded; see `iso-27001.A.8.13`.
 
 **Evidence**
 
