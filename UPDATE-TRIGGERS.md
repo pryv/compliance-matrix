@@ -5437,6 +5437,80 @@ At release:
    Encrypt, OAuth, cross-account messaging, delegation, shared secrets,
    setup): a change withdrawn is removed with its sentences and its codes.
 
+### Account delegation: an account created on another core and not recorded is erased on its core (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+
+**Where the work lives.** open-pryv.io master `47504b9d` (branch
+`fix/cross-core-undo` merged with its commits kept: `0355b90d`, `cd38179a`). Code:
+`components/api-server/src/methods/delegations.ts`,
+`components/api-server/src/methods/helpers/delegationAccounts.ts` (rollback
+gives the invitation token back only once the erasure has started),
+`components/api-server/src/routes/delegations.ts` (new route),
+`components/audit/src/ApiMethods.ts` (`delegations.undoCreation`, recorded
+without an account), `components/delegation/src/constants.ts` (10 minute
+window). Public evidence: CHANGELOG-v2 `## Unreleased`, "Fixes: account
+delegation, an account created on another core"; CHANGELOG-v2-back.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.103" and "not released at this walk"; the
+context notes say "not released at this note's update". Test codes stay in
+prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| gdpr | Art.32 | delegation bullet: an account created on another core whose record the delegate could not write is erased on its own core through a core-to-core route opened only by that creation's control access, while untouched; one `403` for every refusal, logged on the account's core | `DUCB1`, `DUCB2`, `DUCB3`, `DUCB4`, `DUCC1`, `DUCC2`, `DUCC3`, `DUCC4`, `DUCC5`, `DUCC6`, `DUCC7`, `DUCX1`, `DUCX2`, `DUCX3`, `DUCX4` |
+| gdpr | Art.17 | ledger paragraph: such an erasure writes no erasure-ledger record, as the rollback of a failed creation writes none | none (stated in prose, no pinned test) |
+| iso-27001 | A.8.20 | a fourth call between cores authenticated by the control access alone, not the admin key or the peer signature | `DUCB1`, `DUCB2`, `DUCB3`, `DUCB4`, `DUCC1`, `DUCC2`, `DUCC3`, `DUCC4`, `DUCC5`, `DUCC6`, `DUCC7` |
+| hipaa-security | 164.312(d) | the same, in the paragraph on the three calls between cores | `DUCB1`, `DUCB2`, `DUCB3`, `DUCB4`, `DUCC1`, `DUCC2`, `DUCC3`, `DUCC4`, `DUCC5`, `DUCC6`, `DUCC7` |
+| iso-27001 | A.8.6 | a creation whose account could not be removed keeps its count against the daily limit | `DUCX1`, `DUCX2`, `DUCX3`, `DUCX4` |
+| soc2 | CC6.2 | created account erased while untouched, token given back only once the erasure has started, count kept when the account could not be removed | `DUCX1`, `DUCX2`, `DUCX3`, `DUCX4`, `DUCR1`, `DCMW6` |
+
+Also updated: `context/delegation-model.md` (new bullet in "Bounded invites
+and controlled-account creation"), `context/rate-limiting-and-dos-protection.md`
+(the daily creation count).
+
+Walked without change:
+- **`hipaa-security.164.312(b)`** (`account.created` for
+  `delegations.createAccount`, `account.deleted` for the roll-back of a
+  failed creation): the claims hold; the new erasure is a rollback of the
+  same kind. The audit registry gains `delegations.undoCreation`, recorded
+  without an account because the account is gone; no row lists the methods.
+- **Other delegation rows** (`gdpr.Art.7`, `Art.8`, `iso-27001.A.8.26`,
+  `soc2.CC6.2` on the address of a created account, `hipaa-security.164.312(a)`):
+  they state the creation policy, the proved address and the relationship,
+  unchanged for an account that stands.
+- **`context/delegation-model.md` per-delegate audit attribution**: the
+  `delegations.*` family "is in the audit method registry" still holds.
+- **Known residual**: the undone account's erasure writes no erasure-ledger
+  record (stated on gdpr.Art.17 and in the context note).
+
+Section B:
+- **B.1**: new API method `delegations.undoCreation` (core to core, control
+  access only; `403 forbidden`, `410 delegation-not-active`, `403
+  delegation-delegate-mismatch`), in the audit method registry, recorded
+  without an account. Behaviour change in `delegations.createAccount`: the
+  answer says when the account was not kept.
+- **B.11**: no new config key; the daily creation count
+  `delegation.accountCreation.maxPerDay` now also counts a creation whose
+  account could not be removed.
+- **B.2 to B.10**: none.
+
+At release:
+1. **Merge.** If `fix/cross-core-undo` is merged with its commits rewritten,
+   re-walk the sentences against master. If the 10 minute window or the
+   refusal answers change, update the rows above.
+2. **Release.** This block assumes 2.0.0-rc.103. If the branch ships in
+   another release, replace "2.0.0-rc.103" in the rows, the context notes and
+   this heading. Remove "not released at this walk" and "not released at this
+   note's update" (the words may be split by line breaks) and keep the
+   version; add the codes of the last column to the rows' `tests:` (gdpr
+   Art.17 has none to add; `DCMW6` and `DUCR1` go to soc2 CC6.2 only). Run
+   `npm run validate` against the tag's tree, rename this heading with the
+   tag and its date.
+3. **Codes to check then**: every code of the last column was read on
+   branch `fix/cross-core-undo` head `cd38179a`.
+4. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

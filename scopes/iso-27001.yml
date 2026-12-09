@@ -1805,8 +1805,14 @@ requirements:
       host, the method, the path, the body and the time (60 s window, no
       nonce: replayable within it against the same core; a signed call
       with a query string is refused); `signed-only` also refuses the
-      admin key on those routes and on the forwarded registration. The
-      basic credentials are protected only by the channel: the core
+      admin key on those routes and on the forwarded registration. From
+      open-pryv.io 2.0.0-rc.103 (not released at this walk) a fourth
+      call between cores, the removal of an account a delegate created and
+      could not record (`POST /<username>/delegations/controlled-side/undo-creation`),
+      is authenticated by the control access of that creation alone, not
+      by the admin key or the peer signature, and refuses everything but
+      an untouched account `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`.
+      The basic credentials are protected only by the channel: the core
       warns at boot, and `bin/check-config.js` lists, a plain `http:`
       `storages.engines.rqlite.url` to a host that is not loopback.
       Rollout in rolling restarts without interruption: open-pryv.io
@@ -3288,7 +3294,10 @@ requirements:
       its deletion). One account creates at most
       `delegation.accountCreation.maxPerDay` controlled accounts a day
       (default 20, `429` with `Retry-After`); a creation refused for a
-      wrong invitation token or a taken email counts. A malformed limit
+      wrong invitation token or a taken email counts, and, from
+      open-pryv.io 2.0.0-rc.103 (not released at this walk), so does a
+      creation whose account could not be removed after the delegate's
+      record of it failed to write `[DUCX1]` to `[DUCX4]`. A malformed limit
       stops the delegation methods from starting.
 
       **Sizes of stored fields and account quotas (open-pryv.io
