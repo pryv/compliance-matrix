@@ -731,7 +731,7 @@ reads completed: it ends `failed`
 (`cmc-revoke-delete-failed`) and is retried without telling the
 peer twice, and nothing is recorded as withdrawn until the delete
 succeeds `[HR34]`, `[CD26]`. From open-pryv.io 2.0.0-rc.102
-(`099ee44e`, `0c49c480`, not released at this walk) the same holds
+(`099ee44e`, `0c49c480`) the same holds
 for a revocation received from the counterparty: when the delete
 of a relationship access fails (a storage error, or the accesses
 could not be read), its arrival ends `failed`
@@ -842,8 +842,7 @@ applied onto the event as stored at write time `[ESR1]`,
 server-owned, so a client cannot make a failed delivery read
 completed `[ESR5]`, `[APB13]`.
 Who may write the consent itself, from open-pryv.io 2.0.0-rc.102
-(`099ee44e`, `262ee92b`, `0c49c480`, `00514af1`, not released at
-this walk). The accesses the consent plugin mints are exempt from
+(`099ee44e`, `262ee92b`, `0c49c480`, `00514af1`). The accesses the consent plugin mints are exempt from
 the personal-token rule on accepts and scope updates only for the
 one type each delivers: the invite link's capability access for
 the accept, the relationship access for the scope-update notice.
@@ -1183,8 +1182,7 @@ outlives the delegation: publishing an offer
 answers `403 access_denied` `[OE27]`. Up to 2.0.0-rc.101 such a
 token could still reach these records through `events.update`, by
 changing an event's type into one of them; from open-pryv.io
-2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this
-walk) that update is refused, and so is any update of an offer or
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) that update is refused, and so is any update of an offer or
 scope update the account holder wrote, which is read again when the
 counterparty accepts `[DDG05]`, `[DUPG4]`, `[DUPG5]`. Whether a
 given delegate may consent for the account it manages remains your determination.
@@ -1224,7 +1222,7 @@ text names the members' access is yours to write. See
 
 **Evidence**
 
-- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3, CSER1, CSER2, CSER3, CSER4, CSER6, CSER8, CSER10, CSERG1, CSERG4, CSERG6, CSERD1, CSERD2, DDK11, DDK12, CSA48, CD40, CD41, CD42, CD43, CAR1, CAR2, CAR3, CAR4, CAR5, CAR6, CAR7, IA36, IA37, IA38, IA39, IA40, IA41, IA42, IA43, IA44, IA45, IA46, IA47, IA48, IA49, IA50, IA51, IA52, IA53, IA54, IA55
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3, CSER1, CSER2, CSER3, CSER4, CSER6, CSER8, CSER10, CSERG1, CSERG4, CSERG6, CSERD1, CSERD2, DDK11, DDK12, CSA48, CD40, CD41, CD42, CD43, CAR1, CAR2, CAR3, CAR4, CAR5, CAR6, CAR7, IA36, IA37, IA38, IA39, IA40, IA41, IA42, IA43, IA44, IA45, IA46, IA47, IA48, IA49, IA50, IA51, IA52, IA53, IA54, IA55, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVM2, ZRVS1, ZRVS2, RKLC1, ZFRF1, ZFRF2, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, COSI1, COSI2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, ZRVS3, DDG05, DUPG4, DUPG5
 - docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
 - config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels, cmc.trustedPeers
 - primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
@@ -3676,7 +3674,7 @@ Per-aspect:
     another host (see Art.7 and `hipaa-security.164.312(d)`)
     `[CSPF1]`, `[CSPF3]`, `[CSPFG]`. From open-pryv.io
     2.0.0-rc.102 (`099ee44e`, `262ee92b`, `0c49c480`,
-    `00514af1`, not released at this walk) a counterparty's
+    `00514af1`) a counterparty's
     relationship access can no longer write an accept on the
     account it was minted on (it could where it held
     `contribute`, handled as the account's own accept), nor a
@@ -3776,8 +3774,7 @@ Per-aspect:
     and a stream could be placed under a namespace parent. Up to
     2.0.0-rc.101 `events.update` could still move an event into
     the namespace or give it a `delegation/*` type; from
-    open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not
-    released at this walk) that update is refused for every token
+    open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) that update is refused for every token
     `[DEU04]`, `[DUPG1]`. The
     plugin-managed regions of the cross-account (CMC) namespace
     are closed the same way (`:_cmc:`, its inbox and internal
@@ -4171,7 +4168,7 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
 - config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
@@ -4640,8 +4637,7 @@ PlatformDB layer (`platform.piiMode: hashed`, the default
 since open-pryv.io 2.0.0-rc.3),
 tokenisation with per-region mapping table (option C,
 brainstorm-tier, not yet backlogged). One exception to the hashed
-mode, closed in open-pryv.io 2.0.0-rc.102 (`5f1db8a0`, `a04cba2d`,
-not released at this walk): a registration invitation token used to
+mode, closed in open-pryv.io 2.0.0-rc.102 (`5f1db8a0`, `a04cba2d`): a registration invitation token used to
 create an account named that account by its plain username in the
 replicated invitation row; it now names it by the username token,
 as the other rows do, and `bin/platform-pii-rotate.js` re-keys it
@@ -4693,7 +4689,7 @@ backup and what you still owe:
 
 **Evidence**
 
-- tests: CAPHB, CAPHD, CAPHE, CAPHF, CMAP4
+- tests: CAPHB, CAPHD, CAPHE, CAPHF, CMAP4, INVH1, INVH2, INVH3, INVH4, INVH5, INVR1, SYOP16
 - config keys: cmc.allowedPeerHosts
 - primitives: data-residency, CMC, access
 - context notes: core-affinity-architecture, cross-border-platformdb-implications, transfer-basis-convention, encrypted-offhost-backups
