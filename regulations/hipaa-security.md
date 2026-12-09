@@ -599,6 +599,43 @@ out of that run `[BKDU1]`, and two runs finishing together no
 longer race on `chain.json` `[BKLK1]`, `[BKLK2]`. Operator page:
 `customer-resources/backup` on the developer site.
 
+**Restore checked before writing, exact copies across engines, the
+decryption script (open-pryv.io 2.0.0-rc.103, master `dcc66660`,
+not released at this walk).** Before the first account is cleared
+(`--overwrite`) or written, every account to restore is read from
+the backup and checked for what the import refuses (an id repeated
+in a collection, two live accesses with one token or one name, type
+and device name, a repeated account-data entry, and without
+`--overwrite` a row the core already holds under a backup id); one
+such account refuses the whole restore, naming each account and
+id, with nothing cleared or written `[RSPC1]`..`[RSPC4]`. Before,
+the import refused it after the account had been cleared, so an
+`--overwrite` left that account empty on the core. The import
+itself is strict on both engines, in one transaction (SQLite kept a
+stored row silently, PostgreSQL failed part-way) `[USIM1]`,
+`[USIM2]`, `[ASIM1]`..`[ASIM3]`, `[EVIM1]`, `[EVIM2]`, `[UAIM1]`.
+The key-values data stores keep per account are now restored as
+they were across engines (a SQLite backup restored on PostgreSQL
+turned an object into a string, the reverse left values that could
+not be read); backups written earlier are read right, and an
+unknown format marker refuses the account at the pre-check
+`[UAKV1]`..`[UAKV3]`, `[BKKV1]`..`[BKKV4]`. The bundled
+`decrypt-backup.mjs` of a run written by this release reports an
+incremental run whose `encryption.json` is missing, or a listed run
+whose directory is gone, as damaged instead of leaving it out of
+the decrypted copy with exit code 0 `[BKCS4]`; a run directory
+copied out of its chain is decrypted alone, every file still bound
+to the run and chain identity read from the run's authenticated
+manifest, so a file of another run is refused `[BKCS3]`,
+`[BKCS3B]`; with `--ignore-damaged`, a run whose manifest does not
+decrypt is decrypted with a notice that its identity is not
+verified `[BKCS3C]`. What stays yours: a refused restore names
+what to do (rename or delete one access of a duplicate pair on the
+source core and back up again, or restore another backup when a
+row is repeated); a failure while an account is written (database
+error, full disk) still leaves an `--overwrite` target empty, to
+restore again.
+
 **Technical**
 
 Backup chunking + integrity restored (see

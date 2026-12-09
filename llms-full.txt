@@ -3326,6 +3326,31 @@ there); PostgreSQL-stored attachments live in the same
 `pg_dump` artefacts as user rows, so the backup-rotation policy
 above covers them with no extra step.
 
+Uploads landing during an erasure (open-pryv.io 2.0.0-rc.103,
+master `dcc66660`, not released at this walk). Up to 2.0.0-rc.102
+an attachment upload in flight while the account was erased could
+leave its file behind the purge: on s3 and on PostgreSQL file
+storage always (no erased-account check), on the filesystem engine
+in the window between the removal of the account and the erased
+mark. Now, on every file engine: the erasure marks the account as
+being erased once it holds its record, before any step and on every
+attempt (a resumed one, `bin/erasures.js --replay --apply` from
+another process, included), and waits up to 3 seconds for that mark
+to reach the core's workers `[ERUR1]`, `[ERUR2]`, `[ERUR5]`; a save
+that starts once the account is marked and no longer indexed is
+refused before any byte is stored `[ERAF1]`..`[ERAF4]`, `[S3ER1]`,
+`[PGEF3]`; a save that started before the account's removal and
+ends after it is checked again once its file is stored (after the
+upload on s3, after the commit on PostgreSQL) and its file removed
+`[PGEF4]`, `[S3ER2]`, `[FSEF2]`, `[ERUR3]`; and the erasure purges
+the account's files once more after its other steps (step
+`deleteAttachmentsAgain`, listed in the erasure ledger's
+`stepsCompleted`) `[ERUR4]`. An erasure withdrawn before the
+account's removal leaves the account's uploads passing `[ERAF5]`.
+A worker that misses the mark (broker unreachable: logged) is still
+covered by the last purge. What stays yours: nothing new; the
+backup residue per engine above is unchanged.
+
 Erasure here is **caller-triggered**, the subject (or operator
 on their behalf) issues the DELETE call, or **scheduled** by the
 subject or by your inactivity preset (account auto-deletion,
@@ -8445,6 +8470,43 @@ out of that run `[BKDU1]`, and two runs finishing together no
 longer race on `chain.json` `[BKLK1]`, `[BKLK2]`. Operator page:
 `customer-resources/backup` on the developer site.
 
+**Restore checked before writing, exact copies across engines, the
+decryption script (open-pryv.io 2.0.0-rc.103, master `dcc66660`,
+not released at this walk).** Before the first account is cleared
+(`--overwrite`) or written, every account to restore is read from
+the backup and checked for what the import refuses (an id repeated
+in a collection, two live accesses with one token or one name, type
+and device name, a repeated account-data entry, and without
+`--overwrite` a row the core already holds under a backup id); one
+such account refuses the whole restore, naming each account and
+id, with nothing cleared or written `[RSPC1]`..`[RSPC4]`. Before,
+the import refused it after the account had been cleared, so an
+`--overwrite` left that account empty on the core. The import
+itself is strict on both engines, in one transaction (SQLite kept a
+stored row silently, PostgreSQL failed part-way) `[USIM1]`,
+`[USIM2]`, `[ASIM1]`..`[ASIM3]`, `[EVIM1]`, `[EVIM2]`, `[UAIM1]`.
+The key-values data stores keep per account are now restored as
+they were across engines (a SQLite backup restored on PostgreSQL
+turned an object into a string, the reverse left values that could
+not be read); backups written earlier are read right, and an
+unknown format marker refuses the account at the pre-check
+`[UAKV1]`..`[UAKV3]`, `[BKKV1]`..`[BKKV4]`. The bundled
+`decrypt-backup.mjs` of a run written by this release reports an
+incremental run whose `encryption.json` is missing, or a listed run
+whose directory is gone, as damaged instead of leaving it out of
+the decrypted copy with exit code 0 `[BKCS4]`; a run directory
+copied out of its chain is decrypted alone, every file still bound
+to the run and chain identity read from the run's authenticated
+manifest, so a file of another run is refused `[BKCS3]`,
+`[BKCS3B]`; with `--ignore-damaged`, a run whose manifest does not
+decrypt is decrypted with a notice that its identity is not
+verified `[BKCS3C]`. What stays yours: a refused restore names
+what to do (rename or delete one access of a duplicate pair on the
+source core and back up again, or restore another backup when a
+row is repeated); a failure while an account is written (database
+error, full disk) still leaves an `--overwrite` target empty, to
+restore again.
+
 **Technical**
 
 Backup chunking + integrity restored (see
@@ -12405,6 +12467,18 @@ marker only, and no new file is created there while the marker is
 present `[CMCER4]`, `[ERMK3]`. Residual: one empty SQLite file in a
 millisecond window, no row. See gdpr.Art.17.
 
+No attachment left by an upload during the deletion (open-pryv.io
+2.0.0-rc.103, master `dcc66660`, not released at this walk). The
+erasure marks the account before its first step, every file engine
+(filesystem, s3, PostgreSQL) refuses a save for a marked account
+the users index no longer holds `[ERAF1]`..`[ERAF4]`, `[S3ER1]`,
+`[PGEF3]`, `[ERUR1]`, `[ERUR2]`, checks a save that ends after the
+account's removal again once its file is stored and removes the
+file `[PGEF4]`, `[S3ER2]`, `[FSEF2]`, `[ERUR3]`, and the erasure
+purges the account's files once more as a late step `[ERUR4]`.
+Before, an upload in flight could leave a file on s3 or in
+PostgreSQL file storage after the deletion. See gdpr.Art.17.
+
 Record of each deletion (open-pryv.io 2.0.0-rc.89,
 `83e14c94`). Every account erasure leaves one
 record in the platform database, the erasure ledger: keyed
@@ -12577,6 +12651,19 @@ now holds `[RSOW1]`. Recipient-key encryption gives confidentiality,
 not authenticity: protect write access to the backup destination
 (and, from 2.0.0-rc.86, sign the runs, below).
 See `context/operator-backup-coverage.md`.
+
+**From open-pryv.io 2.0.0-rc.103** (master `dcc66660`, not
+released at this walk) a restore is checked before anything is
+cleared or written: a backup holding what the import refuses is
+refused whole, naming each account and id, and an `--overwrite`
+target stays as it was `[RSPC1]`..`[RSPC4]`; store key-values come
+back as they were when the backup and the core run different
+storage engines `[UAKV1]`..`[UAKV3]`, `[BKKV1]`..`[BKKV4]`; the
+bundled `decrypt-backup.mjs` reports a run missing its
+`encryption.json` as damaged and binds every file of a run copied
+out of its chain to the run's authenticated identity `[BKCS3]`,
+`[BKCS3B]`, `[BKCS3C]`, `[BKCS4]`. Detail on
+hipaa-security.164.308(a)(7)(ii)(A).
 
 **Incremental chain (open-pryv.io 2.0.0-rc.51).** Each
 `--incremental` run writes its own `incrementals/<runId>/`
@@ -14801,10 +14888,26 @@ a way to run without a leader: past that time the copy is not used
 `[RQLI2]`. Every other platform read is unchanged. What an
 operator's change becomes for a resource server is on `soc2.CC6.3`.
 
+**One cluster, not two (open-pryv.io 2.0.0-rc.103, master
+`dcc66660`, not released at this walk).** A voting core whose Raft
+data dir is empty (joined with `--bootstrap-as-voter`, promoted,
+or with its data dir cleared) bootstrapped a separate one-node
+platform DB whenever the platform's cluster was unreachable at that
+moment: a split the other cores never saw. It now joins the running
+cluster through the other cores that `lsc.<domain>` lists, and does
+not start while none can be reached, its message naming the setting
+`[RQJN1]`..`[RQJN5]`. Non-voters and cores holding Raft state are
+not affected. Only the first start of a new multi-core platform's
+first core may bootstrap the cluster, with
+`storages.engines.rqlite.bootstrapCluster: true` (per core, default
+false) set for that start and removed afterwards. What stays yours:
+that one-time setting, and reaching the cluster through
+`lsc.<domain>` before starting a promoted core.
+
 **Evidence**
 
 - tests: PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2
-- config keys: storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs
+- config keys: storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs, storages.engines.rqlite.bootstrapCluster
 - derives from: iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)
 - primitives: multi-core-mTLS, backup-restore, letsEncrypt-integration
 

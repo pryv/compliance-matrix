@@ -2009,6 +2009,31 @@ there); PostgreSQL-stored attachments live in the same
 `pg_dump` artefacts as user rows, so the backup-rotation policy
 above covers them with no extra step.
 
+Uploads landing during an erasure (open-pryv.io 2.0.0-rc.103,
+master `dcc66660`, not released at this walk). Up to 2.0.0-rc.102
+an attachment upload in flight while the account was erased could
+leave its file behind the purge: on s3 and on PostgreSQL file
+storage always (no erased-account check), on the filesystem engine
+in the window between the removal of the account and the erased
+mark. Now, on every file engine: the erasure marks the account as
+being erased once it holds its record, before any step and on every
+attempt (a resumed one, `bin/erasures.js --replay --apply` from
+another process, included), and waits up to 3 seconds for that mark
+to reach the core's workers `[ERUR1]`, `[ERUR2]`, `[ERUR5]`; a save
+that starts once the account is marked and no longer indexed is
+refused before any byte is stored `[ERAF1]`..`[ERAF4]`, `[S3ER1]`,
+`[PGEF3]`; a save that started before the account's removal and
+ends after it is checked again once its file is stored (after the
+upload on s3, after the commit on PostgreSQL) and its file removed
+`[PGEF4]`, `[S3ER2]`, `[FSEF2]`, `[ERUR3]`; and the erasure purges
+the account's files once more after its other steps (step
+`deleteAttachmentsAgain`, listed in the erasure ledger's
+`stepsCompleted`) `[ERUR4]`. An erasure withdrawn before the
+account's removal leaves the account's uploads passing `[ERAF5]`.
+A worker that misses the mark (broker unreachable: logged) is still
+covered by the last purge. What stays yours: nothing new; the
+backup residue per engine above is unchanged.
+
 Erasure here is **caller-triggered**, the subject (or operator
 on their behalf) issues the DELETE call, or **scheduled** by the
 subject or by your inactivity preset (account auto-deletion,
