@@ -77,7 +77,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels, managed-storage]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions]
-    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7, DNSZ1, DNSZ2, DNSZ18, LK24, CSERD1, CSERD2]
+    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7, DNSZ1, DNSZ2, DNSZ18, LK24, CSERD1, CSERD2, DEU04, DUPG1, DUPG5, DDG05, DCRC]
     overview: |
       Logical access control is enforced at the API surface by the
       access + permissions primitives; every read/write request is
@@ -169,7 +169,7 @@ requirements:
       `[DCN2]`. Up to 2.0.0-rc.101 `events.update` could move an event
       into the namespace or give it a `delegation/*` type, whatever the
       token; from open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`,
-      `07e62c93`; not released at this walk) that update is refused, and
+      `07e62c93`) that update is refused, and
       a pending invite cancelled while its delegate obtained a token no
       longer leaves that token alive (detail on
       `hipaa-security.164.312(a)(1)`) `[DEU04]`, `[DUPG1]`, `[DCRC3]`,
@@ -229,7 +229,7 @@ requirements:
       Grant paths that still cannot record the
       mark (OAuth2 consent, publishing a CMC offer, widening a CMC
       grant) refuse delegation-derived tokens `[DCH17]`, `[OE27]`; from
-      2.0.0-rc.102 (not released at this walk) also on an
+      2.0.0-rc.102 also on an
       `events.update` that turns an event into an offer or a scope
       update, or edits one the holder wrote `[DDG05]`, `[DUPG5]`.
 
@@ -473,7 +473,7 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [access, permissions, stream]
-    tests: [AA01, AA02, ACCP, SMV1, SMV2, SMV3, SMV4, SMV5, SMV10, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4]
+    tests: [AA01, AA02, ACCP, SMV1, SMV2, SMV3, SMV4, SMV5, SMV10, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, PFI1, PFI2, PFI3, FSIH1, FSIH2, FSIH3, FSIH4, FSRT1, FSRT2, FSRT3, FSRT4, SCFS1, SCFS2, SCFB1]
     overview: |
       Per-stream permissions are the technical access-restriction
       primitive. Stream design (which data lives where) is the
@@ -520,8 +520,7 @@ requirements:
       `[SRCU]`, `[DLIW]`, `[CRFS]`.
 
       **Forced streams handed down to child accesses** (open-pryv.io
-      2.0.0-rc.102, `e289f52e`, `5f1db8a0`, `a04cba2d`, not released at
-      this walk). An access migrated from v1 can carry forced streams
+      2.0.0-rc.102, `e289f52e`, `5f1db8a0`, `a04cba2d`). An access migrated from v1 can carry forced streams
       (the `forcedStreams` feature permission: its event reads are
       limited to events also in those streams). Up to 2.0.0-rc.101 such
       an access did not hand them down: a shared access it created or
@@ -1373,7 +1372,7 @@ requirements:
     pryv_primitives: [audit, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md]
     config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1]
     planned:
       - kind: feature
         summary: "Chained / signed audit log adds the software-side tamper-resistance signal A.8.15 expects"
@@ -1581,8 +1580,7 @@ requirements:
       `key`, `poll`, `code`, `state` and others; only `auth=` was masked
       there), and a quoted credential pair was missed when written with
       spaces around its separator (a pretty-printed dump) or holding an
-      escaped quote. From open-pryv.io 2.0.0-rc.102 (commit `1d721b76`;
-      not released at this walk) both are masked `[BLSP1]`, `[BLQK1]`.
+      escaped quote. From open-pryv.io 2.0.0-rc.102 (commit `1d721b76`) both are masked `[BLSP1]`, `[BLQK1]`.
       A server-side fault is answered to the
       client as `Unexpected error (ref <8 hex>)`, its detail logged under
       the same reference `[UNXR1]`. The boot log identifies the admin key
@@ -2958,7 +2956,7 @@ requirements:
     pryv_primitives: [access, audit, CMC]
     derives_from: [iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)]
     config_keys: [cmc.retryLoop.enabled, cmc.memberAccess.maxTtl]
-    tests: [CMCMR, GA20, GA21, GA22, GA23, CSA01, CSA14, CSA20, CSERG3, CSERP3]
+    tests: [CMCMR, GA20, GA21, GA22, GA23, CSA01, CSA14, CSA20, CSERG3, CSERP3, CSA10, MRVU1]
     overview: |
       Technical termination is
       `accesses.delete` (full revoke) + audit-log timestamp. The
@@ -2975,7 +2973,7 @@ requirements:
       while `cmc.retryLoop.enabled` is `true` (the default) and cannot
       outlive the access's own expiry (at most
       `cmc.memberAccess.maxTtl`, 7 d by default); from open-pryv.io
-      2.0.0-rc.102 (`099ee44e`, not released at this walk) one no call
+      2.0.0-rc.102 (`099ee44e`) one no call
       can delete (made through a grant the patient replaced or ended) is
       not retried: the record ends `completed` and lists it `[CSA10]`,
       `[MRVU1]`. Since the release
@@ -3239,7 +3237,7 @@ requirements:
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)]
     config_keys: [storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs, storages.engines.rqlite.bootstrapCluster]
-    tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2]
+    tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2, DN78, DN79]
     overview: |
       Multi-core Raft replication
       makes the platform DB (user-to-core index, shared settings,
@@ -3320,7 +3318,7 @@ requirements:
       the platform its `dns.domain`.
 
       **Hosted sites in the embedded DNS** (open-pryv.io 2.0.0-rc.102,
-      `5f1db8a0`, not released at this walk). A hosted site is no longer
+      `5f1db8a0`). A hosted site is no longer
       answered with the address of a core marked unavailable
       (pre-registered and not joined yet, or taken out), as the cluster
       names already were not, and site names and core ids compare in any
@@ -3633,7 +3631,7 @@ requirements:
     docs: [customer-resources/adapter-routes.md]
     derives_from: [iso-27001.A.8.25]
     config_keys: [cmc.allowedPrivateHosts, oauth.clientMetadataDocuments.maxDocumentBytes, adapterRoutes, access.returnOrigins, services.email.mergeLanguage, access.requesterDisplay, access.logoHosts]
-    tests: [ACTY, MC04D, RAO3, RAO8, RTO10, RTO12, RSLK7, CKML1, RQDC, RQDD, RQDE, RQDF, RQDG, RQDI, RQDL, RQDM, RQDN, RQDO, RAL5, HTC1, HSPE1, QPR2, PFR1, PFR2, PFR4, PFR5, PFR6, PFR10, CO21, CO22, RQ33, OCMD01, OCMD03B, OCMD03D, OCMD03G, OCMD03H, OCMDE17, ADRI03, ADRI06, ADRI09, ADRI13, ADRC03, ADRC08, ADRU3, ADRU4, MLNG1, MLNG2, DCEP14]
+    tests: [ACTY, MC04D, RAO3, RAO8, RTO10, RTO12, RSLK7, CKML1, RQDC, RQDD, RQDE, RQDF, RQDG, RQDI, RQDL, RQDM, RQDN, RQDO, RAL5, HTC1, HSPE1, QPR2, PFR1, PFR2, PFR4, PFR5, PFR6, PFR10, CO21, CO22, RQ33, OCMD01, OCMD03B, OCMD03D, OCMD03G, OCMD03H, OCMDE17, ADRI03, ADRI06, ADRI09, ADRI13, ADRC03, ADRC08, ADRU3, ADRU4, MLNG1, MLNG2, DCEP14, ADRU2]
     overview: |
       For the operator running
       Pryv as one of its applications, this compliance matrix IS the
@@ -3776,7 +3774,7 @@ requirements:
       `[ADRU4]`. These two headers are an address, not an identity:
       upgrade each core before its sidecar relies on them, and do not let
       an ingress route adapter paths around the core. From open-pryv.io
-      2.0.0-rc.102 (`a04cba2d`, not released at this walk) the scheme of
+      2.0.0-rc.102 (`a04cba2d`) the scheme of
       `X-Adapter-Base` is taken from the last entry of a trusted proxy's
       `X-Forwarded-Proto`, the one that proxy wrote, where it took the
       first, which a client behind a proxy that appends could choose

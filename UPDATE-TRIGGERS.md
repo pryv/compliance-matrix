@@ -4558,7 +4558,7 @@ Applied 2026-12-08, all six changes **released in 2.0.0-rc.101** (tag on
    site was last rebuilt 2026-12-04, so those pages were not yet published
    at this step.
 
-### Forced streams handed down, OAuth2 revocation and client authentication, forwarded headers read from the right, invitation consumers in hashed mode, hosted sites of unavailable cores (open-pryv.io 2.0.0-rc.102; rows walked 2026-12-07)
+### Forced streams handed down, OAuth2 revocation and client authentication, forwarded headers read from the right, invitation consumers in hashed mode, hosted sites of unavailable cores (open-pryv.io 2.0.0-rc.102, tag on `a3cf38b0`, released 2026-12-09; rows walked 2026-12-07)
 
 **Where the work lives.** open-pryv.io fixes on a branch to be merged to
 master before 2.0.0-rc.102 (commits `e289f52e`, `fe2ae4e0`, `246f648c`,
@@ -4714,7 +4714,24 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### Cross-account consent: what the plugin's own accesses may write, the offer's app scope, accepts and scope updates run again, incoming revokes retried (open-pryv.io 2.0.0-rc.102, not released; rows walked 2026-12-08)
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.102** (tag on
+`a3cf38b0`; `e289f52e`, `fe2ae4e0`, `246f648c`, `5f1db8a0`, `a04cba2d` and
+`3afe8c42` are in the tag under the same SHAs, nothing withdrawn):
+1. **Merge.** The branch reached master by a fast-forward to `fbf892fb`
+   (2026-12-08), without rewriting its commits: no SHA changed in the rows
+   or this block, and no contract changed at the merge.
+2. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `iso-27001.A.8.3`, `A.8.14`, `A.8.26`,
+   `hipaa-security.164.312(a)(1)`, `164.312(d)`, `soc2.CC6.3`,
+   `gdpr.Art.44` and `context/cross-border-platformdb-implications.md`, the
+   version kept. The codes of the last column joined the rows' `tests:`.
+   The developer site pages (dev-site2 `docs/slice5-fixes`, merged on its
+   default branch as `055fef8`) are on the published developer site
+   (rebuilt 2026-12-09). `npm run validate` is clean against the tag's tree.
+3. **Codes checked.** Every code of the last column and those of step 3 are
+   in the tag's test files.
+
+### Cross-account consent: what the plugin's own accesses may write, the offer's app scope, accepts and scope updates run again, incoming revokes retried (open-pryv.io 2.0.0-rc.102, tag on `a3cf38b0`, released 2026-12-09; rows walked 2026-12-08)
 
 **Where the work lives.** open-pryv.io branch `docs/jsdoc-cmc`, to be merged
 to master before 2.0.0-rc.102 (commits `099ee44e`, `262ee92b`, `0c49c480`,
@@ -4848,7 +4865,30 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### Account delegation: reserved records not forgeable through `events.update`, owner-written consent triggers, cancels racing an accept; log masking, inter-worker messages, previews cache (open-pryv.io 2.0.0-rc.102, not released; rows walked 2026-12-08)
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.102** (tag on
+`a3cf38b0`; `099ee44e`, `262ee92b`, `0c49c480`, `00514af1` and `8fb9f660`
+are in the tag under the same SHAs, nothing withdrawn):
+1. **Merge.** `docs/jsdoc-cmc` reached master by a fast-forward to
+   `00514af1` (2026-12-08), without rewriting its commits: no SHA changed in
+   the rows, the context notes or this block, and no contract changed at the
+   merge.
+2. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `gdpr.Art.7`, `gdpr.Art.32`,
+   `hipaa-security.164.312(a)(1)`, `164.308(a)(3)(ii)(C)`,
+   `iso-27001.A.6.5`, `soc2.CC6.3`, `context/cmc-consent-primitives.md` and
+   `context/workforce-access-patterns.md`, the version kept. The codes of the
+   last column joined the rows' `tests:`; the hyphenated codes stay in
+   prose. The IMPLEMENTERS-GUIDE wording (Step 2 "Where the request is
+   written: the invite's app scope", the error catalogue) is in the tag. The
+   developer site pages (dev-site2 `docs/cmc-fixes`, merged on its default
+   branch as `c0e1062`) are on the published developer site (rebuilt
+   2026-12-09). The `@pryv/cmc` `errorIds` mirror is on lib-js `master`,
+   not yet published to npm at this step. `npm run validate` is clean
+   against the tag's tree.
+3. **Codes checked.** Every code of the last column and the prose codes of
+   step 3 are in the tag's test files.
+
+### Account delegation: reserved records not forgeable through `events.update`, owner-written consent triggers, cancels racing an accept; log masking, inter-worker messages, previews cache (open-pryv.io 2.0.0-rc.102, tag on `a3cf38b0`, released 2026-12-09; rows walked 2026-12-08)
 
 **Where the work lives.** open-pryv.io branch `docs/jsdoc-misc`, to be merged
 to master before 2.0.0-rc.102 (commits `1639bcf2`, `6742ca79`, `1d721b76`,
@@ -4979,6 +5019,29 @@ At release:
    `components/delegation/test/patMint.test.js`.
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
+
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.102** (tag on
+`a3cf38b0`; `1639bcf2`, `6742ca79`, `1d721b76`, `80b95a57`, `07e62c93`,
+`1af32eaa` and `ee87aad2` are in the tag under the same SHAs, nothing
+withdrawn):
+1. **Merge.** `docs/jsdoc-misc` reached master by a fast-forward to
+   `9b673823` (2026-12-09), without rewriting its commits: no SHA changed in
+   the rows, the context notes or this block, and no contract changed at the
+   merge.
+2. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `hipaa-security.164.312(a)(1)`,
+   `iso-27001.A.5.15`, `A.8.15`, `soc2.CC6.1`, `gdpr.Art.7`, `gdpr.Art.32`,
+   `context/delegation-model.md` and `context/cmc-consent-primitives.md`, the
+   version kept. The codes of the last column joined the rows' `tests:`,
+   except `DCRC3` and `DCRC4`: they are built from a table, so no test file
+   holds them bracketed, and the rows list the enclosing `DCRC` instead
+   (`DCRC1`, `DCRC2`, `DCRC5` as they are). The developer site pages
+   (dev-site2 `docs/misc-fixes`, merged on its default branch as `937c5bf`)
+   are on the published developer site (rebuilt 2026-12-09). `npm run
+   validate` is clean against the tag's tree.
+3. **Codes checked.** Every code of the last column and the prose codes of
+   step 3 are in the tag's test files (`DCRC3`, `DCRC4` as table entries
+   under `[DCRC]`).
 
 ### Uploads during an erasure, restore checked before writing, backup decryption bound to the run, one platform DB cluster (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
 

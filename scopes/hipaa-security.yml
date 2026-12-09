@@ -97,7 +97,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, audit, CMC, platform-administrators]
     config_keys: [cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs, auth.adminAccessKeyScope]
-    tests: [ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3]
+    tests: [ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3, CSA10, CSA16, MRVU1]
     overview: |
       Workforce access to ePHI is mediated by Pryv accesses. Termination
       is a single API call (`accesses.delete`) which immediately revokes
@@ -194,8 +194,7 @@ requirements:
       whose relationship the patient ended (`grant-unknown`), each
       bounded by its own expiry `[CSA20]`, `[CSA22]`, `[CSA23]`,
       `[CSA11]`. On earlier releases such accesses could be reported
-      `absent`. From open-pryv.io 2.0.0-rc.102 (`099ee44e`, not
-      released at this walk) a sweep whose only residuals are accesses
+      `absent`. From open-pryv.io 2.0.0-rc.102 (`099ee44e`) a sweep whose only residuals are accesses
       no call can delete (`grant-replaced`, `grant-unknown`) ends
       `completed` with them listed in `residuals`, where it was retried
       six times and ended `failed`; a `completed` record can therefore
@@ -800,7 +799,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1]
     overview: |
       Per-stream permissions are enforced at every API call; an access
       can read or write only the streams its `permissions[]` lists, at
@@ -920,8 +919,7 @@ requirements:
       `delegation/*` type, so any token able to update an event of the
       account (an app token with `manage` on `*` included) could write a
       record the plugin then read as one of its own. From open-pryv.io
-      2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this
-      walk) such an update answers `400 invalid-operation`
+      2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) such an update answers `400 invalid-operation`
       (`delegation-reserved-stream`) for every token, the personal one
       included `[DEU04]` to `[DEU06]`, `[DUPG1]` to `[DUPG3]`. Records
       written that way before stay in place and the API can neither
@@ -982,7 +980,7 @@ requirements:
       its `manage` scope. See `iso-27001.A.8.3`.
 
       **Forced streams handed down** (open-pryv.io 2.0.0-rc.102,
-      `e289f52e`, not released at this walk). Up to 2.0.0-rc.101 a
+      `e289f52e`). Up to 2.0.0-rc.101 a
       shared access created or updated by an access holding forced
       streams (accesses migrated from v1) read events outside them, so a
       program could be given ePHI its grantor could not read. From that
@@ -1030,7 +1028,7 @@ requirements:
       record the lineage (OAuth2 consent, publishing a CMC offer,
       widening a CMC grant) refuse a delegation-derived token
       `[DCH17]`, `[OE27]`; from open-pryv.io 2.0.0-rc.102 (commits
-      `1639bcf2`, `07e62c93`; not released at this walk) also on
+      `1639bcf2`, `07e62c93`) also on
       `events.update`, which let such a token turn an event into an
       offer or a scope update, or edit one the individual wrote (read
       again when the counterparty accepts) `[DDG05]`, `[DUPG4]`,
@@ -1049,8 +1047,7 @@ requirements:
       features exclude chat.
 
       **What the consent plugin's own accesses may write** (open-pryv.io
-      2.0.0-rc.102, `099ee44e`, `262ee92b`, `0c49c480`, `00514af1`, not
-      released at this walk). Up to 2.0.0-rc.101 the relationship access
+      2.0.0-rc.102, `099ee44e`, `262ee92b`, `0c49c480`, `00514af1`). Up to 2.0.0-rc.101 the relationship access
       a counterparty holds on an account could write a
       `consent/accept-cmc` where it held `contribute`, handled as that
       account's own accept. The plugin's accesses now write only the
@@ -2055,7 +2052,7 @@ requirements:
     pryv_primitives: [access, MFA, system-streams, delegation, platform-administrators, CMC]
     docs: [customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md]
     config_keys: [admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers]
-    tests: [ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21]
+    tests: [ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3]
     planned:
       - kind: enhancement
         summary: "Reference MFA plugins (TOTP / WebAuthn) + primitive-catalogue doc surface the pluggability"
@@ -2251,8 +2248,7 @@ requirements:
       bounded) `[OCAK2]`, `[OCAK7]`, `[OCAK23]`, `[OTPA1]`, `[OTPA3]`; a
       secret rotation may keep the previous secret valid for at most 30
       days `[OCAK14]`. Every refusal is one uniform `invalid_client`.
-      From open-pryv.io 2.0.0-rc.102 (`246f648c`, `a04cba2d`, not
-      released at this walk) a registry client authenticates only by the
+      From open-pryv.io 2.0.0-rc.102 (`246f648c`, `a04cba2d`) a registry client authenticates only by the
       method it is registered with (`tokenEndpointAuthMethod`), at
       `/oauth2/token`, `/oauth2/introspect` and `/oauth2/revoke`: a
       `client_secret_basic` client by its secret (an assertion is
@@ -2297,7 +2293,7 @@ requirements:
       DEPLOYMENT NOTE: DPoP binds to the client-facing request URI, so a
       deployment accepting it must sit behind a proxy that overwrites the
       X-Forwarded-Host / -Proto headers. From open-pryv.io 2.0.0-rc.102
-      (`246f648c`, `a04cba2d`, not released at this walk) the core reads
+      (`246f648c`, `a04cba2d`) the core reads
       the last entry of these headers from a trusted proxy, the one that
       proxy wrote; before, it read the first, so behind a proxy that
       appends to them a client could choose the host and scheme its DPoP

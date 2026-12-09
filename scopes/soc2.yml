@@ -355,7 +355,7 @@ requirements:
     pryv_primitives: [access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators]
     docs: [customer-resources/auth-oauth2.md, customer-resources/administrators.md]
     config_keys: [oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa]
-    tests: [OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2]
+    tests: [OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC]
     derives_from: [iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)]
     planned:
       - kind: enhancement
@@ -495,7 +495,7 @@ requirements:
       `accesses.getOne` to any caller but the access itself `[DNT1]`,
       `[DNT2]`, and an app id starting with `delegation:` is refused at
       sign-in `[DRAP1]`. From open-pryv.io 2.0.0-rc.102 (commits
-      `1639bcf2`, `07e62c93`; not released at this walk) the namespace
+      `1639bcf2`, `07e62c93`) the namespace
       guard also judges the event an `events.update` produces (up to
       2.0.0-rc.101 any token able to update an event of the account
       could move it into the namespace) `[DEU04]`, `[DUPG1]`, and a
@@ -742,7 +742,7 @@ requirements:
     pryv_primitives: [access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels]
     docs: [customer-resources/admin-roles.md, customer-resources/oauth-review.md]
     config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs]
-    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1]
+    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3]
     overview: |
       Least privilege is native: an access carries only the
@@ -954,8 +954,7 @@ requirements:
       grant that adopted it (rc.76) `[OPAL4]`.
 
       **Revocation, refresh and client tombstones (open-pryv.io
-      2.0.0-rc.102, `246f648c`, `a04cba2d`, not released at this
-      walk).** Access tokens of the `client_credentials` grant issued
+      2.0.0-rc.102, `246f648c`, `a04cba2d`).** Access tokens of the `client_credentials` grant issued
       from that release on can be revoked at `/oauth2/revoke` and read
       `active` at `/oauth2/introspect`; before, a revocation answered
       `200` while the token kept working until it expired
@@ -993,7 +992,7 @@ requirements:
       time can no longer both be written under one version: the second
       is refused whole (`409 stale-resource`) `[ACVR1]`, `[CSER11]`
       (merge `aecfef5a`). From open-pryv.io 2.0.0-rc.102 (`099ee44e`,
-      `0c49c480`, not released at this walk) a scope update or an accept
+      `0c49c480`) a scope update or an accept
       re-run by the retry loop is judged against the access that wrote
       it, as that access is then, and a scope update keeps the grant's
       forced streams `[HARP1]` to `[HARP3]`, `[ZKRW1]`, `[ZKRW2]`,

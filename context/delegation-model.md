@@ -278,8 +278,7 @@ the personal one included. "No `delegation/*`-typed event may be written by
 any token" held for `events.create` only, and any token able to update an
 event of the account (an app token with `manage` on `*` included) could write
 a record the plugin then read as one of its own. From open-pryv.io
-2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this note's
-update) the updated event is judged too: `400 invalid-operation`,
+2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) the updated event is judged too: `400 invalid-operation`,
 `delegation-reserved-stream`, as on `events.create` `[DEU04]`..`[DEU06]`,
 `[DUPG1]`..`[DUPG3]`. Records written that way before stay in place, and the
 API can neither change nor delete them. The plugin writes its records as
@@ -441,7 +440,7 @@ created it. This is a behaviour change for apps that held such an access
 the app again from a genuine login.
 
 **A pending invite ended while it is accepted** (open-pryv.io 2.0.0-rc.102,
-commits `1639bcf2`, `07e62c93`; not released at this note's update). Up to
+commits `1639bcf2`, `07e62c93`). Up to
 2.0.0-rc.101 a cancel (`delegations.cancelInvite`, or the owner's detach of a
 pending invite) that raced the delegate's accept could leave the control
 access, and a delegate token obtained meanwhile, alive without their record:
@@ -552,8 +551,7 @@ delegation are refused on them, and only the account holder can grant there:
   change an event's type into one of these two, or edit one the account
   holder wrote, which is read again when the counterparty accepts (so an
   edit could widen what the account grants, without the lineage). From
-  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this note's
-  update) an update by such a token of an event whose stored or new type is
+  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) an update by such a token of an event whose stored or new type is
   one of them is refused the same way `[DDG05]`, `[DUPG4]`, `[DUPG5]`; the
   exemption for a group member's own invites (below) is unchanged.
 

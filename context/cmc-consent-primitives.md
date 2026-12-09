@@ -501,7 +501,7 @@ distinct gate shapes, chosen per trigger by what's at stake:
   access holding `contribute` could also write a `consent/accept-cmc` on
   the account it was minted on, stored and handled as that account's
   accept with only the handler's permission check left to refuse it; from
-  2.0.0-rc.102 (`099ee44e`, `262ee92b`, not released at this note's update)
+  2.0.0-rc.102 (`099ee44e`, `262ee92b`)
   any other accept or scope update they write is refused at write
   (`cmc-accept-requires-personal-token`, nothing stored), and a
   `consent/refuse-cmc` a relationship access (counterparty or membership)
@@ -592,8 +592,7 @@ distinct gate shapes, chosen per trigger by what's at stake:
   is validated `[DCH14]`, `[DCH17]`, `[DDG01-03]`. Up to 2.0.0-rc.101
   `events.update` escaped this rule (a type changed into one of these two,
   an offer the account holder wrote edited in place); from open-pryv.io
-  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`; not released at this note's
-  update) it is refused the same way `[DDG05]`, `[DUPG4]`, `[DUPG5]` (see
+  2.0.0-rc.102 (commits `1639bcf2`, `07e62c93`) it is refused the same way `[DDG05]`, `[DUPG4]`, `[DUPG5]` (see
   `context/delegation-model.md`). The same rule refuses
   OAuth2 consent (`POST /oauth2/authorize/accept` answers `403
   access_denied`) `[OE27]`. Only the account holder, signed in genuinely,
@@ -927,7 +926,7 @@ Pattern 3. What it means for the consent record:
   For the consent record this means the app named on the person's side is the
   app whose scope the request used, not a name the requester chose.
   **Correction (open-pryv.io 2.0.0-rc.102, `099ee44e`, `0c49c480`,
-  `00514af1`, not released at this note's update).** Up to 2.0.0-rc.101 the
+  `00514af1`).** Up to 2.0.0-rc.101 the
   server stamped `originStreamId` only when the request sat on a
   `:_cmc:apps:*` stream: a request with a capability written on any other
   stream kept the `originStreamId` its writer put in the content, and the
@@ -1079,8 +1078,7 @@ the grant.
     whose delete of a relationship access failed (a storage error, or the
     accesses could not be read) was only logged, and the counterparty's
     token stayed valid. From
-    2.0.0-rc.102 (`099ee44e`, `0c49c480`, not released at this note's
-    update) the arrival ends `failed` (`cmc-revoke-delete-failed`,
+    2.0.0-rc.102 (`099ee44e`, `0c49c480`) the arrival ends `failed` (`cmc-revoke-delete-failed`,
     `failure.detail.failedAccessIds`, `failedPairings`) and the retry loop
     deletes what is left until it is gone, through a further failed read
     or a handler error (`cmc-dispatch-handler-threw`), keeping an access
