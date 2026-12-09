@@ -3449,6 +3449,16 @@ requirements:
       run on the default configuration instead of the core's `[MGCF1]`
       to `[MGCF3]`. A script that passed such an argument now
       fails: check your runbooks and scheduled jobs when upgrading.
+      From open-pryv.io 2.0.0-rc.104 (`cb12e78f`, `c8d6979a`, not
+      released at this walk) `bin/admin.js accesses revoke <username>
+      <accessId> [--unused-since <when>] [--dry-run]` lets the operator
+      delete one access of an account of the core without the owner's
+      token (the compromised-token case), recorded in the account's trail
+      and in the platform trail (`admin.cli.access.revoked`); a running
+      core of the host is told, otherwise it may accept the deleted token
+      until its access cache expires (60 s by default, at most 300).
+      `--unused-since` counts only API calls made while access tracking is
+      on and is refused without it (`ADAR1` to `ADAR10`).
 
   - ref: A.8.19
     title: A.8.19 Installation of software on operational systems
