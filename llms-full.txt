@@ -3664,17 +3664,18 @@ platform database, the erasure ledger, kept after the account
 is gone: keyed hashes (HMAC-SHA256) of the user id and of the
 username, when the erasure started and ended, what decided it
 (`holder`, `admin`, `date`, `inactivity`, `transfer-fallback`,
-`unfinished-registration`, `ledger-replay`;
+`unfinished-registration`, `creation-undone`, `ledger-replay`;
 `unfinished-registration` from 2.0.0-rc.90, `transfer-fallback`
-with the account transfer, not released yet), the core, the
-steps done and the `audit.onUserDelete` mode; no username,
-email, access id or account data `[ERLG3]`, `[ERLG4]`. The
-rollback of a failed account creation writes none `[ERLG5]`, nor,
-from open-pryv.io 2.0.0-rc.103, does
-the erasure of an account a delegate created on another core and
-could not record (very low: the account is untouched by
-construction);
-an unfinished erasure started by an earlier version is recorded
+with the account transfer, not released yet, `creation-undone`
+from 2.0.0-rc.104), the core, the steps done and the
+`audit.onUserDelete` mode; no username, email, access id or
+account data `[ERLG3]`, `[ERLG4]`. A delegated account creation
+rolled back in the same request, or undone by its delegate, is
+recorded with the trigger `creation-undone` `[ERLGA]`, so a
+restore from an earlier backup refuses it unless
+`--restore-erased` `[ERLRA]` (up to 2.0.0-rc.103 it wrote none);
+an erasure with no decision recorded (trigger `system`) writes
+none `[ERLG5]`; an unfinished erasure started by an earlier version is recorded
 with the trigger `unknown` `[ERLG9]`. A record that cannot be
 written fails the erasure, which the sweep completes, writing it
 once `[ERLG6]`; a later erasure of the same id replaces it
@@ -3800,7 +3801,7 @@ auth/delete.ts` (middleware registration).
 
 **Evidence**
 
-- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5
+- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLGA, ERLGB, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLRA, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
 - config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays
 - primitives: event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage
