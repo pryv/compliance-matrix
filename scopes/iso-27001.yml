@@ -1315,6 +1315,27 @@ requirements:
       in the drill: a restore with the managed store on, its counts
       checked.
 
+      **Mistyped arguments and the restored backup (open-pryv.io
+      2.0.0-rc.103, `6a674404`, `0567acf9`, `39093eba`, not released at
+      this walk).** An unknown option of `bin/backup.js` stops it with
+      exit 1 and the usage, nothing done; it exited 0, so a cron job with
+      a mistyped option recorded a backup that was never written
+      `[BKUA1]`. A `--user` without its value (given last, or followed
+      by another option) is refused, exit 1; it ran the backup or the
+      restore on every account of the core `[BKUA2]`. A restore with
+      `--delete-on-success` or `--move-on-success` keeps the backup
+      unless it fully succeeded (every account of the run restored with
+      its unique values, aliases and external ids, the backup's DNS
+      records and retained managed data restored, erasure records
+      marked, verification green when asked), and says why it kept it
+      `[RSCL1]` to `[RSCL5]`; before, the backup could be
+      removed after an account was not restored or did not get a value
+      back, although it was then the only copy. Check the arguments of
+      your scheduled backup jobs when upgrading: a job that passed such
+      an argument now fails. A platform pepper rotation
+      (`bin/platform-pii-rotate.js`) re-keys the platform rows: take a
+      new backup after it (see gdpr.Art.32).
+
   - ref: A.8.15
     title: A.8.15 Logging
     text: |
@@ -2236,6 +2257,24 @@ requirements:
       profile again (it lists the new keys), and which value each key
       should hold.
 
+      **Checking a configuration before a restart** (open-pryv.io
+      2.0.0-rc.103, `6a674404`, `39093eba`, not released at this walk).
+      `bin/check-config.js` runs the boot checks it lacked
+      (`audit.onUserDelete`, `webhooks`, `managedStorage.onUserDelete` and
+      `retentionDays`, `auth.accessTokensKey`, the rqlite password with any
+      platform engine, a `REPLACE` or `${VAR}` placeholder left in a block
+      that is switched on): a configuration it passed may now fail, as
+      the boot would `[CKBV1]` to `[CKBV5]`. Where the boot only warns
+      (the Node version, an `oauth.issuer` host that may not resolve) it
+      warns and exits 0; it exited 1. An `oauth.issuer` that can never
+      work stays a problem, stricter than the boot `[CKOI4]`. So a check
+      run before a restart answers what the boot will answer.
+      `bin/platform-config.js import` and `revert` check that
+      `accountErasure.ledger.retentionDays` is only lengthened before
+      their first write: a file or revision that would shorten it is
+      refused whole; before, the keys ahead of it were written and the
+      run stopped part way `[BQPC1]`.
+
   - ref: A.8.11
     title: A.8.11 Data masking
     text: |
@@ -2729,6 +2768,29 @@ requirements:
       `0600`): copies of that volume hold the password. Rotation and
       rollback: open-pryv.io `INSTALL.md`, "Turning on the cluster
       credentials". What the settings protect: A.8.20.
+
+      **Secrets in install logs and the observability credential
+      (open-pryv.io 2.0.0-rc.103, `adaaf287`, `6a674404`, `39093eba`, not
+      released at this walk).** The install wizard (`bin/init.js`) prints
+      the values of the secrets it generates (administrator key, files
+      token secret, PII and at-rest keys, rqlite password, ...) only in a
+      fully interactive run: answers typed, no `--config-from` nor
+      `--profile`, input and output on a terminal. Up to 2.0.0-rc.102 a
+      scripted run without `--non-interactive` (output piped, or under a
+      pseudo-terminal such as `docker run -t` in CI) printed them into the
+      job log; it now prints their names and the file that holds them
+      `[INWR1]`, `[INWR8]`. If
+      an installation was set up that way and its log is kept, rotate its
+      secrets. `bin/observability.js set-header` copied the headers this
+      core's configuration files set (`observability.otlp.headers`,
+      typically the backend credential) into the cluster-wide platform
+      store, readable by every core; it now starts from the stored
+      headers only. Headers copied by an earlier run stay: on each core
+      whose files set headers, `bin/observability.js show` flags a stored
+      header equal to the local one (values never printed) `[OC12]`,
+      `[OC14]`; clear and set again what should not be shared, and
+      rotate that credential at the backend if other cores should not
+      have held it.
 
   - ref: A.5.18
     title: A.5.18 Access rights
@@ -3327,6 +3389,27 @@ requirements:
       the core's platform trail with the OS user and refuses a write it
       cannot record (run it as the server's OS user); it is not bound by
       `admin.lockdown`, which governs the API (see A.8.15).
+      From open-pryv.io 2.0.0-rc.103 (`6a674404`, `0567acf9`, not
+      released at this walk) the tools refuse an argument they would
+      have misread, exit 1, before opening any storage: a `--user`
+      without its value (given last, or followed by another option) ran
+      `hfs-author-scrub` (with `--revoke`, revoking accesses),
+      `cmc-scrub-credentials`, `events-stamp-backfill`,
+      `gather-former-series`, `hfs-duration-repair`, `access-scope-audit`,
+      `integrity-check` and `backup.js` on every account of the core
+      `[CUAR1]` to `[CUAR3]`, `[BKUA2]`; a flag a command does not take
+      (`dns-records.js`, `bootstrap.js`, `reconcile-user-cores.js`) was
+      ignored or taken as another flag's value `[BQBS1]`, `[BQRC1]`;
+      `oauth-client.js` `revoke`, `revoke-key` and `unrevoke-key` refuse
+      `--yes false` `[BQOC1]`. `dns-records.js delete --dry-run` deleted
+      the record; it now writes nothing `[BQDR1]`. `--config <file>` is taken by
+      `platform-pii-rotate`, `platform-pii-migrate`, `observability`,
+      `mail`, `sso-link`, `migrate` and `migrate-platform` as by the
+      other tools (it was refused, read as a command argument or
+      ignored), and a missing file is refused, so these tools no longer
+      run on the default configuration instead of the core's `[MGCF1]`
+      to `[MGCF3]`. A script that passed such an argument now
+      fails: check your runbooks and scheduled jobs when upgrading.
 
   - ref: A.8.19
     title: A.8.19 Installation of software on operational systems
