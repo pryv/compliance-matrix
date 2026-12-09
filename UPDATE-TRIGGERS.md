@@ -1716,7 +1716,10 @@ Released 2026-11-26: the rows above and the proposal name open-pryv.io
 2.0.0-rc.89. The `transfer-fallback` and `unfinished-registration`
 trigger values came after it: `unfinished-registration` ships in
 2.0.0-rc.90, `transfer-fallback` with the account transfer, which
-2.0.0-rc.90 does not carry.
+2.0.0-rc.90 does not carry. `creation-undone` (a delegated account
+creation rolled back or undone, recorded from 2.0.0-rc.104; nothing was
+written for it before) updated `gdpr.Art.17` "Proof of erasure and
+restores" on 2026-12-09; no tier shift.
 
 ### `ENCRYPTED-OFFHOST-BACKUPS-AS-TRANSFER-SURFACE` (documentation only: no code, no chip, no tier shift; rows walked 2026-11-25)
 
