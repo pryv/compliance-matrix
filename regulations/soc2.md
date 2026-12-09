@@ -663,7 +663,15 @@ nobody has used it (up to 2.0.0-rc.103 it stayed with its
 relationship); its invitation token is given back only once that
 erasure has started, and an account that could not be removed keeps
 its count against the daily limit `[DUCX1]` to `[DUCX4]`,
-`[DUCR1]`, `[DCMW6]`. See `context/delegation-model.md`.
+`[DUCR1]`, `[DCMW6]`. See `context/delegation-model.md`. From
+open-pryv.io 2.0.0-rc.103 (master `8195b08c`, not released at this
+walk) both settings
+and the pending-invite limits can be held once for every core in the
+platform store: `followRegistrationPolicy` only by an owner
+(`config:security`) with a recent second factor, the daily limit
+with a recent second factor, each value checked as the workers
+check it at start `[PCS9]`, `[PCSX3]`; `delegation.active` stays in
+each core's files `[PCSX4]`.
 
 Credentials a delegate issues to apps for the controlled account
 follow the same lifecycle: each is an ordinary app access on the
