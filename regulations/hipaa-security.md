@@ -1646,7 +1646,21 @@ exchanged, one-off upgrade tools (except, from open-pryv.io
 stored where other accesses could read it: `accesses.deleted`,
 source `operator-cli`, cause `credential-exposed`, when the audit
 is on; each deleted as `accesses.delete` deletes it `[HASR1]`,
-`[HASR2]`); personal accesses are recorded by
+`[HASR2]`). **Revoked by the operator** (from open-pryv.io
+2.0.0-rc.104, `cb12e78f`, `c8d6979a`, not released at this walk):
+`node bin/admin.js accesses revoke <username> <accessId>` deletes
+one access of an account of the core without the owner's token, as
+`accesses.delete` does (the accesses it created go with it), and
+leaves `accesses.deleted` with source `operator-cli`, cause
+`operator-revoked` in the account's trail, and one record in the
+core's platform trail (`admin.cli.access.revoked`: account id,
+access ids and types, never a token nor a name). The command
+prints whether the account's trail holds the record (one that
+could not be written exits 1; `audit.active` off or a filter that
+drops `accesses.deleted` is stated, not refused). Personal
+accesses, the managed store's platform accesses, account-delegation
+accesses and consent relationship accesses are refused. `ADAR1` to
+`ADAR10`. Personal accesses are recorded by
 the sign-in. A refused `accesses.update` / `delete` does not name
 its target. Before this release the server's own writes left the
 triggering call's row, or none. **Account creation, from the
@@ -1875,7 +1889,10 @@ pass (`admin.managedStorage.retentionExpired`) `[MGW3]`; each
 adoption of orphan managed data into retention
 (`admin.managedStorage.orphanAdopted`: account id and counts)
 `[MGO8]`. They belong to the
-`admin-acts` group of the audit filter `[MGS1]`.
+`admin-acts` group of the audit filter `[MGS1]`. From open-pryv.io
+2.0.0-rc.104 (not released at this walk) `bin/admin.js accesses
+revoke` leaves `admin.cli.access.revoked` there, also when the
+deletion failed after the access was gone (`partial`).
 
 **The account owner's examination (open-pryv.io 2.0.0-rc.84).**
 `accesses.get` and `accesses.getOne` return to the owner's
