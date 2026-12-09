@@ -1749,7 +1749,7 @@ requirements:
       nonce: replayable within it against the same core; a signed call
       with a query string is refused); `signed-only` also refuses the
       admin key on those routes and on the forwarded registration. From
-      open-pryv.io 2.0.0-rc.104 (not released at this walk) a fourth
+      open-pryv.io 2.0.0-rc.103 (not released at this walk) a fourth
       call between cores, the removal of an account a delegate created and
       could not record (`POST /<username>/delegations/controlled-side/undo-creation`),
       is authenticated by the control access of that creation alone, not
@@ -3196,7 +3196,7 @@ requirements:
       `delegation.accountCreation.maxPerDay` controlled accounts a day
       (default 20, `429` with `Retry-After`); a creation refused for a
       wrong invitation token or a taken email counts, and, from
-      open-pryv.io 2.0.0-rc.104 (not released at this walk), so does a
+      open-pryv.io 2.0.0-rc.103 (not released at this walk), so does a
       creation whose account could not be removed after the delegate's
       record of it failed to write `[DUCX1]` to `[DUCX4]`. A malformed limit
       stops the delegation methods from starting.

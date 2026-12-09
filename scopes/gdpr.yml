@@ -2302,7 +2302,7 @@ requirements:
       steps done and the `audit.onUserDelete` mode; no username,
       email, access id or account data `[ERLG3]`, `[ERLG4]`. The
       rollback of a failed account creation writes none `[ERLG5]`, nor,
-      from open-pryv.io 2.0.0-rc.104 (not released at this walk), does
+      from open-pryv.io 2.0.0-rc.103 (not released at this walk), does
       the erasure of an account a delegate created on another core and
       could not record (very low: the account is untouched by
       construction);
@@ -3724,7 +3724,7 @@ requirements:
           removes its record of an active relationship; and creating a
           controlled account follows the platform's registration policy
           (invitation token, setup) with a daily limit per account. From
-          open-pryv.io 2.0.0-rc.104 (not released at this walk), an
+          open-pryv.io 2.0.0-rc.103 (not released at this walk), an
           account created on another core whose record the delegate could
           not write is erased on its own core through a core-to-core route
           that only the control access of that creation opens, and only

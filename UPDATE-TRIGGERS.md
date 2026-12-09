@@ -5285,10 +5285,10 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### Account delegation: an account created on another core and not recorded is erased on its core (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-09)
+### Account delegation: an account created on another core and not recorded is erased on its core (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
 
-**Where the work lives.** open-pryv.io branch `fix/cross-core-undo` (commits
-`0355b90d`, `cd38179a`), to be merged into master. Code:
+**Where the work lives.** open-pryv.io master `47504b9d` (branch
+`fix/cross-core-undo` merged with its commits kept: `0355b90d`, `cd38179a`). Code:
 `components/api-server/src/methods/delegations.ts`,
 `components/api-server/src/methods/helpers/delegationAccounts.ts` (rollback
 gives the invitation token back only once the erasure has started),
@@ -5299,7 +5299,7 @@ window). Public evidence: CHANGELOG-v2 `## Unreleased`, "Fixes: account
 delegation, an account created on another core"; CHANGELOG-v2-back.
 
 No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
-unchanged. Rows say "2.0.0-rc.104" and "not released at this walk"; the
+unchanged. Rows say "2.0.0-rc.103" and "not released at this walk"; the
 context notes say "not released at this note's update". Test codes stay in
 prose until the release step.
 
@@ -5346,8 +5346,8 @@ At release:
 1. **Merge.** If `fix/cross-core-undo` is merged with its commits rewritten,
    re-walk the sentences against master. If the 10 minute window or the
    refusal answers change, update the rows above.
-2. **Release.** This block assumes 2.0.0-rc.104. If the branch ships in
-   another release, replace "2.0.0-rc.104" in the rows, the context notes and
+2. **Release.** This block assumes 2.0.0-rc.103. If the branch ships in
+   another release, replace "2.0.0-rc.103" in the rows, the context notes and
    this heading. Remove "not released at this walk" and "not released at this
    note's update" (the words may be split by line breaks) and keep the
    version; add the codes of the last column to the rows' `tests:` (gdpr

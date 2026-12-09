@@ -2363,7 +2363,7 @@ requirements:
       within it. `cluster.peerAuth: signed-only` also refuses the admin
       key on those three routes and on the forwarded registration, which
       is signed with the same key over the sender, the client address,
-      the body and the time. (From open-pryv.io 2.0.0-rc.104, not
+      the body and the time. (From open-pryv.io 2.0.0-rc.103, not
       released at this walk, a fourth call between cores, the removal of
       an account a delegate created and could not record, is
       authenticated by the control access of that creation alone and
