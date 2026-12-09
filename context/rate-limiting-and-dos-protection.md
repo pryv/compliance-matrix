@@ -235,7 +235,10 @@ Rows whose `detail` should call out the operator-side responsibility
   `delegation.accountCreation.maxPerDay` controlled accounts a day
   (default 20, `429 delegation-too-many-accounts-created` with
   `Retry-After`), counted in the platform store; a creation refused for a
-  wrong invitation token or for an email held by another account counts.
+  wrong invitation token or for an email held by another account counts,
+  and, from open-pryv.io 2.0.0-rc.104 (not released at this note's update),
+  so does a creation whose account could not be removed after its record
+  failed to write (see `context/delegation-model.md`).
   0 or below means the default, not "off"; a malformed value stops the
   delegation methods from starting. See `context/delegation-model.md`.
 - **Resource bounds**: `events.get` `limit` / `skip` within 0..100000

@@ -2301,7 +2301,11 @@ requirements:
       with the account transfer, not released yet), the core, the
       steps done and the `audit.onUserDelete` mode; no username,
       email, access id or account data `[ERLG3]`, `[ERLG4]`. The
-      rollback of a failed account creation writes none `[ERLG5]`;
+      rollback of a failed account creation writes none `[ERLG5]`, nor,
+      from open-pryv.io 2.0.0-rc.104 (not released at this walk), does
+      the erasure of an account a delegate created on another core and
+      could not record (very low: the account is untouched by
+      construction);
       an unfinished erasure started by an earlier version is recorded
       with the trigger `unknown` `[ERLG9]`. A record that cannot be
       written fails the erasure, which the sweep completes, writing it
@@ -3719,8 +3723,17 @@ requirements:
           account and expire after 30 days; a delegate's refusal no longer
           removes its record of an active relationship; and creating a
           controlled account follows the platform's registration policy
-          (invitation token, setup) with a daily limit per account. See
-          `context/delegation-model.md`.
+          (invitation token, setup) with a daily limit per account. From
+          open-pryv.io 2.0.0-rc.104 (not released at this walk), an
+          account created on another core whose record the delegate could
+          not write is erased on its own core through a core-to-core route
+          that only the control access of that creation opens, and only
+          while the account is untouched (at most 10 minutes old, no
+          delegate token taken, no other access, password and proved
+          addresses unchanged, checked again once the erasure is
+          recorded); every refusal answers one `403` and is logged on the
+          account's core `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`,
+          `[DUCX1]` to `[DUCX4]`. See `context/delegation-model.md`.
           Account auto-deletion (open-pryv.io 2.0.0-rc.66,
           `8521c8d5`): a delegate can read the controlled account's
           deletion schedule but cannot set it (`[ACST5]`), and arming a

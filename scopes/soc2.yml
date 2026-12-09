@@ -674,7 +674,14 @@ requirements:
       `429`; a wrong token or a taken email counts); the operator may let any account create them whatever the
       registration policy (`delegation.accountCreation.followRegistrationPolicy:
       false`). Before, any account could provision accounts without a
-      token and without bound. See `context/delegation-model.md`.
+      token and without bound. From open-pryv.io 2.0.0-rc.104 (not
+      released at this walk), an account created on another core whose
+      record the delegate could not write is erased there too while
+      nobody has used it (up to 2.0.0-rc.103 it stayed with its
+      relationship); its invitation token is given back only once that
+      erasure has started, and an account that could not be removed keeps
+      its count against the daily limit `[DUCX1]` to `[DUCX4]`,
+      `[DUCR1]`, `[DCMW6]`. See `context/delegation-model.md`.
 
       Credentials a delegate issues to apps for the controlled account
       follow the same lifecycle: each is an ordinary app access on the

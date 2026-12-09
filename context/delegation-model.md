@@ -171,6 +171,34 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   guessing and address probing through this path. An email held by another
   account is answered `409 item-already-exists` with the field, as
   registration answers it (it was answered as a taken username).
+- **An account created on another core that the delegate could not record is
+  removed** (open-pryv.io 2.0.0-rc.104, not released at this note's update).
+  Up to 2.0.0-rc.103, when the new account was on another core and the
+  delegate's record of it could not be written, the account stayed there with
+  its relationship. The delegate's core now asks the account's core to erase it
+  through a core-to-core route, `POST /<username>/delegations/controlled-side/undo-creation`
+  (`delegations.undoCreation`), reachable only with the control access the
+  creation minted (no admin key, no peer signature: the credential is the one
+  that account's creation handed to the delegate's core). The account's core
+  refuses unless the account is exactly what the creation left: its
+  relationship active and made by that creation with that control access, the
+  account's only one, at most 10 minutes old, no delegate token taken, no other
+  access ever, password and proved addresses unchanged `[DUCB1]` to `[DUCB4]`,
+  `[DUCC1]` to `[DUCC7]`. It checks again once the erasure is recorded, so a
+  token taken in between stops it. Every refusal answers the same `403
+  forbidden`, whatever the reason, and is logged as a warning on the account's
+  core (relationship id, account name, refusal id), so a caller cannot probe
+  the account's state. The account is erased as a failed creation is rolled
+  back: the name is free again and the invitation token is given back, only
+  once the erasure has started (an erasure that cannot start leaves the token
+  consumed `[DUCR1]`). An account that could not be removed stays with its
+  relationship and keeps its count against the daily limit above, where a
+  failed creation otherwise does not count `[DCMW6]`, `[DUCX1]` to `[DUCX4]`.
+  The call is in the audit method registry and is recorded without an account
+  (the account it undoes is gone when it is recorded). Residual: such an
+  erasure writes no erasure-ledger record, as the rollback of a failed
+  creation writes none (very low: the account held no data a subject could
+  have put there).
 - **Configuration is checked.** The limits take a positive integer (a
   decimal string too); 0 or below means the default; any other value stops
   the delegation methods from starting, so a typo never silently becomes a
