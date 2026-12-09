@@ -2416,7 +2416,12 @@ is no nonce: a captured call can be replayed against the same core
 within it. `cluster.peerAuth: signed-only` also refuses the admin
 key on those three routes and on the forwarded registration, which
 is signed with the same key over the sender, the client address,
-the body and the time. Both secrets are the same on every core,
+the body and the time. (From open-pryv.io 2.0.0-rc.103, not
+released at this walk, a fourth call between cores, the removal of
+an account a delegate created and could not record, is
+authenticated by the control access of that creation alone and
+refuses everything but an untouched account `[DUCB1]` to
+`[DUCB4]`, `[DUCC1]` to `[DUCC7]`.) Both secrets are the same on every core,
 reach a core added later through its bootstrap bundle (version 4),
 and `cluster.peerKey` must differ from the admin key. Rollout in
 rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,

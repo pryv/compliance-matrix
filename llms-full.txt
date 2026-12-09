@@ -3669,7 +3669,11 @@ username, when the erasure started and ended, what decided it
 with the account transfer, not released yet), the core, the
 steps done and the `audit.onUserDelete` mode; no username,
 email, access id or account data `[ERLG3]`, `[ERLG4]`. The
-rollback of a failed account creation writes none `[ERLG5]`;
+rollback of a failed account creation writes none `[ERLG5]`, nor,
+from open-pryv.io 2.0.0-rc.103 (not released at this walk), does
+the erasure of an account a delegate created on another core and
+could not record (very low: the account is untouched by
+construction);
 an unfinished erasure started by an earlier version is recorded
 with the trigger `unknown` `[ERLG9]`. A record that cannot be
 written fails the erasure, which the sweep completes, writing it
@@ -5130,8 +5134,17 @@ Per-aspect:
     account and expire after 30 days; a delegate's refusal no longer
     removes its record of an active relationship; and creating a
     controlled account follows the platform's registration policy
-    (invitation token, setup) with a daily limit per account. See
-    `context/delegation-model.md`.
+    (invitation token, setup) with a daily limit per account. From
+    open-pryv.io 2.0.0-rc.103 (not released at this walk), an
+    account created on another core whose record the delegate could
+    not write is erased on its own core through a core-to-core route
+    that only the control access of that creation opens, and only
+    while the account is untouched (at most 10 minutes old, no
+    delegate token taken, no other access, password and proved
+    addresses unchanged, checked again once the erasure is
+    recorded); every refusal answers one `403` and is logged on the
+    account's core `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`,
+    `[DUCX1]` to `[DUCX4]`. See `context/delegation-model.md`.
     Account auto-deletion (open-pryv.io 2.0.0-rc.66,
     `8521c8d5`): a delegate can read the controlled account's
     deletion schedule but cannot set it (`[ACST5]`), and arming a
@@ -10301,7 +10314,12 @@ is no nonce: a captured call can be replayed against the same core
 within it. `cluster.peerAuth: signed-only` also refuses the admin
 key on those three routes and on the forwarded registration, which
 is signed with the same key over the sender, the client address,
-the body and the time. Both secrets are the same on every core,
+the body and the time. (From open-pryv.io 2.0.0-rc.103, not
+released at this walk, a fourth call between cores, the removal of
+an account a delegate created and could not record, is
+authenticated by the control access of that creation alone and
+refuses everything but an untouched account `[DUCB1]` to
+`[DUCB4]`, `[DUCC1]` to `[DUCC7]`.) Both secrets are the same on every core,
 reach a core added later through its bootstrap bundle (version 4),
 and `cluster.peerKey` must differ from the admin key. Rollout in
 rolling restarts: open-pryv.io `CHANGELOG-v2.md` and `INSTALL.md`,
@@ -13312,8 +13330,14 @@ holds check) by an HMAC-SHA256 signature bound to the destination
 host, the method, the path, the body and the time (60 s window, no
 nonce: replayable within it against the same core; a signed call
 with a query string is refused); `signed-only` also refuses the
-admin key on those routes and on the forwarded registration. The
-basic credentials are protected only by the channel: the core
+admin key on those routes and on the forwarded registration. From
+open-pryv.io 2.0.0-rc.103 (not released at this walk) a fourth
+call between cores, the removal of an account a delegate created and
+could not record (`POST /<username>/delegations/controlled-side/undo-creation`),
+is authenticated by the control access of that creation alone, not
+by the admin key or the peer signature, and refuses everything but
+an untouched account `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`.
+The basic credentials are protected only by the channel: the core
 warns at boot, and `bin/check-config.js` lists, a plain `http:`
 `storages.engines.rqlite.url` to a host that is not loopback.
 Rollout in rolling restarts without interruption: open-pryv.io
@@ -14827,7 +14851,10 @@ they were lost to the account's own calls and to the checks made at
 its deletion). One account creates at most
 `delegation.accountCreation.maxPerDay` controlled accounts a day
 (default 20, `429` with `Retry-After`); a creation refused for a
-wrong invitation token or a taken email counts. A malformed limit
+wrong invitation token or a taken email counts, and, from
+open-pryv.io 2.0.0-rc.103 (not released at this walk), so does a
+creation whose account could not be removed after the delegate's
+record of it failed to write `[DUCX1]` to `[DUCX4]`. A malformed limit
 stops the delegation methods from starting.
 
 **Sizes of stored fields and account quotas (open-pryv.io
@@ -18077,7 +18104,14 @@ whoever asks it), and one account creates at most
 `429`; a wrong token or a taken email counts); the operator may let any account create them whatever the
 registration policy (`delegation.accountCreation.followRegistrationPolicy:
 false`). Before, any account could provision accounts without a
-token and without bound. See `context/delegation-model.md`.
+token and without bound. From open-pryv.io 2.0.0-rc.103 (not
+released at this walk), an account created on another core whose
+record the delegate could not write is erased there too while
+nobody has used it (up to 2.0.0-rc.103 it stayed with its
+relationship); its invitation token is given back only once that
+erasure has started, and an account that could not be removed keeps
+its count against the daily limit `[DUCX1]` to `[DUCX4]`,
+`[DUCR1]`, `[DCMW6]`. See `context/delegation-model.md`.
 
 Credentials a delegate issues to apps for the controlled account
 follow the same lifecycle: each is an ordinary app access on the
