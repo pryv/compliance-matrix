@@ -422,6 +422,34 @@ requirements:
       erasures (`accountErasure.ledger.enabled`) cannot be written
       through the store at all, so an administration session cannot
       weaken them `[PCD5]`, `[PDX9]`.
+      From 2.0.0-rc.103 (open-pryv.io branch
+      `feat/platform-config-services`, head `1213c9ea`, not merged nor
+      released at this walk) `config:security` with a recent second
+      factor also gates the services settings the platform store can
+      hold that decide where the one-time secrets of mails go (the mail
+      template names, `services.email.templateLinkHosts`,
+      `services.email.from.*`), whether and how certificates are issued
+      (`letsEncrypt.enabled`, `letsEncrypt.staging`), how long OAuth
+      tokens work and what applications may reach
+      (`oauth.accessTokenTTL`, `oauth.refreshTokenTTL`,
+      `oauth.clientRegistration.audiences`, every
+      `oauth.clientMetadataDocuments` key), whose identity is trusted and
+      which platforms are reached (`cmc.trustedPeers`,
+      `cmc.allowedPeerHosts`), who may create accounts outside the
+      registration policy
+      (`delegation.accountCreation.followRegistrationPolicy`), whether
+      secrets are handed over inline (`sharedSecrets.enabled`) and who may
+      claim the platform (`setup.codeTtlHours`,
+      `setup.registrationWhilePending`) `[PCS1]`, `[PCSX3]`. The mail
+      switches, the hourly mail breaker (which a row cannot turn off),
+      the other OAuth keys, the Let's Encrypt contact and renewal window,
+      the member access lifetimes of group accounts, the daily delegated
+      account creations and the longest shared secret need a recent
+      second factor `[PCSX3]`. The mail transport and its credentials,
+      `letsEncrypt.atRestKey` and each core's certificate settings, the
+      OAuth issuer and signing keys, `cmc.allowedPrivateHosts` and
+      `delegation.active` cannot be written through the store `[PCS3]`,
+      `[PCSX4]`.
 
       **Use of privileged rights.** A session is opened on the
       account's home core from a personal sign-in, stored as a hash,
@@ -610,7 +638,10 @@ requirements:
       `[MA63]`, `[MA64]`, `[MA72]`. In it a secret stands alone or is the
       whole `href` of a link, no raw HTML, and links and images point at
       the platform's own hosts or at one listed in
-      `services.email.templateLinkHosts` (files only; `*.domain` entries,
+      `services.email.templateLinkHosts` (files only up to 2.0.0-rc.102;
+      from 2.0.0-rc.103, not released at this walk, also an owner-only
+      key of the platform store, checked with the same rules `[PCS5]`,
+      `[PCSX3]`; `*.domain` entries,
       refused on a public suffix or a hosting domain) `[MTPA1]`,
       `[MTPA4]`, `[MTPR1]`, `[MTPR2]`, `[MTPR3]`, `[MTPR5]`, `[MTRG]`,
       `[CKLH1]`, `[EMFLA]`, `[MA65]`; those hosts come only from
@@ -1716,7 +1747,35 @@ requirements:
       host taken off the list are retired unsent, revocations are sent
       `[CAPHA]`. The read of a consent offer by the OAuth2 authorization
       endpoint joins the guarded calls above (merge `aecfef5a`)
-      `[OFRR1]`, `[CAPHP]`.
+      `[OFRR1]`, `[CAPHP]`. From open-pryv.io 2.0.0-rc.103 (branch
+      `feat/platform-config-services`, head `1213c9ea`, not merged nor
+      released at this walk) `cmc.allowedPeerHosts` and
+      `cmc.trustedPeers` can also be held once for every core in the
+      platform store, written by an owner with a recent second factor and
+      checked as at boot `[PCS8]`, `[PCSX3]`; `cmc.allowedPrivateHosts`
+      stays in each core's files `[PCSX4]`.
+
+      **Certificates from the platform store** (open-pryv.io
+      2.0.0-rc.103, same branch, not merged nor released at this walk).
+      `letsEncrypt.enabled` and `staging` (owner, recent second factor),
+      `email` and `renewBeforeDays` (7 to 60, recent second factor) can
+      be held in the platform store. The master starts, stops or rebuilds
+      its certificate orchestrator at its next check of the store, and a
+      rebuild waits for an issuance in progress before it releases the
+      http-01 listener `[PCS6]`, `[PCS10]`, `[PCS11]`. The files are a
+      floor: a row turning certificates off does not apply on a core
+      whose files turn them on (listed there as not applied), and a row
+      turning them on does not apply on a core without its at-rest key
+      `[PCS6]`, `[PCS12]`, `[PCSX5]`. The ACME account is kept per CA
+      directory (staging and production each have their own, each key
+      bound to its directory in its encryption at rest), so a change of
+      directory never orders with the other directory's account, and a
+      changed contact is an account update at the CA `[CRDIR]`,
+      `[CRDI2]`, `[CRDI3]`, `[CRDI4]`, `[ACMK1]`, `[ACMK2]`, `[ACMK3]`.
+      The account handling is proven against mock ACME servers, not
+      against Let's Encrypt itself, at this walk. Still yours: pinning
+      `letsEncrypt.enabled` (`platform.configStore.localOnly`) on a core
+      where a proxy terminates TLS, and the CAA records of the domain.
 
       **Inter-core certificates (open-pryv.io 2.0.0-rc.90).** A newly created cluster CA is a CA that may sign
       end-entity certificates only (`basicConstraints CA:TRUE,
@@ -2280,6 +2339,40 @@ requirements:
       profile again (it lists the new keys), and which value each key
       should hold.
 
+      **The services settings in the platform store** (open-pryv.io
+      2.0.0-rc.103, branch `feat/platform-config-services`, head
+      `1213c9ea`, not merged nor released at this walk; developer site,
+      "Platform configuration", "Services"). One key per setting can be
+      held once for every core: the mail switches, hourly breaker,
+      template names, link hosts and sender; Let's Encrypt `enabled`,
+      `staging`, `email` and `renewBeforeDays`; the OAuth token
+      lifetimes, refresh graces, developer terms, limits and audiences
+      and the client metadata documents settings; the cross-account
+      messaging peers, peer hosts and member access budgets and
+      lifetimes; the delegation limits; shared secrets; the setup
+      settings `[PCS1]`, `[PCSX1]`. Each value is bounded by its schema,
+      inside the bounds its area accepts `[PCS2]`; a value the boot
+      checks of its area would refuse is refused at write and not loaded
+      on a core where it fails (`notApplied`) `[PCS5]`, `[PCS8]`,
+      `[PCS9]`; each key is read where it is used, and the ones read when
+      the workers start (`services.email.from.*`, the member access
+      lifetimes) list the cores to restart `[PCS4]`, `[PCS7]`,
+      `[PCSX1]`. The master applies the Let's Encrypt keys at its next
+      check of the store, starting, stopping or rebuilding its
+      certificate orchestrator without a restart `[PCS6]`, `[PCS10]`,
+      `[PCS11]`; the files are a floor for `letsEncrypt.enabled` (see
+      A.8.20) `[PCS12]`, `[PCSX5]`. Stay in each core's files, by
+      decision, with a reason recorded per key: the mail transport and
+      its credentials, `letsEncrypt.atRestKey` and each core's
+      certificate settings, `oauth.issuer`, `perUserIssuer`,
+      `refreshTokenAbsoluteTTL` (it also bounds how long revocations are
+      kept), the DPoP and revocation check intervals,
+      `cmc.allowedPrivateHosts`, the retry loop's scheduling,
+      `delegation.active`; a write of them answers `404` and a row of them
+      is not loaded `[PCS3]`, `[PCSX4]`. Still yours: copying the
+      `gitops` profile again (it lists the new keys), and which value
+      each key should hold.
+
       **Checking a configuration before a restart** (open-pryv.io
       2.0.0-rc.103, `6a674404`, `39093eba`, not released at this walk).
       `bin/check-config.js` runs the boot checks it lacked
@@ -2691,7 +2784,16 @@ requirements:
       Confidential clients hold a rotatable `client_secret`
       (`bin/oauth-client.js rotate-secret`). The operator's broader
       secret-distribution + rotation programme stays the organizational
-      half; Pryv supplies the short-TTL + rotation mechanics.
+      half; Pryv supplies the short-TTL + rotation mechanics. From
+      open-pryv.io 2.0.0-rc.103 (branch `feat/platform-config-services`,
+      head `1213c9ea`, not merged nor released at this walk)
+      `oauth.accessTokenTTL` and `oauth.refreshTokenTTL` can be held once
+      for every core in the platform store, written only by an owner with
+      a recent second factor (`config:security` and `oauthClients:write`),
+      bounded (60 s to 1 day; 1 hour to 365 days), and applied to the
+      tokens issued after the change `[PCS7]`, `[PCSX3]`;
+      `oauth.refreshTokenAbsoluteTTL` stays in each core's files, since it
+      also bounds how long revocations are remembered `[PCSX4]`.
 
       **Since open-pryv.io 2.0.0-rc.69 to 2.0.0-rc.74.** A refreshed
       token's predecessor expires after `oauth.refreshRetireGraceSeconds`

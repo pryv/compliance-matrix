@@ -5285,6 +5285,159 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
+### The services settings in the platform store: mail, Let's Encrypt (files floor, one CA account per ACME directory), OAuth, cross-account messaging peers, delegation, shared secrets, setup (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+
+**Where the work lives.** open-pryv.io branch `feat/platform-config-services`
+(head `1213c9ea`: `714feaa5` the master's reload hooks and the Let's Encrypt
+switch, `81add126` the schema, `c4a542e7` one ACME account per directory and
+the contact update, `e87ecf9d` the files floor and the review fixes, plus the
+docs and test commits and two merges of master), not merged nor released at
+this walk. Code: `components/business/src/platformConfig/schema.ts` (the
+keys, `GUARDED`, the cross-checks, the `letsEncrypt.enabled` local check,
+`NOT_IN_STORE` with a reason per key), `platformConfig/index.ts`
+(`onScopeLoaded`), `platformConfig/master.ts` (`onLoad`),
+`components/business/src/acme/acmeSwitch.ts`, `acme/masterAcme.ts`,
+`acme/CertRenewer.ts` (`directories`, `updateAccountContact`,
+`reconcileAccount`), `AcmeOrchestrator.ts` (`whenIdle`), `bin/master.js`,
+`storages/interfaces/platformStorage/PlatformDB.ts` (`AcmeAccount`),
+`config/lockdown-profiles/gitops.yml`. Public evidence: CHANGELOG-v2
+`## Unreleased`, "Platform configuration: mail, certificates, OAuth,
+messaging, delegation, shared secrets, setup"; CHANGELOG-v2-back "Platform
+configuration: the services settings, the master's reload hooks"; INSTALL.
+Developer site: dev-site2 branch `docs/platform-config-services` (platform
+configuration "Services: mail, certificates, OAuth, messaging, delegation,
+shared secrets, setup" and its sub-sections, the SSL certificate, email,
+OAuth review, cross-account messaging and delegation pages, the admin
+reference, the change log 2.0.0-rc.103), merged to `main` once this branch
+is on open-pryv.io master, not published at this walk.
+
+The account transfer's mail keys (`services.email.sendAccountTransfer*`, the
+`accountTransfer*Template` names) are in the branch's schema but the
+account transfer is not released: no row names them, and the release step
+checks the tag's schema.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.103" with the branch head and "not merged nor
+released at this walk". Test codes stay in prose and the keys out of
+`config_keys:` until the release step. **Code collision:** `[PCS1]` to
+`[PCS8]` are also the codes of
+`components/storage/test/unit/profileCompareAndSet.test.js` (and `[PCS]` of
+`components/platform/test/unit/Platform-config-snapshot.test.js`): the rows
+mean the ones of `components/business/test/unit/platformConfig-services.test.js`;
+see release step 3.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| iso-27001 | A.8.2 | `config:security` and a second factor for the services keys that decide where mail secrets go, certificate issuance, token lifetimes and app reach, trusted peers and peer platforms, account creation outside the registration policy, shared secrets on or off, the setup; a second factor for the switches and limits; the transport, certificate secrets, issuer, private hosts and `delegation.active` never in the store | `PCS1`, `PCS3`, `PCSX3`, `PCSX4` |
+| iso-27001 | A.8.9 | new paragraph "The services settings in the platform store": the keys, bounds, checks of the area, `restartPending`, the master's live Let's Encrypt switch, the files floor, what stays in the files | `PCS1`, `PCS2`, `PCS3`, `PCS4`, `PCS5`, `PCS6`, `PCS7`, `PCS8`, `PCS9`, `PCS10`, `PCS11`, `PCS12`, `PCSX1`, `PCSX4`, `PCSX5` |
+| iso-27001 | A.8.5 | `services.email.templateLinkHosts`: files only up to 2.0.0-rc.102, an owner-only store key from 2.0.0-rc.103 under the same rules | `PCS5`, `PCSX3` |
+| iso-27001 | A.8.20 | `cmc.allowedPeerHosts` and `cmc.trustedPeers` in the store (owner); new paragraph "Certificates from the platform store": live switch, files floor, one ACME account per CA directory, contact update; proven against mock ACME servers | `PCS6`, `PCS8`, `PCS10`, `PCS11`, `PCS12`, `PCSX3`, `PCSX4`, `PCSX5`, `CRDIR`, `CRDI2`, `CRDI3`, `CRDI4`, `ACMK1`, `ACMK2`, `ACMK3` |
+| iso-27001 | A.5.17 | `oauth.accessTokenTTL` and `refreshTokenTTL` in the store, owner only, bounded, applied to tokens issued after; `refreshTokenAbsoluteTTL` stays in the files | `PCS7`, `PCSX3`, `PCSX4` |
+| hipaa-security | 164.312(e)(1) | new paragraph "Certificates and peers from the platform store" (the same, short, with the `tls-acme-account` row per directory) | `PCS6`, `PCS8`, `PCS10`, `PCS11`, `PCS12`, `PCSX3`, `PCSX4`, `PCSX5`, `CRDIR`, `CRDI2`, `CRDI3`, `CRDI4`, `ACMK1`, `ACMK2`, `ACMK3` |
+| hipaa-security | 164.312(a)(1) | group member accesses: budgets, lifetime bounds and the name-only fallback in the store (restart, second factor, `minTtl` not above `maxTtl`) | `PCS3`, `PCS8`, `PCSX3`, `PCSX5` |
+| soc2 | CC6.2 | delegated account creation: `followRegistrationPolicy` owner only, the daily limit with a second factor, the invite limits, checked as at start; `delegation.active` stays in the files | `PCS9`, `PCSX3`, `PCSX4` |
+
+Walked without change:
+- **Rows citing the mail switches and templates** (`gdpr.Art.12`
+  external id release notice, `gdpr.Art.13` auto-deletion mails,
+  `iso-27001.A.8.6` `services.email.maxPerHour`): what each mail and the
+  breaker do is unchanged; where the value may be held and who may write it
+  are on A.8.2 and A.8.9 (a row cannot turn the breaker off).
+- **Rows citing `letsEncrypt.enabled`** (`diga`, `soc2.CC6.6`, `gdpr.Art.24`,
+  `gdpr.Art.28` subprocessor table, `iso-27001.A.8.24` at-rest key): what issuance does
+  and which CA is reached are unchanged; the at-rest key stays in the files.
+- **Rows citing OAuth lifetimes and graces** (`hipaa-security.164.312(d)`,
+  `soc2.CC6.3`, `gdpr.Art.7`): the token rules are unchanged;
+  the store and its gate are on A.5.17 and A.8.2.
+- **Rows citing `cmc.trustedPeers` and `cmc.allowedPeerHosts`**
+  (`gdpr.Art.7`, `gdpr.Art.32`, `gdpr.Art.44`, `hipaa-security.164.312(d)`,
+  `hipaa-security.164.308(a)(1)(ii)(D)`, `soc2.CC6.6`): what a pin and the
+  list do is unchanged; the store, owner only, is on A.8.20 and
+  164.312(e)(1).
+- **Rows citing the delegation limits** (`iso-27001.A.8.6`): unchanged; the
+  store is on soc2.CC6.2.
+- **Rows citing shared secrets** (`iso-27001.A.5.17`,
+  `hipaa-security.164.312(e)(1)` credential hand-off): the primitive is
+  unchanged; `sharedSecrets.enabled` in the store is owner only (A.8.2) and
+  refused off while SSO is on.
+- **Rows citing the setup** (`setup.registrationWhilePending`,
+  `setup.codeTtlHours`): no row names them; the owner gate is on A.8.2.
+
+Section B:
+- **B.1**: no new API method, no new error id, no new audit method id. The
+  writes of the new keys go through `system.platformConfig.set` /
+  `.delete` / `.seed`, recorded in the platform trail with the values before
+  and after, as the earlier store keys.
+- **B.11** (config keys): store keys (78 in the release if the account
+  transfer stays out: 90 on the branch, minus the six
+  `services.email.sendAccountTransfer*` switches and the six
+  `accountTransfer*Template` names): `services.email.enabled`, the nine
+  released `send...` switches, `maxPerHour`, the ten released template
+  names, `templateLinkHosts`, `from.name`, `from.address`;
+  `letsEncrypt.enabled`, `email`, `renewBeforeDays`, `staging`;
+  `oauth.accessTokenTTL`, `refreshTokenTTL`, `refreshReuseGraceSeconds`,
+  `refreshRetireGraceSeconds`, `idTokenTTL`, `developerTerms`,
+  `clientRegistration.limits.appsPerAccount`, `.creationsPerDay`,
+  `clientRegistration.audiences`, the twenty
+  `oauth.clientMetadataDocuments.*` leaves; `cmc.trustedPeers`,
+  `cmc.allowedPeerHosts`, the ten `cmc.memberAccess.*` leaves;
+  `delegation.maxPendingInvitesReceived`, `maxPendingInvitesSent`,
+  `accountCreation.followRegistrationPolicy`, `accountCreation.maxPerDay`;
+  `sharedSecrets.enabled`, `maxSizeBytes`, `maxTtl`; `setup.codeTtlHours`,
+  `setup.registrationWhilePending`: `iso-27001.A.8.9` (all);
+  **security-relevant** ones (owner only): `iso-27001.A.8.2`; the
+  Let's Encrypt keys also `iso-27001.A.8.20` and
+  `hipaa-security.164.312(e)(1)` (which already list
+  `letsEncrypt.enabled`, `cmc.trustedPeers`, `cmc.allowedPeerHosts`).
+  Never in the store, by decision, each with its reason: the mail transport
+  and its credentials, `services.email.defaultLang`, `templatesRootDir`,
+  `letsEncrypt.atRestKey`, `certRenewer`, `tlsDir`, `onRotateScript`,
+  `directoryUrl`, `oauth.issuer`, `perUserIssuer`,
+  `refreshTokenAbsoluteTTL`, `dpop.*`, `clientRevokeCheckSeconds`,
+  `extensionHookTimeoutMs`, `grantTypesSupported`, `audienceBoundSessions`,
+  `stateKey`, `signingKeys`, `extensionOptions`, the metadata client's
+  `scope` and `allowedAudiences`, `cmc.allowedPrivateHosts`,
+  `cmc.retryLoop.*`, `cmc.memberAccess.maxInFlightPerMembership`,
+  `sweepIntervalMs`, `delegation.active`, `setup.codeHash`,
+  `setup.printCode`. Platform DB: rows of these keys under the existing
+  platform configuration keyspace; the `tls-acme-account` row gains
+  `directories` (one account per ACME directory URL, each key encrypted
+  with its directory as envelope context; the top-level account kept as
+  written for earlier releases). No response header; backups unchanged.
+  Operator notices: copy the `gitops` profile again; on a rollback remove
+  the new keys from it.
+- **B.2 to B.10**: none.
+
+At release:
+1. **Merge.** Replace "branch `feat/platform-config-services`, head
+   `1213c9ea`, not merged nor released at this walk" in the rows (iso-27001
+   A.8.2, A.8.9, A.8.5, A.8.20 twice, A.5.17; hipaa-security
+   164.312(e)(1), 164.312(a)(1); soc2 CC6.2) and in this block with the
+   master merge SHA once merged. If the merge changes a contract (the gates,
+   the files floor, the per-directory account), re-walk its sentences.
+2. **Release.** This block assumes 2.0.0-rc.103. If the work ships in
+   another release, replace "2.0.0-rc.103" (and "up to 2.0.0-rc.102") in
+   the rows and this heading. Remove "not released at this walk" (the words
+   may be split by line breaks) and keep the version; add the codes of the
+   last column to the rows' `tests:`; add the store keys of B.11 that are in
+   the tag's schema to `iso-27001.A.8.9` `config_keys:`, the owner-only
+   ones to `iso-27001.A.8.2`, and `letsEncrypt.staging`, `email`,
+   `renewBeforeDays` to `iso-27001.A.8.20` and
+   `hipaa-security.164.312(e)(1)`. Check the tag's schema leaves the
+   account transfer keys out (if the transfer ships, add its twelve keys
+   too). Check the dev-site2 pages named above are on its default branch.
+   Run `npm run validate` against the tag's tree, rename this heading with
+   the tag and its date.
+3. **Codes to check then**: every code of the last column was read on the
+   branch head `1213c9ea` (`components/business/test/unit/platformConfig-services.test.js`,
+   `acme-CertRenewer.test.js`, `acme-mockCa.test.js`,
+   `components/api-server/test/system-platform-config-services.test.js`).
+   If the duplicate `PCS1` to `PCS8` codes are renamed in open-pryv.io
+   before the release, use the new codes.
+4. **Withdrawn before release.** The changes are independent (mail, Let's
+   Encrypt, OAuth, cross-account messaging, delegation, shared secrets,
+   setup): a change withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

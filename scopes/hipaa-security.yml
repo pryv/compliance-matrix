@@ -1132,7 +1132,16 @@ requirements:
       completes itself `[MB10]`, `[MB12]`. The access cannot manage
       accesses, cannot outlive the grant and expires (24 h by default,
       60 s to 7 d, `cmc.memberAccess.*`); when the patient withdraws
-      on any path it is deleted with the grant `[GA24]`. A membership
+      on any path it is deleted with the grant `[GA24]`. From
+      open-pryv.io 2.0.0-rc.103 (branch `feat/platform-config-services`,
+      head `1213c9ea`, not merged nor released at this walk) these
+      budgets and lifetime bounds and `cmc.memberAccess.allowNameOnly` can
+      be held once for every core in the platform store: the bounds and
+      the name-only fallback apply after a restart of the workers, and
+      `minTtl`, `maxTtl` and `allowNameOnly` need a recent second factor;
+      a shortest lifetime above the longest is refused at write and not
+      loaded `[PCS8]`, `[PCSX3]`, `[PCSX5]`; `maxInFlightPerMembership`
+      and `sweepIntervalMs` stay in each core's files `[PCS3]`. A membership
       access is not exempt from the personal-token gate, so it cannot
       accept consents or widen grants on the group's behalf `[GA01]`.
       An app token may delete only the `shared` accesses it created
@@ -2455,6 +2464,25 @@ requirements:
       end entity for TLS server and client authentication, so a core's
       key cannot vouch for another peer `[CLCX2]`, `[CLCX3]`; existing
       CAs and certificates are unchanged.
+
+      **Certificates and peers from the platform store** (open-pryv.io
+      2.0.0-rc.103, branch `feat/platform-config-services`, head
+      `1213c9ea`, not merged nor released at this walk).
+      `letsEncrypt.enabled` and `staging` (owner, recent second factor),
+      `email` and `renewBeforeDays` can be held once for every core; the
+      master applies them at its next check of the store, without a
+      restart `[PCS6]`, `[PCS10]`, `[PCS11]`. A row cannot turn
+      certificates off on a core whose files turn them on, nor on on a
+      core without its at-rest key `[PCS12]`, `[PCSX5]`. The
+      `tls-acme-account` row now holds one ACME account per CA directory,
+      each key bound to its directory in its encryption at rest, and a
+      changed contact is an account update at the CA `[CRDIR]`,
+      `[CRDI2]`, `[CRDI3]`, `[CRDI4]`, `[ACMK1]`, `[ACMK2]`, `[ACMK3]`
+      (proven against mock ACME servers at this walk). `cmc.trustedPeers`
+      and `cmc.allowedPeerHosts` can be held in the store too, owner only
+      with a recent second factor, checked as at boot `[PCS8]`,
+      `[PCSX3]`; `cmc.allowedPrivateHosts` and `letsEncrypt.atRestKey`
+      stay in each core's files `[PCSX4]`.
 
       **Credentials on the internal calls (open-pryv.io 2.0.0-rc.93;
       opt-in on existing platforms).** The platform database
