@@ -599,8 +599,7 @@ longer race on `chain.json` `[BKLK1]`, `[BKLK2]`. Operator page:
 `customer-resources/backup` on the developer site.
 
 **Restore checked before writing, exact copies across engines, the
-decryption script (open-pryv.io 2.0.0-rc.103, master `dcc66660`,
-not released at this walk).** Before the first account is cleared
+decryption script (open-pryv.io 2.0.0-rc.103, master `dcc66660`).** Before the first account is cleared
 (`--overwrite`) or written, every account to restore is read from
 the backup and checked for what the import refuses (an id repeated
 in a collection, two live accesses with one token or one name, type
@@ -658,7 +657,7 @@ binding and signatures: `open-pryv.io/storages/interfaces/backup/FilesystemBacku
 
 **Evidence**
 
-- tests: BKSR, BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCE2, BKIC1, BKIC2, BKIC3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKLK1, BKLK2, BKIS1, BKIS2, BKIS3, BKDU1
+- tests: BKSR, BKEV, BKVR, BKPW1, BKPF1, BKRE1, BKRE4, BKRS1, BKRS4, BKRN1, RSOW1, BKC1, BKC2, BKC3, BKC4, BKC5, BKC6, BKC7, BKCC1, BKCS1, BKCE2, BKIC1, BKIC2, BKIC3, BKSM1, BKSM2, BKSM3, BKSM4, BKSM5, BKSM6, BKSM7, BKSM8, BKLK1, BKLK2, BKIS1, BKIS2, BKIS3, BKDU1, RSPC1, RSPC2, RSPC3, RSPC4, USIM1, USIM2, ASIM1, ASIM2, ASIM3, EVIM1, EVIM2, UAIM1, UAKV1, UAKV2, UAKV3, BKKV1, BKKV2, BKKV3, BKKV4, BKCS3, BKCS3B, BKCS3C, BKCS4
 - docs: customer-resources/backup.md
 - primitives: backup-restore, backup-payload-encryption
 
@@ -754,7 +753,7 @@ backup) `[AARS1]`, `[AARS2]`, `[AARS5]`, `[AARS7]`, so the trail
 shows when the recovery put the account back.
 
 **The recovery commands (open-pryv.io 2.0.0-rc.103, `6a674404`,
-`0567acf9`, `39093eba`, not released at this walk).** A restore
+`0567acf9`, `39093eba`).** A restore
 run with `--delete-on-success` or `--move-on-success` keeps the
 backup unless it fully succeeded (every account restored with its
 unique values, aliases and external ids, the DNS records and
@@ -775,7 +774,7 @@ token stays unused, so the same command runs again once fixed.
 
 **Evidence**
 
-- tests: BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG
+- tests: BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2
 - docs: customer-resources/backup.md
 - config keys: cluster.discoveryEnabled, letsEncrypt.certRenewer
 - primitives: backup-restore, multi-core-mTLS, letsEncrypt-integration
@@ -1162,15 +1161,17 @@ completes itself `[MB10]`, `[MB12]`. The access cannot manage
 accesses, cannot outlive the grant and expires (24 h by default,
 60 s to 7 d, `cmc.memberAccess.*`); when the patient withdraws
 on any path it is deleted with the grant `[GA24]`. From
-open-pryv.io 2.0.0-rc.103 (master `8195b08c`, not released at this
-walk) these
+open-pryv.io 2.0.0-rc.103 (master `8195b08c`) these
 budgets and lifetime bounds and `cmc.memberAccess.allowNameOnly` can
 be held once for every core in the platform store: the bounds and
 the name-only fallback apply after a restart of the workers, and
 `minTtl`, `maxTtl` and `allowNameOnly` need a recent second factor;
 a shortest lifetime above the longest is refused at write and not
 loaded `[PCS8]`, `[PCSX3]`, `[PCSX5]`; `maxInFlightPerMembership`
-and `sweepIntervalMs` stay in each core's files `[PCS3]`. A membership
+and `sweepIntervalMs` stay in each core's files `[PCS3]` (`[PCS3]`,
+`[PCS8]`: `components/business/test/unit/platformConfig-services.test.js`
+in the 2.0.0-rc.103 tag; open-pryv.io master names them `[PSV3]`,
+`[PSV8]` from the next release). A membership
 access is not exempt from the personal-token gate, so it cannot
 accept consents or widen grants on the group's behalf `[GA01]`.
 An app token may delete only the `shared` accesses it created
@@ -1210,7 +1211,7 @@ Pattern 3.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1
+- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5
 - config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: access, permissions, system-streams, delegation, CMC
 - context notes: per-engine-isolation, delegation-model, workforce-access-patterns
@@ -1640,7 +1641,7 @@ with its cause (consent withdrawn, chain collapsed, grant narrowed,
 client purged) `[ASDW1]`..`[ASDWG]`. Not recorded: an access that
 ends by its expiry, a session whose authorization code was never
 exchanged, one-off upgrade tools (except, from open-pryv.io
-2.0.0-rc.103, `0567acf9`, not released at this walk, the accesses
+2.0.0-rc.103, `0567acf9`, the accesses
 `bin/hfs-author-scrub.js --revoke` revokes because their token was
 stored where other accesses could read it: `accesses.deleted`,
 source `operator-cli`, cause `credential-exposed`, when the audit
@@ -1924,7 +1925,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2
 - docs: customer-resources/admin-audit.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays
 - primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -2425,8 +2426,7 @@ is no nonce: a captured call can be replayed against the same core
 within it. `cluster.peerAuth: signed-only` also refuses the admin
 key on those three routes and on the forwarded registration, which
 is signed with the same key over the sender, the client address,
-the body and the time. (From open-pryv.io 2.0.0-rc.103, not
-released at this walk, a fourth call between cores, the removal of
+the body and the time. (From open-pryv.io 2.0.0-rc.103, a fourth call between cores, the removal of
 an account a delegate created and could not record, is
 authenticated by the control access of that creation alone and
 refuses everything but an untouched account `[DUCB1]` to
@@ -2478,7 +2478,7 @@ endpoint `[CSPFA]`, `[RCON21]`.
 
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7
 - docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
 - config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers
 - primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
@@ -2528,7 +2528,7 @@ key cannot vouch for another peer `[CLCX2]`, `[CLCX3]`; existing
 CAs and certificates are unchanged.
 
 **Certificates and peers from the platform store** (open-pryv.io
-2.0.0-rc.103, master `8195b08c`, not released at this walk).
+2.0.0-rc.103, master `8195b08c`).
 `letsEncrypt.enabled` and `staging` (owner, recent second factor),
 `email` and `renewBeforeDays` can be held once for every core; the
 master applies them at its next check of the store, without a
@@ -2543,7 +2543,11 @@ changed contact is an account update at the CA `[CRDIR]`,
 and `cmc.allowedPeerHosts` can be held in the store too, owner only
 with a recent second factor, checked as at boot `[PCS8]`,
 `[PCSX3]`; `cmc.allowedPrivateHosts` and `letsEncrypt.atRestKey`
-stay in each core's files `[PCSX4]`.
+stay in each core's files `[PCSX4]`. The `[PCSn]` codes of this
+paragraph are those of
+`components/business/test/unit/platformConfig-services.test.js` in
+the 2.0.0-rc.103 tag (other test files reuse `[PCS1]` to `[PCS8]`);
+open-pryv.io master names them `[PSVn]` from the next release.
 
 **Credentials on the internal calls (open-pryv.io 2.0.0-rc.93;
 opt-in on existing platforms).** The platform database
@@ -2660,8 +2664,8 @@ allows TLS 1.2 and 1.3. Checked against open-pryv.io 2.0.0-rc.34.
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF
-- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts
+- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3
+- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays
 - primitives: letsEncrypt-integration, multi-core-mTLS, shared-secrets
 - context notes: webhooks-signal-only
 

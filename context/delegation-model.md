@@ -172,8 +172,8 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   account is answered `409 item-already-exists` with the field, as
   registration answers it (it was answered as a taken username).
 - **An account created on another core that the delegate could not record is
-  removed** (open-pryv.io 2.0.0-rc.103, not released at this note's update).
-  Up to 2.0.0-rc.103, when the new account was on another core and the
+  removed** (open-pryv.io 2.0.0-rc.103).
+  Up to 2.0.0-rc.102, when the new account was on another core and the
   delegate's record of it could not be written, the account stayed there with
   its relationship. The delegate's core now asks the account's core to erase it
   through a core-to-core route, `POST /<username>/delegations/controlled-side/undo-creation`

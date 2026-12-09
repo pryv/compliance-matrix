@@ -108,7 +108,7 @@ unique values; indexed values are stored as given, under a hashed
 username.
 
 **Rotating the pepper** (`bin/platform-pii-rotate.js`). From open-pryv.io
-2.0.0-rc.103 (not released at this note's update) a rotation re-keys every
+2.0.0-rc.103 a rotation re-keys every
 row an account owns in PlatformDB: the account fields, its aliases and their
 `user-core/` rows, every address of its emails container, its breach-scope
 index rows and its own name reservation. Up to 2.0.0-rc.102 the rows besides

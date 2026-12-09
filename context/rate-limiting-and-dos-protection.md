@@ -236,7 +236,7 @@ Rows whose `detail` should call out the operator-side responsibility
   (default 20, `429 delegation-too-many-accounts-created` with
   `Retry-After`), counted in the platform store; a creation refused for a
   wrong invitation token or for an email held by another account counts,
-  and, from open-pryv.io 2.0.0-rc.103 (not released at this note's update),
+  and, from open-pryv.io 2.0.0-rc.103,
   so does a creation whose account could not be removed after its record
   failed to write (see `context/delegation-model.md`).
   0 or below means the default, not "off"; a malformed value stops the
@@ -498,8 +498,7 @@ Rows whose `detail` should call out the operator-side responsibility
   or more, or the core refuses to start; until then an invalid value silently
   became the default `[CKLM1]`, `[CKLM2]`, `[CKLM3]`. A custom storage engine
   must implement the `baseStorage` interface version 3 (version 4 from
-  open-pryv.io 2.0.0-rc.103, master `dcc66660`, not released at this note's
-  update, with `seriesStorage` 2, `fileStorage` 2 and `auditStorage` 2).
+  open-pryv.io 2.0.0-rc.103, master `dcc66660`, with `seriesStorage` 2, `fileStorage` 2 and `auditStorage` 2).
 - **Recovery**: a worker that keeps crashing is replaced after a
   delay doubling up to 30 s (2.0.0-rc.50) `[WRBO1]`.
 
