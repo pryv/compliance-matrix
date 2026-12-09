@@ -119,7 +119,15 @@ discloses them per Art.13(1)(f) where recipients exist.
   AES-256-GCM encrypted at rest in PlatformDB, never echoed by the
   CLI). Default: disabled, and enabled-without-an-endpoint emits
   nothing. Local `observability.enabled: false` always overrides
-  PlatformDB, which is the operator's emergency kill switch.
+  PlatformDB, which is the operator's emergency kill switch. The
+  headers stored in PlatformDB are readable by every core of the
+  platform: up to open-pryv.io 2.0.0-rc.102, `bin/observability.js
+  set-header` also copied into them the headers a core's own
+  configuration files set; from 2.0.0-rc.103 (not released at this
+  note's update) it writes the stored headers only, and `show` flags a
+  stored header equal to the core's local one, so an operator can
+  clear a credential that was not meant to be shared and rotate it at
+  the backend.
 - **What flows out, the complete list.** Metrics: per-API-method
   call counts, duration histograms and error counts. Their only
   labels are `method.id` (an identifier from the platform's own API

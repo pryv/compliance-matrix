@@ -5096,6 +5096,132 @@ At release:
 3. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
+### Command-line tools: pepper rotation, backup and restore, secrets in install logs, observability headers, check-config, operator revocations recorded, refused arguments, bootstrap join (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+
+**Where the work lives.** open-pryv.io master `63564673` (branch
+`docs/jsdoc-bin` merged with its commits kept: `adaaf287`, `6a674404`,
+`0567acf9`, `39093eba`, on top of the comments-only pass `869d605a`; the
+bootstrap staging test codes renamed in `da89dd64`). Code: `bin/platform-pii-rotate.js`,
+`components/platform/src/piiRotation.ts`, `accessIndex.ts`
+(`rotateAccessIndexOwners`), `bin/backup.js`,
+`components/business/src/backup/restoreCleanup.ts`, `bin/init.js`,
+`bin/observability.js`, `bin/check-config.js`,
+`config/plugins/config-validation.js`, `bin/platform-config.js`,
+`bin/hfs-author-scrub.js`,
+`components/api-server/src/methods/helpers/accessWriteAudit.ts`,
+`bin/master.js`, `components/business/src/bootstrap/applyBundle.ts`,
+`scripts/docker-entrypoint.sh`, `bin/dns-records.js`,
+`bin/oauth-client.js`, `bin/bootstrap.js`, `bin/reconcile-user-cores.js`,
+`bin/sso-link.js`, the `--user` and `--config` parsing of the other tools.
+Public evidence: CHANGELOG-v2 `## Unreleased`, "Operator notices: ...,
+command-line tools" (usage errors exit 1, pepper rotation, check-config,
+`--bootstrap-config-dir`, the backup kept after a restore), "Security
+(command-line tools): secrets on a scripted install, observability headers,
+`--user` without a value", "Fixes: command-line tools (install wizard,
+backup, check-config, pepper rotation, bootstrap, migrations, operator
+tools)"; CHANGELOG-v2-back "Command-line tools: shared helpers, exports for
+tests, help texts".
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged (no reviewed row touched). Rows say "2.0.0-rc.103" with the
+commits and "not released at this walk"; context notes say "not released at
+this note's update". Test codes stay in prose until the release step. Codes
+with a hyphen (`PROT-01` to `PROT-03`, the pepper-rotation logic tests) do
+not fit the `tests:` pattern and stay out of the rows.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| gdpr | Art.32 | pseudonymisation bullet: a pepper rotation re-keys every platform row an account owns (aliases and their routing rows, every address, breach-scope index rows, its name reservation; they stayed under the retired pepper up to 2.0.0-rc.102); sign-in bindings deleted; a wrong `--old-pepper` refused before any write; new backup after a rotation | `PRKY1`, `PRKY2`, `PRKY3`, `PRKY4`, `PRKY5`, `PRKY6`, `PRKY7`, `PRKE1`, `PRKE2`, `PRKE3`, `PRCL1`, `PRCL2`, `PRCL3`, `PRCL4` |
+| iso-27001 | A.8.13 | new paragraph "Mistyped arguments and the restored backup": unknown option and `--user` without value exit 1; backup kept unless the restore fully succeeded; check scheduled jobs; new backup after a pepper rotation | `BKUA1`, `BKUA2`, `RSCL1`, `RSCL2`, `RSCL3`, `RSCL4`, `RSCL5` |
+| soc2 | A1.2 | "One open-pryv.io 2.0.0-rc.103 change to plan for", pointing to A.8.13 | none (the row has no `tests:`; it derives from A.8.13) |
+| hipaa-security | 164.308(a)(7)(ii)(B) | new paragraph "The recovery commands": the backup kept, usage errors, a Docker `--bootstrap` join as the non-root server user completes, `--bootstrap-config-dir` elsewhere refused, join token unused on both refusals | `RSCL1`, `RSCL2`, `RSCL3`, `RSCL4`, `RSCL5`, `BKUA1`, `BKUA2`, `BQMA1`, `APBF1`, `APBF2` |
+| iso-27001 | A.5.17 | new paragraph "Secrets in install logs and the observability credential": init secrets printed only in a fully interactive run (rotate after a scripted install whose log is kept); `set-header` no longer copies a core's local headers into the cluster-wide store, `show` flags those copied before | `INWR1`, `INWR8`, `OC12`, `OC14` |
+| iso-27001 | A.8.9 | new paragraph "Checking a configuration before a restart": check-config runs the boot checks, warns where the boot warns, `oauth.issuer` that can never work stays a problem; `platform-config import` / `revert` refuse a ledger retention shortening before any write | `CKBV1`, `CKBV2`, `CKBV3`, `CKBV4`, `CKBV5`, `CKOI4`, `BQPC1` |
+| iso-27001 | A.8.18 | overview: arguments the tools would misread refused before opening storage (`--user` without value on eight tools, flags a command does not take, `--yes false`), `dns-records delete --dry-run` writes nothing, `--config` taken by seven more tools and a missing file refused | `CUAR1`, `CUAR2`, `CUAR3`, `BKUA2`, `BQBS1`, `BQRC1`, `BQOC1`, `BQDR1`, `MGCF1`, `MGCF2`, `MGCF3` |
+| hipaa-security | 164.312(b) | "Not recorded: ... one-off upgrade tools": except the revocations of `bin/hfs-author-scrub.js --revoke` (`accesses.deleted`, source `operator-cli`, cause `credential-exposed`) | `HASR1`, `HASR2` |
+| soc2 | CC6.3 | operator client revocation: `revoke` of an unknown client id refused (it wrote a tombstone and printed OK) | `BQOC1` |
+
+Also updated: `context/cross-border-platformdb-implications.md` (option B,
+new paragraph "Rotating the pepper"), `context/subprocessor-posture-and-data-flow.md`
+(observability "Config gate": the stored headers are readable by every core,
+the `set-header` copy up to 2.0.0-rc.102 and the `show` flag).
+
+Walked without change:
+- **`gdpr.Art.44`** (Tier 1, the invitation rows re-keyed by
+  `bin/platform-pii-rotate.js`): still true; the full row inventory of a
+  rotation is on Art.32 and the context note. **`gdpr.Art.33`** (the access
+  reverse-index): its rows now follow a rotation; the row already calls the
+  index advisory, the home core authoritative.
+- **SSO statements** (`soc2.CC6.1`, `hipaa-security.164.312(b)` `sso.*`
+  events, `iso-27001.A.5.17`): the gate (no claim of an account whose email
+  was never proved) is unchanged; the bindings deleted by a rotation are
+  stated with the rotation. `bin/sso-link.js show` naming the core of an
+  account another core hosts and `unlink-stale <provider> <subject> --yes`
+  `[SLC05]` to `[SLC07]`: no row states the tool.
+- **`iso-27001.A.8.10` and `A.8.15`** (the ledger retention lengthen-only rule,
+  `--shorten-ledger-retention` recorded in the platform trail): the rule held
+  before (the shortening key was refused); the change is that `import` and
+  `revert` refuse the whole run first, stated on A.8.9.
+- **`iso-27001.A.8.17`** (the bootstrap clock-skew refusal leaves the join
+  token unused): unchanged; the two new join refusals are on
+  `hipaa-security.164.308(a)(7)(ii)(B)`.
+- **`iso-27001.A.8.5`** (run `bin/hfs-author-scrub.js` before the first start
+  when upgrading from before 2.0.0-rc.40): unchanged; its `--revoke` record
+  is on `hipaa-security.164.312(b)`.
+- **check-config mentions** (`gdpr.Art.25` platform trail warning,
+  `hipaa-security.164.312(c)(2)` integrity algorithm,
+  `hipaa-security.164.312(e)(1)` and `iso-27001.A.8.20` plain `http:` rqlite
+  URL, `iso-27001.A.8.24` `letsEncrypt.atRestKey`, `iso-27001.A.8.6`
+  `limits.*`): each still listed by the tool as stated.
+- **Install wizard, other fixes** (`run-pryv.sh` publishing port 80 for
+  HTTP-01 only, `--diagnose`, the configuration appendix keys and merge
+  notes) `[INWR2]` to `[INWR7]`; `bin/admin.js roles grant --expires`
+  refusing a date-time without time zone `[ADEXP]`; `bin/observability.js`
+  warning when the core's own files win `[OC11]`, `[OC13]`; `bin/mail.js`
+  help; `bin/breach-scope.js` help: no row states them.
+- **`context/code-security-review-2026.md`**: lists the review's fix areas;
+  these fixes are reported through SECURITY-AUDIT at the release.
+
+Section B:
+- **B.1**: no API method, no error id, no audit method id. One new cause on
+  the server-written access record: `accesses.deleted` with source
+  `operator-cli` and cause `credential-exposed` (walked on
+  `hipaa-security.164.312(b)`).
+- **B.11**: no new config key, no response header. Platform DB: a pepper
+  rotation now re-keys every row an account owns and deletes the
+  `sso-<provider>` bindings; the observability headers row no longer
+  receives a core's local headers. Backups: the backup kept unless a restore
+  fully succeeded; a backup taken before a rotation holds the old-pepper
+  rows. Operator notices: usage errors exit 1, check-config stricter where
+  the boot refuses.
+- **B.2 to B.10**: none.
+
+At release:
+1. **Merge.** If `docs/jsdoc-bin` is merged with its commits rewritten
+   (squash or rebase), replace `adaaf287`, `6a674404`, `0567acf9` and
+   `39093eba` in the rows (gdpr Art.32; iso-27001 A.8.13, A.5.17, A.8.9,
+   A.8.18; hipaa-security 164.308(a)(7)(ii)(B), 164.312(b); soc2 CC6.3) and
+   in this block with the master SHAs. If the merge changes a contract (the
+   rows a rotation re-keys or deletes, when the backup is kept, when the
+   wizard prints secrets, what `set-header` writes, the exit codes of
+   check-config), re-walk its sentences.
+2. **Release.** This block assumes 2.0.0-rc.103. If the branch ships in
+   another release, replace "2.0.0-rc.103" (and "up to 2.0.0-rc.102") in the
+   rows, the context notes and this heading. Remove "not released at this
+   walk" and "not released at this note's update" (the words may be split by
+   line breaks) and keep the version; add the codes of the last column to the
+   rows' `tests:` (soc2 A1.2 has none). Run `npm run validate` against the
+   tag's tree, rename this heading with the tag and its date.
+3. **Codes to check then**: every code of the last column and those in prose
+   only (`PROT-01` to `PROT-03`, `SLC05` to `SLC07`, `INWR2` to `INWR7`,
+   `ADEXP`, `OC11`, `OC13`) were read on the branch head `39093eba`; the two
+   bootstrap staging tests of
+   `components/business/test/unit/bootstrap-applyBundle.test.js` carry
+   `[APBF1]` and `[APBF2]` since `da89dd64` (they first reused codes of
+   another file).
+4. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

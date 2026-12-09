@@ -727,6 +727,26 @@ requirements:
       backup) `[AARS1]`, `[AARS2]`, `[AARS5]`, `[AARS7]`, so the trail
       shows when the recovery put the account back.
 
+      **The recovery commands (open-pryv.io 2.0.0-rc.103, `6a674404`,
+      `0567acf9`, `39093eba`, not released at this walk).** A restore
+      run with `--delete-on-success` or `--move-on-success` keeps the
+      backup unless it fully succeeded (every account restored with its
+      unique values, aliases and external ids, the DNS records and
+      retained managed data restored, verification green when asked) and
+      says why it kept it, so a re-run of the accounts it names still has
+      its source `[RSCL1]` to `[RSCL5]`. `bin/backup.js` refuses an
+      unknown option and a `--user` without its value (exit 1, nothing
+      done) `[BKUA1]`, `[BKUA2]`. Rebuilding a core
+      of a multi-core platform: a `--bootstrap` join in the Docker image,
+      where the server runs as a user that cannot write `/app/config`,
+      failed on a permission error while staging the bundle; it now
+      completes, and a target the server cannot write is refused before
+      the join is acknowledged. `--bootstrap-config-dir` naming another
+      directory than the server's configuration directory is refused
+      before the bundle is read; such a join used the token and started
+      without the bundle's settings `[BQMA1]`. In both refusals the join
+      token stays unused, so the same command runs again once fixed.
+
   # ───────────────────────────────────────────────────────────────
   # §164.310 Physical Safeguards (framing only)
   # ───────────────────────────────────────────────────────────────
@@ -1566,7 +1586,13 @@ requirements:
       with its cause (consent withdrawn, chain collapsed, grant narrowed,
       client purged) `[ASDW1]`..`[ASDWG]`. Not recorded: an access that
       ends by its expiry, a session whose authorization code was never
-      exchanged, one-off upgrade tools; personal accesses are recorded by
+      exchanged, one-off upgrade tools (except, from open-pryv.io
+      2.0.0-rc.103, `0567acf9`, not released at this walk, the accesses
+      `bin/hfs-author-scrub.js --revoke` revokes because their token was
+      stored where other accesses could read it: `accesses.deleted`,
+      source `operator-cli`, cause `credential-exposed`, when the audit
+      is on; each deleted as `accesses.delete` deletes it `[HASR1]`,
+      `[HASR2]`); personal accesses are recorded by
       the sign-in. A refused `accesses.update` / `delete` does not name
       its target. Before this release the server's own writes left the
       triggering call's row, or none. **Account creation, from the

@@ -3426,6 +3426,24 @@ requirements:
           the account id and the keyed hash of the address, holding a
           keyed hash of the code, until the code expires; the account's
           own email record holds no trace of it `[VECD1]`.
+          Rotating the platform pepper (`node bin/platform-pii-rotate.js
+          up`, hashed mode) re-keys every platform row an account owns
+          from open-pryv.io 2.0.0-rc.103 (`6a674404`, `39093eba`, not
+          released at this walk): its aliases and their routing rows,
+          every address of its emails container, its breach-scope index
+          rows and its own name reservation, besides the account fields.
+          Up to 2.0.0-rc.102 those rows stayed under the retired pepper:
+          an erasure then missed the index rows, and a former name or a
+          second address could be taken by another account `[PRKY1]` to
+          `[PRKY7]`, `[PRKE1]` to `[PRKE3]`. A
+          third-party sign-in binding cannot be re-derived (its subject
+          is held in clear nowhere) and is deleted: the user links again
+          at the next sign-in when the provider's address is a proved
+          address of the account, otherwise that sign-in is refused until
+          the address is added and proved. A wrong `--old-pepper` stops
+          the tool before any write; `status` counts each kind of row
+          first `[PRCL1]` to `[PRCL4]`. Take a new backup after a rotation: a backup taken
+          before holds the platform rows under the old pepper.
         - Record-bound sign-in: IMPLEMENTED, since open-pryv.io
           2.0.0-rc.59 (release commit `927919ba`) an auth request that
           carries an external id in forced mode delivers the app's
