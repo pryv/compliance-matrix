@@ -422,9 +422,8 @@ requirements:
       erasures (`accountErasure.ledger.enabled`) cannot be written
       through the store at all, so an administration session cannot
       weaken them `[PCD5]`, `[PDX9]`.
-      From 2.0.0-rc.103 (open-pryv.io branch
-      `feat/platform-config-services`, head `1213c9ea`, not merged nor
-      released at this walk) `config:security` with a recent second
+      From 2.0.0-rc.103 (open-pryv.io master `8195b08c`, not released
+      at this walk) `config:security` with a recent second
       factor also gates the services settings the platform store can
       hold that decide where the one-time secrets of mails go (the mail
       template names, `services.email.templateLinkHosts`,
@@ -1747,16 +1746,15 @@ requirements:
       host taken off the list are retired unsent, revocations are sent
       `[CAPHA]`. The read of a consent offer by the OAuth2 authorization
       endpoint joins the guarded calls above (merge `aecfef5a`)
-      `[OFRR1]`, `[CAPHP]`. From open-pryv.io 2.0.0-rc.103 (branch
-      `feat/platform-config-services`, head `1213c9ea`, not merged nor
-      released at this walk) `cmc.allowedPeerHosts` and
+      `[OFRR1]`, `[CAPHP]`. From open-pryv.io 2.0.0-rc.103 (master
+      `8195b08c`, not released at this walk) `cmc.allowedPeerHosts` and
       `cmc.trustedPeers` can also be held once for every core in the
       platform store, written by an owner with a recent second factor and
       checked as at boot `[PCS8]`, `[PCSX3]`; `cmc.allowedPrivateHosts`
       stays in each core's files `[PCSX4]`.
 
       **Certificates from the platform store** (open-pryv.io
-      2.0.0-rc.103, same branch, not merged nor released at this walk).
+      2.0.0-rc.103, master `8195b08c`, not released at this walk).
       `letsEncrypt.enabled` and `staging` (owner, recent second factor),
       `email` and `renewBeforeDays` (7 to 60, recent second factor) can
       be held in the platform store. The master starts, stops or rebuilds
@@ -2340,8 +2338,8 @@ requirements:
       should hold.
 
       **The services settings in the platform store** (open-pryv.io
-      2.0.0-rc.103, branch `feat/platform-config-services`, head
-      `1213c9ea`, not merged nor released at this walk; developer site,
+      2.0.0-rc.103, master `8195b08c`, not released at this walk;
+      developer site,
       "Platform configuration", "Services"). One key per setting can be
       held once for every core: the mail switches, hourly breaker,
       template names, link hosts and sender; Let's Encrypt `enabled`,
@@ -2785,9 +2783,8 @@ requirements:
       (`bin/oauth-client.js rotate-secret`). The operator's broader
       secret-distribution + rotation programme stays the organizational
       half; Pryv supplies the short-TTL + rotation mechanics. From
-      open-pryv.io 2.0.0-rc.103 (branch `feat/platform-config-services`,
-      head `1213c9ea`, not merged nor released at this walk)
-      `oauth.accessTokenTTL` and `oauth.refreshTokenTTL` can be held once
+      open-pryv.io 2.0.0-rc.103 (master `8195b08c`, not released at this
+      walk) `oauth.accessTokenTTL` and `oauth.refreshTokenTTL` can be held once
       for every core in the platform store, written only by an owner with
       a recent second factor (`config:security` and `oauthClients:write`),
       bounded (60 s to 1 day; 1 hour to 365 days), and applied to the

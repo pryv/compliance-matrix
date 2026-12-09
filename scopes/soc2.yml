@@ -675,8 +675,8 @@ requirements:
       registration policy (`delegation.accountCreation.followRegistrationPolicy:
       false`). Before, any account could provision accounts without a
       token and without bound. See `context/delegation-model.md`. From
-      open-pryv.io 2.0.0-rc.103 (branch `feat/platform-config-services`,
-      head `1213c9ea`, not merged nor released at this walk) both settings
+      open-pryv.io 2.0.0-rc.103 (master `8195b08c`, not released at this
+      walk) both settings
       and the pending-invite limits can be held once for every core in the
       platform store: `followRegistrationPolicy` only by an owner
       (`config:security`) with a recent second factor, the daily limit

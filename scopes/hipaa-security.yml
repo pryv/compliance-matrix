@@ -1133,8 +1133,8 @@ requirements:
       accesses, cannot outlive the grant and expires (24 h by default,
       60 s to 7 d, `cmc.memberAccess.*`); when the patient withdraws
       on any path it is deleted with the grant `[GA24]`. From
-      open-pryv.io 2.0.0-rc.103 (branch `feat/platform-config-services`,
-      head `1213c9ea`, not merged nor released at this walk) these
+      open-pryv.io 2.0.0-rc.103 (master `8195b08c`, not released at this
+      walk) these
       budgets and lifetime bounds and `cmc.memberAccess.allowNameOnly` can
       be held once for every core in the platform store: the bounds and
       the name-only fallback apply after a restart of the workers, and
@@ -2466,8 +2466,7 @@ requirements:
       CAs and certificates are unchanged.
 
       **Certificates and peers from the platform store** (open-pryv.io
-      2.0.0-rc.103, branch `feat/platform-config-services`, head
-      `1213c9ea`, not merged nor released at this walk).
+      2.0.0-rc.103, master `8195b08c`, not released at this walk).
       `letsEncrypt.enabled` and `staging` (owner, recent second factor),
       `email` and `renewBeforeDays` can be held once for every core; the
       master applies them at its next check of the store, without a

@@ -5287,12 +5287,14 @@ At release:
 
 ### The services settings in the platform store: mail, Let's Encrypt (files floor, one CA account per ACME directory), OAuth, cross-account messaging peers, delegation, shared secrets, setup (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
 
-**Where the work lives.** open-pryv.io branch `feat/platform-config-services`
-(head `1213c9ea`: `714feaa5` the master's reload hooks and the Let's Encrypt
-switch, `81add126` the schema, `c4a542e7` one ACME account per directory and
-the contact update, `e87ecf9d` the files floor and the review fixes, plus the
-docs and test commits and two merges of master), not merged nor released at
-this walk. Code: `components/business/src/platformConfig/schema.ts` (the
+**Where the work lives.** open-pryv.io master `8195b08c` (branch
+`feat/platform-config-services` fast-forwarded into master, its commits kept:
+`714feaa5` the master's reload hooks and the Let's Encrypt switch, `81add126`
+the schema, `c4a542e7` one ACME account per directory and the contact update,
+`e87ecf9d` the files floor and the review fixes, plus the docs and test
+commits and four merges of master; the rows were first walked on the branch
+head `1213c9ea`, and nothing of these files changed up to `8195b08c` but an
+INSTALL rollback note), not released at this walk. Code: `components/business/src/platformConfig/schema.ts` (the
 keys, `GUARDED`, the cross-checks, the `letsEncrypt.enabled` local check,
 `NOT_IN_STORE` with a reason per key), `platformConfig/index.ts`
 (`onScopeLoaded`), `platformConfig/master.ts` (`onLoad`),
@@ -5308,8 +5310,8 @@ Developer site: dev-site2 branch `docs/platform-config-services` (platform
 configuration "Services: mail, certificates, OAuth, messaging, delegation,
 shared secrets, setup" and its sub-sections, the SSL certificate, email,
 OAuth review, cross-account messaging and delegation pages, the admin
-reference, the change log 2.0.0-rc.103), merged to `main` once this branch
-is on open-pryv.io master, not published at this walk.
+reference, the change log 2.0.0-rc.103), merged to `main`, not published
+at this walk.
 
 The account transfer's mail keys (`services.email.sendAccountTransfer*`, the
 `accountTransfer*Template` names) are in the branch's schema but the
@@ -5317,11 +5319,11 @@ account transfer is not released: no row names them, and the release step
 checks the tag's schema.
 
 No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
-unchanged. Rows say "2.0.0-rc.103" with the branch head and "not merged nor
-released at this walk". Test codes stay in prose and the keys out of
-`config_keys:` until the release step. **Code collision:** `[PCS1]` to
-`[PCS8]` are also the codes of
-`components/storage/test/unit/profileCompareAndSet.test.js` (and `[PCS]` of
+unchanged. Rows say "2.0.0-rc.103" with the master SHA and "not released at
+this walk". Test codes stay in prose and the keys out of `config_keys:` until
+the release step. **Code collision:** `[PCS1]` to `[PCS8]` are also the codes
+of `components/storage/test/unit/profileCompareAndSet.test.js` (`[PCS1]` also
+in `components/api-server/test/admin-seams.test.js`, and `[PCS]` of
 `components/platform/test/unit/Platform-config-snapshot.test.js`): the rows
 mean the ones of `components/business/test/unit/platformConfig-services.test.js`;
 see release step 3.
@@ -5409,12 +5411,9 @@ Section B:
 - **B.2 to B.10**: none.
 
 At release:
-1. **Merge.** Replace "branch `feat/platform-config-services`, head
-   `1213c9ea`, not merged nor released at this walk" in the rows (iso-27001
-   A.8.2, A.8.9, A.8.5, A.8.20 twice, A.5.17; hipaa-security
-   164.312(e)(1), 164.312(a)(1); soc2 CC6.2) and in this block with the
-   master merge SHA once merged. If the merge changes a contract (the gates,
-   the files floor, the per-directory account), re-walk its sentences.
+1. **Merge.** Done at this walk: the rows (iso-27001 A.8.2, A.8.9, A.8.20
+   twice, A.5.17; hipaa-security 164.312(e)(1), 164.312(a)(1); soc2 CC6.2)
+   cite master `8195b08c`. A.8.5 names no SHA.
 2. **Release.** This block assumes 2.0.0-rc.103. If the work ships in
    another release, replace "2.0.0-rc.103" (and "up to 2.0.0-rc.102") in
    the rows and this heading. Remove "not released at this walk" (the words
@@ -5427,9 +5426,9 @@ At release:
    account transfer keys out (if the transfer ships, add its twelve keys
    too). Check the dev-site2 pages named above are on its default branch.
    Run `npm run validate` against the tag's tree, rename this heading with
-   the tag and its date.
+   the tag and its date. Check that the tag contains `8195b08c`.
 3. **Codes to check then**: every code of the last column was read on the
-   branch head `1213c9ea` (`components/business/test/unit/platformConfig-services.test.js`,
+   branch head `1213c9ea` and is on master `8195b08c` (`components/business/test/unit/platformConfig-services.test.js`,
    `acme-CertRenewer.test.js`, `acme-mockCa.test.js`,
    `components/api-server/test/system-platform-config-services.test.js`).
    If the duplicate `PCS1` to `PCS8` codes are renamed in open-pryv.io
