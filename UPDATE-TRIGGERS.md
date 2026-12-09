@@ -4980,6 +4980,122 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
+### Uploads during an erasure, restore checked before writing, backup decryption bound to the run, one platform DB cluster (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+
+**Where the work lives.** open-pryv.io master `dcc66660` (the storage engines
+doc pass and engine fixes, merged into master after the 2.0.0-rc.101 tag; it
+ships in 2.0.0-rc.103). Code: `components/business/src/auth/deletion.ts`
+(erasing mark when the record is held, step `deleteAttachmentsAgain`),
+`storages/interfaces/_shared/userLocalDirectory` (`markErasing`,
+`refuseErasedAccount`, `announceErasureMarks`), the filesystem, s3 and
+PostgreSQL file engines (check before the save, check again once stored),
+`RestoreOrchestrator._precheckImports`, the strict `importAll` /
+`insertMany` of both engines, `interfaces/baseStorage/UserAccountStorage.ts`
+(`storeKeyValuesAsValues`, `storeKeyValuesFormat: 2`), the backup's
+`decrypt-backup.mjs`, `storages/engines/rqlite` (`raftStartMode`, `-join`),
+`config/default-config.yml` (`storages.engines.rqlite.bootstrapCluster`).
+Public evidence: CHANGELOG-v2 `## Unreleased`, "Operator notices: ...
+SQLite users index, rqlite, restore", "Fixes: restore onto existing data,
+cleared account fields, uploads during an erasure", "Fixes: access rename
+conflicts, series batch on PostgreSQL, platform prefix scans, attachments,
+backup decryption"; CHANGELOG-v2-back "Storage engines, storage, mall and
+cache: doc comments read against the code, engine parity fixes". Developer
+site wording on dev-site2 `main` `9d19276` (change log 2.0.0-rc.103, backup
+and single-node-to-cluster pages, reference), not published at this walk.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.103" with the commit and "not released at this
+walk"; context notes say "not released at this note's update". Test codes
+stay in prose until the release step.
+
+| Scope | Ref | What changed | To add to `tests:` at the release |
+|---|---|---|---|
+| gdpr | Art.17 | uploads during an erasure: the erasing mark set before any step (every attempt, announced to the workers), every file engine refusing a save for a marked unindexed account and checking a stored save again, the late purge `deleteAttachmentsAgain` | `ERAF1`, `ERAF2`, `ERAF3`, `ERAF4`, `ERAF5`, `S3ER1`, `S3ER2`, `PGEF3`, `PGEF4`, `FSEF2`, `ERUR1`, `ERUR2`, `ERUR3`, `ERUR4`, `ERUR5` |
+| iso-27001 | A.8.10 | the same, short, pointing to gdpr.Art.17 | `ERAF1`, `ERAF4`, `S3ER1`, `S3ER2`, `PGEF3`, `PGEF4`, `FSEF2`, `ERUR1`, `ERUR2`, `ERUR3`, `ERUR4` |
+| hipaa-security | 164.308(a)(7)(ii)(A) | restore checked before anything is cleared or written; strict import on both engines; store key-values restored as they were across engines; `decrypt-backup.mjs` reports a run missing its `encryption.json`, binds every file of a run copied out of its chain to the run's authenticated identity, notice under `--ignore-damaged` | `RSPC1`, `RSPC2`, `RSPC3`, `RSPC4`, `USIM1`, `USIM2`, `ASIM1`, `ASIM2`, `ASIM3`, `EVIM1`, `EVIM2`, `UAIM1`, `UAKV1`, `UAKV2`, `UAKV3`, `BKKV1`, `BKKV2`, `BKKV3`, `BKKV4`, `BKCS3`, `BKCS3B`, `BKCS3C`, `BKCS4` |
+| iso-27001 | A.8.13 | the same, short, pointing to hipaa-security.164.308(a)(7)(ii)(A) | `RSPC1`, `RSPC2`, `RSPC3`, `RSPC4`, `UAKV1`, `UAKV2`, `UAKV3`, `BKKV1`, `BKKV2`, `BKKV3`, `BKKV4`, `BKCS3`, `BKCS3B`, `BKCS3C`, `BKCS4` |
+| iso-27001 | A.8.14 | a voting core with an empty Raft data dir joins the running cluster and never bootstraps a second one; new key `storages.engines.rqlite.bootstrapCluster` added to `config_keys:` (done at this walk) | `RQJN1`, `RQJN2`, `RQJN3`, `RQJN4`, `RQJN5` |
+
+Also updated: `context/operator-backup-coverage.md` (new section "Restore
+checked first, store values across engines, the decryption script"),
+`context/rate-limiting-and-dos-protection.md` (a custom storage engine
+implements `baseStorage` interface version 4 and the other new interface
+versions).
+
+Walked without change:
+- **Other erasure rows** (`soc2.CC6.5`, `soc2.P4.3`, `soc2.C1.2`,
+  `ccpa`, `context/data-retention-operator-owned.md`):
+  they state the account erasure and its completion at a later pass
+  (`[ADSW19]`), not its steps, which are on gdpr.Art.17 and
+  iso-27001.A.8.10; their claim holds, now also for an upload in flight. The erasure ledger rows:
+  "every erasure leaves one record" holds; `stepsCompleted` lists one more
+  step (`deleteAttachmentsAgain`), no row lists the steps.
+- **Other backup rows** (`hds.Activity.5`, `soc2.PI1.5`, `soc2.A1.2`,
+  `hipaa-security.164.308(a)(7)(ii)(B)`, the `backup-restore` primitive,
+  `context/encrypted-offhost-backups.md`): they state the file table, the
+  signed runs and `--inspect --verify-files`, unchanged; the pre-check and
+  the script changes are stated on hipaa-security.164.308(a)(7)(ii)(A) and
+  iso-27001.A.8.13. A backup refused by the pre-check is refused before
+  anything is written, which no row contradicts.
+- **Availability rows of B.11** (`gdpr.Art.32` §1(b), `soc2.A1.2`,
+  `hipaa-security.164.308(a)(7)(ii)(B)`, `iso-27001.A.8.22`): they state
+  non-voters by default and three voters for leader failover; the
+  empty-voter join is stated on iso-27001.A.8.14. No row describes how a
+  voter starts.
+- **Access, password reset and storage parity changes**: `accesses.update`
+  answering `409 item-already-exists` for a rename onto another live access
+  (`[ACRN1]`, `[ASC10]`, `[ASC11]`), one live password-reset token per
+  account on PostgreSQL (`[PRGC1]`, `[PGPR1]`, `[PGPR2]`), the PostgreSQL
+  attachment read failing on a mid-read delete (`[EFRD1]`, `[PGEF5]`), the
+  PostgreSQL series batch with a repeated deltaTime (`[SRDUP]`, `[HBDUP]`),
+  the SQLite users index one username per user id (`[SQUI1]` to `[SQUI3]`,
+  `[ULUQ1]`, `[ULUQ2]`), platform prefix scans exact (`[KPFX1]` to
+  `[KPFX5]`), the stream path columns dropped (`[PGSP1]`, `[PGSP2]`,
+  `[SQSP1]`), the audit storage contract aligned (`[AUDP1]` to `[AUDP5]`):
+  no row states them; the rows naming the password-reset token
+  (iso-27001.A.5.17, A.8.5) state how it is generated, mailed and stored,
+  unchanged.
+- **`context/code-security-review-2026.md`**: lists the review's fix areas;
+  these fixes come from a doc-comment pass of the storage layer, not the
+  review.
+
+Section B:
+- **B.1**: no new API method, no new error id, no new audit method id.
+  Behaviour changes: `accesses.update` (`409 item-already-exists`, the
+  answer `accesses.create` gives), `events.getAttachment` on PostgreSQL file
+  storage (error instead of a short body), `hfs.addBatch` on PostgreSQL (a
+  repeated deltaTime keeps the last point, was `500`),
+  `account.requestPasswordReset` (one live token per account on
+  PostgreSQL), `events.get` (an account field cleared to null is no longer
+  listed with `content: null`).
+- **B.3**: no new engine; storage interface versions bumped (`baseStorage`
+  4, `seriesStorage` 2, `fileStorage` 2, `auditStorage` 2): an engine
+  maintained elsewhere must declare them to load.
+- **B.11**: new config key `storages.engines.rqlite.bootstrapCluster` (per
+  core, public, default false): walked on the availability rows above,
+  added to `iso-27001.A.8.14` `config_keys:`. Platform DB: rqlite start
+  mode (`-join` for an empty voter); prefix scans exact. Backups: account
+  file marker `storeKeyValuesFormat: 2`, restore pre-check, the decryption
+  script; no manifest format bump. Operator notices: PostgreSQL migration
+  `20261209_120000_drop_stream_paths` (run `bin/migrate.js up` first with
+  `migrations.autoRunOnStart: false`), SQLite users index refusal at start.
+  No response header.
+- **B.2, B.4 to B.10**: none.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.103. If the work ships in
+   another release, replace "2.0.0-rc.103" in the rows, the context notes
+   and this heading. Remove "not released at this walk" and "not released
+   at this note's update" (the words may be split by line breaks) and keep
+   the version; add the codes of the last column to the rows' `tests:`.
+   Check that dev-site2 `9d19276` was published with the release. Run
+   `npm run validate` against the tag's tree, rename this heading with the
+   tag and its date.
+2. **Codes to check then**: every code of the last column was read on
+   master `dcc66660`.
+3. **Withdrawn before release.** The changes are independent: a change
+   withdrawn is removed with its sentences and its codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

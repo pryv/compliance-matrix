@@ -494,7 +494,9 @@ Rows whose `detail` should call out the operator-side responsibility
 - **Boot check** (same release): every `limits.*` key must be an integer of 0
   or more, or the core refuses to start; until then an invalid value silently
   became the default `[CKLM1]`, `[CKLM2]`, `[CKLM3]`. A custom storage engine
-  must implement the `baseStorage` interface version 3.
+  must implement the `baseStorage` interface version 3 (version 4 from
+  open-pryv.io 2.0.0-rc.103, master `dcc66660`, not released at this note's
+  update, with `seriesStorage` 2, `fileStorage` 2 and `auditStorage` 2).
 - **Recovery**: a worker that keeps crashing is replaced after a
   delay doubling up to 30 s (2.0.0-rc.50) `[WRBO1]`.
 
