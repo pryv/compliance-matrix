@@ -115,8 +115,9 @@ npm run validate
 Strict-by-default rules, fails on:
 
 - unknown `reqid` (referenced but missing from `dev-site`'s `requirements.yml`)
-- broken test code (referenced but not found in any
-  `open-pryv.io/components/*/test` file)
+- broken test code (referenced but not found in any open-pryv.io test
+  file: `components/*/test`, `storages/engines/*/test`, `storages/test`,
+  `storages/interfaces/*/conformance`)
 - missing doc file (referenced doc path doesn't exist in `dev-site/src/`)
 - `coverage: implemented` or `configurable` with empty `tests:`
 

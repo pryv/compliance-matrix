@@ -123,8 +123,7 @@ discloses them per Art.13(1)(f) where recipients exist.
   headers stored in PlatformDB are readable by every core of the
   platform: up to open-pryv.io 2.0.0-rc.102, `bin/observability.js
   set-header` also copied into them the headers a core's own
-  configuration files set; from 2.0.0-rc.103 (not released at this
-  note's update) it writes the stored headers only, and `show` flags a
+  configuration files set; from 2.0.0-rc.103 it writes the stored headers only, and `show` flags a
   stored header equal to the core's local one, so an operator can
   clear a credential that was not meant to be shared and rotate it at
   the backend.

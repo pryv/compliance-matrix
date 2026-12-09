@@ -7,7 +7,8 @@
  * Checks:
  *   1. Every scopes/*.yml parses + matches JSON Schema (scope + requirement).
  *   2. Every functional_specs reqid resolves in the functional specifications (dev-site2).
- *   3. Every test code appears in at least one open-pryv.io/components/{*}/test file.
+ *   3. Every test code appears in at least one open-pryv.io test file (components, storage
+ *      engines, the storage layer and the storage interfaces' conformance suites).
  *   4. Every docs path exists in dev-site2/src/content/docs/, dev-site/src/ or compliance-matrix/docs/.
  *   5. Every qms_docs path exists in compliance-matrix/qms/.
  *   6. Evidence-completeness: coverage=implemented|configurable requires tests[].
@@ -48,8 +49,9 @@ const DEV_SITE_REQUIREMENTS = path.join(
 );
 const OPEN_PRYV_TEST_GLOB = path.join(
   WORKSPACE_ROOT,
-  // Component tests and the storage engines' own tests (e.g. the PostgreSQL schema guards).
-  'open-pryv.io/{components,storages/engines}/*/test/**/*.{js,ts}'
+  // Component tests, the storage engines' own tests (e.g. the PostgreSQL schema guards),
+  // the storage layer's tests and the storage interfaces' conformance suites.
+  'open-pryv.io/{components/*/test,storages/engines/*/test,storages/test,storages/interfaces/*/conformance}/**/*.{js,ts}'
 );
 const DEV_SITE_SRC = path.join(WORKSPACE_ROOT, 'dev-site/src');
 // The published developer site (pryv.github.io) is built from dev-site2; the

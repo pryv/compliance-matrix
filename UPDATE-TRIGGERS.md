@@ -5043,7 +5043,7 @@ withdrawn):
    step 3 are in the tag's test files (`DCRC3`, `DCRC4` as table entries
    under `[DCRC]`).
 
-### Uploads during an erasure, restore checked before writing, backup decryption bound to the run, one platform DB cluster (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+### Uploads during an erasure, restore checked before writing, backup decryption bound to the run, one platform DB cluster (open-pryv.io 2.0.0-rc.103, tag on `1ef07405`, released 2026-12-09; rows walked 2026-12-09)
 
 **Where the work lives.** open-pryv.io master `dcc66660` (the storage engines
 doc pass and engine fixes, merged into master after the 2.0.0-rc.101 tag; it
@@ -5159,7 +5159,28 @@ At release:
 3. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### Command-line tools: pepper rotation, backup and restore, secrets in install logs, observability headers, check-config, operator revocations recorded, refused arguments, bootstrap join (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.103** (tag on
+`1ef07405`; master `dcc66660` is in the tag, nothing withdrawn):
+1. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `gdpr.Art.17`, `iso-27001.A.8.10`,
+   `A.8.13`, `A.8.14`, `hipaa-security.164.308(a)(7)(ii)(A)`,
+   `context/operator-backup-coverage.md` and
+   `context/rate-limiting-and-dos-protection.md`, the version kept. The
+   codes of the last column joined the rows' `tests:`. `USIM1`, `USIM2`,
+   `ASIM1` to `ASIM3`, `UAIM1`, `UAKV1` to `UAKV3` (the base storage
+   conformance suites, `storages/interfaces/baseStorage/conformance/`) and
+   `BKCS3`, `BKCS3B`, `BKCS3C`, `BKCS4`
+   (`storages/test/backup-encryption.test.js`) are in no folder
+   `scripts/validate.js` read: its test-code glob now also reads
+   `storages/test` and `storages/interfaces/*/conformance`. The developer
+   site pages (dev-site2 `9d19276`, `974af41`) are on the published
+   developer site (rebuilt 2026-12-09, the change log section marked
+   released). `npm run validate` is clean against the tag's tree and
+   against open-pryv.io master.
+2. **Codes checked.** Every code of the last column is in the tag's test
+   files.
+
+### Command-line tools: pepper rotation, backup and restore, secrets in install logs, observability headers, check-config, operator revocations recorded, refused arguments, bootstrap join (open-pryv.io 2.0.0-rc.103, tag on `1ef07405`, released 2026-12-09; rows walked 2026-12-09)
 
 **Where the work lives.** open-pryv.io master `63564673` (branch
 `docs/jsdoc-bin` merged with its commits kept: `adaaf287`, `6a674404`,
@@ -5285,7 +5306,28 @@ At release:
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
 
-### The services settings in the platform store: mail, Let's Encrypt (files floor, one CA account per ACME directory), OAuth, cross-account messaging peers, delegation, shared secrets, setup (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.103** (tag on
+`1ef07405`; `869d605a`, `adaaf287`, `6a674404`, `0567acf9`, `39093eba`,
+`da89dd64` and the merge `63564673` are in the tag under the same SHAs,
+nothing withdrawn):
+1. **Merge.** `docs/jsdoc-bin` was merged on master as `63564673` with its
+   commits kept: no SHA changed in the rows or this block, and no contract
+   changed at the merge.
+2. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `gdpr.Art.32`, `iso-27001.A.5.17`,
+   `A.8.9`, `A.8.13`, `A.8.18`, `hipaa-security.164.308(a)(7)(ii)(B)`,
+   `164.312(b)`, `soc2.A1.2`, `soc2.CC6.3`,
+   `context/cross-border-platformdb-implications.md` and
+   `context/subprocessor-posture-and-data-flow.md`, the version kept. The
+   codes of the last column joined the rows' `tests:` (soc2 A1.2 has
+   none); `PROT-01` to `PROT-03` stay out of them. The developer site pages
+   (dev-site2 `d7e096b`, merged on its default branch as `fd212b0`) are on
+   the published developer site (rebuilt 2026-12-09). `npm run validate` is
+   clean against the tag's tree and against open-pryv.io master.
+3. **Codes checked.** Every code of the last column and the prose codes of
+   step 3 are in the tag's test files.
+
+### The services settings in the platform store: mail, Let's Encrypt (files floor, one CA account per ACME directory), OAuth, cross-account messaging peers, delegation, shared secrets, setup (open-pryv.io 2.0.0-rc.103, tag on `1ef07405`, released 2026-12-09; rows walked 2026-12-09)
 
 **Where the work lives.** open-pryv.io master `8195b08c` (branch
 `feat/platform-config-services` fast-forwarded into master, its commits kept:
@@ -5437,7 +5479,40 @@ At release:
    Encrypt, OAuth, cross-account messaging, delegation, shared secrets,
    setup): a change withdrawn is removed with its sentences and its codes.
 
-### Account delegation: an account created on another core and not recorded is erased on its core (open-pryv.io 2.0.0-rc.103, not released; rows walked 2026-12-09)
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.103** (tag on
+`1ef07405`; master `8195b08c` is in the tag, nothing withdrawn):
+1. **Release.** "Not released at this walk" is removed from
+   `iso-27001.A.8.2`, `A.8.5`, `A.8.9`, `A.8.20` (twice), `A.5.17`,
+   `hipaa-security.164.312(a)(1)`, `164.312(e)(1)` and `soc2.CC6.2`, the
+   version kept. The tag's schema leaves the account transfer keys out (the
+   release branch drops the six `services.email.sendAccountTransfer*`
+   switches and the six `accountTransfer*Template` names, from the schema
+   and the `gitops` profile): 157 store keys, 78 more than 2.0.0-rc.102,
+   none naming the transfer. The 78 joined `iso-27001.A.8.9`
+   `config_keys:`, the 44 owner-only ones `iso-27001.A.8.2`, and
+   `letsEncrypt.staging`, `email`, `renewBeforeDays` `iso-27001.A.8.20` and
+   `hipaa-security.164.312(e)(1)`. The developer site pages (dev-site2
+   `3204e05`, on its default branch through `bf5de94`) are on the
+   published developer site (rebuilt 2026-12-09).
+2. **Codes.** `PCSX1` to `PCSX5`, `CRDIR`, `CRDI2` to `CRDI4` and `ACMK1` to
+   `ACMK3` joined the rows' `tests:`. The `[PCS]`, `[PCS1]` to `[PCS12]`
+   codes of `components/business/test/unit/platformConfig-services.test.js`
+   are in the tag, but `[PCS1]` to `[PCS8]` are also codes of other test
+   files, and open-pryv.io master renamed them `[PSV]`, `[PSV1]` to
+   `[PSV12]` (same numbers) after the tag, in `f093bb1d`. They stay in the
+   rows' prose, each row naming the file and the master codes, and out of
+   `tests:`: this repository's CI validates against open-pryv.io master,
+   where `[PCS9]` to `[PCS12]` no longer exist, and `[PCS1]` to `[PCS8]`
+   there name the other files' tests. **At the next release** (the first
+   tag carrying `f093bb1d`): add the `PSVn` codes to the rows' `tests:` as
+   the table above lists the `PCSn` ones (A.8.2 `PSV1`, `PSV3`; A.8.9 `PSV1`
+   to `PSV12`; A.8.5 `PSV5`; A.8.20 and 164.312(e)(1) `PSV6`, `PSV8`,
+   `PSV10`, `PSV11`, `PSV12`; A.5.17 `PSV7`; 164.312(a)(1) `PSV3`, `PSV8`;
+   soc2 CC6.2 `PSV9`), replace the `[PCSn]` citations of those rows with
+   the `[PSVn]` ones and drop the notes. `npm run validate` is clean
+   against the tag's tree and against open-pryv.io master.
+
+### Account delegation: an account created on another core and not recorded is erased on its core (open-pryv.io 2.0.0-rc.103, tag on `1ef07405`, released 2026-12-09; rows walked 2026-12-09)
 
 **Where the work lives.** open-pryv.io master `47504b9d` (branch
 `fix/cross-core-undo` merged with its commits kept: `0355b90d`, `cd38179a`). Code:
@@ -5510,6 +5585,27 @@ At release:
    branch `fix/cross-core-undo` head `cd38179a`.
 4. **Withdrawn before release.** The changes are independent: a change
    withdrawn is removed with its sentences and its codes.
+
+Applied 2026-12-09, all the changes **released in 2.0.0-rc.103** (tag on
+`1ef07405`; `0355b90d`, `cd38179a` and the merge `47504b9d` are in the tag
+under the same SHAs, nothing withdrawn):
+1. **Merge.** `fix/cross-core-undo` was merged on master as `47504b9d` with
+   its commits kept; the 10 minute window and the refusal answers are as
+   walked.
+2. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `gdpr.Art.17`, `gdpr.Art.32`,
+   `iso-27001.A.8.6`, `A.8.20`, `hipaa-security.164.312(d)`, `soc2.CC6.2`,
+   `context/delegation-model.md` and
+   `context/rate-limiting-and-dos-protection.md`, the version kept. "Up to
+   2.0.0-rc.103" (written when the change was walked for a later release)
+   is corrected to "up to 2.0.0-rc.102" in `soc2.CC6.2` and
+   `context/delegation-model.md`. The codes of the last column joined the
+   rows' `tests:` (gdpr Art.17 none; `DCMW6` and `DUCR1` soc2 CC6.2 only).
+   The developer site pages (dev-site2 `7ebf8f2`, `3a282ad`) are on the
+   published developer site (rebuilt 2026-12-09). `npm run validate` is
+   clean against the tag's tree and against open-pryv.io master.
+3. **Codes checked.** Every code of the last column is in the tag's test
+   files.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
