@@ -2029,13 +2029,19 @@ you measure a preset before arming it (`[ADSW13]`). Retention of
 records inside an account (events, streams) stays your scheduled
 job, which is why the row stays facilitated. When you attest
 P4.2, the preset's period is part of your stated retention
-policy.
+policy. From open-pryv.io 2.0.0-rc.105 (not released at this
+walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
+default 0) suspends a due account (locked, no access reads it)
+and erases it that many days later unless its holder reactivates
+it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is
+then the period plus the grace. The dry run and the per-pass cap
+cover the suspensions too `[ASUS8]`, `[ASUS9]`.
 
 **Evidence**
 
-- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13
+- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1
 - docs: customer-resources/account-auto-deletion.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays
 - derives from: gdpr.Art.5, iso-27701.A.7.4.7
 - primitives: clientData, event, backup-restore, account-auto-deletion
 - context notes: data-retention-operator-owned

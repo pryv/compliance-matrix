@@ -359,6 +359,19 @@ Per-principle breakdown, what Pryv does for you, what you do:
   reasoned, mailed to the holder and recorded in the account's
   trail (`POST /system/admin/auto-deletion/clear`, see Art.17)
   `[ADCL3]`.
+  Suspension before erasure, from open-pryv.io 2.0.0-rc.105
+  (not released at this walk), opt-in:
+  `account.autoDeletion.suspension.graceDays` (0 to 365, default
+  0, erased at the deadline `[ASUC1]`). Above 0, a due deletion
+  suspends the account (locked: every call with its accesses
+  refused) and erases it that many days later unless its holder
+  reactivates it `[ASUS1]`, `[ASUL1]`, `[ASUR1]`. The data is then
+  kept up to `graceDays` past the deadline the holder was told: the
+  storage period your privacy notice states is the deadline plus
+  the grace. Turning the lock off (grace back to 0, or the feature
+  off) leaves suspended accounts unlocked; switching it on again
+  needs a dry run first, since an account left unused past its
+  stored date is erased at the first pass `[ASUL14]`, `[ASUL15]`.
   Event-level and stream-level retention stays your retention
   job. See `context/data-retention-operator-owned.md`,
   "Account-level auto-deletion", and the operator page
@@ -444,10 +457,10 @@ Per-principle breakdown, what Pryv does for you, what you do:
 
 **Evidence**
 
-- tests: GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6, PTRT2, PTRT3, PTRC2
+- tests: GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6, PTRT2, PTRT3, PTRC2, ASUC1, ASUS1, ASUL1, ASUR1, ASUL14, ASUL15
 - specs: EVENT.BASE, STREAM.BASE
 - docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays, audit.platformTrail.retentionDays
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays, audit.platformTrail.retentionDays
 - primitives: access, permissions, clientData, stream, audit, account-auto-deletion, managed-storage
 - samples: scheduled-retention-job
 - context notes: event-history, data-accuracy-structural-vs-semantic, data-retention-operator-owned, access-versioning
@@ -1646,6 +1659,22 @@ the live schedule, its source and their last activity
 `context/data-retention-operator-owned.md` and the operator page
 `customer-resources/account-auto-deletion`.
 
+**Suspension before erasure (open-pryv.io 2.0.0-rc.105, not
+released at this walk; opt-in, `account.autoDeletion.suspension.graceDays`,
+default 0).** With a grace above 0, an account due for deletion
+is suspended and erased `graceDays` later unless reactivated:
+your notice states the grace with the period, since the data is
+kept that much longer than the deadline. What Pryv tells the
+holder: the confirmation and the reminders say the account is
+suspended at the deadline and erased later unless reactivated
+(variables `SUSPENSION`, `GRACE_DAYS`, `ERASE_DATE`); a mail at
+the suspension, with the erasure date, and a final notice the day
+before the erasure for a grace of 2 days or more, copied to the
+account's other proved addresses (`services.email.sendAccountSuspended`,
+best effort) `[ASUM1]`, `[ASUM4]`; a reactivation is confirmed by
+mail `[ASUM5]`; `account.getAutoDeletion` shows `suspended`,
+`suspendedAt` and `eraseAt` `[ASUR9]`.
+
 **Managed data of your platform (open-pryv.io 2.0.0-rc.97).** If
 you turn on the managed
 store (`managedStorage.active`), your platform keeps in each
@@ -1684,9 +1713,9 @@ whoever builds it must honour that notice as published.
 
 **Evidence**
 
-- tests: ACST1, ACST2, ACST15A, ACST15B, ACRM1, MGV1, MGV2, MGU1, MSP5, MGI1, MGA1
+- tests: ACST1, ACST2, ACST15A, ACST15B, ACRM1, MGV1, MGV2, MGU1, MSP5, MGI1, MGA1, ASUM1, ASUM4, ASUM5, ASUR9
 - docs: guides/consent.md, guides/privacy-by-design.md, customer-resources/account-auto-deletion.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.onUserDelete, managedStorage.retentionDays
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.suspension.graceDays, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountSuspended, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.onUserDelete, managedStorage.retentionDays
 - primitives: access, clientData, event, account-auto-deletion, managed-storage
 - context notes: service-info-conventions, client-data-conventions, data-retention-operator-owned
 
@@ -2072,6 +2101,32 @@ caps a pass (`[ADSW12]`). An operator preset (Art.5 §1(e)) uses
 the same path. See `context/data-retention-operator-owned.md`,
 "Account-level auto-deletion", and the operator page
 `customer-resources/account-auto-deletion`.
+
+Suspension before erasure, from open-pryv.io 2.0.0-rc.105 (not
+released at this walk), opt-in
+(`account.autoDeletion.suspension.graceDays`, default 0: erased at
+the deadline, `[ASUS1]`). With a grace, a due `delete` schedule
+passes the same checks (use read again, deletion guards: an
+objection holds the account, not suspended, `[ASUS6]`) and
+suspends the account instead; it is erased at a date fixed then
+(`[ASUS2]`, `[ASUS3]`), through every check of an erasure again
+(cap `[ASUS8]`, guards: an objection keeps it suspended and
+retries `[ASUS7]`, dry run `[ASUS9]`). While suspended no access
+of the account reads or writes it, on any transport, OAuth
+sessions included (`account-suspended`, `[ASUL1]`, `[ASUL5]`,
+`[ASUL7]`, `[ASUL11]`, `[ASUO1]`, `[ASUO2]`, `[ASUH1]`); only
+notices that end another account's relationship with it are taken
+(`[ASUB1]`, `[ASUB2]`, `[ASUB3]`). Its holder signs in and reactivates it
+(`account.reactivate`, no password; a past date they chose is
+removed; a delegate only for an inactivity schedule) `[ASUR1]`,
+`[ASUR2]`, `[ASUR4]`; an erasure already started wins `[ASUR5]`.
+Transfers are never suspended `[ASUS10]`, `[ASUS14]`. Reading for
+a holder who chose a date: the grace delays the erasure they
+asked for by up to `graceDays` (365 at most); state it in your
+notice, and whether a grace past the date they chose stays within
+Art.12 §3's one month is a reading for your DPO (unconfirmed).
+A version without the feature erases suspended accounts at its
+next pass: set `dryRun` or reset them before a rollback.
 
 Changes during a sweep pass, since open-pryv.io
 2.0.0-rc.90: the sweep reads the holder's setting
@@ -2484,9 +2539,9 @@ auth/delete.ts` (middleware registration).
 
 **Evidence**
 
-- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLGA, ERLGB, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLRA, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5
+- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLGA, ERLGB, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLRA, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5, ASUS1, ASUS2, ASUS3, ASUS6, ASUS7, ASUS8, ASUS9, ASUS10, ASUS14, ASUL1, ASUL5, ASUL7, ASUL11, ASUO1, ASUO2, ASUH1, ASUB1, ASUB2, ASUB3, ASUR1, ASUR2, ASUR4, ASUR5
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays
+- config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, account.autoDeletion.suspension.graceDays, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays
 - primitives: event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage
 - samples: scheduled-retention-job
 - context notes: data-retention-operator-owned, code-security-review-2026

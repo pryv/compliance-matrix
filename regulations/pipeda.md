@@ -132,13 +132,18 @@ reminder mails (`[ACXP3]`) and at least 7 days after the first
 notice (`[ACXP8]`), and each individual may schedule their own
 account's deletion. A preset covers only plain accounts with an
 email address (`[ACST14]`, `[ADSW9]`); state it in your privacy
-policy. Event-level retention stays your retention job.
+policy. From open-pryv.io 2.0.0-rc.105 (not released at this
+walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
+default 0) suspends a due account and erases it that many days
+later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
+the period your policy states then includes the grace.
+Event-level retention stays your retention job.
 
 **Evidence**
 
-- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9
+- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1
 - docs: customer-resources/account-auto-deletion.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays
+- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays
 - derives from: gdpr.Art.5, gdpr.Art.17, ccpa.1798.105, iso-27701.A.7.4.5
 - primitives: access, permissions, event, stream, backup-restore, account-auto-deletion
 - context notes: data-retention-operator-owned

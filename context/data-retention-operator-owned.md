@@ -7,7 +7,10 @@
 > operator-owned. See "Account-level auto-deletion" below, the
 > operator page `customer-resources/account-auto-deletion` and
 > `proposals/account-auto-deletion.md`. Transfer to a beneficiary
-> is implemented and merged, not released yet (last section).
+> is implemented and merged, not released yet (last section). An
+> opt-in suspension before the erasure (a grace period) comes with
+> open-pryv.io 2.0.0-rc.105, not released at this note's update
+> ("Suspension before erasure" below).
 
 GDPR Art.5(1)(e) "storage limitation" requires personal data to be
 **kept in a form which permits identification of data subjects for
@@ -341,6 +344,57 @@ transfer record) again right before acting, and a
 change made meanwhile stops that account's pass. One sweep per
 core, no cluster coordination (an account lives on one core).
 
+### Suspension before erasure (open-pryv.io 2.0.0-rc.105, not released at this note's update)
+
+**Opt-in:** `account.autoDeletion.suspension.graceDays`, per core or
+in the platform store, 0 to 365, default `0` (erased at the
+deadline, as above) `[ASUC1]`, `[ASUS1]`. Above 0, a due `delete`
+schedule passes the same checks and **suspends** the account instead
+of erasing it; the erasure follows `graceDays` later, at a date fixed
+at the suspension, through every check of an erasure again
+(`[ASUS2]`, `[ASUS3]`, `[ASUS7]`, `[ASUS8]`, `[ASUS9]`). Transfers are
+never suspended (`[ASUS10]`, `[ASUS14]`).
+
+- **Locked.** Every call made with one of the account's accesses is
+  refused (`account-suspended`, 403), on every transport, OAuth
+  sessions and attachment tokens included (`[ASUL1]`, `[ASUL5]`,
+  `[ASUL7]`, `[ASUL11]`, `[ASUO1]`, `[ASUO2]`, `[ASUH1]`). The holder can still
+  sign in and out, read the schedule and reactivate
+  (`account.reactivate`, no password; a delegate only for an
+  inactivity schedule; a past date the holder chose is removed)
+  (`[ASUL8]`, `[ASUR1]`, `[ASUR2]`, `[ASUR4]`). Other accounts can
+  still deliver the notices that end their relationship with it,
+  write-only (`[ASUB1]`, `[ASUB2]`, `[ASUB3]`). To download the data, the holder
+  reactivates first.
+- **Your privacy notice states the grace** with the period: the data
+  is kept up to `graceDays` past the deadline the holder was told. For
+  a date the holder chose (their own erasure request, Art.17), the
+  grace delays that erasure; whether a long grace fits Art.12 §3 is a
+  reading for your DPO (unconfirmed).
+- **Mails** (best effort, `services.email.sendAccountSuspended`): at
+  the suspension and, for a grace of 2 days or more, the day before
+  the erasure, copied to the proved addresses; a reactivation is
+  confirmed (`[ASUM1]`, `[ASUM4]`, `[ASUM5]`).
+- **Lifted without the holder:** your reset (`[ASUR7]`), a change of
+  the policy that set it (`[ASUS5]`), or a use of the account past a
+  settle window after its suspension (300 seconds, or
+  `platform.configPollSeconds` when larger), which can only happen
+  while the lock was off (`[ASUS4]`, `[ASUS15]`); that last rule needs
+  `accessTracking.isActive`. A reactivation is itself a use
+  (`[ASUR11]`).
+- **Turning it off and on.** With the grace back to 0 or the feature
+  off, suspended accounts are unlocked; switched on again, one left
+  unused past its stored date is erased at the first pass
+  (`[ASUL14]`, `[ASUL15]`). Run a pass with `dryRun: true` and reset
+  the accounts to keep before switching it on again, all the more with
+  access tracking off.
+- **Trail:** `account.autoDeletion.suspend` and
+  `account.autoDeletion.reactivateByPolicy` in the account's own trail
+  (`[ASUR8]`). A restored backup drops the suspension; the sweep
+  judges the account again (`[ASUT5]`).
+- **Rollback:** a release without the feature erases suspended
+  accounts at its next pass: set `dryRun: true` or reset them first.
+
 ### Your role as operator
 
 1. **Default: nothing is deleted.** With no preset, an account is
@@ -389,7 +443,9 @@ core, no cluster coordination (an account lives on one core).
 5. **Legal hold.** There is no per-account operator hold. To
    stop deletions on a core, set `inactivity.defaultDays: null`
    (stops the preset) or `enabled: false` (hides the feature and
-   stops the sweep entirely, holders' own schedules included).
+   stops the sweep entirely, holders' own schedules included; from
+   2.0.0-rc.105 it also unlocks suspended accounts, see above for
+   switching it on again).
    Build your litigation-hold procedure on those switches, or keep
    the preset off where holds are frequent. For one account (a
    holder who cannot sign in in time), open-pryv.io
