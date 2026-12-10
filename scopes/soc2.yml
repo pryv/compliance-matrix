@@ -757,8 +757,8 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels]
     docs: [customer-resources/admin-roles.md, customer-resources/oauth-review.md]
-    config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs]
-    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1]
+    config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs, oauth.clientSecretCacheSeconds]
+    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3]
     overview: |
       Least privilege is native: an access carries only the
@@ -943,6 +943,39 @@ requirements:
       until it has caught up. `localReadFreshnessMs: 0` asks the leader
       every time, as before `[RQLR6]`. The data API check above is
       unchanged.
+
+      **Token exchange and client-secret checks** (open-pryv.io
+      2.0.0-rc.104, `11327eef`, `d30ea5e6`, not released at this walk).
+      The token exchange reads the client records and the subject
+      token's index from the same local copy, but still reads both
+      clients' revocations at the leader before it issues anything, and
+      a resource server that was ever revoked is decided on its record as
+      the leader holds it (role, audiences, lifetimes): a revoke of either
+      client stops the exchange without waiting for replication
+      `[OTX30]`, `[OTX31]`, `[OTX33]`, `[OTX34]`. A secret a rotation
+      has not yet replicated to the answering core is checked against
+      the leader's record before the exchange is refused `[OTX35]`. Not
+      covered: within the replication delay (at most
+      `localReadFreshnessMs`), a change of a never-revoked resource
+      server's `canExchange` or allowed audiences, or of the subject
+      client's role, does not end a session already derived; that session
+      lasts until its expiry (at most the resource server's access-token
+      lifetime), while a suspension ends it at its next request. To cut a
+      resource server off at once, revoke or suspend it. A successful
+      `client_secret_basic` / `client_secret_post` check is remembered per
+      worker for `oauth.clientSecretCacheSeconds` (per core, default
+      300 s, `0` = off, above 3600 refused at boot `[CVSC1]`), keyed by an
+      HMAC under a per-process random key of the client id, the stored
+      secret hash and the presented secret: a rotation, revoke or
+      suspension applies as soon as the answering core reads the
+      changed record `[OSK2]`, `[OSK3]`, `[OXI11]`, `[OTX32]`, and on a
+      lagging copy the cache adds no delay of its own `[OXI12]`. A wrong
+      secret always runs bcrypt and is never remembered `[OSK4]`; no
+      secret is kept, the cache shows counts only `[OSK11]`;
+      `private_key_jwt` assertions are never remembered `[OCAK26]`.
+      Residual: a heap dump of a worker allows guessing at HMAC speed,
+      not bcrypt speed, against the remembered entries (client secrets
+      are 256-bit values the server mints).
 
       **Removal and modification reach live tokens (open-pryv.io
       2.0.0-rc.64 to 2.0.0-rc.76).** Deleting a consent grant deletes

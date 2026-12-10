@@ -575,6 +575,12 @@ flow.
   dropped at the next rescope) `[WHSI1]`, `[WHSI2]`; a delegate's
   personal access changes (update, delete, test, rotate) only the
   webhooks it created `[ADCR12]`, `[DPRN3]`.
+- **The core's own writes** (open-pryv.io 2.0.0-rc.104, not released
+  at this note's update): the events Pryv writes outside an API call
+  (the CMC accept copy in `:_cmc:inbox`, trigger statuses, relationship
+  records, ...) notify scoped webhooks and socket.io scopes as an API
+  write does, matched against each scope's access, scope keys only
+  `[CISN1]`, `[CISN2]`.
 - **Compliance role**: notification primitive for any row about
   "real-time change detection" / event-driven integrations
   (GDPR Art.32, HIPAA-Security 164.312(e)(1) transmission security,

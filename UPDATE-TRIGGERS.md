@@ -5653,6 +5653,108 @@ At release:
 3. **Codes to check then**: all of `ADAR1` to `ADAR10` in
    `components/api-server/test/admin-cli-access-revoke.test.js`.
 
+### Notifications of the core's own writes; token exchange read levels and client-secret check cache (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-10)
+
+**Where the work lives.** open-pryv.io master `3e53c6aa`, two changes merged
+with their commits kept:
+- **Scoped notifications of the core's own writes**
+  (https://github.com/pryv/open-pryv.io/issues/183): `19aae72e`, `c52fe143`.
+  Code: `components/api-server/src/methods/helpers/eventChangeNotifications.ts`,
+  `methods/events.ts`, `methods/accesses.ts`, `methods/helpers/cmcMemberSweep.ts`,
+  `components/cmc/src/handleIncomingAccept.ts`, `accessesUpdateHook.ts`,
+  `bootRetryLoop.ts`. Public evidence: CHANGELOG-v2 `## Unreleased`, "CMC:
+  scoped subscribers and webhooks are notified of the events the core writes
+  itself"; CHANGELOG-v2-back "Event change notifications: one helper for API
+  writes and the core's own writes".
+- **Token exchange read levels, client-secret check cache**
+  (https://github.com/pryv/open-pryv.io/issues/182): `11327eef`, `d30ea5e6`.
+  Code: `components/oauth2/src/grants/token_exchange.ts`,
+  `clientSecretCache.ts`, `clientSecret.ts`, `routes.ts`,
+  `config/plugins/config-validation.js`. Public evidence: CHANGELOG-v2
+  `## Unreleased`, "OAuth: faster token exchange on cores that are not the
+  platform leader; client secrets checked once per 5 minutes";
+  `docs/oauth2.md`, `components/oauth2/INTERNALS.md`.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.104" with the commits and "not released at
+this walk". Unlike the rc.100 and rc.101 walks, the codes below were added to
+the rows' `tests:` at the walk (every one is on open-pryv.io master, which
+`npm run validate` reads).
+
+| Scope | Ref | What changed | Added to `tests:` |
+|---|---|---|---|
+| soc2 | CC6.3 | new paragraph "Token exchange and client-secret checks": revocations still read at the leader, an ever-revoked resource server decided on the leader's row, an unreplicated rotation checked at the leader, the residual (role / audience changes within the replication delay do not end a derived session; a suspension does at its next request), the cache and its invalidation; config key `oauth.clientSecretCacheSeconds` | `OTX30`..`OTX35`, `OXI11`, `OXI12`, `OSK2`, `OSK3`, `OSK4`, `OSK11`, `CVSC1`, `OCAK26` |
+| hipaa-security | 164.312(d) | client authentication: the client-secret check cache (key, what invalidates it, wrong secrets, nothing kept, `private_key_jwt` unchanged, heap-dump residual); config key | `OSK1`..`OSK5`, `OSK11`, `CVSC1`, `OCAK26` |
+| hipaa-security | 164.312(a)(1) | one sentence: the token exchange reads client records locally, revocations at the leader, pointer to `soc2.CC6.3` | none |
+| iso-27001 | A.8.14 | "Every other platform read is unchanged" was wrong once the exchange reads locally: the exchange's reads added (one leader round trip instead of five) | `OTX30` |
+| iso-27001 | A.5.17 | authentication information: the cache keeps no secret (HMAC under a per-process key), a rotation refuses the old secret at the next check; config key | `OSK2`, `OSK11` |
+
+Also updated: `context/webhooks-signal-only.md` (new bullet "Events the core
+writes itself": the scoped path now covers the core's own writes, payload from
+the stored row, scopes bound to the access, scope keys only, more coarse
+`eventsChanged` for unscoped listeners, one signal per status stamp;
+`[CISN1]`, `[CISN2]`, `[HIAN1]`, `[HIAN2]`, `[AUHN1]`, `[GA22]`,
+`[ECNT1]`..`[ECNT6]` cited there), `docs/pryv-primitives.md` (`webhooks`:
+"The core's own writes").
+
+Walked without change:
+- **Notification rows** (`gdpr.Art.32`, `hipaa-security.164.312(e)(1)`,
+  `iso-27001.A.8.20`, `soc2.PI1.4`, the rows of the context note's table):
+  they state signal-only delivery and the read bound, which hold for the new
+  signals too (scope keys only, matched against the subscriber's access). No
+  row stated that the core's own writes were notified, so none was wrong;
+  the completeness fix lives in the context note, as for the rc.101 scope
+  fixes.
+- **Consent rows of cross-account messaging** (`gdpr.Art.7`,
+  `context/cmc-consent-primitives.md`): what is recorded and who may accept
+  is unchanged; only who is told of the inbox copy changed.
+- **Token exchange basics** (`gdpr.Art.32`, `iso-27001.A.5.15`,
+  `soc2.CC6.1`, `soc2.CC6.2`, `hipaa-security.164.312(a)(1)` token exchange
+  paragraph): who may exchange, for which audience, and the derived
+  session's bounds are unchanged.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): no new
+  audit method; the guard's refusals use the existing
+  `oauth.token.exchange_refused` reasons (`not-entitled`,
+  `foreign-audience`, `request-shape`, `audience-account-mismatch`).
+
+Section B:
+- **B.1**: no new method, no new error id. Behaviour changes: scoped
+  socket.io `subscribe` and webhooks with `scopes` are told of the core's own
+  writes; the token exchange may refuse an ever-revoked resource server on
+  its leader row (`unauthorized_client`, `invalid_target`) and accepts a
+  secret not yet replicated.
+- **B.9** (OAuth2): read levels of the token exchange; the client-secret
+  check cache at every endpoint that authenticates a client.
+- **B.11**: new config key `oauth.clientSecretCacheSeconds` (per core,
+  public, default 300, `0` = off, above 3600 refused at boot). No response
+  header, no platform DB row, backups unchanged.
+- **B.2 to B.8, B.10**: none.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.104. If either change ships in
+   another release, replace "2.0.0-rc.104" in the rows, the context note,
+   the primitive and this heading. Remove "not released at this walk" /
+   "not released at this note's update" (the words may be split by line
+   breaks), keep the version, run `npm run validate` against the tag's tree
+   and rename this heading with the tag and its date.
+2. **Codes to check then**: `OSK1`..`OSK11` in
+   `components/oauth2/test/clientSecret.test.js`; `OXI11`, `OXI12` in
+   `introspectRevoke.test.js`; `OTX30`..`OTX35` in `tokenExchange.test.js`;
+   `OCAK26` in `clientAuthKeys.test.js`; `CVSC1` in
+   `components/api-server/test/config-validation-required-when-seq.test.js`;
+   `CISN1`, `CISN2` in `cmc-inbox-scoped-notify.test.js`; `ECNT1`..`ECNT6`
+   in `test/unit/event-change-notifications.test.js`; `GA22` in
+   `cmc-group-accounts.test.js`; `HIAN1`, `HIAN2`, `AUHN1` in
+   `components/cmc/test/`.
+3. **Developer site.** Check the pages of this change are published with
+   the release: cross-account messaging "Scoped listeners on the inbox",
+   webhooks "Scoped notifications", the API reference "Scoped subscriptions
+   (websockets)", OAuth2 "Where the exchange reads" and "What each method
+   costs per request", infrastructure FAQ "How soon does a core see a change
+   made on another core?".
+4. **Withdrawn before release.** A change withdrawn is removed with its
+   sentences and its codes; the two changes are independent.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

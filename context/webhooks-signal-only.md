@@ -119,6 +119,25 @@ on two compliance-relevant axes:
   change), then waking the subscriber for the changes of other accesses: more
   signals than it declared, never more than its token could read. Scopes are
   now resolved again as they were at subscription `[SNAC3]`.
+- **Events the core writes itself (open-pryv.io 2.0.0-rc.104, commits `19aae72e`,
+  `c52fe143` on master, not released at this note's update).** Scoped delivery followed API writes
+  only: the events Pryv writes or stamps outside an API call reached scoped
+  subscribers never, and unscoped ones as a coarse `eventsChanged` or not at
+  all. The visible case: the accept copy of cross-account messaging written
+  into the requester's `:_cmc:inbox` notified nobody, so a scoped consumer of
+  the inbox missed accepts. From that release these writes (the inbox copy,
+  trigger status stamps, invites marked accepted or revoked, relationship
+  records, revoke arrivals, the local record of a scope update, a group's
+  member-sweep record) go through the same scoped path as an API write: the
+  payload is built from the stored row read back by id (shared-secret items
+  redacted as for a read), matched against each subscriber's scopes bound to
+  its access, and the delivery still carries the matched scope keys only. A
+  scope that does not cover the stream, or whose access cannot read it, is not
+  told `[CISN1]` (socket.io), `[CISN2]` (webhook), `[HIAN1]`, `[HIAN2]`,
+  `[AUHN1]`, `[GA22]`, `[ECNT1]`..`[ECNT6]`. Nothing here widens the read
+  bound above; unscoped listeners may get more `eventsChanged` than before,
+  and a trigger is notified once per status stamp (two or three signals per
+  request).
 
 This is a **data-minimisation** improvement (the receiver is woken only for the
 slices it declared, bounded by its grant) on top of the existing transmission-
