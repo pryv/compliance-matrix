@@ -147,6 +147,19 @@ Rows whose `detail` should call out the operator-side responsibility
   platform-wide policy (same values on every core);
   `backoff.maxSeconds: 0` disables it when you throttle at the edge
   instead.
+- **The limiters in the platform store** (open-pryv.io 2.0.0-rc.104,
+  master `5c2a076b`, not released at this note's update). The
+  `services.mfa.attempts.*` and `auth.passwordAttempts.*` keys (the
+  per-address budget included) can be held once for every core, by an
+  owner with a recent second factor. A store value is never laxer than
+  the default of the release (`freeFailures` 5 and 3 at most, `baseSeconds`
+  2, `maxSeconds` 300, the windows 900 s at least, `perIp.maxFailures` 3
+  to 30, `perSession` 1 to 5), so the store cannot switch a limiter off;
+  a core whose own files set a stricter value keeps it (per key: a core
+  that tunes a block writes every key of it); a core that throttles at
+  its edge and sets 0 in its files pins the key
+  (`platform.configStore.localOnly`), or a store value applies there
+  `[PCF3]`, `[PCF13]`, `[SYPF2]`, `[SYPF3]`, `[SYPF15]`.
 - **Failed passwords, per account** (open-pryv.io 2.0.0-rc.47).
   Sign-in, `account.changePassword` (old password), the MFA step-up
   by password and `mfa.recover` count on one tally; after

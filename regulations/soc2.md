@@ -375,7 +375,21 @@ a hash stored, checked on every request) `[ADMS8]`, `[ADMS9]`,
 browser calls come only from the platform's portal origin
 `[ADMS17]`. The admin key can be restricted to break-glass use
 (`auth.adminAccessKeyScope: break-glass`; default `full`,
-unchanged on upgrade). Detail on `iso-27001.A.8.2`.
+unchanged on upgrade). Detail on `iso-27001.A.8.2`. Fix in
+2.0.0-rc.104 (open-pryv.io master `5c2a076b`, not released at this
+walk): a password-only sign-in that got back the token of an
+earlier sign-in with the second factor no longer counts as having
+passed it (from 2.0.0-rc.91 to 2.0.0-rc.103 an administrator session
+opened from it met `admin.session.requireMfa`) `[SYPF16]`; removing
+an account's second factor ends its administrator sessions on every
+core `[SYPF17]`. From the same release the sign-in policy
+(password rules, failed-attempt limits, session lifetimes, trusted
+applications, the administrators' and users' second factor) can be
+held once in the platform store by an owner with a recent second
+factor; a store value never lowers a core's own stricter value,
+never makes a limiter laxer than its default and never turns the
+second factor off `[SYPF7]`, `[SYPF9]`, `[SYPF12]`. Detail on
+`iso-27001.A.8.5` and `A.8.9`.
 
 **The OAuth2 surface since open-pryv.io 2.0.0-rc.64.** Added and
 tested: token revocation (`POST /oauth2/revoke`, RFC 7009) and
@@ -491,9 +505,9 @@ through the events API.
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17
 - docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
-- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa
+- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
 - primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators
 - context notes: delegation-model
@@ -614,7 +628,11 @@ one-time claim code `[ADMS13]`, `[ADMR2]`; the session credential
 is issued per sign-in and stored as a hash `[ADMS8]`; a revocation
 removes the access at the next request on every core `[ADMS15]`,
 and deleting the account deletes its role `[ADMS24]`. See
-`iso-27001.A.8.2`.
+`iso-27001.A.8.2`. From 2.0.0-rc.104 (open-pryv.io master
+`5c2a076b`, not released at this walk) removing an account's second
+factor (`mfa.deactivate`, `mfa.recover`, the operator's reset) also
+ends its administrator sessions on every core: a new one needs a
+second factor again where administrators need one `[SYPF17]`.
 
 **Access requests outside OAuth2 name themselves, unverified
 (since open-pryv.io 2.0.0-rc.94).** The
@@ -728,7 +746,7 @@ credentials on every patient account and records the outcome
 
 **Evidence**
 
-- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6
+- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17
 - docs: customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md
 - config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, account.emailVerification.requireAtRegistration
 - derives from: iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)

@@ -446,11 +446,26 @@ never inbox-proved, and the minted session token is never carried in
 a URL (delivered to the auth app via a one-time shared secret). MFA,
 when active, is still enforced on the federated path.
 
+**The password rules, per core or for the whole platform**
+(open-pryv.io 2.0.0-rc.104, master `5c2a076b`, not released at this
+walk). Minimum length (`auth.passwordComplexityMinLength`),
+character categories (`auth.passwordComplexityMinCharCategories`),
+reuse history (`auth.passwordPreventReuseHistoryLength`) and
+minimum and maximum age (`auth.passwordAgeMinDays`,
+`auth.passwordAgeMaxDays`) are set in each core's files, and can
+now also be held once in the platform store by an owner with a
+recent second factor, applied at the next password check
+`[SYPF1]`. A core whose own files set a stricter rule keeps it
+`[PCF4]`; a row cannot expire passwords within 30 days, nor while
+the password-reset mail (the way back for an expired password) is
+off `[PCF9]`, `[SYPF12]`. Still yours: the rules your risk analysis
+requires.
+
 **Evidence**
 
-- tests: MA15B, MA10A, MA3A, MA7A
+- tests: MA15B, MA10A, MA3A, MA7A, SYPF1, SYPF12, PCF4, PCF9
 - docs: customer-resources/mfa.md#assurance-level-of-each-method
-- config keys: services.mfa.mode, auth.passwordRules, sso.enabled
+- config keys: services.mfa.mode, sso.enabled, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays
 - primitives: system-streams, MFA, access
 
 ## HIPAA-Security 164.308(a)(7)(ii)(A): Data backup plan, Required
@@ -1381,10 +1396,26 @@ made on it do, and a session that has expired is never extended
 again; the idle socket is disconnected at the next re-validation
 `[SIST1]`, `[SIST2]`, `[SIST3]`.
 
+**One session lifetime for the whole platform** (open-pryv.io
+2.0.0-rc.104, master `5c2a076b`, not released at this walk).
+`auth.sessionMaxAge` (5 minutes to 365 days) and the administrator
+session lifetime (`admin.session.ttlMinutes`, 5 to 1440 minutes) can
+be held once in the platform store, written by an owner with a
+recent second factor. The session lifetime is now read at each use
+(before, the value the storages read at start stayed until a
+restart), by every worker that extends a session (API, HFS and
+previews, which load and follow the store): a shorter lifetime
+applies to new sessions and to each open session at its next use;
+a session not used keeps the expiry it had `[SYPF4]`, `[SMXA1]`,
+`[SMXA3]`, `[PCF11]`. An administrator session opened or renewed
+after a change ends with the new lifetime `[SYPF5]`. A core whose
+own files set a shorter lifetime keeps it (see
+`iso-27001.A.8.9`).
+
 **Evidence**
 
-- tests: AA02, ACCP, SIST1, SIST2, SIST3
-- config keys: auth.sessionMaxAge, access.expires
+- tests: AA02, ACCP, SIST1, SIST2, SIST3, SYPF4, SYPF5, SMXA1, SMXA3, PCF11
+- config keys: auth.sessionMaxAge, access.expires, admin.session.ttlMinutes
 - primitives: access, permissions
 
 ## HIPAA-Security 164.312(a)(2)(iv): Encryption and decryption, Addressable
@@ -2194,7 +2225,10 @@ delay is neither checked nor counted, so guessing stays slow while
 someone who only holds the password cannot lock the real user out.
 A success clears the tally; `backoff.maxSeconds: 0` turns it off
 (for example when you throttle at the edge instead). The `attempts`
-block is platform-wide: set the same values on every core. The
+block is platform-wide: set the same values on every core (from
+2.0.0-rc.104, not released at this walk, also once in the platform
+store, never laxer than the defaults, see "Administrators
+authenticate as themselves" below). The
 per-session ceiling (5 attempts) also counts parallel attempts
 correctly (`1d91696c`). A TOTP code is consumed with a storage
 compare-and-set (`43293101`, `6231a37c`), so concurrent verifies of
@@ -2294,6 +2328,32 @@ setup code are 130-bit, single-use, rate-limited bearers, valid
 only for a signed-in account (claim) or while setup is pending
 `[ADCD1]`, `[ADMS2]`, `[ADMS3]`, `[ADMS14]`. Guide: "First boot
 and administrators" on the developer site.
+Fix in 2.0.0-rc.104 (open-pryv.io master `5c2a076b`, not released
+at this walk): from 2.0.0-rc.91 to 2.0.0-rc.103 a sign-in made
+with the password only (the account had no second factor at that
+moment, or the second factor was off on its core) that got back
+the token of an earlier sign-in with the second factor (an app's
+session is reused while it lives) counted as having passed it, so
+an administrator session opened from it within
+`admin.session.ttlMinutes` met `admin.session.requireMfa`. The
+second factor now counts only when it is later than the access's
+last completed sign-in `[SYPF16]`; removing an account's second
+factor (`mfa.deactivate`, `mfa.recover`, the operator's reset)
+drops what its earlier sign-ins proved and ends the account's
+administrator sessions on every core `[SYPF17]`; a session answers
+whether its sign-in passed a second factor (`secondFactor`)
+`[SYPF15]`. From the same release the second-factor policy
+(`services.mfa.active`, `services.mfa.methods.totp.active`,
+`services.mfa.allowLoginWhenMethodInactive`,
+`admin.session.requireMfa`, the `services.mfa.attempts.*` limits)
+can be held once in the platform store by an owner with a recent
+second factor: a store value can turn the second factor on for
+every core, never off, never makes a limiter laxer than its
+default, and does not lower a core's own stricter value
+`[SYPF6]`, `[SYPF12]`, `[PCF3]`, `[PCF5]`; turning on the
+administrators' requirement is refused to a session whose sign-in
+did not pass a second factor (`409 would-lock-out`) `[SYPF11]`.
+See `iso-27001.A.8.5`.
 
 **A second authentication path, OAuth2.** Beyond the token +
 MFA stack above, Pryv can authenticate delegated apps through a
@@ -2515,9 +2575,9 @@ endpoint `[CSPFA]`, `[RCON21]`.
 
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5
 - docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
-- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds
+- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive
 - primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
 - context notes: delegation-model
 
@@ -3236,6 +3296,17 @@ lockout: a success clears it and the real user waits at most
 `maxSeconds`. The counter lives on the account's home core. Tests
 `[MA12A]`-`[MA12K]`, `[MBKF1]`-`[MBKF3]`. See §164.312(d).
 
+**The limits for the whole platform** (open-pryv.io 2.0.0-rc.104,
+master `5c2a076b`, not released at this walk). The failed-password
+limits (`auth.passwordAttempts.*`, the per-address budget included)
+and the failed second-factor limits (`services.mfa.attempts.*`) can
+be held once in the platform store by an owner with a recent second
+factor, applied at the next attempt `[SYPF2]`, `[SYPF3]`. A store
+value is never laxer than the default of the release, so it cannot
+switch a limiter off; a core whose own files set a stricter value
+keeps it, and a core that throttles at its proxy keeps its own
+0 only with the key pinned to its files `[PCF3]`, `[SYPF15]`.
+
 Full operator-side rate-limiting framing:
 `context/rate-limiting-and-dos-protection.md`. Enforcement
 companion on the authentication endpoints: the reference nginx +
@@ -3245,9 +3316,9 @@ after repeated failed logins.
 
 **Evidence**
 
-- tests: AT01, AT02, AT51, MA12A, MBKF1, CEPB1, CEPI1, CEPI2, CEDB1, PCLM1, PCLM2
+- tests: AT01, AT02, AT51, MA12A, MBKF1, CEPB1, CEPI1, CEPI2, CEDB1, PCLM1, PCLM2, SYPF2, SYPF3, SYPF15, PCF3
 - docs: customer-resources/rate-limiting.md#fail2ban
-- config keys: services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, http.trustedProxies, auth.passwordCheckConcurrency, auth.passwordCheckQueue
+- config keys: services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, http.trustedProxies, auth.passwordCheckConcurrency, auth.passwordCheckQueue, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds
 - derives from: iso-27001.A.8.15
 - primitives: audit, observability-provider, MFA
 - context notes: rate-limiting-and-dos-protection
