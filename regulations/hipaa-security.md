@@ -447,8 +447,7 @@ a URL (delivered to the auth app via a one-time shared secret). MFA,
 when active, is still enforced on the federated path.
 
 **The password rules, per core or for the whole platform**
-(open-pryv.io 2.0.0-rc.104, master `5c2a076b`, not released at this
-walk). Minimum length (`auth.passwordComplexityMinLength`),
+(open-pryv.io 2.0.0-rc.104, master `5c2a076b`). Minimum length (`auth.passwordComplexityMinLength`),
 character categories (`auth.passwordComplexityMinCharCategories`),
 reuse history (`auth.passwordPreventReuseHistoryLength`) and
 minimum and maximum age (`auth.passwordAgeMinDays`,
@@ -901,7 +900,7 @@ or one under review after the operator changed its registration
 `oauth.clientRevokeCheckSeconds` (default 30 s) `[ORF1]`.
 From open-pryv.io 2.0.0-rc.99 token introspection on a core that is not the platform
 database leader sees that change after the replication delay: see
-`soc2.CC6.3`. From 2.0.0-rc.104 (not released at this walk) the
+`soc2.CC6.3`. From 2.0.0-rc.104 the
 token exchange reads the client records the same way, its
 revocation reads staying at the leader; what a lagging copy can
 still allow is on `soc2.CC6.3`.
@@ -1185,11 +1184,8 @@ be held once for every core in the platform store: the bounds and
 the name-only fallback apply after a restart of the workers, and
 `minTtl`, `maxTtl` and `allowNameOnly` need a recent second factor;
 a shortest lifetime above the longest is refused at write and not
-loaded `[PCS8]`, `[PCSX3]`, `[PCSX5]`; `maxInFlightPerMembership`
-and `sweepIntervalMs` stay in each core's files `[PCS3]` (`[PCS3]`,
-`[PCS8]`: `components/business/test/unit/platformConfig-services.test.js`
-in the 2.0.0-rc.103 tag; open-pryv.io master names them `[PSV3]`,
-`[PSV8]` from the next release). A membership
+loaded `[PSV8]`, `[PCSX3]`, `[PCSX5]`; `maxInFlightPerMembership`
+and `sweepIntervalMs` stay in each core's files `[PSV3]`. A membership
 access is not exempt from the personal-token gate, so it cannot
 accept consents or widen grants on the group's behalf `[GA01]`.
 An app token may delete only the `shared` accesses it created
@@ -1229,7 +1225,7 @@ Pattern 3.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5
+- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8
 - config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: access, permissions, system-streams, delegation, CMC
 - context notes: per-engine-isolation, delegation-model, workforce-access-patterns
@@ -1397,7 +1393,7 @@ again; the idle socket is disconnected at the next re-validation
 `[SIST1]`, `[SIST2]`, `[SIST3]`.
 
 **One session lifetime for the whole platform** (open-pryv.io
-2.0.0-rc.104, master `5c2a076b`, not released at this walk).
+2.0.0-rc.104, master `5c2a076b`).
 `auth.sessionMaxAge` (5 minutes to 365 days) and the administrator
 session lifetime (`admin.session.ttlMinutes`, 5 to 1440 minutes) can
 be held once in the platform store, written by an owner with a
@@ -1681,7 +1677,7 @@ stored where other accesses could read it: `accesses.deleted`,
 source `operator-cli`, cause `credential-exposed`, when the audit
 is on; each deleted as `accesses.delete` deletes it `[HASR1]`,
 `[HASR2]`). **Revoked by the operator** (from open-pryv.io
-2.0.0-rc.104, `cb12e78f`, `c8d6979a`, not released at this walk):
+2.0.0-rc.104, `cb12e78f`, `c8d6979a`):
 `node bin/admin.js accesses revoke <username> <accessId>` deletes
 one access of an account of the core without the owner's token, as
 `accesses.delete` does (the accesses it created go with it), and
@@ -1693,8 +1689,8 @@ prints whether the account's trail holds the record (one that
 could not be written exits 1; `audit.active` off or a filter that
 drops `accesses.deleted` is stated, not refused). Personal
 accesses, the managed store's platform accesses, account-delegation
-accesses and consent relationship accesses are refused. `ADAR1` to
-`ADAR10`. Personal accesses are recorded by
+accesses and consent relationship accesses are refused `[ADAR1]`, `[ADAR2]`, `[ADAR9]`,
+`[ADAR10]`. Personal accesses are recorded by
 the sign-in. A refused `accesses.update` / `delete` does not name
 its target. Before this release the server's own writes left the
 triggering call's row, or none. **Account creation, from the
@@ -1937,7 +1933,7 @@ adoption of orphan managed data into retention
 (`admin.managedStorage.orphanAdopted`: account id and counts)
 `[MGO8]`. They belong to the
 `admin-acts` group of the audit filter `[MGS1]`. From open-pryv.io
-2.0.0-rc.104 (not released at this walk) `bin/admin.js accesses
+2.0.0-rc.104 `bin/admin.js accesses
 revoke` leaves `admin.cli.access.revoked` there, also when the
 deletion failed after the access was gone (`partial`).
 
@@ -1989,7 +1985,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10
 - docs: customer-resources/admin-audit.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays
 - primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -2239,7 +2235,7 @@ someone who only holds the password cannot lock the real user out.
 A success clears the tally; `backoff.maxSeconds: 0` turns it off
 (for example when you throttle at the edge instead). The `attempts`
 block is platform-wide: set the same values on every core (from
-2.0.0-rc.104, not released at this walk, also once in the platform
+2.0.0-rc.104, also once in the platform
 store, never laxer than the defaults, see "Administrators
 authenticate as themselves" below). The
 per-session ceiling (5 attempts) also counts parallel attempts
@@ -2341,8 +2337,7 @@ setup code are 130-bit, single-use, rate-limited bearers, valid
 only for a signed-in account (claim) or while setup is pending
 `[ADCD1]`, `[ADMS2]`, `[ADMS3]`, `[ADMS14]`. Guide: "First boot
 and administrators" on the developer site.
-Fix in 2.0.0-rc.104 (open-pryv.io master `5c2a076b`, not released
-at this walk): from 2.0.0-rc.91 to 2.0.0-rc.103 a sign-in made
+Fix in 2.0.0-rc.104 (open-pryv.io master `5c2a076b`): from 2.0.0-rc.91 to 2.0.0-rc.103 a sign-in made
 with the password only (the account had no second factor at that
 moment, or the second factor was off on its core) that got back
 the token of an earlier sign-in with the second factor (an app's
@@ -2421,8 +2416,7 @@ working by its secret, and any rewrite of it is refused until you
 move it with `bin/oauth-client.js update <id> --auth-method`
 (`private_key_jwt`, which keeps the keys and drops the secret, or
 `none --yes`).
-From open-pryv.io 2.0.0-rc.104 (`11327eef`, not released at this
-walk) a successful client-secret check (`client_secret_basic` /
+From open-pryv.io 2.0.0-rc.104 (`11327eef`) a successful client-secret check (`client_secret_basic` /
 `client_secret_post`, at every endpoint that authenticates a
 client, the token exchange included) is remembered per worker for
 `oauth.clientSecretCacheSeconds` (per core, default 300 s, `0` =
@@ -2642,22 +2636,18 @@ CAs and certificates are unchanged.
 `letsEncrypt.enabled` and `staging` (owner, recent second factor),
 `email` and `renewBeforeDays` can be held once for every core; the
 master applies them at its next check of the store, without a
-restart `[PCS6]`, `[PCS10]`, `[PCS11]`. A row cannot turn
+restart `[PSV6]`, `[PSV10]`, `[PSV11]`. A row cannot turn
 certificates off on a core whose files turn them on, nor on on a
-core without its at-rest key `[PCS12]`, `[PCSX5]`. The
+core without its at-rest key `[PSV12]`, `[PCSX5]`. The
 `tls-acme-account` row now holds one ACME account per CA directory,
 each key bound to its directory in its encryption at rest, and a
 changed contact is an account update at the CA `[CRDIR]`,
 `[CRDI2]`, `[CRDI3]`, `[CRDI4]`, `[ACMK1]`, `[ACMK2]`, `[ACMK3]`
 (proven against mock ACME servers at this walk). `cmc.trustedPeers`
 and `cmc.allowedPeerHosts` can be held in the store too, owner only
-with a recent second factor, checked as at boot `[PCS8]`,
+with a recent second factor, checked as at boot `[PSV8]`,
 `[PCSX3]`; `cmc.allowedPrivateHosts` and `letsEncrypt.atRestKey`
-stay in each core's files `[PCSX4]`. The `[PCSn]` codes of this
-paragraph are those of
-`components/business/test/unit/platformConfig-services.test.js` in
-the 2.0.0-rc.103 tag (other test files reuse `[PCS1]` to `[PCS8]`);
-open-pryv.io master names them `[PSVn]` from the next release.
+stay in each core's files `[PCSX4]`.
 
 **Credentials on the internal calls (open-pryv.io 2.0.0-rc.93;
 opt-in on existing platforms).** The platform database
@@ -2774,7 +2764,7 @@ allows TLS 1.2 and 1.3. Checked against open-pryv.io 2.0.0-rc.34.
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3
+- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, PSV6, PSV8, PSV10, PSV11, PSV12
 - config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays
 - primitives: letsEncrypt-integration, multi-core-mTLS, shared-secrets
 - context notes: webhooks-signal-only
@@ -3310,7 +3300,7 @@ lockout: a success clears it and the real user waits at most
 `[MA12A]`-`[MA12K]`, `[MBKF1]`-`[MBKF3]`. See §164.312(d).
 
 **The limits for the whole platform** (open-pryv.io 2.0.0-rc.104,
-master `5c2a076b`, not released at this walk). The failed-password
+master `5c2a076b`). The failed-password
 limits (`auth.passwordAttempts.*`, the per-address budget included)
 and the failed second-factor limits (`services.mfa.attempts.*`) can
 be held once in the platform store by an owner with a recent second

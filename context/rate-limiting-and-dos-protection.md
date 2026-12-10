@@ -148,7 +148,7 @@ Rows whose `detail` should call out the operator-side responsibility
   `backoff.maxSeconds: 0` disables it when you throttle at the edge
   instead.
 - **The limiters in the platform store** (open-pryv.io 2.0.0-rc.104,
-  master `5c2a076b`, not released at this note's update). The
+  master `5c2a076b`). The
   `services.mfa.attempts.*` and `auth.passwordAttempts.*` keys (the
   per-address budget included) can be held once for every core, by an
   owner with a recent second factor. A store value is never laxer than
