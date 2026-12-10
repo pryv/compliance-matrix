@@ -324,7 +324,9 @@ an inactivity preset with tracking off refuses the boot.
 
 **Safeguards built in:** reminders at 60, 30, 7 and 1 days
 (`reminders.leadDays`), once per deadline, only the most imminent
-one after downtime; no deletion less than `reminders.minNoticeDays`
+one after downtime, to the primary address and (from
+2.0.0-rc.104) copied to the account's other addresses whose
+ownership was proved; no deletion less than `reminders.minNoticeDays`
 (7) after the first notice actually sent (the confirmation counts;
 a reminder that cannot be sent holds the deletion back); a preset's
 clock starts the first time it applies to an account, so turning
