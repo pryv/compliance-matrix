@@ -404,8 +404,7 @@ requirements:
       `[ADMS17]`. The admin key can be restricted to break-glass use
       (`auth.adminAccessKeyScope: break-glass`; default `full`,
       unchanged on upgrade). Detail on `iso-27001.A.8.2`. Fix in
-      2.0.0-rc.104 (open-pryv.io master `5c2a076b`, not released at this
-      walk): a password-only sign-in that got back the token of an
+      2.0.0-rc.104 (open-pryv.io master `5c2a076b`): a password-only sign-in that got back the token of an
       earlier sign-in with the second factor no longer counts as having
       passed it (from 2.0.0-rc.91 to 2.0.0-rc.103 an administrator session
       opened from it met `admin.session.requireMfa`) `[SYPF16]`; removing
@@ -545,7 +544,7 @@ requirements:
     pryv_primitives: [access, system-streams, audit, delegation, CMC, oauth-control-levels, platform-administrators]
     docs: [customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md]
     config_keys: [oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, account.emailVerification.requireAtRegistration]
-    tests: [OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17]
+    tests: [OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9]
     derives_from: [iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)]
     overview: |
       The full credential lifecycle is Pryv primitives: registration
@@ -647,7 +646,7 @@ requirements:
       removes the access at the next request on every core `[ADMS15]`,
       and deleting the account deletes its role `[ADMS24]`. See
       `iso-27001.A.8.2`. From 2.0.0-rc.104 (open-pryv.io master
-      `5c2a076b`, not released at this walk) removing an account's second
+      `5c2a076b`) removing an account's second
       factor (`mfa.deactivate`, `mfa.recover`, the operator's reset) also
       ends its administrator sessions on every core: a new one needs a
       second factor again where administrators need one `[SYPF17]`.
@@ -704,11 +703,8 @@ requirements:
       platform store: `followRegistrationPolicy` only by an owner
       (`config:security`) with a recent second factor, the daily limit
       with a recent second factor, each value checked as the workers
-      check it at start `[PCS9]`, `[PCSX3]`; `delegation.active` stays in
-      each core's files `[PCSX4]`. (`[PCS9]`:
-      `components/business/test/unit/platformConfig-services.test.js` in
-      the 2.0.0-rc.103 tag; open-pryv.io master names it `[PSV9]` from the
-      next release.)
+      check it at start `[PSV9]`, `[PCSX3]`; `delegation.active` stays in
+      each core's files `[PCSX4]`.
 
       Credentials a delegate issues to apps for the controlled account
       follow the same lifecycle: each is an ordinary app access on the
@@ -963,7 +959,7 @@ requirements:
       unchanged.
 
       **Token exchange and client-secret checks** (open-pryv.io
-      2.0.0-rc.104, `11327eef`, `d30ea5e6`, not released at this walk).
+      2.0.0-rc.104, `11327eef`, `d30ea5e6`).
       The token exchange reads the client records and the subject
       token's index from the same local copy, but still reads both
       clients' revocations at the leader before it issues anything, and

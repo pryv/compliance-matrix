@@ -575,8 +575,7 @@ flow.
   dropped at the next rescope) `[WHSI1]`, `[WHSI2]`; a delegate's
   personal access changes (update, delete, test, rotate) only the
   webhooks it created `[ADCR12]`, `[DPRN3]`.
-- **The core's own writes** (open-pryv.io 2.0.0-rc.104, not released
-  at this note's update): the events Pryv writes outside an API call
+- **The core's own writes** (open-pryv.io 2.0.0-rc.104): the events Pryv writes outside an API call
   (the CMC accept copy in `:_cmc:inbox`, trigger statuses, relationship
   records, ...) notify scoped webhooks and socket.io scopes as an API
   write does, matched against each scope's access, scope keys only
@@ -1346,7 +1345,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   and an account with a delegate cannot hold or use a grant `[ADDG1]`,
   `[ADDG3]`, `[ADDG7]`, `[ADDG9]`.
 - **The second factor bound to the sign-in** (rc.104, open-pryv.io master
-  `5c2a076b`, not released at this note's update): a session records whether
+  `5c2a076b`): a session records whether
   its sign-in passed a second factor (`secondFactor`); a password-only sign-in
   that gets back an earlier sign-in's token does not count as having passed it;
   removing an account's second factor ends its administrator sessions on every

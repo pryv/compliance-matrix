@@ -120,7 +120,7 @@ on two compliance-relevant axes:
   signals than it declared, never more than its token could read. Scopes are
   now resolved again as they were at subscription `[SNAC3]`.
 - **Events the core writes itself (open-pryv.io 2.0.0-rc.104, commits `19aae72e`,
-  `c52fe143` on master, not released at this note's update).** Scoped delivery followed API writes
+  `c52fe143` on master).** Scoped delivery followed API writes
   only: the events Pryv writes or stamps outside an API call reached scoped
   subscribers never, and unscoped ones as a coarse `eventsChanged` or not at
   all. The visible case: the accept copy of cross-account messaging written

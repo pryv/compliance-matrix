@@ -1822,7 +1822,9 @@ trigger values came after it: `unfinished-registration` ships in
 2.0.0-rc.90 does not carry. `creation-undone` (a delegated account
 creation rolled back or undone, recorded from 2.0.0-rc.104; nothing was
 written for it before) updated `gdpr.Art.17` "Proof of erasure and
-restores" on 2026-12-09; no tier shift.
+restores" on 2026-12-09; no tier shift. Released in 2.0.0-rc.104 (tag on
+`2f724ed2`, 2026-12-10; master `430f240e` in the tag); `ERLGA` and `ERLRA`
+are in the tag's test files and the row's `tests:`.
 
 ### `ENCRYPTED-OFFHOST-BACKUPS-AS-TRANSFER-SURFACE` (documentation only: no code, no chip, no tier shift; rows walked 2026-11-25)
 
@@ -5618,6 +5620,19 @@ Applied 2026-12-09, all the changes **released in 2.0.0-rc.103** (tag on
    the `[PSVn]` ones and drop the notes. `npm run validate` is clean
    against the tag's tree and against open-pryv.io master.
 
+Applied 2026-12-10, at **2.0.0-rc.104** (tag on `2f724ed2`, the first tag
+carrying `f093bb1d`): the `PSVn` codes listed above joined the rows'
+`tests:` (`iso-27001.A.8.2`, `A.8.9`, `A.8.5`, `A.8.20`, `A.5.17`,
+`hipaa-security.164.312(e)(1)`, `164.312(a)(1)`, `soc2.CC6.2`), the `[PCSn]`
+citations of those rows are now `[PSVn]` and the notes naming the rc.103 file
+and the master codes are gone. `[PSV]`, `[PSV1]` to `[PSV12]` are the codes of
+`components/business/test/unit/platformConfig-services.test.js` in the tag
+(other test files name some of them in comments only). The `[PCS1]` citations
+left in `iso-27001.A.8.5` and `hipaa-security.164.312(d)` are another test
+file's (`components/storage/test/unit/profileCompareAndSet.test.js`) and stay.
+`npm run validate` is clean against the tag's tree and against open-pryv.io
+master.
+
 ### Account delegation: an account created on another core and not recorded is erased on its core (open-pryv.io 2.0.0-rc.103, tag on `1ef07405`, released 2026-12-09; rows walked 2026-12-09)
 
 **Where the work lives.** open-pryv.io master `47504b9d` (branch
@@ -5713,7 +5728,7 @@ under the same SHAs, nothing withdrawn):
 3. **Codes checked.** Every code of the last column is in the tag's test
    files.
 
-### Operator revocation of one access: `bin/admin.js accesses revoke` (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-09)
+### Operator revocation of one access: `bin/admin.js accesses revoke` (open-pryv.io 2.0.0-rc.104, tag on `2f724ed2`, released 2026-12-10; rows walked 2026-12-09)
 
 **Where the work lives.** open-pryv.io master `9f49edda` (branch
 `feat/admin-access-revoke` merged with its commits kept: `cb12e78f`, `c8d6979a`,
@@ -5756,7 +5771,20 @@ At release:
 3. **Codes to check then**: all of `ADAR1` to `ADAR10` in
    `components/api-server/test/admin-cli-access-revoke.test.js`.
 
-### Notifications of the core's own writes; token exchange read levels and client-secret check cache (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-10)
+Applied 2026-12-10, the change **released in 2.0.0-rc.104** (tag on
+`2f724ed2`; master `9f49edda`, `cb12e78f`, `c8d6979a` and `80f8f05a` are in
+the tag, the commits not rewritten, nothing withdrawn):
+1. **Release.** "Not released at this walk" is removed from
+   `hipaa-security.164.312(b)` (twice) and `iso-27001.A.8.18`, the version
+   kept. `ADAR1`, `ADAR2`, `ADAR9`, `ADAR10` joined the `tests:` of
+   `hipaa-security.164.312(b)`, `ADAR1`, `ADAR3`, `ADAR8` those of
+   `iso-27001.A.8.18`, and the "`ADAR1` to `ADAR10`" prose mentions are
+   replaced by the bracketed codes of each row. `npm run validate` is clean
+   against the tag's tree and against open-pryv.io master.
+2. **Codes checked.** `ADAR1` to `ADAR10` are in the tag's
+   `components/api-server/test/admin-cli-access-revoke.test.js`.
+
+### Notifications of the core's own writes; token exchange read levels and client-secret check cache (open-pryv.io 2.0.0-rc.104, tag on `2f724ed2`, released 2026-12-10; rows walked 2026-12-10)
 
 **Where the work lives.** open-pryv.io master `3e53c6aa`, two changes merged
 with their commits kept:
@@ -5858,7 +5886,24 @@ At release:
 4. **Withdrawn before release.** A change withdrawn is removed with its
    sentences and its codes; the two changes are independent.
 
-### The sign-in policy in the platform store, with each core's own minimum; an administrator's second factor bound to the sign-in (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-10)
+Applied 2026-12-10, both changes **released in 2.0.0-rc.104** (tag on
+`2f724ed2`; master `3e53c6aa`, `19aae72e`, `c52fe143`, `11327eef` and
+`d30ea5e6` are in the tag, nothing withdrawn):
+1. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `soc2.CC6.3`,
+   `hipaa-security.164.312(d)`, `164.312(a)(1)`, `iso-27001.A.8.14`,
+   `A.5.17`, `context/webhooks-signal-only.md` and
+   `docs/pryv-primitives.md` (`webhooks`), the version kept. The codes were
+   already in the rows' `tests:` (added at the walk). `npm run validate` is
+   clean against the tag's tree and against open-pryv.io master.
+2. **Codes checked.** Every code of the table and of the context note is in
+   the tag's test files (`OTX30` to `OTX35`: six codes, the change log names
+   `OTX30` to `OTX32` for the token exchange alone).
+3. **Developer site.** The pages named above are on the published
+   developer site (rebuilt 2026-12-10 from dev-site2 `main` `802f971` and
+   the publish picks).
+
+### The sign-in policy in the platform store, with each core's own minimum; an administrator's second factor bound to the sign-in (open-pryv.io 2.0.0-rc.104, tag on `2f724ed2`, released 2026-12-10; rows walked 2026-12-10)
 
 **Where the work lives.** open-pryv.io master `5c2a076b` (a fast-forward of
 the branch `feat/platform-config-signin-floor`, its commits kept: `b8278e58`
@@ -5993,6 +6038,26 @@ At release:
    sign-in, sessions ended when it is removed) and the store keys are
    independent: a change withdrawn is removed with its sentences and its
    codes.
+
+Applied 2026-12-10, all the changes **released in 2.0.0-rc.104** (tag on
+`2f724ed2`; master `5c2a076b` and the branch commits `b8278e58`,
+`32175886`, `fab3a60d`, `de382a9b`, `b5835649`, `a221e0b8`, `1d901356`,
+`6abd456a` are in the tag, nothing withdrawn):
+1. **Release.** "Not released at this walk" and "not released at this
+   note's update" are removed from `iso-27001.A.8.2` (twice), `A.8.5`
+   (three times), `A.8.9`, `A.5.17`, `hipaa-security.164.312(d)`,
+   `164.312(a)(2)(iii)`, `164.308(a)(5)(ii)(D)`, `164.308(a)(5)(ii)(C)`,
+   `soc2.CC6.1`, `soc2.CC6.2`, `context/rate-limiting-and-dos-protection.md`
+   and `docs/pryv-primitives.md` (`platform-administrators`), the version
+   kept. The codes and the 25 store keys were already in the rows'
+   `tests:` and `config_keys:` (added at the walk); the tag's gitops profile
+   lists the 25 keys. `npm run validate` is clean against the tag's tree and
+   against open-pryv.io master.
+2. **Codes checked.** `PCF1` to `PCF14`, `SYPF1` to `SYPF17` and `SMXA1` to
+   `SMXA4` are in the tag's test files named above.
+3. **Developer site.** The pages named above are on the published
+   developer site (rebuilt 2026-12-10 from dev-site2 `main` `802f971`, which
+   holds `6d5685b`).
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
