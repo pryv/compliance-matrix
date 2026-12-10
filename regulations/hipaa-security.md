@@ -886,7 +886,10 @@ or one under review after the operator changed its registration
 `oauth.clientRevokeCheckSeconds` (default 30 s) `[ORF1]`.
 From open-pryv.io 2.0.0-rc.99 token introspection on a core that is not the platform
 database leader sees that change after the replication delay: see
-`soc2.CC6.3`.
+`soc2.CC6.3`. From 2.0.0-rc.104 (not released at this walk) the
+token exchange reads the client records the same way, its
+revocation reads staying at the leader; what a lagging copy can
+still allow is on `soc2.CC6.3`.
 **Token exchange** (RFC 8693, rc.73): only a client registered
 `--can-exchange` may trade a user's token for its own, only for a
 token issued for one of its registered audiences (checked before
@@ -2345,6 +2348,23 @@ working by its secret, and any rewrite of it is refused until you
 move it with `bin/oauth-client.js update <id> --auth-method`
 (`private_key_jwt`, which keeps the keys and drops the secret, or
 `none --yes`).
+From open-pryv.io 2.0.0-rc.104 (`11327eef`, not released at this
+walk) a successful client-secret check (`client_secret_basic` /
+`client_secret_post`, at every endpoint that authenticates a
+client, the token exchange included) is remembered per worker for
+`oauth.clientSecretCacheSeconds` (per core, default 300 s, `0` =
+off, above 3600 refused at boot `[CVSC1]`), so bcrypt runs once per
+client, worker and period `[OSK1]`. The entry is keyed by an HMAC
+under a per-process random key of the client id, the stored secret
+hash and the presented secret: it never answers for another client
+`[OSK5]`, a rotation refuses the old secret at the next check (the
+previous secret of a rotation window only while the window lasts)
+`[OSK2]`, `[OSK3]`, a wrong secret always runs bcrypt and is never
+remembered `[OSK4]`, and no secret is kept (counts only `[OSK11]`).
+`private_key_jwt` is unchanged: every assertion is verified and its
+`jti` burnt `[OCAK26]`. Residual: a heap dump of a worker allows
+guessing at HMAC speed, not bcrypt speed, against the remembered
+entries; client secrets are 256-bit values the server mints.
 OpenID Connect is on when `oauth.signingKeys` lists a key (RS256,
 per core, YAML only): the id token's `sub` is the user's internal
 id or a pairwise alias, never the username, its `nonce` is
@@ -2495,9 +2515,9 @@ endpoint `[CSPFA]`, `[RCON21]`.
 
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26
 - docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
-- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers
+- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds
 - primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
 - context notes: delegation-model
 
