@@ -1543,7 +1543,7 @@ Released 2026-11-26 in open-pryv.io 2.0.0-rc.90: the four rows and two
 context notes now read "Since open-pryv.io 2.0.0-rc.90 (merged on master
 `42c6bd03`)" (the "not yet released" was cleared 2026-11-28).
 
-### `ACCOUNT-AUTO-DELETION` (DELETION SHIPPED in open-pryv.io 2.0.0-rc.66 `8521c8d5`, 2026-10-30; 14 deletion chips discharged and the Art.32 chip narrowed to its transfer half, rows walked 2026-10-30; TRANSFER MERGED to open-pryv.io master `2bd4778b` (2026-11-01), not released: 5 chips kept)
+### `ACCOUNT-AUTO-DELETION` (DELETION SHIPPED in open-pryv.io 2.0.0-rc.66 `8521c8d5`, 2026-10-30; 14 deletion chips discharged and the Art.32 chip narrowed to its transfer half, rows walked 2026-10-30; TRANSFER MERGED to open-pryv.io master `2bd4778b` (2026-11-01), not released: 5 chips kept; SUSPENSION BEFORE ERASURE for 2.0.0-rc.105, rows walked 2026-12-10)
 
 **Where the work lives**: open-pryv.io master since `8521c8d5` (2026-10-29),
 released in 2.0.0-rc.66 (2026-10-30): `components/business/src/autoDeletion/` (`config.ts` the
@@ -1668,6 +1668,109 @@ chips stay); rows walked under B.1 ("Walked 2026-11-23 for the auto-deletion
 support reset"). At the transfer release, also move the claim-invite codes
 (`ADCLP`, `ADTI1`..`ADTI4`, `DACK1`..`DACK5`) from the `gdpr.Art.32` prose
 into the rows' `tests:` (proposal step 6).
+
+**Walked 2026-12-10 for the suspension before erasure (open-pryv.io
+2.0.0-rc.105, not merged nor released at this walk).** Where the work
+lives: open-pryv.io branch `feat/autodel-suspension` (from master
+`6ce1a18b`, master `5c2a076b` merged in; commits `1d8c0f7e` the setting,
+`17ad613a` the lock at the access expansion, `2bb484c9` the sweep's
+suspension, `account.reactivate` and the mails, `e13ae2fb` restore,
+`e3431695`, `e866edf3`, `7ab86332` review fixes (lock with a grace only,
+peer notices, OAuth, lift on use), `5928985f` the store key and the mail
+switch, `8427d413` a test list, `a7a1d580` re-check fixes: a settle window
+before a use lifts a suspension, a reactivation is a use, the
+authorization-code grant gated, the CMC member-revoke notice no longer
+let through). Code:
+`components/business/src/autoDeletion/` (`config.ts`
+`suspension.graceDays`, `state.ts` the `suspended` field of the schedule
+row, `suspension.ts`, `suspensionGate.ts`, `sweep.ts`),
+`components/business/src/MethodContext.ts`
+(`checkAccountNotSuspended`), `components/api-server/src/methods/accountAutoDeletion.ts`
+(`account.reactivate`), `components/oauth2/` (refresh, exchange,
+authorization code, introspection), mail template `account-suspended`.
+Public evidence: CHANGELOG-v2 `## Unreleased` "Auto-deletion: an account
+can be suspended before its erasure (opt-in)", CHANGELOG-v2-back.
+Developer site: dev-site2 `main` (account auto-deletion "Suspension
+before erasure", API reference, platform configuration, emails setup,
+change log 2.0.0-rc.105), not published at this walk.
+
+No `planned:` chip discharged or added (the 5 transfer chips stay); no
+tier shift; `reviewed_at` unchanged. Rows say "from open-pryv.io
+2.0.0-rc.105 (not released at this walk)". The test codes are in the
+rows' `tests:` already, but they exist only on the branch:
+**`npm run validate` fails on them against open-pryv.io master until the
+branch is merged; validate against the branch's tree, and push this
+walk only once open-pryv.io master holds them** (the CI checks out
+master).
+
+| Scope | Ref | What changed | Added to `tests:` | Added to `config_keys:` |
+|---|---|---|---|---|
+| gdpr | Art.5 | §1(e) paragraph: the opt-in grace, the storage period stated is deadline plus grace, the off-and-on hazard | `ASUC1`, `ASUS1`, `ASUL1`, `ASUR1`, `ASUL14`, `ASUL15` | `account.autoDeletion.suspension.graceDays` |
+| gdpr | Art.13 | new paragraph: the notice states the grace; what the holder is mailed and shown | `ASUM1`, `ASUM4`, `ASUM5`, `ASUR9` | `account.autoDeletion.suspension.graceDays`, `services.email.sendAccountSuspended` |
+| gdpr | Art.17 | new paragraph: suspension at the deadline, erasure at the fixed date through every check, the lock on every transport, peer notices, reactivation, transfers excluded, the grace against the holder's own date (Art.12 §3 reading, unconfirmed), rollback | `ASUS1`, `ASUS2`, `ASUS3`, `ASUS6`, `ASUS7`, `ASUS8`, `ASUS9`, `ASUS10`, `ASUS14`, `ASUL1`, `ASUL5`, `ASUL7`, `ASUL11`, `ASUO1`, `ASUO2`, `ASUH1`, `ASUB1`, `ASUB2`, `ASUB3`, `ASUR1`, `ASUR2`, `ASUR4`, `ASUR5` | `account.autoDeletion.suspension.graceDays` |
+| soc2 | P4.2 | the stated retention includes the grace; cap and dry run | `ASUS2`, `ASUS8`, `ASUS9`, `ASUL1`, `ASUR1` | `account.autoDeletion.suspension.graceDays` |
+| iso-27701 | A.7.4.5 | the documented period includes the grace | `ASUS2`, `ASUL1`, `ASUR1` | `account.autoDeletion.suspension.graceDays` |
+| pipeda | Principle.4.5 | the stated period includes the grace | `ASUS2`, `ASUR1` | `account.autoDeletion.suspension.graceDays` |
+| iso-27001 | A.8.10 | the erasure at the end of the grace passes the checks again; rollback | `ASUS2`, `ASUS7`, `ASUL1` | `account.autoDeletion.suspension.graceDays` |
+| hipaa-security | 164.312(b) | new paragraph: the two new trail records, `account.reactivate` audited, the reset row's `was.suspended`, the erasure record's `suspendedAt` | `ASUR7`, `ASUR8`, `ASUL1` | |
+
+Also updated: `context/data-retention-operator-owned.md` (new section
+"Suspension before erasure", the status note, the legal-hold point),
+`docs/pryv-primitives.md` (`account-auto-deletion`: one bullet).
+
+Walked without change: `gdpr.Art.25` (the default stays: no preset, no
+grace, nothing deleted), `gdpr.Art.32` (the lock is an availability
+restriction of one account, not a new safeguard of the row's
+categories), `gdpr.Art.6` and `Art.14` (transfer only; transfers are
+never suspended), `ccpa.1798.105`, `swiss-nlpd.Art.32`, `soc2.CC6.5`,
+`soc2.P4.3`, `soc2.C1.2` (the disposal path is unchanged, only later),
+`hipaa-security.164.316(b)(2)(i)` (the erasure record and
+`audit.onUserDelete` unchanged), `iso-27001.A.8.2` and `A.8.9` (they
+name the `account.autoDeletion.*` store keys as a family, owner only,
+which the new key joins), `iso-27001.A.8.5`, `soc2.CC6.1` and
+`hipaa-security.164.312(e)(1)` (they cite the sweep's pass for the
+shared-secret purge only, unchanged).
+
+Section B:
+- **B.1**: new API method `account.reactivate` (`POST
+  /{username}/account/auto-deletion/reactivate`, personal token, no
+  password); new error id `account-suspended` (403, `data.eraseAt` to
+  personal accesses); new audit actions `account.autoDeletion.suspend`
+  and `account.autoDeletion.reactivateByPolicy` (written by the sweep in
+  the account's own trail); `account.getAutoDeletion` answers
+  `username`, `suspended`, `suspendedAt`, `eraseAt`; service info
+  `features.autoDeletion.suspensionGraceDays`; the reset's `was.suspended`.
+  Cited on `gdpr.Art.17`, `Art.13`, `hipaa-security.164.312(b)`.
+- **B.9** (OAuth2): a suspended account's refresh, token exchange and
+  authorization code answer `invalid_grant`, introspection `active:
+  false` (`[ASUO1]`, `[ASUO2]`): cited on `gdpr.Art.17`. The OAuth-specific rows
+  of B.9 were not walked in this pass (the change refuses one
+  account's sessions; it changes no client registration, grant or
+  token rule).
+- **B.11**: new config keys `account.autoDeletion.suspension.graceDays`
+  (per core and platform store, owner only, `gitops` profile) and
+  `services.email.sendAccountSuspended` /
+  `services.email.accountSuspendedTemplate`; schedule row in the
+  key-value store gains `suspended`; a restore drops it. Rollback
+  hazard (an earlier release erases suspended accounts) in the rows and
+  the context note.
+- B.2 to B.8, B.10: none.
+
+At release:
+1. **Release.** Replace "not released at this walk" / "not released at
+   this note's update" (rows, context note, primitive, this note) and
+   name the tag; check the tag contains the branch's merge, run `npm run
+   validate` against the tag's tree.
+2. **Codes to check then**: `ASUC1` (business config test), `ASUC4`,
+   `ASUS1`..`ASUS15` (with `ASUS4B`, `ASUS4C`), `ASUL1`, `ASUL3`..`ASUL5`,
+   `ASUL7`..`ASUL16`, `ASUB1`..`ASUB3`, `ASUR1`..`ASUR5`,
+   `ASUR7`..`ASUR11`, `ASUM1`..`ASUM6`
+   (`components/api-server/test/account-auto-deletion-suspension.test.js`),
+   `ASUT1`..`ASUT6` (`components/business/test/unit/autoDeletion-suspension.test.js`),
+   `ASUO1`, `ASUO2` (`oauth2-introspect-revoke.test.js`), `ASUH1` (hfs-server).
+   A code renamed or dropped on the branch before the merge is fixed in
+   the rows first.
+3. **Withdrawn before release**: remove the sentences and codes above.
 
 ### `ERASURE-LEDGER` (SHIPPED in open-pryv.io 2.0.0-rc.89, master `83e14c94`; no chip was queued; rows walked 2026-11-21)
 
