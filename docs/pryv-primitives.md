@@ -1338,6 +1338,14 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   no administrator session, claims no role and makes no first administrator,
   and an account with a delegate cannot hold or use a grant `[ADDG1]`,
   `[ADDG3]`, `[ADDG7]`, `[ADDG9]`.
+- **The second factor bound to the sign-in** (rc.104, open-pryv.io master
+  `5c2a076b`, not released at this note's update): a session records whether
+  its sign-in passed a second factor (`secondFactor`); a password-only sign-in
+  that gets back an earlier sign-in's token does not count as having passed it;
+  removing an account's second factor ends its administrator sessions on every
+  core `[SYPF15]`, `[SYPF16]`, `[SYPF17]`. A session without a second factor
+  cannot write the administrators' second-factor requirement into the platform
+  store `[SYPF11]`.
 - **Per-core local policy** (rc.92): `admin.localPolicy` in a core's own files
   can refuse replicated grants or require a local grant for named permissions
   (e.g. `audit:read`, `users:erase`) on that core `[ADLP2]`, `[ADRO10]`,

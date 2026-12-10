@@ -5755,6 +5755,142 @@ At release:
 4. **Withdrawn before release.** A change withdrawn is removed with its
    sentences and its codes; the two changes are independent.
 
+### The sign-in policy in the platform store, with each core's own minimum; an administrator's second factor bound to the sign-in (open-pryv.io 2.0.0-rc.104, not released; rows walked 2026-12-10)
+
+**Where the work lives.** open-pryv.io master `5c2a076b` (a fast-forward of
+the branch `feat/platform-config-signin-floor`, its commits kept: `b8278e58`
+the session and password-reset lifetimes read at each use and the HFS and
+previews workers following the store, `32175886` the schema and the floor
+rule, `fab3a60d` the routes and the two lockout guards, `de382a9b` tests and
+docs, `b5835649` and `a221e0b8` review fixes, `1d901356` the second factor
+bound to the sign-in, `6abd456a` second review fixes, plus merges of master).
+Code: `components/business/src/platformConfig/schema.ts`
+(`SIGN_IN_POLICY_KEYS`, `SHIPPED_POLICY_DEFAULTS`, `floorRank`,
+`nearAnyOriginProblem`, `NOT_IN_STORE`), `platformConfig/index.ts`
+(`operatorLocal`, the `floor` reason of `rowNotApplied`),
+`platformConfig/filesReport.ts`,
+`components/api-server/src/methods/systemPlatformConfig.ts`
+(`trustedAppsRefusal`, `secondFactorRefusal`, `turnsOnOwnSecondFactor`,
+`warnings`), `components/business/src/admin/sessions.ts` (`mfaSignInAt`,
+`secondFactor`), `components/api-server/src/methods/systemAdmin.ts`,
+`methods/helpers/mfaChange.ts` (`forgetSecondFactor`),
+`methods/auth/login.ts`, `storages/interfaces/_shared/maxAge.ts`,
+`config/lockdown-profiles/gitops.yml`. Public evidence: CHANGELOG-v2
+`## Unreleased`, "Platform configuration: sign-in policy, with each core's
+own minimum" and "Fix: an administrator's second factor no longer outlives
+the sign-in or the enrolment"; CHANGELOG-v2-back. Developer site: dev-site2
+`main` `6d5685b` (platform configuration "Sign-in policy and a core's own
+minimum" and its sub-sections, administrators, MFA and rate limiting pages,
+the admin reference, the change log 2.0.0-rc.104), not published at this
+walk.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Section A holds no chip queued against these rows for this work
+(the `MFA-MODERN-METHODS` chips of `iso-27001.A.8.5`, `A.5.17` and
+`hipaa-security.164.312(d)` are about other methods and stay). Rows say
+"2.0.0-rc.104" with the master SHA and "not released at this walk"; the
+context note and the primitive say "not released at this note's update". As
+for the other rc.104 walks, the codes and the store keys were added to the
+rows' `tests:` and `config_keys:` at the walk: every code is on open-pryv.io
+master, which `npm run validate` reads (`[PCFn]` of
+`components/business/test/unit/platformConfig-signinPolicy.test.js`,
+`[SYPFn]` of `components/api-server/test/system-platform-config-signin.test.js`,
+`[SMXAn]` of `components/storage/test/unit/lifetimesAtUse.test.js`; no
+other test file uses these codes).
+
+| Scope | Ref | What changed | Added to `tests:` |
+|---|---|---|---|
+| iso-27001 | A.8.2 | `config:security` with a recent second factor for the 25 sign-in policy keys; the two lockout guards and that they are no barrier against an owner session in other hands; `secondFactor` on the session, the password-only reuse fix, sessions ended when a second factor is removed; 23 keys added to `config_keys:` | `PCF2`, `SYPF9`, `SYPF10`, `SYPF11`, `SYPF14`, `SYPF15`, `SYPF16`, `SYPF17` |
+| iso-27001 | A.8.5 | "same values on every core" for the MFA `attempts` block qualified; new paragraphs "The sign-in policy from the platform store" (tighten only: limiters never laxer than the shipped default, the second factor never off, no any-origin or near-any trusted app; a core's own stricter value kept) and "An administrator's second factor is bound to the sign-in that released the token" (the fix, its window rc.91 to rc.103, sessions ended when a second factor is removed) | `SYPF1`, `SYPF2`, `SYPF3`, `SYPF6`, `SYPF12`, `SYPF15`, `SYPF16`, `SYPF17`, `PCF3`, `PCF13` |
+| iso-27001 | A.8.9 | new paragraph "The sign-in policy in the platform store, with each core's own minimum": the floor rule (any operator layer, the shipped defaults no minimum, compared as the core reads it, fail closed), `clampedBy` / `localFloor` / `floor`, `wouldApplyHere`, the files report's `floor`, `auth.trustedApps` replace and pin, the HFS and previews workers following the store, what stays in the files; the 25 keys added to `config_keys:` | `PCF1`, `PCF2`, `PCF4`, `PCF5`, `PCF6`, `PCF7`, `PCF8`, `PCF10`, `PCF11`, `SYPF7`, `SYPF8`, `SYPF13` |
+| iso-27001 | A.5.17 | new paragraph "Password rules and session lifetimes for the whole platform" (bounds, read at use, a core's stricter rule kept, no expiry within 30 days nor while the reset mail is off) | `SYPF1`, `SYPF4`, `SYPF12`, `SMXA1`, `SMXA2`, `SMXA3`, `PCF4`, `PCF9` |
+| hipaa-security | 164.312(d) | "same values on every core" qualified; "Administrators authenticate as themselves": the fix, sessions ended when a second factor is removed, `secondFactor`, the second-factor policy in the store (on only, never off), the guard on the administrators' requirement | `SYPF6`, `SYPF11`, `SYPF12`, `SYPF15`, `SYPF16`, `SYPF17`, `PCF3`, `PCF5` |
+| hipaa-security | 164.312(a)(2)(iii) | new paragraph "One session lifetime for the whole platform": `auth.sessionMaxAge` read at each use by every worker (before: read when the storages started), a shorter lifetime applied at a session's next use; `admin.session.ttlMinutes` | `SYPF4`, `SYPF5`, `SMXA1`, `SMXA3`, `PCF11` |
+| hipaa-security | 164.308(a)(5)(ii)(D) | new paragraph "The password rules, per core or for the whole platform"; `config_keys:` the five real keys instead of `auth.passwordRules`, which no release reads | `SYPF1`, `SYPF12`, `PCF4`, `PCF9` |
+| hipaa-security | 164.308(a)(5)(ii)(C) | new paragraph "The limits for the whole platform" (never laxer than the default, a core's stricter value kept, a 0 behind a proxy kept only with the key pinned) | `SYPF2`, `SYPF3`, `SYPF15`, `PCF3` |
+| soc2 | CC6.1 | administrators paragraph: the fix, sessions ended when a second factor is removed, the sign-in policy in the store (tighten only, a core's own value kept) | `SYPF7`, `SYPF9`, `SYPF12`, `SYPF16`, `SYPF17` |
+| soc2 | CC6.2 | administrators' credentials: removing a second factor ends the account's administrator sessions | `SYPF17` |
+
+Also updated: `context/rate-limiting-and-dos-protection.md` (new bullet "The
+limiters in the platform store"), `docs/pryv-primitives.md`
+(`platform-administrators`: "The second factor bound to the sign-in").
+
+Walked without change:
+- **`iso-27001.A.8.21`** (failed-password limits and the MFA backoff
+  among the network service limits): what the limiters do is unchanged;
+  it points to A.8.5, which now says where they may be held.
+- **`services.mfa.mode` rows** (`diga.A1.2.4`, `gdpr.Art.28` and
+  `gdpr.Art.32` SMS provider, `hipaa-security.164.308(a)(5)(ii)(D)`
+  overview): the legacy selector, the TOTP parameters and the SMS settings
+  stay in each core's files.
+- No other row named `admin.session.requireMfa`, `auth.trustedApps`,
+  `auth.sessionMaxAge` or the limiters before this walk.
+- **Audit rows** (`hipaa-security.164.312(b)`, `iso-27001.A.8.15`): the
+  writes go through `system.platformConfig.set` / `.delete` / `.seed`,
+  recorded with the values before and after, as the earlier store keys; no
+  new audit method.
+
+Section B:
+- **B.1**: no new API method, no new error id, no new audit method id. New
+  answer fields: `floor`, `localFloor`, `clampedBy` (list, get, write,
+  seed), `wouldApplyHere` (dry run), `warnings` (write, dry run, delete,
+  seed); two more `409 would-lock-out` cases (`data: { key, origin, appId }`
+  for `auth.trustedApps`; `data: { key, secondFactor: false }` for
+  `admin.session.requireMfa` / `services.mfa.active`); `secondFactor` on
+  `GET /system/admin/session`. Behaviour changes: removing a second factor
+  ends the account's administrator sessions; the files report lists a line
+  of these keys `floor`, never `removable`.
+- **B.11** (config keys): 25 store keys, owner only with a recent second
+  factor, `appliesAt: live`: `auth.passwordComplexityMinLength`,
+  `auth.passwordComplexityMinCharCategories`,
+  `auth.passwordPreventReuseHistoryLength`, `auth.passwordAgeMinDays`,
+  `auth.passwordAgeMaxDays`, `auth.passwordAttempts.freeFailures`,
+  `.baseSeconds`, `.maxSeconds`, `.windowSeconds`, `.perIp.maxFailures`,
+  `.perIp.windowSeconds`, `auth.sessionMaxAge`,
+  `auth.passwordResetRequestMaxAge`, `auth.trustedApps`,
+  `admin.session.ttlMinutes`, `admin.session.stepUpMinutes`,
+  `admin.session.requireMfa`, `services.mfa.active`,
+  `services.mfa.methods.totp.active`,
+  `services.mfa.allowLoginWhenMethodInactive`,
+  `services.mfa.attempts.perSession`, `.perAccountWindowSeconds`,
+  `.backoff.freeFailures`, `.backoff.baseSeconds`, `.backoff.maxSeconds`:
+  `iso-27001.A.8.9` and `A.8.2` (all; A.8.2 already listed
+  `admin.session.requireMfa` and `stepUpMinutes`); the password rules and
+  lifetimes also `iso-27001.A.5.17` and
+  `hipaa-security.164.308(a)(5)(ii)(D)`; the switches `iso-27001.A.8.5` and
+  `hipaa-security.164.312(d)`; `admin.session.ttlMinutes`
+  `hipaa-security.164.312(a)(2)(iii)`. Never in the store, by decision:
+  `services.mfa.mode`, the TOTP `digits`, `periodSeconds`, `issuer`,
+  `driftSteps`, `services.mfa.sessions.*`, `services.mfa.defaultMethod` and
+  the SMS settings (with `admin.localPolicy`, `admin.lockdown` and
+  `auth.adminAccessKeyScope` as before). Platform DB: rows of these keys
+  under the existing platform configuration keyspace; the administrator
+  session row gains `secondFactor`, the role row `secondFactorClearedAt`. No
+  response header; backups unchanged. Operator notices: write these keys
+  once every core runs the release; copy the `gitops` profile again (it
+  lists the 25 keys); on a rollback remove them from it.
+- **B.2 to B.10**: none.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.104. If the work ships in
+   another release, replace "2.0.0-rc.104" in the rows, the context note,
+   the primitive and this heading. Remove "not released at this walk" /
+   "not released at this note's update" (the words may be split by line
+   breaks), keep the version, check the tag contains `5c2a076b`, run
+   `npm run validate` against the tag's tree and rename this heading with
+   the tag and its date.
+2. **Codes to check then**: `PCF1` to `PCF14` in
+   `components/business/test/unit/platformConfig-signinPolicy.test.js`,
+   `SYPF1` to `SYPF17` in
+   `components/api-server/test/system-platform-config-signin.test.js`,
+   `SMXA1` to `SMXA4` in `components/storage/test/unit/lifetimesAtUse.test.js`.
+3. **Developer site.** Check the pages named above are published with the
+   release (dev-site2 `6d5685b` or later on its default branch).
+4. **Withdrawn before release.** The fix (the second factor bound to the
+   sign-in, sessions ended when it is removed) and the store keys are
+   independent: a change withdrawn is removed with its sentences and its
+   codes.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

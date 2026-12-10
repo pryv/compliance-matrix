@@ -341,8 +341,8 @@ requirements:
     draft: true
     pryv_primitives: [access, system-streams, platform-administrators]
     docs: [customer-resources/administrators.md, customer-resources/admin-roles.md]
-    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, delegation.accountCreation.followRegistrationPolicy, sharedSecrets.enabled, setup.codeTtlHours, setup.registrationWhilePending]
-    tests: [LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF, PCD1, PCD5, PCD7, PDX9, PDX10, PCSX3, PCSX4]
+    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, delegation.accountCreation.followRegistrationPolicy, sharedSecrets.enabled, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds]
+    tests: [LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF, PCD1, PCD5, PCD7, PDX9, PDX10, PCSX3, PCSX4, PCF2, SYPF9, SYPF10, SYPF11, SYPF14, SYPF15, SYPF16, SYPF17]
     overview: |
       From open-pryv.io 2.0.0-rc.91 (six roles and scopes from
       2.0.0-rc.92), Pryv administrators are named Pryv.io accounts
@@ -451,6 +451,26 @@ requirements:
       `components/business/test/unit/platformConfig-services.test.js` in
       the 2.0.0-rc.103 tag (other test files reuse `[PCS1]` to `[PCS8]`);
       open-pryv.io master names them `[PSVn]` from the next release.
+      From 2.0.0-rc.104 (open-pryv.io master `5c2a076b`, not released at
+      this walk) `config:security` with a recent second factor also
+      gates the 25 sign-in policy keys the platform store can hold: the
+      password rules, the failed-password and failed second-factor
+      limits, the session and password-reset lifetimes,
+      `auth.trustedApps`, the administrator sessions
+      (`admin.session.ttlMinutes`, `stepUpMinutes`, `requireMfa`) and the
+      second-factor switches `[PCF2]`, `[SYPF9]`. A store value of these
+      keys cannot lower a core below the value its own operator set,
+      make a limiter laxer than the shipped default nor turn the second
+      factor off (see A.8.5, A.8.9). Two guards keep an administrator
+      from locking themselves out (`409 would-lock-out`): a value of
+      `auth.trustedApps` that no longer trusts the calling portal, and a
+      write or seed of `admin.session.requireMfa` or
+      `services.mfa.active` by a session whose sign-in did not pass a
+      second factor (except `services.mfa.active` turned on through the
+      session's home core where the second factor is off there)
+      `[SYPF10]`, `[SYPF11]`, `[SYPF14]`. They are no barrier against an
+      owner session in other hands: the owner permission, the step-up,
+      the platform trail (values before and after) and the history are.
 
       **Use of privileged rights.** A session is opened on the
       account's home core from a personal sign-in, stored as a hash,
@@ -462,7 +482,14 @@ requirements:
       and uses no grant (a delegate could otherwise reach its sign-in)
       `[ADDG1]`, `[ADDG7]`, `[ADDG9]`. Grants, revocations, claim codes
       and every administration act are recorded in the core's platform
-      trail with the grant used `[ADMR7]` (see A.8.15).
+      trail with the grant used `[ADMR7]` (see A.8.15). From
+      2.0.0-rc.104 (master `5c2a076b`, not released at this walk) a
+      session records whether the sign-in behind it passed a second
+      factor (`secondFactor` on `GET /system/admin/session`)
+      `[SYPF15]`; a password-only sign-in that gets back the token of an
+      earlier sign-in with the second factor no longer counts as having
+      passed it `[SYPF16]`; and removing an account's second factor ends
+      its administrator sessions on every core `[SYPF17]` (see A.8.5).
 
       **The admin key** (`auth.adminAccessKeyScope`). In `break-glass`
       the key reaches only the calls between cores, the setup code,
@@ -578,8 +605,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [access, MFA, system-streams]
-    config_keys: [services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, services.mfa.methods.sms.sendLimits, services.mfa.sessions.maxPendingPerUser, auth.passwordCheckConcurrency, auth.passwordCheckQueue, auth.accessTokensKey, services.email.templateLinkHosts]
-    tests: [MFAA, MA15A, MA15C, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA12A, MBKF1, PCS1, MCHK1, CEPB1, CEPI1, CEDB1, PWSL1, MSSL1, MSSL11, MCPU1, MLSX1, MACC2, PCLM1, PCLM2, PCLM3, OPCL2, TKMN1, SCTK1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, MA61, MA62, MA63, MA64, MA65, MA70, MA72, MTPA1, MTPA4, MTPR1, MTPR2, MTPR3, MTPR4, MTPR5, MTPT1, MTPT2, MTPT3, MTPT4, MTPT6, MTRB, MTRE, MTRF, MTRG, PCXG, MCL12, MCL13, MSD7, CKLH1, EMFLA, PCSX3]
+    config_keys: [services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, services.mfa.methods.sms.sendLimits, services.mfa.sessions.maxPendingPerUser, auth.passwordCheckConcurrency, auth.passwordCheckQueue, auth.accessTokensKey, services.email.templateLinkHosts, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, admin.session.requireMfa, auth.trustedApps]
+    tests: [MFAA, MA15A, MA15C, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA12A, MBKF1, PCS1, MCHK1, CEPB1, CEPI1, CEDB1, PWSL1, MSSL1, MSSL11, MCPU1, MLSX1, MACC2, PCLM1, PCLM2, PCLM3, OPCL2, TKMN1, SCTK1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, MA61, MA62, MA63, MA64, MA65, MA70, MA72, MTPA1, MTPA4, MTPR1, MTPR2, MTPR3, MTPR4, MTPR5, MTPT1, MTPT2, MTPT3, MTPT4, MTPT6, MTRB, MTRE, MTRF, MTRG, PCXG, MCL12, MCL13, MSD7, CKLH1, EMFLA, PCSX3, SYPF1, SYPF2, SYPF3, SYPF6, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF13]
     planned:
       - kind: enhancement
         summary: "Reference TOTP / WebAuthn plugins + AAL-tier mapping doc strengthen the A.8.5 evidence chain"
@@ -607,7 +634,10 @@ requirements:
       meanwhile, and a code sent during the delay is not checked. A
       password holder cannot lock the real user out, and a success
       clears the tally. The `attempts` block is platform-wide policy
-      (same values on every core); `backoff.maxSeconds: 0` disables it.
+      (same values on every core; from 2.0.0-rc.104, not released at
+      this walk, it can be held once in the platform store, see "The
+      sign-in policy from the platform store" below);
+      `backoff.maxSeconds: 0` in a core's files disables it.
 
       **Failed passwords are delayed too (open-pryv.io 2.0.0-rc.47).**
       Sign-in, `account.changePassword`, the MFA step-up by password and
@@ -626,6 +656,51 @@ requirements:
       `[MCPU1]`; since 2.0.0-rc.51 a login refused after its MFA session
       opened ends that session, so a failed login no longer holds one of
       those places until it expires `[MLSX1]`.
+
+      **The sign-in policy from the platform store** (open-pryv.io
+      2.0.0-rc.104, master `5c2a076b`, not released at this walk;
+      developer site, "Platform configuration", "Sign-in policy and a
+      core's own minimum"). The password rules, the failed-password
+      limits (`auth.passwordAttempts.*`), the failed second-factor
+      limits (`services.mfa.attempts.*`), the second-factor switches
+      (`services.mfa.active`, `services.mfa.methods.totp.active`,
+      `services.mfa.allowLoginWhenMethodInactive`,
+      `admin.session.requireMfa`) and the trusted applications
+      (`auth.trustedApps`) can be held once for every core, written by
+      an owner (`config:security`) with a recent second factor, and
+      read at the next call `[SYPF1]`, `[SYPF2]`, `[SYPF3]`,
+      `[SYPF6]`. A store value only tightens what the release ships: a
+      limiter is never laxer than its shipped default (the store cannot
+      switch one off), the switches accept their strict value only (the
+      store can turn the second factor on for every core, never off),
+      and a trusted-apps entry that trusts every origin, or every host
+      under a top-level domain, a public second level or a well-known
+      hosting domain, is refused. Such values are refused at the write,
+      skipped by a seed and not loaded when put straight into the store
+      `[PCF3]`, `[PCF13]`, `[SYPF12]`, `[SYPF15]`. A core whose own files
+      set a stricter value keeps it (see A.8.9). A core's files may
+      still loosen its own policy (a limiter at 0 behind a proxy that
+      throttles, the second factor off), with the key pinned to its
+      files. Still yours: the values, and writing every key of a
+      limiter block in a core's files when you tune one there (the
+      minimum is per key).
+
+      **An administrator's second factor is bound to the sign-in that
+      released the token** (fix, open-pryv.io 2.0.0-rc.104, master
+      `5c2a076b`, not released at this walk). From 2.0.0-rc.91 to
+      2.0.0-rc.103 a sign-in made with the password only that got back
+      the token of an earlier sign-in with the second factor (an app's
+      session is reused while it lives) counted as having passed it: an
+      administrator session opened from that token within
+      `admin.session.ttlMinutes` of the earlier sign-in met
+      `admin.session.requireMfa`. A password-only sign-in needs the
+      account to have no second factor at that moment, or the second
+      factor to be off on its core. The second factor now counts only
+      when it is later than the access's last completed sign-in
+      `[SYPF16]`; removing an account's second factor (`mfa.deactivate`,
+      `mfa.recover`, the operator's reset) drops what its earlier
+      sign-ins proved and ends the account's administrator sessions on
+      every core `[SYPF17]`.
 
       **The secrets of the mails** (open-pryv.io 2.0.0-rc.100, master
       `19028696`, `cc57f95f`, `2dd8483f`;
@@ -2206,8 +2281,8 @@ requirements:
     facilitation_mode: evidence
     draft: true
     pryv_primitives: [audit, platform-administrators]
-    config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending]
-    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5]
+    config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds]
+    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13]
     docs: [customer-resources/platform-configuration.md]
     overview: |
       Pryv configuration lives in
@@ -2387,6 +2462,45 @@ requirements:
       Still yours: copying the
       `gitops` profile again (it lists the new keys), and which value
       each key should hold.
+
+      **The sign-in policy in the platform store, with each core's own
+      minimum** (open-pryv.io 2.0.0-rc.104, master `5c2a076b`, not
+      released at this walk; developer site, "Platform configuration",
+      "Sign-in policy and a core's own minimum"). 25 keys can be held
+      once for every core, owner only with a recent second factor, read
+      at use: the password rules, the failed-password and failed
+      second-factor limits, `auth.sessionMaxAge` (applied by every worker
+      that extends a session: API, HFS and previews, which now load and
+      follow the store) and `auth.passwordResetRequestMaxAge`,
+      `auth.trustedApps`, the administrator sessions and the
+      second-factor switches `[PCF2]`, `[PCF11]`. Unlike the other store
+      keys, a store value of these keys does not replace a stricter value
+      a core's operator set: every key but `auth.trustedApps` has an
+      order, and a row laxer than the value of a core's files,
+      environment or command line (any layer but the store and the
+      defaults the release ships) is not applied on that core, which
+      keeps its own and lists the row as not applied (`notApplied`,
+      `clampedBy`, `localFloor`, `floor`); a row at least as strict
+      applies; the shipped defaults are no minimum `[PCF1]`, `[PCF4]`,
+      `[PCF5]`, `[PCF8]`, `[SYPF7]`. A core's value is compared as the
+      core reads it (a number written as text is that number); one that
+      cannot be compared keeps every row of the key out on that core and
+      is warned `[PCF6]`; a core's pin and its switch to ignore the store
+      come before the minimum `[PCF7]`. A write is never refused because
+      the core written through holds a stricter value; the dry run says
+      whether that core would apply it (`wouldApplyHere`) `[SYPF8]`. The
+      files report lists a line of these keys as this core's minimum
+      (`floor`), never as removable `[PCF10]`. `auth.trustedApps`
+      replaces each core's list whole; a core that keeps its own pins the
+      key, and the line stays in each core's files for the boot. The
+      writes keep their values in clear in the platform trail and the
+      history, and a change is reverted with the same checks `[SYPF13]`.
+      Stay in each core's files: `services.mfa.mode`, the TOTP digits,
+      period, issuer and drift, the pending second-factor sessions and
+      the SMS settings. A core of an earlier release ignores these rows.
+      Still yours: writing them once every core runs the release, copying
+      the `gitops` profile again (it lists the 25 keys), and setting the
+      minimum of a regulated core in its own files.
 
       **Checking a configuration before a restart** (open-pryv.io
       2.0.0-rc.103, `6a674404`, `39093eba`).
@@ -2768,8 +2882,8 @@ requirements:
     facilitation_mode: infrastructure
     draft: true
     pryv_primitives: [system-streams, MFA, encryption-at-rest-secrets, shared-secrets]
-    config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds]
-    tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11]
+    config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge]
+    tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9]
     planned:
       - kind: enhancement
         summary: "Reference MFA plugins broaden the authentication-information catalogue"
@@ -2787,6 +2901,27 @@ requirements:
       secret-distribution + secret-rotation policy is the
       organizational programme; Pryv provides the secure storage tier.
     detail: |
+      **Password rules and session lifetimes for the whole platform**
+      (open-pryv.io 2.0.0-rc.104, master `5c2a076b`, not released at this
+      walk). The password rules (`auth.passwordComplexityMinLength` 0 to
+      64, `auth.passwordComplexityMinCharCategories` 0 to 4,
+      `auth.passwordPreventReuseHistoryLength` 0 to 50,
+      `auth.passwordAgeMinDays`, `auth.passwordAgeMaxDays` 0 or 30 to
+      3650 days and only where the password-reset mail is on), the
+      session lifetime (`auth.sessionMaxAge`, 5 minutes to 365 days) and
+      the password-reset lifetime (`auth.passwordResetRequestMaxAge`, 5
+      minutes to 7 days) can be held once for every core, written by an
+      owner with a recent second factor, and apply at the next check: a
+      new minimum length at the next password change `[SYPF1]`, a new
+      session lifetime to new sessions and to each session at its next
+      use, read at use by the storage of both engines `[SYPF4]`,
+      `[SMXA1]`, `[SMXA2]`, `[SMXA3]`. A core whose own files set a
+      stricter rule keeps it (see A.8.9) `[PCF4]`, and a row cannot
+      expire passwords within 30 days or while they could not be
+      replaced `[PCF9]`, `[SYPF12]`. Before, these were set in each
+      core's files. Still yours: the rules themselves and advising users
+      on them.
+
       **OAuth2 token + secret handling.** Where you delegate access to
       apps, Pryv's OAuth2 flow (`open-pryv.io/components/oauth2/`,
       open-pryv.io 2.0.0-rc.8) manages the authentication material for
