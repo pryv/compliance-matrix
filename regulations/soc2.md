@@ -440,6 +440,30 @@ child accesses and not strippable via `accesses.update`, lets
 you exclude designated access classes from minting shared
 secrets at all.
 
+**The sign-in request key** (open-pryv.io 2.0.0-rc.106, not
+released at this walk; opt-in). On the original sign-in path
+(`/reg/access`) the request key travels in the auth page URL and
+the app's return URL. Up to 2.0.0-rc.105 whoever held it could
+collect the granted token and decide the request. Two proofs in
+the S256 shape of PKCE now narrow that logical-access path: the
+poll proof (`pollChallenge` at creation, the verifier in
+`Pryv-Poll-Verifier`) delivers the token only to the app that
+asked `[RAPV3]`, `[RAPV6]`; the decide proof
+(`Pryv-Decide-Challenge` on the auth page's first read, the
+verifier in `Pryv-Decide-Verifier`) lets only that page accept or
+refuse it `[RADP4]`. `access.requirePollChallenge` and
+`access.requireDecideProof` (per core, default `false`) make them
+mandatory once your apps and auth pages send them `[RAPV10]`,
+`[RADP9]`; service information advertises both
+(`features.accessRequestPollChallenge`,
+`features.accessRequestDecideProof`) `[SN15]`, `[SN16]`.
+`access.checkApiEndpoint` (`log` by default, or `enforce`)
+compares the `apiEndpoint` an accepted decision posts with the
+account's endpoint on your platform `[RAEP2]`. Residuals (a key used before the auth page loads, a
+request refused or claimed before the user's page, a token the
+app chooses, a delivered hand-off key redeemed without the
+verifier) are listed on `iso-27001.A.8.5`.
+
 **Credentials at rest** (from open-pryv.io 2.0.0-rc.92). Access
 tokens and personal session ids are stored as a keyed hash plus an
 encrypted copy, no longer in clear, so a copy of the database does
@@ -504,9 +528,9 @@ through the events API.
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16
 - docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
-- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps
+- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
 - primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators
 - context notes: delegation-model

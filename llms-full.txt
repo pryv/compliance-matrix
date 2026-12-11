@@ -5275,6 +5275,47 @@ Per-aspect:
     An optional signature (passphrase or client-computed HMAC
     whose verifier secret never reaches the server) adds a
     second factor to the redemption.
+  - Sign-in request keys: IMPLEMENTED, opt-in (open-pryv.io
+    2.0.0-rc.106, not released at this walk). On the original
+    sign-in path (`/reg/access`) the request key travels in the
+    auth page URL and in the app's return URL, so it reaches
+    browser history, `Referer` headers, access logs and shared
+    links. Up to 2.0.0-rc.105 that key alone fetched the granted
+    token and decided the request. Two proofs, each in the S256
+    shape of PKCE (RFC 7636), narrow this. The poll proof: an app
+    that sends `pollChallenge` (the SHA-256 of a verifier it keeps)
+    gets the token, the token-bearing `apiEndpoint` or the
+    hand-off key only on a poll that shows the verifier in the
+    `Pryv-Poll-Verifier` header; with the key alone the poll
+    answers the outcome only, and the deciding post and its replay
+    no longer return the credential `[RAPV3]`, `[RAPV4]`,
+    `[RAPV6]`. The browser sign-in flows of lib-js send one by
+    default from the lib-js release that ships it (not released at
+    this walk). The decide proof: an auth page that reads the
+    request with `Pryv-Decide-Challenge` claims it, and only a post
+    showing the verifier (`Pryv-Decide-Verifier`) then accepts or
+    refuses it, so a key leaked after the page loaded can no longer
+    sign the app into another account or refuse the request
+    `[RADP4]`, `[RADP7]`. Per
+    core, the same value on every core: `access.requirePollChallenge:
+    true` refuses a request without a challenge `[RAPV10]` (turn it
+    on once every app of your platform sends one) and
+    `access.requireDecideProof: true` refuses a decision on a
+    request no page claimed `[RADP9]` (turn it on once every auth
+    page of your platform claims; app-web-auth3 never will). The same
+    release compares the `apiEndpoint` posted with an accepted
+    decision with the endpoint your platform gives the posted
+    username, since the app then talks to it:
+    `access.checkApiEndpoint: log` (the default) keeps it and logs
+    a warning, `enforce` refuses it `[RAEP2]`. Not covered: a key holder who
+    acts before the auth page loads (a key read live from a proxy
+    log, an intercepted cross-device link) can still claim and
+    decide; a request can still be refused, or claimed and left,
+    before the user's page claims it; a link scanner that runs the
+    page's script spends the link; a token the app chooses and an
+    `externalId.blindedValue` stay readable in the pending request
+    (prefer a generated token); a delivered hand-off key is
+    redeemed without the verifier. Details on `iso-27001.A.8.5`.
   - Access tokens at rest: IMPLEMENTED from open-pryv.io
     2.0.0-rc.92 (up to 2.0.0-rc.91 the core stores access tokens
     and personal session ids in clear). Every access token and personal
@@ -5570,9 +5611,9 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
-- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts
+- config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
 - context notes: workforce-access-patterns, delegation-model, webhooks-signal-only, code-security-review-2026
 
@@ -10301,6 +10342,24 @@ sign-in or registration naming an app id that starts with
 delegate's live token by signing in under the delegate's app id
 `[DRAP1]`, `[DRAP2]`.
 
+**Who collects and who decides a sign-in request (open-pryv.io
+2.0.0-rc.106, not released at this walk; opt-in).** On the
+original sign-in path (`/reg/access`) the request key, which
+travels in URLs, was the only proof of being the app that asked
+or the page that decides. Now an app that sent `pollChallenge`
+collects the granted token only by showing the matching verifier
+`[RAPV3]`, `[RAPV4]`, and an auth page that claimed the request
+(`Pryv-Decide-Challenge`) is the only one able to accept or refuse
+it (`Pryv-Decide-Verifier`) `[RADP4]`, `[RADP5]`: a key holder can
+no longer collect the token, nor sign the app into an account of
+its own choosing, once the user's page has claimed the request.
+`access.requirePollChallenge` and `access.requireDecideProof` make
+each proof mandatory per core `[RAPV10]`, `[RADP9]`. Nothing here identifies the person: the user still
+authenticates to the auth page as usual; the proofs bind the
+outcome to the app process and the page session that began the
+exchange. Residuals (a key holder acting before the page loads, a
+request refused before it is claimed) on `iso-27001.A.8.5`.
+
 **Administrators authenticate as themselves** (open-pryv.io
 2.0.0-rc.91 to 2.0.0-rc.96). An administrator session is opened on
 the account's home core from a personal token of the account's
@@ -10565,9 +10624,9 @@ endpoint `[CSPFA]`, `[RCON21]`.
 
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5, RAPV3, RAPV4, RAPV10, RADP4, RADP5, RADP9
 - docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
-- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive
+- config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, access.requirePollChallenge, access.requireDecideProof
 - primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
 - context notes: delegation-model
 
@@ -10736,6 +10795,34 @@ and an events read never returns a pending secret's payload,
 signature value or key hash to any reader, the account's
 personal token and the creating access included.
 
+**The sign-in request key no longer carries the credential
+(open-pryv.io 2.0.0-rc.106, not released at this walk; opt-in).**
+On the original sign-in path (`/reg/access`) the request key
+travels in the auth page URL and the app's return URL, where
+history, `Referer` headers and intermediary access logs keep it
+after the TLS session ends. Up to 2.0.0-rc.105 a poll with that key
+alone returned the granted token. An app may now send
+`pollChallenge` (the SHA-256 of a verifier it keeps, the S256
+shape of PKCE): the token, the token-bearing `apiEndpoint` or the
+hand-off key then leave the core only on a poll that shows the
+verifier in the `Pryv-Poll-Verifier` request header, never in a
+URL, and the deciding post no longer echoes them `[RAPV3]`,
+`[RAPV6]`; the verifier is never logged `[RAL6]`. An auth page may
+likewise claim the request on its first read
+(`Pryv-Decide-Challenge`), after which only the holder of its
+verifier decides it `[RADP4]`; neither value is logged `[RAL7]`.
+`access.requirePollChallenge` and
+`access.requireDecideProof` (per core, default `false`) make the
+proofs mandatory once your apps and auth pages send them
+`[RAPV10]`. The same release checks the `apiEndpoint` an accepted
+decision posts, the address the app then sends ePHI to, against
+the endpoint your platform gives the account
+(`access.checkApiEndpoint`: `log` by default, `enforce` refuses)
+`[RAEP1]`, `[RAEP2]`. What stays: a key used before the auth page loads, a token the app
+chooses (readable in the pending request), and a delivered
+hand-off key, redeemed without the verifier. Details and residuals
+on `iso-27001.A.8.5`.
+
 **Technical**
 
 The core sets no TLS version or cipher options of its own
@@ -10747,8 +10834,8 @@ allows TLS 1.2 and 1.3. Checked against open-pryv.io 2.0.0-rc.34.
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, PSV6, PSV8, PSV10, PSV11, PSV12
-- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays
+- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, PSV6, PSV8, PSV10, PSV11, PSV12, RAPV3, RAPV6, RAPV10, RAL6, RADP4, RAEP1, RAEP2, RAL7
+- config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - primitives: letsEncrypt-integration, multi-core-mTLS, shared-secrets
 - context notes: webhooks-signal-only
 
@@ -12793,10 +12880,108 @@ open. What it leaves: the access integrity does not cover the
 sealed peer endpoints, so a writer of the database can put back an
 older value of the same access (same relationship, same peer).
 
+**Sign-in requests: a poll proof and a decide proof (open-pryv.io
+2.0.0-rc.106, not released at this walk; both opt-in).** On the
+original sign-in path the app creates a request (`POST
+/reg/access`, no credentials), the user decides on an auth page
+(`POST /reg/access/:key`) and the app polls for the outcome (`GET
+/reg/access/:key`). The key (192 random bits) is the only
+credential of all three, and it travels in the auth page URL and
+the app's return URL: auth page access logs, browser and synced
+history, `Referer` headers, screen sharing, links or QR codes sent
+to another device, proxy logs in front of the core. Up to
+2.0.0-rc.105 a holder of the key could collect the granted token
+(within the retention window by a poll, for the request's whole
+life by replaying the decision) and could decide the request
+itself: refuse it, or accept it with a token of an account it
+controls, signing the app into that account.
+- Poll proof. The app sends `pollChallenge`, the base64url SHA-256
+  of a verifier it keeps (RFC 7636 S256; `pollChallengeMethod`
+  only `S256`); the 201 echoes `pollChallengeMethod`, which is how
+  a client knows the core stored it `[RAPV1]`, `[RAPV2]`. On such a
+  request an accepted poll without the `Pryv-Poll-Verifier` header
+  answers the outcome only, with no token, endpoint or hand-off
+  key, and does not start the retention window; with the verifier
+  it answers in full `[RAPV3]`, `[RAPV5]`, `[RAPV8]`. A wrong,
+  malformed, empty or repeated verifier answers 401
+  `invalid-poll-verifier` and changes nothing (no counter, so a key
+  holder cannot burn the request) `[RAPV4]`, `[RAPV13]`. The
+  deciding post and its replay no longer return the credential, and
+  cannot remove or change the challenge `[RAPV6]`, `[RAPV7]`.
+  Requests without a challenge are unchanged `[RAPV9]`, `[RAPV11]`.
+  The core keeps only the challenge, in the core-local request
+  state, and a challenge stored through one worker is checked on
+  any other `[XS12D]`; the verifier travels in a header, never a URL, and is
+  never logged `[RAL6]`; browsers pass it through the preflight
+  `[RAPV12]`. lib-js browser sign-in flows send a challenge by
+  default from the release that ships it (not released at this
+  walk); its headless `Service.startAccessRequest` only when asked.
+- Decide proof. The auth page reads the pending request with
+  `Pryv-Decide-Challenge` (the SHA-256 of its own verifier): the
+  first challenge claims the request, in the same write that opens
+  it (also under `access.openedOnlyByAuthPage`, and at
+  `access.maxRequestBytes`), and the answer echoes
+  `decideChallengeMethod`; a malformed challenge is refused and
+  nothing stored `[RADP1]`, `[RADP2]`, `[RADP11]`, `[RADP16]`. The
+  same challenge again is a reload; another one answers 409
+  `access-request-claimed`, and of two concurrent claims exactly
+  one binds `[RADP3]`, `[RADP12]`. From then on, accepting or
+  refusing the request, and replaying a decision, needs the
+  verifier in `Pryv-Decide-Verifier`; without it, or with a wrong,
+  malformed, empty or repeated one, 401 `invalid-decide-verifier`
+  and nothing changes `[RADP4]`..`[RADP7]`. The deciding post
+  cannot remove or change the challenge `[RADP10]`. Consent-form,
+  hand-off and forced external id accepts behave as on an
+  unclaimed request once the verifier is shown, and the poll proof
+  combines with it `[RADP14]`, `[RADP15]`, `[XIDFF10]`. A claim made
+  through one worker holds on the others `[XS12E]`; neither
+  header value is logged `[RAL7]`; browsers pass both headers
+  through the preflight `[RADP13]`. Requests no page claims are
+  unchanged `[RADP8]`. The reference account app
+  (app-web-user-account) claims from the release that ships it.
+- Settings, per core, the same value on every core:
+  `access.requirePollChallenge` (default `false`; `true` refuses a
+  request without a challenge, 400 `poll-challenge-required`
+  `[RAPV10]`) and `access.requireDecideProof` (default `false`;
+  `true` refuses a decision on an unclaimed request, 400
+  `decide-proof-required` `[RADP9]`). Turn each on only once every
+  app, and every auth page listed in `access.trustedAuthUrls`,
+  sends its proof: app-web-auth3 never will. Service information
+  advertises `features.accessRequestPollChallenge` `[SN15]` and
+  `features.accessRequestDecideProof` `[SN16]`, each with
+  `required`.
+- The posted endpoint. An accepted decision posts the
+  `apiEndpoint` the app will then call. The core now compares it
+  with the endpoint your platform's `service.api` template gives
+  the posted username (the token part aside; any other query, a
+  fragment, or a username that is not a plain account name is a
+  mismatch) `[RAEP1]`. `access.checkApiEndpoint: log` (the default)
+  stores it as posted and logs a warning naming the differing part,
+  never the value `[RAEP3]`, `[RAL8]`; `enforce` refuses it (400,
+  the request stays pending) `[RAEP2]`.
+  Read the warnings before enforcing: some auth pages post another
+  legitimate form (an alias, a core-specific address). A platform
+  without a `service.api` template is not checked.
+What stays (state it in your risk assessment): a key holder who
+acts before the user's auth page loads (a key read live from a
+proxy log, an intercepted cross-device link) can claim the request
+and decide it; a request can be refused, or claimed and left,
+before the user's page claims it (the user starts again from the
+app); a link scanner that runs the page's script spends the link;
+a token the app chooses and an `externalId.blindedValue` stay
+readable in the pending request, because the auth page needs them
+(prefer a generated token); a hand-off key, once delivered to a
+verified poll, is redeemed without the verifier; requests created
+without a challenge, and auth pages that do not claim, keep the
+former behaviour until the settings above are on; and code
+running in the app page or the auth page reads its verifier.
+Within those limits the key alone no longer collects the token
+nor decides a claimed request.
+
 **Evidence**
 
-- tests: MFAA, MA15A, MA15C, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA12A, MBKF1, PCS1, MCHK1, CEPB1, CEPI1, CEDB1, PWSL1, MSSL1, MSSL11, MCPU1, MLSX1, MACC2, PCLM1, PCLM2, PCLM3, OPCL2, TKMN1, SCTK1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, MA61, MA62, MA63, MA64, MA65, MA70, MA72, MTPA1, MTPA4, MTPR1, MTPR2, MTPR3, MTPR4, MTPR5, MTPT1, MTPT2, MTPT3, MTPT4, MTPT6, MTRB, MTRE, MTRF, MTRG, PCXG, MCL12, MCL13, MSD7, CKLH1, EMFLA, PCSX3, SYPF1, SYPF2, SYPF3, SYPF6, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF13, PSV5
-- config keys: services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, services.mfa.methods.sms.sendLimits, services.mfa.sessions.maxPendingPerUser, auth.passwordCheckConcurrency, auth.passwordCheckQueue, auth.accessTokensKey, services.email.templateLinkHosts, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, admin.session.requireMfa, auth.trustedApps
+- tests: MFAA, MA15A, MA15C, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA12A, MBKF1, PCS1, MCHK1, CEPB1, CEPI1, CEDB1, PWSL1, MSSL1, MSSL11, MCPU1, MLSX1, MACC2, PCLM1, PCLM2, PCLM3, OPCL2, TKMN1, SCTK1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, MA61, MA62, MA63, MA64, MA65, MA70, MA72, MTPA1, MTPA4, MTPR1, MTPR2, MTPR3, MTPR4, MTPR5, MTPT1, MTPT2, MTPT3, MTPT4, MTPT6, MTRB, MTRE, MTRF, MTRG, PCXG, MCL12, MCL13, MSD7, CKLH1, EMFLA, PCSX3, SYPF1, SYPF2, SYPF3, SYPF6, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF13, PSV5, RAPV1, RAPV2, RAPV3, RAPV4, RAPV5, RAPV6, RAPV7, RAPV8, RAPV9, RAPV10, RAPV11, RAPV12, RAPV13, XS12D, RAL6, SN15, RADP1, RADP2, RADP3, RADP4, RADP5, RADP6, RADP7, RADP8, RADP9, RADP10, RADP11, RADP12, RADP13, RADP14, RADP15, RADP16, XS12E, RAL7, RAEP1, RAEP2, RAEP3, RAL8, SN16, XIDFF10
+- config keys: services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, services.mfa.methods.sms.sendLimits, services.mfa.sessions.maxPendingPerUser, auth.passwordCheckConcurrency, auth.passwordCheckQueue, auth.accessTokensKey, services.email.templateLinkHosts, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, admin.session.requireMfa, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - primitives: access, MFA, system-streams
 - context notes: code-security-review-2026
 
@@ -14915,6 +15100,21 @@ is never placed in the redirect URL, and the federated login is
 gated so an external identity cannot claim an account whose email
 was never inbox-proved.
 
+**The sign-in request key stops being the credential**
+(open-pryv.io 2.0.0-rc.106, not released at this walk; opt-in).
+The key of an access request (`/reg/access`) travels in the auth
+page URL and the app's return URL, places your handling policy
+cannot keep clean. With the poll proof the app keeps a verifier and
+sends only its SHA-256 (`pollChallenge`); the granted token leaves
+the core only for a poll that shows the verifier in a header, and
+the core stores only the hash `[RAPV1]`, `[RAPV3]`. With the decide
+proof the auth page does the same on its first read, so only that
+page decides `[RADP1]`. Your part: use client libraries and auth
+pages that send them, let Pryv generate the token rather than
+choosing it (a chosen token is readable in the pending request),
+then set `access.requirePollChallenge` and
+`access.requireDecideProof` on every core `[RAPV10]`, `[RADP9]`. Details and residuals on A.8.5.
+
 **Strength of chosen access tokens.** From open-pryv.io
 2.0.0-rc.90, a token chosen by the caller of
 `accesses.create` must have at least 16 characters after
@@ -14989,8 +15189,8 @@ have held it.
 
 **Evidence**
 
-- tests: ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7
-- config keys: oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge
+- tests: ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9
+- config keys: oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof
 - primitives: system-streams, MFA, encryption-at-rest-secrets, shared-secrets
 
 **Planned changes**
@@ -18447,6 +18647,30 @@ child accesses and not strippable via `accesses.update`, lets
 you exclude designated access classes from minting shared
 secrets at all.
 
+**The sign-in request key** (open-pryv.io 2.0.0-rc.106, not
+released at this walk; opt-in). On the original sign-in path
+(`/reg/access`) the request key travels in the auth page URL and
+the app's return URL. Up to 2.0.0-rc.105 whoever held it could
+collect the granted token and decide the request. Two proofs in
+the S256 shape of PKCE now narrow that logical-access path: the
+poll proof (`pollChallenge` at creation, the verifier in
+`Pryv-Poll-Verifier`) delivers the token only to the app that
+asked `[RAPV3]`, `[RAPV6]`; the decide proof
+(`Pryv-Decide-Challenge` on the auth page's first read, the
+verifier in `Pryv-Decide-Verifier`) lets only that page accept or
+refuse it `[RADP4]`. `access.requirePollChallenge` and
+`access.requireDecideProof` (per core, default `false`) make them
+mandatory once your apps and auth pages send them `[RAPV10]`,
+`[RADP9]`; service information advertises both
+(`features.accessRequestPollChallenge`,
+`features.accessRequestDecideProof`) `[SN15]`, `[SN16]`.
+`access.checkApiEndpoint` (`log` by default, or `enforce`)
+compares the `apiEndpoint` an accepted decision posts with the
+account's endpoint on your platform `[RAEP2]`. Residuals (a key used before the auth page loads, a
+request refused or claimed before the user's page, a token the
+app chooses, a delivered hand-off key redeemed without the
+verifier) are listed on `iso-27001.A.8.5`.
+
 **Credentials at rest** (from open-pryv.io 2.0.0-rc.92). Access
 tokens and personal session ids are stored as a keyed hash plus an
 encrypted copy, no longer in clear, so a copy of the database does
@@ -18511,9 +18735,9 @@ through the events API.
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16
 - docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
-- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps
+- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
 - primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators
 - context notes: delegation-model
