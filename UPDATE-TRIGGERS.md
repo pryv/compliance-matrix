@@ -1543,7 +1543,7 @@ Released 2026-11-26 in open-pryv.io 2.0.0-rc.90: the four rows and two
 context notes now read "Since open-pryv.io 2.0.0-rc.90 (merged on master
 `42c6bd03`)" (the "not yet released" was cleared 2026-11-28).
 
-### `ACCOUNT-AUTO-DELETION` (DELETION SHIPPED in open-pryv.io 2.0.0-rc.66 `8521c8d5`, 2026-10-30; 14 deletion chips discharged and the Art.32 chip narrowed to its transfer half, rows walked 2026-10-30; TRANSFER MERGED to open-pryv.io master `2bd4778b` (2026-11-01), not released: 5 chips kept; SUSPENSION BEFORE ERASURE for 2.0.0-rc.105, rows walked 2026-12-10)
+### `ACCOUNT-AUTO-DELETION` (DELETION SHIPPED in open-pryv.io 2.0.0-rc.66 `8521c8d5`, 2026-10-30; 14 deletion chips discharged and the Art.32 chip narrowed to its transfer half, rows walked 2026-10-30; TRANSFER MERGED to open-pryv.io master `2bd4778b` (2026-11-01), not released: 5 chips kept; SUSPENSION BEFORE ERASURE for 2.0.0-rc.106, rows walked 2026-12-10)
 
 **Where the work lives**: open-pryv.io master since `8521c8d5` (2026-10-29),
 released in 2.0.0-rc.66 (2026-10-30): `components/business/src/autoDeletion/` (`config.ts` the
@@ -1670,7 +1670,7 @@ support reset"). At the transfer release, also move the claim-invite codes
 into the rows' `tests:` (proposal step 6).
 
 **Walked 2026-12-10 for the suspension before erasure (open-pryv.io
-2.0.0-rc.105, not merged nor released at this walk).** Where the work
+2.0.0-rc.106, not merged nor released at this walk).** Where the work
 lives: open-pryv.io branch `feat/autodel-suspension` (from master
 `6ce1a18b`, master `5c2a076b` merged in; commits `1d8c0f7e` the setting,
 `17ad613a` the lock at the access expansion, `2bb484c9` the sweep's
@@ -1692,11 +1692,11 @@ Public evidence: CHANGELOG-v2 `## Unreleased` "Auto-deletion: an account
 can be suspended before its erasure (opt-in)", CHANGELOG-v2-back.
 Developer site: dev-site2 `main` (account auto-deletion "Suspension
 before erasure", API reference, platform configuration, emails setup,
-change log 2.0.0-rc.105), not published at this walk.
+change log 2.0.0-rc.106), not published at this walk.
 
 No `planned:` chip discharged or added (the 5 transfer chips stay); no
 tier shift; `reviewed_at` unchanged. Rows say "from open-pryv.io
-2.0.0-rc.105 (not released at this walk)". The test codes are in the
+2.0.0-rc.106 (not released at this walk)". The test codes are in the
 rows' `tests:` already, but they exist only on the branch:
 **`npm run validate` fails on them against open-pryv.io master until the
 branch is merged; validate against the branch's tree, and push this

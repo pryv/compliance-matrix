@@ -1211,7 +1211,7 @@ mails (open-pryv.io 2.0.0-rc.66, `8521c8d5`; per-core block
   key) restarts a pending schedule from now, or with `removeSetting: true`
   removes the holder's own one; reasoned, mailed to the holder, recorded in the
   account's trail `[ADCL3]`, `[ADCL5]`, `[ADCL6]`, `[ADCLI]`.
-- **Suspension before erasure** (open-pryv.io 2.0.0-rc.105, not released at
+- **Suspension before erasure** (open-pryv.io 2.0.0-rc.106, not released at
   this update; opt-in `account.autoDeletion.suspension.graceDays`, default 0):
   a due deletion suspends the account (every call with its accesses refused,
   `account-suspended`, on every transport) and erases it `graceDays` later

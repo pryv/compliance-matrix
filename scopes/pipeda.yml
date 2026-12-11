@@ -141,7 +141,7 @@ requirements:
       notice (`[ACXP8]`), and each individual may schedule their own
       account's deletion. A preset covers only plain accounts with an
       email address (`[ACST14]`, `[ADSW9]`); state it in your privacy
-      policy. From open-pryv.io 2.0.0-rc.105 (not released at this
+      policy. From open-pryv.io 2.0.0-rc.106 (not released at this
       walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
       default 0) suspends a due account and erases it that many days
       later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
