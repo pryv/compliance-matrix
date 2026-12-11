@@ -317,7 +317,7 @@ platform-wide grant does not reach its ePHI-bearing acts
 `[ADRO10]`, `[ADRO21]`. An account with a delegate is refused a
 grant (2.0.0-rc.95) `[ADDG7]`. Grants are recorded in the
 platform trail with who granted them `[ADMR7]`. From
-2.0.0-rc.106 (not released at this walk) the hierarchy the region,
+2.0.0-rc.106 the hierarchy the region,
 zone and hosting scopes are matched against can be held in the
 platform store, written by an owner with a recent second factor;
 a change that would leave an active grant's scope out of it is
@@ -1887,7 +1887,7 @@ the admin call is also stored in the core's platform trail, next
 paragraph.)
 
 **Account suspension before the auto-deletion erasure** (open-pryv.io
-2.0.0-rc.106, not released at this walk; opt-in,
+2.0.0-rc.106; opt-in,
 `account.autoDeletion.suspension.graceDays`). The sweep records the
 suspension (`account.autoDeletion.suspend`) and a lift by a change
 of policy or a use of the account
@@ -1963,7 +1963,7 @@ ledger's retention held in the platform store, records each such
 write the same way (`admin.cli.platformConfig.ledgerRetentionShortened`:
 the key, the values before and after, the OS user) and does nothing
 when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. From
-2.0.0-rc.106 (not released at this walk) a core opened or closed to
+2.0.0-rc.106 a core opened or closed to
 new accounts is recorded (`system.cores.setAvailability`, with
 `available` and `closed` before and after), and so is each
 `hostings` hierarchy written with `bin/platform-config.js
@@ -2382,7 +2382,7 @@ delegate's live token by signing in under the delegate's app id
 `[DRAP1]`, `[DRAP2]`.
 
 **Who collects and who decides a sign-in request (open-pryv.io
-2.0.0-rc.106, not released at this walk; opt-in).** On the
+2.0.0-rc.106; opt-in).** On the
 original sign-in path (`/reg/access`) the request key, which
 travels in URLs, was the only proof of being the app that asked
 or the page that decides. Now an app that sent `pollChallenge`
@@ -2835,7 +2835,7 @@ signature value or key hash to any reader, the account's
 personal token and the creating access included.
 
 **The sign-in request key no longer carries the credential
-(open-pryv.io 2.0.0-rc.106, not released at this walk; opt-in).**
+(open-pryv.io 2.0.0-rc.106; opt-in).**
 On the original sign-in path (`/reg/access`) the request key
 travels in the auth page URL and the app's return URL, where
 history, `Referer` headers and intermediary access logs keep it

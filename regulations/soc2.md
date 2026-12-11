@@ -440,8 +440,7 @@ child accesses and not strippable via `accesses.update`, lets
 you exclude designated access classes from minting shared
 secrets at all.
 
-**The sign-in request key** (open-pryv.io 2.0.0-rc.106, not
-released at this walk; opt-in). On the original sign-in path
+**The sign-in request key** (open-pryv.io 2.0.0-rc.106; opt-in). On the original sign-in path
 (`/reg/access`) the request key travels in the auth page URL and
 the app's return URL. Up to 2.0.0-rc.105 whoever held it could
 collect the granted token and decide the request. Two proofs in
@@ -832,7 +831,7 @@ from 2.0.0-rc.98 the platform's
 own DNS zone (the bare domain's records, a static entry moved to
 the platform store) is the owner's permission `dns:zone`, which
 an `operator` writing other DNS records does not hold; from
-2.0.0-rc.106 (not released at this walk) closing a core to new
+2.0.0-rc.106 closing a core to new
 accounts is a permission of its own (`cores:availability`, owner
 and operator, platform scope, a recent second factor) that a core's
 lockdown can refuse while leaving the other `cores` acts open, and
@@ -2075,8 +2074,7 @@ you measure a preset before arming it (`[ADSW13]`). Retention of
 records inside an account (events, streams) stays your scheduled
 job, which is why the row stays facilitated. When you attest
 P4.2, the preset's period is part of your stated retention
-policy. From open-pryv.io 2.0.0-rc.106 (not released at this
-walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
+policy. From open-pryv.io 2.0.0-rc.106, an opt-in grace (`account.autoDeletion.suspension.graceDays`,
 default 0) suspends a due account (locked, no access reads it)
 and erases it that many days later unless its holder reactivates
 it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is

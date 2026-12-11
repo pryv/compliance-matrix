@@ -1476,7 +1476,7 @@ the hosting `default` `[MC05G]`: when your policy binds subjects
 to a jurisdiction, always send the `hosting` at registration.
 
 **The hierarchy in the platform store; cores closed to new
-accounts (open-pryv.io 2.0.0-rc.106, not released at this walk).**
+accounts (open-pryv.io 2.0.0-rc.106).**
 The regions > zones > hostings hierarchy can be held once for the
 whole platform (platform configuration key `hostings`, written by
 an owner with a recent second factor); it replaces every core's
@@ -1691,8 +1691,7 @@ Per-principle breakdown, what Pryv does for you, what you do:
   reasoned, mailed to the holder and recorded in the account's
   trail (`POST /system/admin/auto-deletion/clear`, see Art.17)
   `[ADCL3]`.
-  Suspension before erasure, from open-pryv.io 2.0.0-rc.106
-  (not released at this walk), opt-in:
+  Suspension before erasure, from open-pryv.io 2.0.0-rc.106, opt-in:
   `account.autoDeletion.suspension.graceDays` (0 to 365, default
   0, erased at the deadline `[ASUC1]`). Above 0, a due deletion
   suspends the account (locked: every call with its accesses
@@ -2991,8 +2990,7 @@ the live schedule, its source and their last activity
 `context/data-retention-operator-owned.md` and the operator page
 `customer-resources/account-auto-deletion`.
 
-**Suspension before erasure (open-pryv.io 2.0.0-rc.106, not
-released at this walk; opt-in, `account.autoDeletion.suspension.graceDays`,
+**Suspension before erasure (open-pryv.io 2.0.0-rc.106; opt-in, `account.autoDeletion.suspension.graceDays`,
 default 0).** With a grace above 0, an account due for deletion
 is suspended and erased `graceDays` later unless reactivated:
 your notice states the grace with the period, since the data is
@@ -3434,8 +3432,7 @@ the same path. See `context/data-retention-operator-owned.md`,
 "Account-level auto-deletion", and the operator page
 `customer-resources/account-auto-deletion`.
 
-Suspension before erasure, from open-pryv.io 2.0.0-rc.106 (not
-released at this walk), opt-in
+Suspension before erasure, from open-pryv.io 2.0.0-rc.106, opt-in
 (`account.autoDeletion.suspension.graceDays`, default 0: erased at
 the deadline, `[ASUS1]`). With a grace, a due `delete` schedule
 passes the same checks (use read again, deletion guards: an
@@ -3452,7 +3449,8 @@ notices that end another account's relationship with it are taken
 (`account.reactivate`, no password; a past date they chose is
 removed; a delegate only for an inactivity schedule) `[ASUR1]`,
 `[ASUR2]`, `[ASUR4]`; an erasure already started wins `[ASUR5]`.
-Transfers are never suspended `[ASUS10]`, `[ASUS14]`. Reading for
+Transfers (the account transfer, merged on master, not released
+yet) are never suspended `[ASUS10]`, `[ASUS14]`. Reading for
 a holder who chose a date: the grace delays the erasure they
 asked for by up to `graceDays` (365 at most); state it in your
 notice, and whether a grace past the date they chose stays within
@@ -5162,7 +5160,7 @@ Per-aspect:
     `[SYPC1]`, `[SL20]`; from 2.0.0-rc.98 lockdown can also refuse the acts of a permission
     (`admin.lockdown.permissions.refused`, `dns:zone`: the
     platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
-    not released at this walk, `cores:availability`: a core
+    `cores:availability`: a core
     opened or closed to new accounts). Details on
     `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
@@ -5306,7 +5304,7 @@ Per-aspect:
     whose verifier secret never reaches the server) adds a
     second factor to the redemption.
   - Sign-in request keys: IMPLEMENTED, opt-in (open-pryv.io
-    2.0.0-rc.106, not released at this walk). On the original
+    2.0.0-rc.106). On the original
     sign-in path (`/reg/access`) the request key travels in the
     auth page URL and in the app's return URL, so it reaches
     browser history, `Referer` headers, access logs and shared
@@ -8358,7 +8356,7 @@ platform-wide grant does not reach its ePHI-bearing acts
 `[ADRO10]`, `[ADRO21]`. An account with a delegate is refused a
 grant (2.0.0-rc.95) `[ADDG7]`. Grants are recorded in the
 platform trail with who granted them `[ADMR7]`. From
-2.0.0-rc.106 (not released at this walk) the hierarchy the region,
+2.0.0-rc.106 the hierarchy the region,
 zone and hosting scopes are matched against can be held in the
 platform store, written by an owner with a recent second factor;
 a change that would leave an active grant's scope out of it is
@@ -9928,7 +9926,7 @@ the admin call is also stored in the core's platform trail, next
 paragraph.)
 
 **Account suspension before the auto-deletion erasure** (open-pryv.io
-2.0.0-rc.106, not released at this walk; opt-in,
+2.0.0-rc.106; opt-in,
 `account.autoDeletion.suspension.graceDays`). The sweep records the
 suspension (`account.autoDeletion.suspend`) and a lift by a change
 of policy or a use of the account
@@ -10004,7 +10002,7 @@ ledger's retention held in the platform store, records each such
 write the same way (`admin.cli.platformConfig.ledgerRetentionShortened`:
 the key, the values before and after, the OS user) and does nothing
 when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. From
-2.0.0-rc.106 (not released at this walk) a core opened or closed to
+2.0.0-rc.106 a core opened or closed to
 new accounts is recorded (`system.cores.setAvailability`, with
 `available` and `closed` before and after), and so is each
 `hostings` hierarchy written with `bin/platform-config.js
@@ -10423,7 +10421,7 @@ delegate's live token by signing in under the delegate's app id
 `[DRAP1]`, `[DRAP2]`.
 
 **Who collects and who decides a sign-in request (open-pryv.io
-2.0.0-rc.106, not released at this walk; opt-in).** On the
+2.0.0-rc.106; opt-in).** On the
 original sign-in path (`/reg/access`) the request key, which
 travels in URLs, was the only proof of being the app that asked
 or the page that decides. Now an app that sent `pollChallenge`
@@ -10876,7 +10874,7 @@ signature value or key hash to any reader, the account's
 personal token and the creating access included.
 
 **The sign-in request key no longer carries the credential
-(open-pryv.io 2.0.0-rc.106, not released at this walk; opt-in).**
+(open-pryv.io 2.0.0-rc.106; opt-in).**
 On the original sign-in path (`/reg/access`) the request key
 travels in the auth page URL and the app's return URL, where
 history, `Referer` headers and intermediary access logs keep it
@@ -12063,7 +12061,7 @@ scope platform, with a recent second factor; an operator keeps
 `admin.lockdown.permissions.refused` can refuse the acts of
 `dns:zone` to every administrator and to the admin key on that
 core (the `gitops` lockdown profile does). From open-pryv.io
-2.0.0-rc.106 (not released at this walk) the `hostings` hierarchy
+2.0.0-rc.106 the `hostings` hierarchy
 that the region, zone and hosting scopes are matched against can be
 held once in the platform store, replacing every core's files'
 hierarchy; writing it is an owner act with a recent second factor,
@@ -12431,7 +12429,7 @@ session's home core where the second factor is off there)
 `[SYPF10]`, `[SYPF11]`, `[SYPF14]`. They are no barrier against an
 owner session in other hands: the owner permission, the step-up,
 the platform trail (values before and after) and the history are.
-From 2.0.0-rc.106 (not released at this walk) `config:security`
+From 2.0.0-rc.106 `config:security`
 with a recent second factor also gates the `hostings` hierarchy in
 the platform store, which decides what every `region:`, `zone:` and
 `hosting:` grant covers; a change that would leave an active
@@ -12969,7 +12967,7 @@ sealed peer endpoints, so a writer of the database can put back an
 older value of the same access (same relationship, same peer).
 
 **Sign-in requests: a poll proof and a decide proof (open-pryv.io
-2.0.0-rc.106, not released at this walk; both opt-in).** On the
+2.0.0-rc.106; both opt-in).** On the
 original sign-in path the app creates a request (`POST
 /reg/access`, no credentials), the user decides on an auth page
 (`POST /reg/access/:key`) and the app polls for the outcome (`GET
@@ -13026,7 +13024,7 @@ controls, signing the app into that account.
   header value is logged `[RAL7]`; browsers pass both headers
   through the preflight `[RADP13]`. Requests no page claims are
   unchanged `[RADP8]`. The reference account app
-  (app-web-user-account) claims from the release that ships it.
+  (app-web-user-account) claims from 0.45.0 (released 2026-12-11).
 - Settings, per core, the same value on every core:
   `access.requirePollChallenge` (default `false`; `true` refuses a
   request without a challenge, 400 `poll-challenge-required`
@@ -13111,7 +13109,7 @@ interrupted halfway is completed at a later pass (`[ADSW19]`),
 from open-pryv.io 2.0.0-rc.101 (`efb1d47b`) also after a rename
 of the account, every step run again
 under the new name (`[ADSW14E]`, `[ADSW14F]`). From open-pryv.io
-2.0.0-rc.106 (not released at this walk), an opt-in grace
+2.0.0-rc.106, an opt-in grace
 (`account.autoDeletion.suspension.graceDays`, default 0) keeps a
 due account suspended, unreadable by its accesses, until its
 erasure `graceDays` later, which passes the same checks again
@@ -13678,7 +13676,7 @@ values before and after, `shortening: true`, subject `cli` with the
 OS user), doing nothing when it cannot write that record `[PDX14]`.
 
 **The hostings hierarchy and core availability** (open-pryv.io
-2.0.0-rc.106, not released at this walk). Opening or closing a core
+2.0.0-rc.106). Opening or closing a core
 to new accounts is recorded in the platform trail of the core that
 served it (`system.cores.setAvailability`: the core id, `available`
 and `closed` before and after, done or refused), as are the writes
@@ -14638,7 +14636,7 @@ the `gitops` profile again (it lists the 25 keys), and setting the
 minimum of a regulated core in its own files.
 
 **The hostings hierarchy in the platform store; cores closed to new
-accounts** (open-pryv.io 2.0.0-rc.106, not released at this walk;
+accounts** (open-pryv.io 2.0.0-rc.106;
 developer site, "Platform configuration", "The hostings hierarchy"
 and "Closing a core to new accounts"). The regions > zones >
 hostings hierarchy can be held as one row for every core, owner
@@ -15209,7 +15207,7 @@ gated so an external identity cannot claim an account whose email
 was never inbox-proved.
 
 **The sign-in request key stops being the credential**
-(open-pryv.io 2.0.0-rc.106, not released at this walk; opt-in).
+(open-pryv.io 2.0.0-rc.106; opt-in).
 The key of an access request (`/reg/access`) travels in the auth
 page URL and the app's return URL, places your handling policy
 cannot keep clean. With the poll proof the app keeps a verifier and
@@ -16046,7 +16044,12 @@ release 2.0.0-rc.90, with `access.openedOnlyByAuthPage`
 a request, so an app polling at once no longer keeps every
 request alive for the hour `[RAU3]`, `[RAU4]`; turn it on once
 your auth page sends the flag (a courtesy flag anyone can add,
-the per-address budget unchanged); batch, paging, upload
+the per-address budget unchanged); a request is bounded at its
+creation by `access.maxRequestBytes` (16 KiB by default) and,
+from 2.0.0-rc.106, its decision by that limit plus a fixed
+8 KiB, so a request created at the limit can still be accepted
+and the live requests of a core hold at most about 240 MB with
+the defaults (was about 160 MB) `[RAHR]`, `[RAC7]`; batch, paging, upload
 and socket.io message bounds `[CEDB5]`, `[EGLV1]`, `[MPLM3]`,
 `[SION4]`; and in 2.0.0-rc.50 an invitation-check budget
 `[IVCK1]`, a `webhooks.test` interval `[WHTT1]` and preview
@@ -16158,9 +16161,9 @@ per workload profile, a load test proving the limits fire):
 
 **Evidence**
 
-- tests: CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12, VECD6, VECD7, VECD8, VECDA, VECDB, VECDC, VECDI, VECDJ, DCEP16, XIDLU4, XIDLU5, XIDLU6
+- tests: CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12, VECD6, VECD7, VECD8, VECDA, VECDB, VECDC, VECDI, VECDJ, DCEP16, XIDLU4, XIDLU5, XIDLU6, RAHR, RAC7
 - docs: customer-resources/rate-limiting.md
-- config keys: auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, limits.events.maxContentBytes, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments
+- config keys: auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, access.maxRequestBytes, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, limits.events.maxContentBytes, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments
 - derives from: iso-27001.A.8.20
 - primitives: letsEncrypt-integration, multi-core-mTLS, observability-provider
 - context notes: rate-limiting-and-dos-protection
@@ -17132,7 +17135,7 @@ after the first notice (`[ACXP8]`); the PII principal may also
 schedule their own account's deletion at a date or after a
 period, where self-deletion is allowed (`[ACST10]`). The deletion
 is `system.users.delete`'s, guards included (`[ADSW8]`).
-From open-pryv.io 2.0.0-rc.106 (not released at this walk), an
+From open-pryv.io 2.0.0-rc.106, an
 opt-in grace (`account.autoDeletion.suspension.graceDays`, default
 0) suspends the account at the deadline (locked, no access reads
 it) and erases it that many days later unless the PII principal
@@ -18087,8 +18090,7 @@ reminder mails (`[ACXP3]`) and at least 7 days after the first
 notice (`[ACXP8]`), and each individual may schedule their own
 account's deletion. A preset covers only plain accounts with an
 email address (`[ACST14]`, `[ADSW9]`); state it in your privacy
-policy. From open-pryv.io 2.0.0-rc.106 (not released at this
-walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
+policy. From open-pryv.io 2.0.0-rc.106, an opt-in grace (`account.autoDeletion.suspension.graceDays`,
 default 0) suspends a due account and erases it that many days
 later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
 the period your policy states then includes the grace.
@@ -18755,8 +18757,7 @@ child accesses and not strippable via `accesses.update`, lets
 you exclude designated access classes from minting shared
 secrets at all.
 
-**The sign-in request key** (open-pryv.io 2.0.0-rc.106, not
-released at this walk; opt-in). On the original sign-in path
+**The sign-in request key** (open-pryv.io 2.0.0-rc.106; opt-in). On the original sign-in path
 (`/reg/access`) the request key travels in the auth page URL and
 the app's return URL. Up to 2.0.0-rc.105 whoever held it could
 collect the granted token and decide the request. Two proofs in
@@ -19147,7 +19148,7 @@ from 2.0.0-rc.98 the platform's
 own DNS zone (the bare domain's records, a static entry moved to
 the platform store) is the owner's permission `dns:zone`, which
 an `operator` writing other DNS records does not hold; from
-2.0.0-rc.106 (not released at this walk) closing a core to new
+2.0.0-rc.106 closing a core to new
 accounts is a permission of its own (`cores:availability`, owner
 and operator, platform scope, a recent second factor) that a core's
 lockdown can refuse while leaving the other `cores` acts open, and
@@ -20390,8 +20391,7 @@ you measure a preset before arming it (`[ADSW13]`). Retention of
 records inside an account (events, streams) stays your scheduled
 job, which is why the row stays facilitated. When you attest
 P4.2, the preset's period is part of your stated retention
-policy. From open-pryv.io 2.0.0-rc.106 (not released at this
-walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
+policy. From open-pryv.io 2.0.0-rc.106, an opt-in grace (`account.autoDeletion.suspension.graceDays`,
 default 0) suspends a due account (locked, no access reads it)
 and erases it that many days later unless its holder reactivates
 it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is

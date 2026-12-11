@@ -159,7 +159,7 @@ the hosting `default` `[MC05G]`: when your policy binds subjects
 to a jurisdiction, always send the `hosting` at registration.
 
 **The hierarchy in the platform store; cores closed to new
-accounts (open-pryv.io 2.0.0-rc.106, not released at this walk).**
+accounts (open-pryv.io 2.0.0-rc.106).**
 The regions > zones > hostings hierarchy can be held once for the
 whole platform (platform configuration key `hostings`, written by
 an owner with a recent second factor); it replaces every core's
@@ -374,8 +374,7 @@ Per-principle breakdown, what Pryv does for you, what you do:
   reasoned, mailed to the holder and recorded in the account's
   trail (`POST /system/admin/auto-deletion/clear`, see Art.17)
   `[ADCL3]`.
-  Suspension before erasure, from open-pryv.io 2.0.0-rc.106
-  (not released at this walk), opt-in:
+  Suspension before erasure, from open-pryv.io 2.0.0-rc.106, opt-in:
   `account.autoDeletion.suspension.graceDays` (0 to 365, default
   0, erased at the deadline `[ASUC1]`). Above 0, a due deletion
   suspends the account (locked: every call with its accesses
@@ -1674,8 +1673,7 @@ the live schedule, its source and their last activity
 `context/data-retention-operator-owned.md` and the operator page
 `customer-resources/account-auto-deletion`.
 
-**Suspension before erasure (open-pryv.io 2.0.0-rc.106, not
-released at this walk; opt-in, `account.autoDeletion.suspension.graceDays`,
+**Suspension before erasure (open-pryv.io 2.0.0-rc.106; opt-in, `account.autoDeletion.suspension.graceDays`,
 default 0).** With a grace above 0, an account due for deletion
 is suspended and erased `graceDays` later unless reactivated:
 your notice states the grace with the period, since the data is
@@ -2117,8 +2115,7 @@ the same path. See `context/data-retention-operator-owned.md`,
 "Account-level auto-deletion", and the operator page
 `customer-resources/account-auto-deletion`.
 
-Suspension before erasure, from open-pryv.io 2.0.0-rc.106 (not
-released at this walk), opt-in
+Suspension before erasure, from open-pryv.io 2.0.0-rc.106, opt-in
 (`account.autoDeletion.suspension.graceDays`, default 0: erased at
 the deadline, `[ASUS1]`). With a grace, a due `delete` schedule
 passes the same checks (use read again, deletion guards: an
@@ -2135,7 +2132,8 @@ notices that end another account's relationship with it are taken
 (`account.reactivate`, no password; a past date they chose is
 removed; a delegate only for an inactivity schedule) `[ASUR1]`,
 `[ASUR2]`, `[ASUR4]`; an erasure already started wins `[ASUR5]`.
-Transfers are never suspended `[ASUS10]`, `[ASUS14]`. Reading for
+Transfers (the account transfer, merged on master, not released
+yet) are never suspended `[ASUS10]`, `[ASUS14]`. Reading for
 a holder who chose a date: the grace delays the erasure they
 asked for by up to `graceDays` (365 at most); state it in your
 notice, and whether a grace past the date they chose stays within
@@ -3845,7 +3843,7 @@ Per-aspect:
     `[SYPC1]`, `[SL20]`; from 2.0.0-rc.98 lockdown can also refuse the acts of a permission
     (`admin.lockdown.permissions.refused`, `dns:zone`: the
     platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
-    not released at this walk, `cores:availability`: a core
+    `cores:availability`: a core
     opened or closed to new accounts). Details on
     `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
@@ -3989,7 +3987,7 @@ Per-aspect:
     whose verifier secret never reaches the server) adds a
     second factor to the redemption.
   - Sign-in request keys: IMPLEMENTED, opt-in (open-pryv.io
-    2.0.0-rc.106, not released at this walk). On the original
+    2.0.0-rc.106). On the original
     sign-in path (`/reg/access`) the request key travels in the
     auth page URL and in the app's return URL, so it reaches
     browser history, `Referer` headers, access logs and shared
