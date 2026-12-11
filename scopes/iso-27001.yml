@@ -117,7 +117,7 @@ requirements:
       `admin.lockdown.permissions.refused` can refuse the acts of
       `dns:zone` to every administrator and to the admin key on that
       core (the `gitops` lockdown profile does). From open-pryv.io
-      2.0.0-rc.106 (not released at this walk) the `hostings` hierarchy
+      2.0.0-rc.106 the `hostings` hierarchy
       that the region, zone and hosting scopes are matched against can be
       held once in the platform store, replacing every core's files'
       hierarchy; writing it is an owner act with a recent second factor,
@@ -484,7 +484,7 @@ requirements:
       `[SYPF10]`, `[SYPF11]`, `[SYPF14]`. They are no barrier against an
       owner session in other hands: the owner permission, the step-up,
       the platform trail (values before and after) and the history are.
-      From 2.0.0-rc.106 (not released at this walk) `config:security`
+      From 2.0.0-rc.106 `config:security`
       with a recent second factor also gates the `hostings` hierarchy in
       the platform store, which decides what every `region:`, `zone:` and
       `hosting:` grant covers; a change that would leave an active
@@ -1018,7 +1018,7 @@ requirements:
       older value of the same access (same relationship, same peer).
 
       **Sign-in requests: a poll proof and a decide proof (open-pryv.io
-      2.0.0-rc.106, not released at this walk; both opt-in).** On the
+      2.0.0-rc.106; both opt-in).** On the
       original sign-in path the app creates a request (`POST
       /reg/access`, no credentials), the user decides on an auth page
       (`POST /reg/access/:key`) and the app polls for the outcome (`GET
@@ -1075,7 +1075,7 @@ requirements:
         header value is logged `[RAL7]`; browsers pass both headers
         through the preflight `[RADP13]`. Requests no page claims are
         unchanged `[RADP8]`. The reference account app
-        (app-web-user-account) claims from the release that ships it.
+        (app-web-user-account) claims from 0.45.0 (released 2026-12-11).
       - Settings, per core, the same value on every core:
         `access.requirePollChallenge` (default `false`; `true` refuses a
         request without a challenge, 400 `poll-challenge-required`
@@ -1151,7 +1151,7 @@ requirements:
       from open-pryv.io 2.0.0-rc.101 (`efb1d47b`) also after a rename
       of the account, every step run again
       under the new name (`[ADSW14E]`, `[ADSW14F]`). From open-pryv.io
-      2.0.0-rc.106 (not released at this walk), an opt-in grace
+      2.0.0-rc.106, an opt-in grace
       (`account.autoDeletion.suspension.graceDays`, default 0) keeps a
       due account suspended, unreadable by its accesses, until its
       erasure `graceDays` later, which passes the same checks again
@@ -1715,7 +1715,7 @@ requirements:
       OS user), doing nothing when it cannot write that record `[PDX14]`.
 
       **The hostings hierarchy and core availability** (open-pryv.io
-      2.0.0-rc.106, not released at this walk). Opening or closing a core
+      2.0.0-rc.106). Opening or closing a core
       to new accounts is recorded in the platform trail of the core that
       served it (`system.cores.setAvailability`: the core id, `available`
       and `closed` before and after, done or refused), as are the writes
@@ -2637,7 +2637,7 @@ requirements:
       minimum of a regulated core in its own files.
 
       **The hostings hierarchy in the platform store; cores closed to new
-      accounts** (open-pryv.io 2.0.0-rc.106, not released at this walk;
+      accounts** (open-pryv.io 2.0.0-rc.106;
       developer site, "Platform configuration", "The hostings hierarchy"
       and "Closing a core to new accounts"). The regions > zones >
       hostings hierarchy can be held as one row for every core, owner
@@ -3184,7 +3184,7 @@ requirements:
       was never inbox-proved.
 
       **The sign-in request key stops being the credential**
-      (open-pryv.io 2.0.0-rc.106, not released at this walk; opt-in).
+      (open-pryv.io 2.0.0-rc.106; opt-in).
       The key of an access request (`/reg/access`) travels in the auth
       page URL and the app's return URL, places your handling policy
       cannot keep clean. With the poll proof the app keeps a verifier and
@@ -3950,8 +3950,8 @@ requirements:
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, observability-provider]
     derives_from: [iso-27001.A.8.20]
     docs: [customer-resources/rate-limiting.md]
-    config_keys: [auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, limits.events.maxContentBytes, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments]
-    tests: [CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12, VECD6, VECD7, VECD8, VECDA, VECDB, VECDC, VECDI, VECDJ, DCEP16, XIDLU4, XIDLU5, XIDLU6]
+    config_keys: [auth.passwordAttempts, http.trustedProxies, access.maxLiveRequestsPerIp, access.openedOnlyByAuthPage, access.maxRequestBytes, socketIO.maxMessageBytes, limits.batch.maxTotalItems, uploads.maxFiles, dns.tcpMaxConnections, auth.passwordCheckConcurrency, auth.passwordCheckQueue, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, http.responseIdleTimeoutMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, services.email.maxPerHour, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, limits.events.maxContentBytes, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments]
+    tests: [CEPB1, CEPI1, CEPI2, CEDB1, CEDB5, RAI1, RAU1, RAU3, RAU4, EGLV1, MPLM3, SION4, IVCK1, WHTT1, PVPX1, DNR01, CLIM2, PCLM1, PCLM2, APLM1, APLM3, APLM9, SIOL1, SIOL3, SIOL5, RIDL1, MLBG1, MLBG2, MLBG3, DRRL1, DRRL2, DRRL5, DRRL6, DRRL7, DRRL8, DRRL9, DCIC1, DNE01, DNE07, DNE08, DNE11, DNE12, VECD6, VECD7, VECD8, VECDA, VECDB, VECDC, VECDI, VECDJ, DCEP16, XIDLU4, XIDLU5, XIDLU6, RAHR, RAC7]
     overview: |
       Pryv's external
       network surface is the TLS-terminating HTTPS API + the embedded
@@ -3979,7 +3979,12 @@ requirements:
       a request, so an app polling at once no longer keeps every
       request alive for the hour `[RAU3]`, `[RAU4]`; turn it on once
       your auth page sends the flag (a courtesy flag anyone can add,
-      the per-address budget unchanged); batch, paging, upload
+      the per-address budget unchanged); a request is bounded at its
+      creation by `access.maxRequestBytes` (16 KiB by default) and,
+      from 2.0.0-rc.106, its decision by that limit plus a fixed
+      8 KiB, so a request created at the limit can still be accepted
+      and the live requests of a core hold at most about 240 MB with
+      the defaults (was about 160 MB) `[RAHR]`, `[RAC7]`; batch, paging, upload
       and socket.io message bounds `[CEDB5]`, `[EGLV1]`, `[MPLM3]`,
       `[SION4]`; and in 2.0.0-rc.50 an invitation-check budget
       `[IVCK1]`, a `webhooks.test` interval `[WHTT1]` and preview

@@ -884,7 +884,7 @@ hostings (different countries / cloud regions / on-premise locations).
   the hosting `default`; a registration without a hosting goes to any
   available core.
 - **Hierarchy in the platform store; closed cores** (open-pryv.io
-  2.0.0-rc.106, not released at this note's update): the hierarchy can be
+  2.0.0-rc.106): the hierarchy can be
   held once for every core (platform configuration key `hostings`, owner
   only with a recent second factor; it replaces each core's files'
   hierarchy, a change that would leave a core's hosting or an active
@@ -1220,13 +1220,12 @@ mails (open-pryv.io 2.0.0-rc.66, `8521c8d5`; per-core block
   key) restarts a pending schedule from now, or with `removeSetting: true`
   removes the holder's own one; reasoned, mailed to the holder, recorded in the
   account's trail `[ADCL3]`, `[ADCL5]`, `[ADCL6]`, `[ADCLI]`.
-- **Suspension before erasure** (open-pryv.io 2.0.0-rc.106, not released at
-  this update; opt-in `account.autoDeletion.suspension.graceDays`, default 0):
+- **Suspension before erasure** (open-pryv.io 2.0.0-rc.106; opt-in `account.autoDeletion.suspension.graceDays`, default 0):
   a due deletion suspends the account (every call with its accesses refused,
   `account-suspended`, on every transport) and erases it `graceDays` later
   unless the holder calls `account.reactivate`; mails at the suspension and
-  the day before the erasure; transfers never suspended `[ASUS2]`, `[ASUL1]`,
-  `[ASUR1]`, `[ASUM1]`, `[ASUS10]`.
+  the day before the erasure; transfers (not released yet) never suspended
+  `[ASUS2]`, `[ASUL1]`, `[ASUR1]`, `[ASUM1]`, `[ASUS10]`.
 - **Not covered**: retention of events and streams inside an account (the
   operator's job, `context/data-retention-operator-owned.md`); transfer to a
   beneficiary (implemented, not released, `proposals/account-auto-deletion.md`).
@@ -1395,7 +1394,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   permission allows (`403 admin-lockdown-permission`, `/reg/records`
   included); `dns:zone` is the one that release knows, and the `gitops`
   profile lists it. A release without the setting refuses to start with it.
-  From rc.106 (not released at this note's update) `cores:availability`
+  From rc.106 `cores:availability`
   too (a core opened or closed to new accounts, the restart of workers
   staying allowed); the `gitops` profile refuses it and lists `hostings`
   read-only.

@@ -9,7 +9,7 @@
 > `proposals/account-auto-deletion.md`. Transfer to a beneficiary
 > is implemented and merged, not released yet (last section). An
 > opt-in suspension before the erasure (a grace period) comes with
-> open-pryv.io 2.0.0-rc.106, not released at this note's update
+> open-pryv.io 2.0.0-rc.106
 > ("Suspension before erasure" below).
 
 GDPR Art.5(1)(e) "storage limitation" requires personal data to be
@@ -344,7 +344,7 @@ transfer record) again right before acting, and a
 change made meanwhile stops that account's pass. One sweep per
 core, no cluster coordination (an account lives on one core).
 
-### Suspension before erasure (open-pryv.io 2.0.0-rc.106, not released at this note's update)
+### Suspension before erasure (open-pryv.io 2.0.0-rc.106)
 
 **Opt-in:** `account.autoDeletion.suspension.graceDays`, per core or
 in the platform store, 0 to 365, default `0` (erased at the
@@ -352,8 +352,9 @@ deadline, as above) `[ASUC1]`, `[ASUS1]`. Above 0, a due `delete`
 schedule passes the same checks and **suspends** the account instead
 of erasing it; the erasure follows `graceDays` later, at a date fixed
 at the suspension, through every check of an erasure again
-(`[ASUS2]`, `[ASUS3]`, `[ASUS7]`, `[ASUS8]`, `[ASUS9]`). Transfers are
-never suspended (`[ASUS10]`, `[ASUS14]`).
+(`[ASUS2]`, `[ASUS3]`, `[ASUS7]`, `[ASUS8]`, `[ASUS9]`). Transfers
+(not released yet, last section) are never suspended (`[ASUS10]`,
+`[ASUS14]`, on open-pryv.io master only).
 
 - **Locked.** Every call made with one of the account's accesses is
   refused (`account-suspended`, 403), on every transport, OAuth

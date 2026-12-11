@@ -160,8 +160,8 @@ deployed on the platforms Pryv operates.
 
 - **The access-request poll key is the only bearer of the delivered token**
   (planned work in the report at revision 41, 2026-12-10: "a second
-  secret held by the requester"). **Narrowed, opt-in, in open-pryv.io 2.0.0-rc.106 (not
-  released at this note's update).** An app that sends `pollChallenge` with
+  secret held by the requester"). **Narrowed, opt-in, in open-pryv.io 2.0.0-rc.106
+  (released 2026-12-11).** An app that sends `pollChallenge` with
   `POST /reg/access` receives the token, the token-bearing `apiEndpoint` or
   the hand-off key only on a poll that shows the matching verifier in the
   `Pryv-Poll-Verifier` header; the key alone gets the outcome only, and the

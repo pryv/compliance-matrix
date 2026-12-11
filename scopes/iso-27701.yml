@@ -300,7 +300,7 @@ requirements:
       schedule their own account's deletion at a date or after a
       period, where self-deletion is allowed (`[ACST10]`). The deletion
       is `system.users.delete`'s, guards included (`[ADSW8]`).
-      From open-pryv.io 2.0.0-rc.106 (not released at this walk), an
+      From open-pryv.io 2.0.0-rc.106, an
       opt-in grace (`account.autoDeletion.suspension.graceDays`, default
       0) suspends the account at the deadline (locked, no access reads
       it) and erases it that many days later unless the PII principal

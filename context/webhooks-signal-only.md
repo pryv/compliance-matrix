@@ -138,6 +138,23 @@ on two compliance-relevant axes:
   bound above; unscoped listeners may get more `eventsChanged` than before,
   and a trigger is notified once per status stamp (two or three signals per
   request).
+- **More of the core's own writes; stream deletions and updates leaving a
+  scope (open-pryv.io 2.0.0-rc.106).** The same scoped path now also carries
+  the account fields `account.update` writes and the entries of the emails
+  container, the `duration` of a high-frequency series event the server
+  extends, shared-secret items (created, consumed or discarded by a
+  retrieval, scrubbed at expiry; never covered by a `*` scope, and only the
+  personal token and the creating access can scope on an access's items),
+  `events.deleteAttachment`, the developer-space records and more
+  cross-account messaging stamps `[CWSN1]`..`[CWSN11]`, `[HFSN1]`,
+  `[HFSN2]`, `[HSNT1]`, `[CSAN1]`, `[HMAN1]`, `[HMAN2]`, `[SSXS3]`. The
+  final `streams.delete` tells each scope of the events it moves, detaches
+  or deletes (above 100 events, one signal per covering scope, matched at
+  stream level), and `events.update` now also tells a scope the event
+  leaves. A signal still carries no event and never more than the scope's
+  access can read; the payload of a shared secret is never part of one.
+  Unscoped listeners may get more `eventsChanged`, a signal that some event
+  of the account changed and nothing else.
 
 This is a **data-minimisation** improvement (the receiver is woken only for the
 slices it declared, bounded by its grant) on top of the existing transmission-

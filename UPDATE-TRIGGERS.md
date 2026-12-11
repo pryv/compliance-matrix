@@ -1543,7 +1543,7 @@ Released 2026-11-26 in open-pryv.io 2.0.0-rc.90: the four rows and two
 context notes now read "Since open-pryv.io 2.0.0-rc.90 (merged on master
 `42c6bd03`)" (the "not yet released" was cleared 2026-11-28).
 
-### `ACCOUNT-AUTO-DELETION` (DELETION SHIPPED in open-pryv.io 2.0.0-rc.66 `8521c8d5`, 2026-10-30; 14 deletion chips discharged and the Art.32 chip narrowed to its transfer half, rows walked 2026-10-30; TRANSFER MERGED to open-pryv.io master `2bd4778b` (2026-11-01), not released: 5 chips kept; SUSPENSION BEFORE ERASURE for 2.0.0-rc.106, rows walked 2026-12-10)
+### `ACCOUNT-AUTO-DELETION` (DELETION SHIPPED in open-pryv.io 2.0.0-rc.66 `8521c8d5`, 2026-10-30; 14 deletion chips discharged and the Art.32 chip narrowed to its transfer half, rows walked 2026-10-30; TRANSFER MERGED to open-pryv.io master `2bd4778b` (2026-11-01), not released: 5 chips kept; SUSPENSION BEFORE ERASURE SHIPPED in open-pryv.io 2.0.0-rc.106, tag on `375d32b4`, released 2026-12-11, rows walked 2026-12-10)
 
 **Where the work lives**: open-pryv.io master since `8521c8d5` (2026-10-29),
 released in 2.0.0-rc.66 (2026-10-30): `components/business/src/autoDeletion/` (`config.ts` the
@@ -1771,6 +1771,23 @@ At release:
    A code renamed or dropped on the branch before the merge is fixed in
    the rows first.
 3. **Withdrawn before release**: remove the sentences and codes above.
+
+Applied 2026-12-11, the suspension **released in 2.0.0-rc.106** (tag on
+`375d32b4`, cut without the account transfer): the branch's commits listed
+above are all in the tag (`merge-base --is-ancestor`); "not released at this
+walk" / "not released at this note's update" removed from the rows (gdpr
+Art.5, Art.13, Art.17; hipaa-security 164.312(b); iso-27001 A.8.10;
+iso-27701 A.7.4.5; pipeda Principle.4.5; soc2 P4.2), the context note and
+the primitive. Every code of step 2 is in the tag's test files except
+**`ASUS10` and `ASUS14`**, the two "a transfer is never suspended" tests:
+they test the account transfer, which is on open-pryv.io master and not in
+the tag. They stay in `gdpr.Art.17` (`tests:` and prose), the context note
+and the primitive, whose sentences now say the transfer is not released;
+at the transfer release nothing more is needed, at its withdrawal they go
+with the 5 transfer chips. The developer site published the suspension
+pages with the release (pryv.github.io `3e6c7e46`, from dev-site2 `main`
+`fad2c5d` with the transfer docs reverted; the suspension pages there say
+nothing of transfers).
 
 ### `ERASURE-LEDGER` (SHIPPED in open-pryv.io 2.0.0-rc.89, master `83e14c94`; no chip was queued; rows walked 2026-11-21)
 
@@ -6059,7 +6076,7 @@ Applied 2026-12-10, all the changes **released in 2.0.0-rc.104** (tag on
    developer site (rebuilt 2026-12-10 from dev-site2 `main` `802f971`, which
    holds `6d5685b`).
 
-### The hostings hierarchy in the platform store; a core closed to new accounts from the administration API (open-pryv.io 2.0.0-rc.106, not merged nor released at this walk; rows walked 2026-12-11)
+### The hostings hierarchy in the platform store; a core closed to new accounts from the administration API (open-pryv.io 2.0.0-rc.106, tag on `375d32b4`, released 2026-12-11; rows walked 2026-12-11)
 
 **Where the work lives.** open-pryv.io branch `feat/platform-config-hostings`
 (commits `f3d8072f` the store key, the in-use guard and the availability
@@ -6177,7 +6194,19 @@ At merge and release:
 4. **Withdrawn before release.** The store key and the availability route
    are independent: a change withdrawn is removed with its sentences.
 
-### Access requests: poll proof, decide proof, posted endpoint check (open-pryv.io 2.0.0-rc.106, not released at this walk; rows walked 2026-12-11)
+Applied 2026-12-11, both changes **released in 2.0.0-rc.106** (tag on
+`375d32b4`): `f3d8072f`, `2132b797`, `038bfba8`, `ac2b102b`, `2009d13f` and
+the merge base `fca190ec` are in the tag; "not released at this walk" /
+"not released at this note's update" removed from the rows (iso-27001 A.5.15,
+A.8.2, A.8.9, A.8.15; hipaa-security 164.308(a)(4)(ii)(B), 164.312(b); soc2
+CC6.3; gdpr Art.3, Art.32) and the primitive (`data-residency`,
+`platform-administrators`). The codes of step 1 were already in the rows'
+`tests:` (`68e1f25`), not added twice; `PCH1`..`PCH8`, `PCHA1`..`PCHA5`,
+`PLCS17`, `PLCS18`, `ACKCL`, `DNSJN`, `BRVK2` are in the tag's test files.
+The developer site pages named above are published (pryv.github.io
+`3e6c7e46`, from dev-site2 `main` `fad2c5d`).
+
+### Access requests: poll proof, decide proof, posted endpoint check (open-pryv.io 2.0.0-rc.106, tag on `375d32b4`, released 2026-12-11; rows walked 2026-12-11)
 
 **Where the work lives.** Poll proof: open-pryv.io master `4e1c23b4`,
 `2fd6dda9`, `76a610f2`. Decide proof and endpoint check: open-pryv.io
@@ -6269,6 +6298,56 @@ At merge and release:
    releases that send the proofs once they are published.
 3. **Withdrawn before release.** The three changes are independent: a
    change withdrawn is removed with its sentences, codes and keys.
+
+Applied 2026-12-11, the three changes **released in 2.0.0-rc.106** (tag on
+`375d32b4`): `4e1c23b4`, `2fd6dda9`, `76a610f2`, `1e19a66b`, `dfe08124`,
+`633caeb4`, `30c7ba85` and the merge `8ea7e3dc` are in the tag; "not
+released at this walk" / "not released at this note's update" removed from
+the rows (gdpr Art.32; hipaa-security 164.312(e)(1), 164.312(d); soc2 CC6.1;
+iso-27001 A.5.17, A.8.5) and `context/code-security-review-2026.md` ("released
+2026-12-11"). Every code of the table is in the tag's test files.
+Clients: app-web-user-account **0.45.0** (released 2026-12-11) claims
+requests, named in `iso-27001.A.8.5`; lib-js sends the poll proof from the
+`pryv` release after 3.24.0, **not published at this update** (npm `latest`
+3.24.0): the rows' "from the release that ships it (not released at this
+walk)" stays until then. Developer site published with the release
+(pryv.github.io `3e6c7e46`).
+
+**One sentence of this walk changed by the release:** "`iso-27001.A.8.21`
+walked without change ... the claim write ... is not subject to
+`access.maxRequestBytes`" no longer holds. 2.0.0-rc.106 bounds a request at
+its creation by `access.maxRequestBytes` and its decision (claim and accept
+included) by that limit plus a fixed 8 KiB; a decision past it is refused
+with 413 and leaves the request pending. `iso-27001.A.8.21` now says so
+(`tests:` `RAHR`, `RAC7`; `config_keys:` `access.maxRequestBytes`); the
+memory bound of the live requests goes from about 160 MB to about 240 MB
+with the defaults.
+
+### Scoped notifications: stream deletions, updates leaving a scope, more of the core's own writes (open-pryv.io 2.0.0-rc.106, tag on `375d32b4`, released 2026-12-11; walked 2026-12-11)
+
+**Where the work lives.** open-pryv.io 2.0.0-rc.106: the scoped notification
+path of the core's own writes (2.0.0-rc.104) extended to `streams.delete`,
+`events.update` leaving a scope, the account fields and the emails container,
+series durations, shared secrets, `events.deleteAttachment`, the developer
+space records and more cross-account messaging stamps. Tests
+`CWSN1`..`CWSN11`, `HFSN1`, `HFSN2`, `HSNT1`, `CSAN1`, `HMAN1`, `HMAN2`,
+`SSXS3` (in the tag). Public evidence: CHANGELOG-v2 `## 2.0.0-rc.106`, the
+three "Scoped notifications" sections. Walked at the release.
+
+Updated: `context/webhooks-signal-only.md` (one bullet after the 2.0.0-rc.104
+one: what the path now carries, the stream-level signal above 100 events, the
+shared-secret rule, more `eventsChanged` for unscoped listeners). No row
+changed: the rows citing the signal-only design (`gdpr.Art.32`,
+`hipaa-security.164.312(e)(1)`, `iso-27001.A.8.20`, `soc2.PI1.4`) point to
+the context note, whose read bound is unchanged (a signal carries no event
+and never more than the scope's access can read). No chip, no tier shift.
+
+Also released in 2.0.0-rc.106, walked without change: the `runs` a webhook
+keeps follow `webhooks.runsSize` (a bug fix, no row cites the number of
+runs); `bin/bootstrap.js revoke-token` no longer removes a joined core
+(recorded with the availability route above); the webhooks service run on
+its own resolves stored scopes again at start (the 2.0.0-rc.105 fix's
+coverage; the context note unchanged).
 
 ### Account delegation: a relationship bound to the delegate account, not its name; teardown deliveries of a deleted account retried; `bin/admin.js delegation audit-delegates` (open-pryv.io 2.0.0-rc.107, not released at this walk; rows walked 2026-12-11)
 
