@@ -179,7 +179,7 @@ GDPR.
 
 **Evidence**
 
-- tests: MCHR1, MC05E, MC05F, MC05G
+- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1
 - primitives: data-residency
 
 ## GDPR Art.4: Definitions
