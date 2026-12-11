@@ -6059,6 +6059,123 @@ Applied 2026-12-10, all the changes **released in 2.0.0-rc.104** (tag on
    developer site (rebuilt 2026-12-10 from dev-site2 `main` `802f971`, which
    holds `6d5685b`).
 
+### The hostings hierarchy in the platform store; a core closed to new accounts from the administration API (open-pryv.io 2.0.0-rc.106, not merged nor released at this walk; rows walked 2026-12-11)
+
+**Where the work lives.** open-pryv.io branch `feat/platform-config-hostings`
+(commits `f3d8072f` the store key, the in-use guard and the availability
+route, `2132b797` changelogs, `038bfba8` follow-ups, `ac2b102b` review
+fixes, `2009d13f` changelogs and setup docs; master merged in at
+`fca190ec`), not on master at this walk. Code:
+`components/business/src/platformConfig/schema.ts` (`HOSTINGS_KEYS`,
+`HOSTINGS_VALUE`, `replaces`), `platformConfig/hostingsGuard.ts`,
+`components/api-server/src/methods/helpers/hostingsChange.ts`,
+`components/api-server/src/methods/systemPlatformConfig.ts`
+(`hostingsInUseCheck`, `system.cores.setAvailability`,
+`closureWarnings`), `components/business/src/admin/coreAvailability.ts`,
+`admin/permissions.ts` and `admin/roles.ts` (`cores:availability`),
+`admin/lockdown.ts` (`LOCKABLE_PERMISSIONS`),
+`components/audit/src/apiMethods/platformConfig.ts`,
+`components/platform/src/Platform.ts` (`registerSelf`),
+`components/business/src/bootstrap/ackHandler.ts`,
+`bootstrap/DnsRegistration.ts`, `bin/platform-config.js`
+(`--allow-orphans`), `config/lockdown-profiles/gitops.yml`. Public
+evidence: CHANGELOG-v2 `## Unreleased` "Hostings hierarchy in the platform
+store; a core opened or closed to new accounts from the administration
+API", CHANGELOG-v2-back. Developer site: dev-site2 `main` `a00bf4f`
+(platform configuration "The hostings hierarchy" and "Closing a core to new
+accounts", lockdown `permissions.refused`, administrator roles,
+administration audit trail, the admin and system references, the change log
+2.0.0-rc.106), not published at this walk.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Rows say "2.0.0-rc.106 (not released at this walk)"; the
+primitive says "not released at this note's update". **The test codes are
+not added to the rows' `tests:` at this walk**: they exist only on the
+branch, and `npm run validate` (and the CI) read open-pryv.io master. They
+are added at the merge (below).
+
+| Scope | Ref | What changed | Added to `config_keys:` |
+|---|---|---|---|
+| iso-27001 | A.5.15 | scopes matched against a hierarchy the store may hold; the in-use guard keeps a grant's reach from shifting unseen; `cores:availability` | |
+| iso-27001 | A.8.2 | new paragraph: `config:security` with a recent second factor for `hostings`, the in-use guard, `--allow-orphans` recorded; `cores:availability` (owner, operator, platform scope, step-up), lockable alone, the files' floor; the `permissions.refused` list names it | `hostings` |
+| iso-27001 | A.8.9 | new paragraph "The hostings hierarchy in the platform store; cores closed to new accounts": one row replacing the files whole, bounded schema, the guard and its first-row rule, `warnings` for OAuth clients and publishers, `core.hosting` in the files, closure from the API with the files as floor, kept over restarts, the new fields of the cores list, what a closure does not change | `hostings` |
+| iso-27001 | A.8.15 | new paragraph: `system.cores.setAvailability` (before and after), the `hostings` writes, `admin.cli.platformConfig.orphansAllowed` (cores and grants left out, OS user, nothing done without the record) | |
+| hipaa-security | 164.312(b) | the two new platform-trail records | |
+| hipaa-security | 164.308(a)(4)(ii)(B) | the hierarchy behind the scopes in the store, owner only, orphaning refused | |
+| soc2 | CC6.3 | `cores:availability` a permission of its own, lockable; the hierarchy owner only, orphaning refused | |
+| gdpr | Art.32 | the lockdown's permission list names `cores:availability` | |
+| gdpr | Art.3 | new paragraph: the hierarchy in the store cannot move a core (`core.hosting` stays in its files); closed cores and `hosting-unavailable`; a registration without a hosting with every core closed still lands where received | |
+
+Also updated: `docs/pryv-primitives.md` (`data-residency`: one bullet;
+`platform-administrators`, lockdown: `cores:availability`).
+
+Walked without change:
+- **`gdpr.Art.45`, `Art.46`, `hds` and `iso-27701` / `swiss-nlpd` rows
+  citing `auth.hostings`**: they rest on the per-core hosting and the
+  refusal of a hosting no available core serves, both unchanged; `gdpr.Art.3`
+  carries the new paragraph they point to.
+- **`iso-27001.A.8.15` / `hipaa-security.164.312(b)` retention and export
+  paragraphs**: the new records follow the trail's existing retention,
+  export and prune rules.
+- **Restart of a core's workers** (`iso-27001.A.8.9`): unchanged, still
+  `cores:write`; the `gitops` profile does not refuse it.
+
+Section B:
+- **B.1**: new API method `system.cores.setAvailability` (`PUT
+  /system/admin/cores/:coreId/availability`, body `{ available }`,
+  `cores:write` + `cores:availability`, a recent second factor, audited in
+  the platform trail); new error ids `platform-config-in-use` (409, `data: {
+  key, cores, coresTotal, grants, grantsTotal }`), `core-closed-in-files`
+  and `core-not-joined` (409, `data.coreId`); `admin-lockdown-permission`
+  now also for `cores:availability`; `warnings` on the `hostings` write,
+  delete and seed and on the availability answer; `GET /system/admin/cores`
+  adds `closed`, `closedAt`, `closedBy`, `closedInFiles`, `joined`,
+  `place`, `hierarchy`. New audit method ids `system.cores.setAvailability`
+  and `admin.cli.platformConfig.orphansAllowed`. New administrator
+  permission `cores:availability` (platform only, `owner` and `operator`).
+  Behaviour changes: the join acknowledgement no longer opens a core an
+  administrator closed; `bin/bootstrap.js revoke-token` (and the rollback of
+  `new-core`) leaves a joined core's entry and DNS records alone.
+- **B.11** (config keys): store key `hostings` (owner only with a recent
+  second factor, `appliesAt: live`, replaces the files' value whole):
+  `iso-27001.A.8.2` and `A.8.9`. `core.hosting` and `core.available` stay
+  per core in the files (the files are the floor for `available`).
+  `admin.lockdown.permissions.refused` accepts `cores:availability` (a
+  release earlier than 2.0.0-rc.106 refuses to start with it). Platform DB:
+  the `hostings` row under the platform configuration keyspace; a core's
+  entry gains `availableFile` and `closed: { at, by }`. No response header;
+  backups unchanged. Operator notices: write the row once every core runs
+  the release; copy the `gitops` profile again (it lists `hostings` and
+  refuses `cores:availability`); on a rollback remove both from it.
+- **B.2 to B.10**: none.
+
+At merge and release:
+1. **Merge.** Once open-pryv.io master holds the branch, add the codes to
+   the rows' `tests:` and run `npm run validate` against master:
+   `iso-27001.A.8.2` `PCH2`, `PCH3`, `PCH7`, `PCHA4`, `PCHA5`;
+   `iso-27001.A.8.9` `PCH1`, `PCH3`..`PCH8`, `PCHA1`..`PCHA3`, `PCHA5`,
+   `PLCS17`, `PLCS18`, `ACKCL`; `iso-27001.A.5.15` `PCH3`, `PCH6`;
+   `iso-27001.A.8.15` and `hipaa-security.164.312(b)` `PCH7`, `PCHA4`;
+   `gdpr.Art.3` `PCHA1`. Where they are:
+   `components/api-server/test/system-platform-config-hostings.test.js`
+   (`PCH1`..`PCH8`, `PCHA1`..`PCHA5`),
+   `components/business/test/unit/platformConfig-schema.test.js`
+   (`PLCS17`, `PLCS18`), `bootstrap-ackHandler.test.js` (`ACKCL`),
+   `bootstrap-DnsRegistration.test.js` (`DNSJN`), `bootstrap-cliOps.test.js`
+   (`BRVK2`). A code renamed or dropped before the merge is fixed here
+   first.
+2. **Release.** This block assumes 2.0.0-rc.106. If the work ships in
+   another release, replace "2.0.0-rc.106" in the rows, the primitive and
+   this heading. Remove "not released at this walk" / "not released at this
+   note's update" (the words may be split by line breaks), keep the
+   version, check the tag contains the branch's commits, run `npm run
+   validate` against the tag's tree and rename this heading with the tag and
+   its date.
+3. **Developer site.** Check the pages named above are published with the
+   release (dev-site2 `a00bf4f` or later on its default branch).
+4. **Withdrawn before release.** The store key and the availability route
+   are independent: a change withdrawn is removed with its sentences.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

@@ -883,6 +883,15 @@ hostings (different countries / cloud regions / on-premise locations).
   created on the core that received it; a core without a hosting label is
   the hosting `default`; a registration without a hosting goes to any
   available core.
+- **Hierarchy in the platform store; closed cores** (open-pryv.io
+  2.0.0-rc.106, not released at this note's update): the hierarchy can be
+  held once for every core (platform configuration key `hostings`, owner
+  only with a recent second factor; it replaces each core's files'
+  hierarchy, a change that would leave a core's hosting or an active
+  administrator grant's scope out is refused), while `core.hosting` stays in
+  each core's files; an administrator can close a core to new accounts
+  (`PUT /system/admin/cores/:coreId/availability`, permission
+  `cores:availability`), and `/reg/hostings` then counts it as unavailable.
 - **Two policies the implementer chooses between**:
   1. **End-user choice**: implementer's registration UI presents the
      available hostings; user picks. Useful for consumer apps where
@@ -1386,6 +1395,10 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   permission allows (`403 admin-lockdown-permission`, `/reg/records`
   included); `dns:zone` is the one that release knows, and the `gitops`
   profile lists it. A release without the setting refuses to start with it.
+  From rc.106 (not released at this note's update) `cores:availability`
+  too (a core opened or closed to new accounts, the restart of workers
+  staying allowed); the `gitops` profile refuses it and lists `hostings`
+  read-only.
 - **DNS zone** (rc.98): the bare
   domain's records (store row `@`) and the move of a static entry of a core's
   files to the platform store need `dns:zone` (owner only, scope platform,
