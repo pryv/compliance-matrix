@@ -6270,6 +6270,96 @@ At merge and release:
 3. **Withdrawn before release.** The three changes are independent: a
    change withdrawn is removed with its sentences, codes and keys.
 
+### Account delegation: a relationship bound to the delegate account, not its name; teardown deliveries of a deleted account retried; `bin/admin.js delegation audit-delegates` (open-pryv.io 2.0.0-rc.107, not released at this walk; rows walked 2026-12-11)
+
+**Where the work lives.** open-pryv.io branch
+`fix/delegation-teardown-binding` (head `65a0368e`, which merges master
+`2919d855`), not merged at this walk. Code:
+`components/delegation/src/verify.ts` (the verdict),
+`components/delegation/src/detach.ts` (`retireRelationship`),
+`components/delegation/src/patMint.ts` (token issue and `getToken`),
+`components/api-server/src/methods/helpers/delegationVerify.ts`,
+`delegationAudit.ts`, `methods/delegations.ts` (the peer method, the list
+checks, the outbox deliveries), `bin/admin.js` (the tool). Public
+evidence: CHANGELOG-v2 `## Unreleased` "Delegation: a relationship is
+bound to the delegate account, not its name";
+`docs/setup-and-administrators.md` "Delegation relationships"; dev-site2
+guide "When the delegate account is gone" (branch
+`docs/delegation-binding`, not published at this walk).
+
+No Section A slug, no `planned:` chip (none was queued), no tier shift;
+`reviewed_at` left unchanged. Rows say "2.0.0-rc.107, not released at
+this walk". Codes validated against the branch head `65a0368e`.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| hipaa-security | 164.312(a)(1) | new paragraph "A delegation is bound to the delegate account, not its name" after the delegate-token paragraph: the check, the retire, the retry, the implementer's step, residuals | `DVER01`, `DVF01`, `DVF02`, `DV2C1`, `DV2C2`, `DAUD1`..`DAUD3`, `DRET1`..`DRET5`, `DCRC6`, `DCRC7`, `DRO01`..`DRO05` | none (`cmc.retryLoop.enabled` already there) |
+| hipaa-security | 164.308(a)(1)(ii)(D) | the operator reports paragraph names `delegation audit-delegates` and its platform-trail record | `DAUD1`..`DAUD3` | none |
+| hipaa-security | 164.308(a)(3)(ii)(C) | new paragraph "Delegates whose account is deleted" (termination of a workforce delegate); primitive `delegation` added | `DRO01`, `DRO03`, `DVF01`, `DV2C1`, `DRET1`, `DAUD3` | none |
+| gdpr | Art.17 | "Relationships with other accounts" bullet: the CMC notices of a deleted account queued since 2.0.0-rc.64 (the sentence "sent once and not queued" was stale), the delegation ones from 2.0.0-rc.107, the binding to the account; primitive `delegation` added | `DRO01`, `DRO03`, `DVF01`, `DV2C1`, `DRET1`, `CRN01` | `cmc.retryLoop.enabled` |
+| gdpr | Art.32 | "Delegate-account control" bullet: the binding and what a gone delegate loses | `DVF01`, `DVF02`, `DV2C1`, `DV2C2`, `DRET1`, `DAUD3` | none |
+| soc2 | CC6.2 | new paragraph "De-provisioning when the delegate's own account goes" | `DVF01`, `DV2C1`, `DRET1`, `DRO01`, `DAUD1`, `DAUD3` | none |
+| iso-27001 | A.5.16 | new paragraph "The relationship follows the delegate's identity, not its name" (name reuse, rename kept) | `DVF01`, `DVF02`, `DVF07`, `DV2C1`, `DPGN4`, `DRET1`, `DAUD3`, `CRN01` | none |
+| iso-27001 | A.5.15 | "Delegate-account token class": the binding, a non-ending refusal no longer ends the relationship | `DVF01`, `DV2C1`, `DRET1`, `DGTS2`, `DVF08` | none |
+
+Also updated: `context/delegation-model.md`, new section "Bound to the
+delegate account, not its name" (the two gaps up to 2.0.0-rc.106, what
+changes, the tool, the residuals) and a "Termination and erasure rows"
+line in "Where this shows up in the matrix";
+`context/code-security-review-2026.md`, "Residual risks narrowed since
+the review": the delegation teardown across cores checked by name only,
+narrowed, with what stays open.
+
+Walked without change:
+- **`hipaa-privacy.164.502(g)`, `gdpr.Art.8`** (personal representatives,
+  parental control): who may act does not change; the relationship now
+  ends when the representative's account is gone, which the rows above
+  state.
+- **`soc2.CC6.3`, `iso-27001.A.5.18`, `iso-27001.A.8.2`**: role changes,
+  access-right reviews and privileged rights are unchanged; the removal on
+  a gone delegate is stated on `soc2.CC6.2` and `A.5.16`.
+- **`hipaa-security.164.312(b)`, audit rows**: the retire is recorded as
+  before on the controlled account; the tool's run record is cited on
+  `hipaa-security.164.308(a)(1)(ii)(D)` (below).
+- **`gdpr.Art.19`**: notification of erasure to recipients concerns the
+  subject's data, not delegation credentials.
+- `docs/pryv-primitives.md`: no primitive changes meaning (B.4 none).
+
+Section B:
+- **B.1** (new API method, core-to-core only): `POST
+  /:username/delegations/delegate-side/status`, method
+  `delegations.getRelationshipStatus`, authenticated by the
+  relationship's notify credential only (any other token `403`), answers
+  `{ status, userId }`, refused on a suspended account. Behaviour
+  changes: a retired control credential answers `403
+  invalid-access-token` on `controlled-side/*` (was `410
+  delegation-not-active`); `delegations.getToken` answers `503
+  delegation-delivery-failed` for a refusal that does not end the
+  relationship (any 401 or 403 marked it stale); `listDelegates` and
+  `listControlled` check up to 10 relationships after answering.
+- **New audit method** (platform trail): `admin.cli.delegation.delegatesAudited`
+  (counts, and the account id with `--username`).
+- **B.11** (no new config key): the retry of teardown deliveries rides
+  `cmc.retryLoop.enabled` (default `true`); with it off they are sent once.
+- **B.2 to B.10**: none.
+
+At merge and release:
+1. **Merge.** When `fix/delegation-teardown-binding` reaches open-pryv.io
+   master, put the merge SHA in "Where the work lives" and validate the
+   rows' codes against master.
+2. **Release.** This block assumes 2.0.0-rc.107. If it ships in another
+   release, name it in the rows and both context notes. Remove "not
+   released at this walk" / "not released at this note's update" (the
+   words may be split by line breaks), keep the version, check the tag
+   contains the merge, run `npm run validate` against the tag's tree and
+   rename this heading with the tag and its date. When `SECURITY-AUDIT.md`
+   gets its entry for the release, align the residual wording of
+   `context/code-security-review-2026.md` and cite the revision.
+3. **Withdrawn before release.** Remove the sentences, the codes and the
+   two context-note sections; restore the gdpr Art.17 sentence for the
+   delegation notices only ("sent once"), keeping the CMC correction
+   (queued since 2.0.0-rc.64), which does not depend on this work.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

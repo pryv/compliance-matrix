@@ -568,7 +568,7 @@ requirements:
     pryv_primitives: [access, system-streams, audit, delegation, CMC, oauth-control-levels, platform-administrators]
     docs: [customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md]
     config_keys: [oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, account.emailVerification.requireAtRegistration]
-    tests: [OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9]
+    tests: [OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9, DVF01, DV2C1, DRET1, DRO01, DAUD1, DAUD3]
     derives_from: [iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)]
     overview: |
       The full credential lifecycle is Pryv primitives: registration
@@ -738,6 +738,25 @@ requirements:
       nothing the account holder granted `[DCH12]`. So credentials
       issued under a delegate's authority do not survive the end of
       that authority. In open-pryv.io 2.0.0-rc.23.
+
+      **De-provisioning when the delegate's own account goes**
+      (open-pryv.io 2.0.0-rc.107, not released at this walk). A
+      delegation is bound to the delegate account, not its username:
+      Pryv asks the delegate's core, with the relationship's own
+      credential, whether that account still holds the relationship (at
+      every token issue, after the account holder lists its delegates,
+      and with `bin/admin.js delegation audit-delegates`), and a delegate
+      found gone (its account deleted, its name possibly registered
+      again by another person) has its token, the control access and the
+      app credentials it issued removed on the controlled account
+      `[DVF01]`, `[DV2C1]`, `[DRET1]`; the end a deleted account sends
+      to another core is retried for 30 hours `[DRO01]`. Before, the
+      credentials stayed until the holder's detach when that end was
+      lost, and a name registered again on another core passed the
+      check. Your part: after upgrading every core, run the tool's
+      report on each core, review it, then `--apply` `[DAUD1]`,
+      `[DAUD3]`; an undecided answer (a core unreachable or not
+      upgraded) changes nothing. See `context/delegation-model.md`.
 
       **The address of an account a delegate creates** (open-pryv.io 2.0.0-rc.99). Where
       registration requires a proved address

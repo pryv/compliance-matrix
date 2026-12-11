@@ -192,6 +192,34 @@ deployed on the platforms Pryv operates.
   runs the page's script spends the link; auth pages that do not claim
   (app-web-auth3, third-party pages) keep the former behaviour unless the
   setting is on, and then cannot decide. Same rows.
+- **Delegation teardown across cores checked a delegate by its name only**
+  (the deletion of a delegate account ends its relationships since rc.47,
+  but that end was sent once, and a delegate on another core was checked
+  by name: a name registered again after the deletion passed; listed in the
+  report's planned work as "a peer check of the delegate's identity").
+  **Narrowed in open-pryv.io 2.0.0-rc.107 (not released at this note's
+  update).** A relationship is bound to the delegate account: the
+  controlled account's core asks the delegate's core, with the
+  relationship's own notify credential, whether that account still holds
+  it, at every token issue, after the holder lists its delegates and with
+  `bin/admin.js delegation audit-delegates`; a delegate found gone has its
+  token, control access and non-consent grants retired on the controlled
+  account; the end a deleted account sends to another core is retried for
+  30 hours from the core's deletion outbox. Still open: a delegate token a
+  client saved and keeps using stays valid until the next check (no check
+  at each use); an undecided answer (a core unreachable or not upgraded)
+  keeps the name check; consent grants given by a vanished delegate wait
+  for the holder's review at detach; the cancel of a pending invite sent by
+  a deleted controlled account is not retried; a core that refuses every
+  relationship credential (its token protection key lost, or restored from
+  an older backup) has the other cores retire the relationships whose
+  delegate lives there; a relationship made before rc.47 whose delegate
+  later renamed itself answers 503 to the delegate's token request until a
+  passing check records the delegate's account id. Operator step: once
+  every core is upgraded, run the tool's report on each core, then
+  `--apply`. Rows: `hipaa-security.164.312(a)(1)` (full statement),
+  `164.308(a)(3)(ii)(C)`, `gdpr.Art.17`, `gdpr.Art.32`, `soc2.CC6.2`,
+  `iso-27001.A.5.15`, `A.5.16`; see `context/delegation-model.md`.
 
 ## Matrix rows that cite this note
 

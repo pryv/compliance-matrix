@@ -280,6 +280,99 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   the accounts living on different cores, but a reader auditing a deployment
   running rc.20 or earlier should expect same-core only.
 
+## Bound to the delegate account, not its name (open-pryv.io 2.0.0-rc.107, not released at this walk)
+
+Since open-pryv.io 2.0.0-rc.47 the deletion of a delegate account sends the
+end of each of its relationships to the controlled account (on the same core
+directly, on another core through `POST /<username>/delegations/controlled-side/release`),
+which removes the delegate token, the control access and what the delegate
+granted there `[DADL02]`. Up to 2.0.0-rc.106 two gaps remained:
+
+- **The release was sent once.** When the controlled account's core could
+  not be reached during the deletion, the relationship stayed `active` there
+  with a working delegate token whose holder no longer had an account.
+- **A delegate on another core was checked by its name only.** A name freed
+  by the deletion and registered again by another account passed the check
+  made at each token issue.
+
+From 2.0.0-rc.107:
+
+- **The delegate account is checked, not its name.** At every delegate
+  token issue, after the controlled account lists its delegates (at most 10
+  relationships a call, each at most once a day, an undecided one at most
+  once an hour) and by the operator tool below, the controlled account's
+  core asks the delegate's core whether the account behind the name still
+  holds the relationship. The question is authenticated by the
+  relationship's own notify credential, which only the account the
+  relationship was opened with holds and which is erased with it (new
+  core-to-core call `POST /<username>/delegations/delegate-side/status`,
+  method `delegations.getRelationshipStatus`, any other token `403`,
+  refused on a suspended account); on the same core the delegate's record
+  is read directly. A refused credential, a record that no longer holds the
+  relationship (outside the first 10 minutes after its activation) or
+  another account id reads "gone" `[DVER01]`..`[DVER09]`, `[DVF01]`..`[DVF06]`,
+  `[DV2C1]`..`[DV2C4]`. An answer that settles nothing (unreachable, an
+  earlier release, a malformed answer) changes nothing: the token is
+  issued as before `[DVI01]`..`[DVI03]`.
+- **"Gone" retires the delegate's credentials on the controlled account.**
+  The relationship turns `stale`; the delegate token and its session, the
+  control access and the accesses the delegate granted are removed; the
+  consent grants it gave and the `stale` relationship stay for the
+  account holder, who reviews them at detach (`keepAccessIds`)
+  `[DRET1]`..`[DRET5]`, `[DCRC6]`, `[DCRC7]`. Before, a `stale` relationship
+  kept them until the holder's detach. A retired control credential answers
+  `403 invalid-access-token` on `controlled-side/*`.
+- **Both sides read the end the same way, and only from an ended
+  relationship.** A relationship the delegate's record shows `stale`, or no
+  longer holds, is ended on the controlled side too. The delegate's record
+  turns `stale` only when the controlled account's core refuses the control
+  credential or answers `410 delegation-not-active`; any other refusal (the
+  controlled account suspended, a mismatch, a forbidden call) answers `503`
+  and changes nothing `[DGTS2]`, `[DV2C5]`, `[DVF08]`. A delegate that
+  changed its username is matched by its account id and keeps its
+  relationships on the same core `[DPGN4]`, `[DVF07]`.
+- **Teardown deliveries of a deleted account are retried.** The release of a
+  deleted delegate, the refusal of its pending invites and the detach notice
+  of a deleted controlled account that do not get through (unreachable,
+  timeout, 5xx, 408, 429) go to the core's deletion outbox and are re-sent
+  for 30 hours, like the consent revocations of a deleted account, when the
+  retry loop is on (`cmc.retryLoop.enabled`, default) `[DRO01]`..`[DRO05]`.
+- **Operator tool.** `bin/admin.js delegation audit-delegates [--username
+  <name>] [--apply] [--offline] [--json]` lists the active relationships of
+  a core's accounts with the verdict on each delegate (`ok`, `gone`,
+  `unknown`); report only by default; `--apply` retires the gone ones,
+  records the delegate's account id where it lacked one (relationships made
+  before 2.0.0-rc.47), and tells the running core; each run is recorded in
+  the platform trail (`admin.cli.delegation.delegatesAudited`)
+  `[DAUD1]`..`[DAUD3]`. Upgrade step: once every core runs the release,
+  run the report on each core, then `--apply`.
+- **Cross-account consent (CMC) keeps its own identity.** A name registered
+  again reaches nothing of an old consent relationship: its credentials
+  belong to the erased account and are refused `[CRN01]`, `[CRN02]`.
+
+What stays open (residuals):
+
+- A delegate token a client saved and keeps using, after a release that
+  never got through within 30 hours, stays valid until the next check
+  (a token request, the holder's list, the operator tool); there is no
+  check at each use of the token.
+- An undecided answer keeps the name check: a delegate's core that is
+  unreachable or not upgraded gives no better check than its name.
+- A core that refuses every relationship credential (its token protection
+  key lost, or restored from a backup older than its relationships) is read
+  by the other cores as "the delegate no longer holds it": they retire the
+  relationships whose delegate lives there, which cannot be undone. After
+  such a restore, run the tool's report on the other cores before their
+  accounts reach the restored core.
+- A relationship made before the delegate's account id was recorded
+  (before 2.0.0-rc.47), whose delegate later changed its username, answers
+  `503` to the delegate's token request on the same core until a passing
+  check (the holder's list, a token issue through the control channel, the
+  tool's `--apply`) records the id; nothing turns `stale` meanwhile.
+- The cancel of a pending invite sent by a deleted controlled account is
+  not retried (the invite expires); consent grants given by a vanished
+  delegate wait for the holder's review.
+
 ## Namespace guard posture (`:_delegation:*`)
 
 The whole `:_delegation:*` namespace is plugin-owned end-to-end. Unlike the
@@ -644,3 +737,10 @@ either).
   Art.32), from open-pryv.io 2.0.0-rc.99: pending invites bounded and expiring, relationships read by status,
   controlled-account creation under the registration policy and a daily
   limit (see "Bounded invites and controlled-account creation" above).
+- **Termination and erasure rows** (HIPAA-Security §164.308(a)(3)(ii)(C) and
+  §164.312(a)(1), GDPR Art.17 and Art.32, SOC 2 CC6.2, ISO 27001 A.5.15 /
+  A.5.16), from open-pryv.io 2.0.0-rc.107 (not released at this walk): a
+  relationship bound to the delegate account, its credentials retired when
+  that account is gone, the teardown of a deleted account retried, and the
+  operator's `audit-delegates` (see "Bound to the delegate account, not its
+  name" above).

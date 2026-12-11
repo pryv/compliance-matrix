@@ -77,7 +77,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels, managed-storage]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions]
-    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7, DNSZ1, DNSZ2, DNSZ18, LK24, CSERD1, CSERD2, DEU04, DUPG1, DUPG5, DDG05, DCRC, PCH3, PCH6]
+    tests: [MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7, DNSZ1, DNSZ2, DNSZ18, LK24, CSERD1, CSERD2, DEU04, DUPG1, DUPG5, DDG05, DCRC, PCH3, PCH6, DVF01, DV2C1, DRET1, DGTS2, DVF08]
     overview: |
       Logical access control is enforced at the API surface by the
       access + permissions primitives; every read/write request is
@@ -182,7 +182,15 @@ requirements:
       a pending invite cancelled while its delegate obtained a token no
       longer leaves that token alive (detail on
       `hipaa-security.164.312(a)(1)`) `[DEU04]`, `[DUPG1]`, `[DCRC3]`,
-      `[DCRC4]`. See `context/delegation-model.md`.
+      `[DCRC4]`. From open-pryv.io 2.0.0-rc.107 (not released at this
+      walk) the delegate token is bound to the delegate account, not its
+      name: a delegate account found gone (deleted, its name possibly
+      registered again) loses its token, control access and grants on
+      the controlled account at the next check `[DVF01]`, `[DV2C1]`,
+      `[DRET1]`, and a refusal that does not say the relationship ended
+      (the controlled account suspended, a mismatch) no longer ends it
+      on the delegate's side `[DGTS2]`, `[DVF08]` (detail on
+      `hipaa-security.164.312(a)(1)`). See `context/delegation-model.md`.
 
       **Plugin-managed and account streams, by every spelling of an id**
       (open-pryv.io 2.0.0-rc.56). The guards of the delegation
@@ -2928,7 +2936,7 @@ requirements:
     pryv_primitives: [access, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels]
     config_keys: [oauth.clientMetadataDocuments.mode, oauth.signingKeys, oauth.perUserIssuer, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister]
     derives_from: [iso-27001.A.5.15, hipaa-security.164.308(a)(4)(ii)(C)]
-    tests: [ADMS4, ADMS13, ADMS15, ADMS24, ADMR2, ADMR7, OCVL4, OCVL5, OAPP3, OAPP7, AA01, AA02, ACCP, UZEV, DCH02, DCH12, CMCGA, GA01, GA10, GA20, GA21, GA23, OCMDE06, OPSE1, OXD08, OPAL1, OPAL2, OPUE9, OCMP11, OPIS5]
+    tests: [ADMS4, ADMS13, ADMS15, ADMS24, ADMR2, ADMR7, OCVL4, OCVL5, OAPP3, OAPP7, AA01, AA02, ACCP, UZEV, DCH02, DCH12, CMCGA, GA01, GA10, GA20, GA21, GA23, OCMDE06, OPSE1, OXD08, OPAL1, OPAL2, OPUE9, OCMP11, OPIS5, DVF01, DVF02, DVF07, DV2C1, DPGN4, DRET1, DAUD3, CRN01]
     overview: |
       Pryv's account + access primitives implement the full identity
       lifecycle: create (registration), enable (login + access mint),
@@ -3020,6 +3028,26 @@ requirements:
       attributable token, audited on the controlled account (same-core
       + cross-core), and `accessInfo` names the acting delegate. See
       `context/delegation-model.md`.
+
+      **The relationship follows the delegate's identity, not its
+      name** (open-pryv.io 2.0.0-rc.107, not released at this walk). A
+      username freed by an account's deletion can be registered again
+      by someone else. From that release a delegation is bound to the
+      delegate account it was opened with: Pryv checks, with the
+      relationship's own credential (held only by that account and
+      erased with it), that the account behind the name still holds the
+      relationship, at every token issue, after the holder lists its
+      delegates and with `bin/admin.js delegation audit-delegates`; a
+      delegate found gone has its token and the identities it
+      authorized removed on the controlled account `[DVF01]`, `[DVF02]`,
+      `[DV2C1]`, `[DRET1]`, `[DAUD3]`. Up to 2.0.0-rc.106 a delegate on
+      another core was checked by its name only. A delegate that changes
+      its own username keeps its relationships (matched by account id)
+      `[DVF07]`, `[DPGN4]`; a name registered again reaches nothing of
+      an erased account's consent relationships `[CRN01]`. After the
+      upgrade, run the tool's report on each core, then `--apply`; a
+      relationship made before 2.0.0-rc.47 gets its delegate's account
+      id from its first passing check.
 
       App identities a delegate authorizes for the controlled account
       carry that lineage for their whole life: `accessInfo` reports
