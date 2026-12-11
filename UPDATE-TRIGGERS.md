@@ -6177,6 +6177,109 @@ At merge and release:
 4. **Withdrawn before release.** The store key and the availability route
    are independent: a change withdrawn is removed with its sentences.
 
+### Access requests: poll proof, decide proof, posted endpoint check (open-pryv.io 2.0.0-rc.106, not released at this walk; the decide proof and the endpoint check not merged at this walk; rows walked 2026-12-11)
+
+**Where the work lives.** Poll proof: open-pryv.io master `4e1c23b4`,
+`2fd6dda9`, `76a610f2`. Decide proof and endpoint check: open-pryv.io
+branch `fix/access-decide-proof` (`1e19a66b` the decide proof, `dfe08124`
+the endpoint check, `633caeb4` and `30c7ba85` review fixes, master merged
+in at `1a58d10e`, `20993491`), not on master at this walk. Code:
+`components/api-server/src/routes/reg/access.ts` and `accessState.ts`
+(challenge storage, the poll gate, the claim, the decide gate, the
+endpoint comparison), `components/api-server/src/methods/service.ts`
+(`features.accessRequestPollChallenge`, `features.accessRequestDecideProof`),
+`config/default-config.yml` (`access.requirePollChallenge`,
+`access.requireDecideProof`, `access.checkApiEndpoint`). Public evidence:
+CHANGELOG-v2 `## Unreleased` "Access requests: optional poll proof",
+"Access requests: optional decide proof", "Access requests: the posted
+`apiEndpoint` of an ACCEPTED decision is checked". Clients: lib-js (poll
+proof on by default in the browser sign-in flows, opt-in in
+`Service.startAccessRequest`, not released at this walk);
+app-web-user-account (claims requests, not released at this walk).
+
+No Section A slug, no `planned:` chip (no backlog item queued one), no
+tier shift; `reviewed_at` left unchanged. Rows say "2.0.0-rc.106, not
+released at this walk". The poll-proof codes are in the rows' `tests:`
+(on master). **The decide-proof and endpoint-check codes are not added at
+this walk**: they exist only on the branch, and `npm run validate` (and
+the CI) read open-pryv.io master; they are added at the merge (below).
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| gdpr | Art.32 | new per-aspect bullet "Sign-in request keys" after "Credential hand-off": both proofs, the two settings, the endpoint check, what is not covered | `RAPV3`, `RAPV4`, `RAPV6`, `RAPV10` | `access.requirePollChallenge`, `access.requireDecideProof`, `access.checkApiEndpoint` |
+| hipaa-security | 164.312(e)(1) | new paragraph "The sign-in request key no longer carries the credential" after the credential hand-off paragraph | `RAPV3`, `RAPV6`, `RAPV10`, `RAL6` | the same three |
+| hipaa-security | 164.312(d) | new paragraph "Who collects and who decides a sign-in request" (binds the outcome to the app process and page session, does not identify the person) | `RAPV3`, `RAPV4`, `RAPV10` | `access.requirePollChallenge`, `access.requireDecideProof` |
+| soc2 | CC6.1 | new paragraph "The sign-in request key" after "Credential transmission to third parties" | `RAPV3`, `RAPV6`, `RAPV10`, `SN15` | the same three |
+| iso-27001 | A.5.17 | new paragraph "The sign-in request key stops being the credential" after "Transmitting authentication information to a third party": the implementer's handling part | `RAPV1`, `RAPV3`, `RAPV10` | `access.requirePollChallenge`, `access.requireDecideProof` |
+| iso-27001 | A.8.5 | new paragraph "Sign-in requests: a poll proof and a decide proof" (full statement: threat, both proofs, settings, endpoint check, residuals) | `RAPV1`..`RAPV13`, `XS12D`, `RAL6`, `SN15` | the same three |
+
+Also updated: `context/code-security-review-2026.md`, new section
+"Residual risks narrowed since the review" (the poll key as only bearer of
+the token, and deciding with the key alone: narrowed, opt-in, with what
+stays open).
+
+Walked without change:
+- **`iso-27001.A.8.21` / `context/rate-limiting-and-dos-protection.md`**:
+  no new budget; the claim write adds a constant size and is not subject
+  to `access.maxRequestBytes`; a wrong verifier burns nothing and counts
+  nothing.
+- **`iso-27001.A.8.12`, `A.8.15`, log rows**: the verifiers and challenges
+  are never logged (`RAL6`; `RAL7`, `RAL8` at merge); refusals log a
+  reference to the request; nothing new audited.
+- **`iso-27001.A.8.26`** (the `returnURL` and requester display
+  paragraphs): unchanged; the proofs do not identify the requester.
+- **`gdpr.Art.7`, `hipaa-privacy.164.508`**: consent forms and external
+  id checks behave as before once the verifier is shown (`XIDFF10` at
+  merge).
+- `docs/pryv-primitives.md`: no primitive changes meaning (B.4 none).
+
+Section B:
+- **B.1** (API behaviour, no new method): `POST /reg/access` takes
+  `pollChallenge` and `pollChallengeMethod` (201 echo
+  `pollChallengeMethod`); `GET /reg/access/:key` reads the request
+  headers `Pryv-Poll-Verifier` and `Pryv-Decide-Challenge` (pending body
+  echo `decideChallengeMethod`); `POST /reg/access/:key` reads
+  `Pryv-Decide-Verifier` and checks the posted `apiEndpoint`. New error ids
+  `invalid-poll-verifier` (401), `poll-challenge-required` (400),
+  `access-request-claimed` (409), `invalid-decide-verifier` (401),
+  `decide-proof-required` (400). Service information:
+  `features.accessRequestPollChallenge`, `features.accessRequestDecideProof`.
+- **B.11** (config keys, per core, classified by the existing `access.**`
+  rule, not secrets): `access.requirePollChallenge` (default `false`),
+  `access.requireDecideProof` (default `false`), `access.checkApiEndpoint`
+  (`log` default, `enforce`; any other value counts as `log`). Security
+  relevant: each turns a protection mandatory, and turning one on too early
+  refuses legitimate apps or auth pages. No response header beyond the
+  three request headers read; platform DB and backups unchanged (the
+  request state is core-local memory, `cluster_kv`).
+- **B.2 to B.10**: none.
+
+At merge and release:
+1. **Merge of the decide proof.** Once open-pryv.io master holds
+   `fix/access-decide-proof`, add the codes to the rows' `tests:` and run
+   `npm run validate` against master: `iso-27001.A.8.5` `RADP1`..`RADP16`,
+   `XS12E`, `RAL7`, `RAEP1`..`RAEP3`, `RAL8`, `SN16`, `XIDFF10`;
+   `gdpr.Art.32` `RADP4`, `RADP7`, `RADP9`, `RAEP2`;
+   `hipaa-security.164.312(e)(1)` `RADP4`, `RAEP1`, `RAEP2`, `RAL7`;
+   `hipaa-security.164.312(d)` `RADP4`, `RADP5`, `RADP9`;
+   `soc2.CC6.1` `RADP4`, `RADP9`, `RAEP2`, `SN16`; `iso-27001.A.5.17`
+   `RADP1`, `RADP9`. Where they are:
+   `components/api-server/test/reg-access.test.js` (`RADP*`, `RAEP*`),
+   `log-redaction.test.js` (`RAL7`, `RAL8`), `access-state-cluster.test.js`
+   (`XS12E`), `service-info.test.js` (`SN16`), `external-ids-flows.test.js`
+   (`XIDFF10`). Cite them in the prose where the poll-proof codes are cited.
+   A code renamed or dropped before the merge is fixed here first.
+2. **Release.** This block assumes 2.0.0-rc.106 for all three changes. If
+   one ships in another release, name that release in the rows and the
+   context note for its sentences. Remove "not released at this walk" /
+   "not released at this note's update" (the words may be split by line
+   breaks), keep the version, check the tag contains the commits above,
+   run `npm run validate` against the tag's tree and rename this heading
+   with the tag and its date. Name the lib-js and app-web-user-account
+   releases that send the proofs once they are published.
+3. **Withdrawn before release.** The three changes are independent: a
+   change withdrawn is removed with its sentences, codes and keys.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

@@ -150,6 +150,49 @@ security-testing records, and your SOC 2 evaluation evidence.
   ISO 27001 independent review), commission it for your deployment; this
   review can narrow its scope, not replace it.
 
+## Residual risks narrowed since the review
+
+The report's residual-risk and planned-work sections are revised with each
+security release; the entries below record where later releases narrowed
+one. Check the current report revision before citing them: a residual is
+described there as closed only once the release that narrows it is
+deployed on the platforms Pryv operates.
+
+- **The access-request poll key is the only bearer of the delivered token**
+  (planned work in the report at revision 41, 2026-12-10: "a second
+  secret held by the requester"). **Narrowed, opt-in, in open-pryv.io 2.0.0-rc.106 (not
+  released at this note's update).** An app that sends `pollChallenge` with
+  `POST /reg/access` receives the token, the token-bearing `apiEndpoint` or
+  the hand-off key only on a poll that shows the matching verifier in the
+  `Pryv-Poll-Verifier` header; the key alone gets the outcome only, and the
+  deciding post and its replay no longer return the credential.
+  `access.requirePollChallenge` makes the challenge mandatory per core;
+  `features.accessRequestPollChallenge` advertises it. Still open: a token
+  the app chooses and an `externalId.blindedValue` stay readable with the
+  key in the pending request (the auth page needs them); a delivered
+  hand-off key is redeemed without the verifier (it is not bound to it);
+  requests created without a challenge are unchanged until the setting is
+  on. Rows: `iso-27001.A.8.5` (full statement), `A.5.17`,
+  `gdpr.Art.32`, `hipaa-security.164.312(e)(1)`, `164.312(d)`,
+  `soc2.CC6.1`.
+- **Deciding an access request with the key alone** (accepting it with a
+  token of the key holder's own account, signing the app into it, or
+  refusing it), the companion of the item above. **Narrowed, opt-in, in
+  the same release.** An auth page that sends `Pryv-Decide-Challenge` on
+  its first read claims the request; it is then decided, and a decision
+  replayed, only with the verifier in `Pryv-Decide-Verifier`.
+  `access.requireDecideProof` refuses decisions on unclaimed requests per
+  core; `features.accessRequestDecideProof` advertises it. The same release
+  compares the `apiEndpoint` posted with an accepted decision with the
+  platform's endpoint for the username (`access.checkApiEndpoint`, `log`
+  by default, `enforce`). Still open: a key holder who acts before the
+  user's auth page loads (a key read live from a proxy log, an intercepted
+  cross-device link) can claim and decide; a request can be refused, or
+  claimed and left, before the user's page claims it; a link scanner that
+  runs the page's script spends the link; auth pages that do not claim
+  (app-web-auth3, third-party pages) keep the former behaviour unless the
+  setting is on, and then cannot decide. Same rows.
+
 ## Matrix rows that cite this note
 
 | Scope | Row | What it cites |
