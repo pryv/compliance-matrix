@@ -72,7 +72,14 @@ each run leaves one record in the platform trail
 `[CMAP2]`, `[CMAP7]`, `[CMAP8]`. `node bin/admin.js limits report`
 (merged on master `ad471bb2`) lists what accounts hold against the
 size limits and quotas `[LRPT1]`; it is not recorded in the trail.
-Both outputs name accounts: keep them with the care of the records
+From open-pryv.io 2.0.0-rc.107 (not released at this walk)
+`node bin/admin.js delegation audit-delegates` lists the
+delegation relationships of a core's accounts whose delegate
+account no longer holds them (deleted, or its name registered
+again); report only unless `--apply`, each run recorded in the
+platform trail (`admin.cli.delegation.delegatesAudited`, counts,
+and the account id with `--username`) `[DAUD1]` to `[DAUD3]`. All
+three outputs name accounts: keep them with the care of the records
 they summarise.
 
 **Technical**
@@ -83,7 +90,7 @@ live under `open-pryv.io/components/audit/test/`.
 
 **Evidence**
 
-- tests: AT01, AT02, AT03, AT51, CMAP2, CMAP7, CMAP8, LRPT1
+- tests: AT01, AT02, AT03, AT51, CMAP2, CMAP7, CMAP8, LRPT1, DAUD1, DAUD2, DAUD3
 - primitives: audit, audit-event-stream, observability-provider
 
 ## HIPAA-Security 164.308(a)(3)(ii)(C): Termination procedures, Addressable
@@ -224,12 +231,29 @@ shared admin key, rotate it, or run with
 `auth.adminAccessKeyScope: break-glass` so that it reaches few
 routes (see 164.312(a)(2)(ii)).
 
+**Delegates whose account is deleted** (open-pryv.io 2.0.0-rc.107,
+not released at this walk). A workforce member acting as the
+delegate of a patient's account (a caregiver, a personal
+representative) holds an owner-equivalent token there. Deleting
+that member's own account ends what it held on each account it
+managed (since 2.0.0-rc.47), and from 2.0.0-rc.107 that end is
+retried for 30 hours when the other core cannot be reached
+`[DRO01]`, `[DRO03]`; the relationship is bound to the member's
+account, not its username, so a name registered again by someone
+else gets nothing, and a delegate found gone has its token and
+what it granted removed at the next token issue, account-holder
+list or operator check `[DVF01]`, `[DV2C1]`, `[DRET1]`. Your
+termination procedure: delete or detach the delegate, and after
+the upgrade run `bin/admin.js delegation audit-delegates` (report,
+then `--apply`) on each core `[DAUD3]`. See 164.312(a)(1) and
+`context/delegation-model.md`.
+
 **Evidence**
 
-- tests: ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3, CSA10, CSA16, MRVU1
+- tests: ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3, CSA10, CSA16, MRVU1, DRO01, DRO03, DVF01, DV2C1, DRET1, DAUD3
 - config keys: cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs, auth.adminAccessKeyScope
-- primitives: access, permissions, audit, CMC, platform-administrators
-- context notes: workforce-access-patterns
+- primitives: access, permissions, audit, CMC, platform-administrators, delegation
+- context notes: workforce-access-patterns, delegation-model
 
 ## HIPAA-Security 164.308(a)(4)(ii)(B): Access authorization, Addressable
 
@@ -986,6 +1010,32 @@ the relationship ended keeps no token (`410
 delegation-not-active`) `[DCRC1]` to `[DCRC5]`, `[DCOL1]`. See
 `context/delegation-model.md`.
 
+**A delegation is bound to the delegate account, not its name**
+(open-pryv.io 2.0.0-rc.107, not released at this walk). Up to
+2.0.0-rc.106, when the end of a deleted delegate's relationships
+did not reach the controlled account's core, the relationship kept
+a working owner-equivalent token there, and a delegate on another
+core was checked by its name only, so a name registered again by
+another person passed. From that release Pryv asks the delegate's
+core, with the relationship's own credential (held only by the
+account the relationship was opened with), whether that account
+still holds the relationship: at every token issue, after the
+account holder lists its delegates, and when your operator runs
+`bin/admin.js delegation audit-delegates` `[DVER01]`, `[DVF01]`,
+`[DVF02]`, `[DV2C1]`, `[DV2C2]`, `[DAUD1]` to `[DAUD3]`. A delegate
+found gone has its token, its session, the control access and the
+accesses it granted removed on the controlled account; the consent
+grants it gave stay for the holder to review at detach `[DRET1]`
+to `[DRET5]`, `[DCRC6]`, `[DCRC7]`. The end of a deleted account's
+relationships is retried for 30 hours `[DRO01]` to `[DRO05]`. An
+undecided answer (the other core unreachable or not upgraded)
+changes nothing, so on your side: upgrade every core, then run the
+tool's report on each core and its `--apply`. A token a client saved
+and keeps using stays valid until the next check finds the delegate
+gone; a core restored from an older backup has the other cores
+retire the relationships whose delegate lives there (run the report
+on them first). See `context/delegation-model.md`.
+
 **Plugin-managed and account streams, by every spelling of an
 id** (open-pryv.io 2.0.0-rc.56). The guards of the delegation
 namespace, of the plugin-managed regions of the cross-account
@@ -1231,7 +1281,7 @@ Pattern 3.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8
+- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05
 - config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
 - primitives: access, permissions, system-streams, delegation, CMC
 - context notes: per-engine-isolation, delegation-model, workforce-access-patterns

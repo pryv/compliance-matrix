@@ -2299,14 +2299,30 @@ What an account deletion reaches, as of open-pryv.io 2.0.0-rc.50
     `[DADL02]`; each CMC counterparty receives the revocation a
     consent withdrawal sends and deletes the access it held
     `[CN82]`. Never holding the deletion; an account on another
-    core needs that core to run 2.0.0-rc.47 or later. Unlike a
-    consent withdrawal's notice, which the retry loop re-sends
-    since open-pryv.io 2.0.0-rc.53
-    (https://github.com/pryv/open-pryv.io/issues/157), these
-    notices are sent once and not queued (no account is left to
-    hold them): a counterparty that could not be reached keeps
-    the access it held (whose token the erased account held)
-    until it expires or is deleted there. A deleted group account
+    core needs that core to run 2.0.0-rc.47 or later. Up to
+    2.0.0-rc.63 these notices were sent once: a counterparty that
+    could not be reached kept the access it held (whose token the
+    erased account held) until it expired or was deleted there.
+    The CMC revocations of a deleted account are held in a
+    core-level outbox and re-sent by the retry loop since
+    open-pryv.io 2.0.0-rc.64 (as a consent withdrawal's notice is
+    since 2.0.0-rc.53, https://github.com/pryv/open-pryv.io/issues/157);
+    the delegation ones (the release of a deleted delegate, the
+    refusal of its pending invites, the detach notice of a deleted
+    controlled account) from 2.0.0-rc.107 (not released at this
+    walk), for 30 hours `[DRO01]`, `[DRO03]`, with
+    `cmc.retryLoop.enabled` on (the default). From the same
+    release a delegation is bound to the delegate account, not
+    its name: a controlled account whose delegate was erased has
+    the delegate's token and grants removed at the next check
+    (a token request, the holder's list of delegates, the
+    operator's `bin/admin.js delegation audit-delegates`), also
+    when the name was registered again by another person, who
+    inherits nothing `[DVF01]`, `[DV2C1]`, `[DRET1]`; a name
+    registered again reaches nothing of an erased account's
+    consent relationships either `[CRN01]`. The cancel of a
+    pending invite sent by an erased controlled account is not
+    retried (the invite expires). A deleted group account
     (group accounts over CMC, 2.0.0-rc.53) first has its members'
     accesses on patient accounts deleted through the patients'
     grants, with no record kept `[GA40]`, `[MR28]`.
@@ -2554,10 +2570,10 @@ auth/delete.ts` (middleware registration).
 
 **Evidence**
 
-- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLGA, ERLGB, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLRA, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5, ASUS1, ASUS2, ASUS3, ASUS6, ASUS7, ASUS8, ASUS9, ASUS10, ASUS14, ASUL1, ASUL5, ASUL7, ASUL11, ASUO1, ASUO2, ASUH1, ASUB1, ASUB2, ASUB3, ASUR1, ASUR2, ASUR4, ASUR5
+- tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLGA, ERLGB, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLRA, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5, ASUS1, ASUS2, ASUS3, ASUS6, ASUS7, ASUS8, ASUS9, ASUS10, ASUS14, ASUL1, ASUL5, ASUL7, ASUL11, ASUO1, ASUO2, ASUH1, ASUB1, ASUB2, ASUB3, ASUR1, ASUR2, ASUR4, ASUR5, DRO01, DRO03, DVF01, DV2C1, DRET1, CRN01
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, account.autoDeletion.suspension.graceDays, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays
-- primitives: event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage
+- config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, account.autoDeletion.suspension.graceDays, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays, cmc.retryLoop.enabled
+- primitives: event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage, delegation
 - samples: scheduled-retention-job
 - context notes: data-retention-operator-owned, code-security-review-2026
 
@@ -3900,6 +3916,20 @@ Per-aspect:
     recorded); every refusal answers one `403` and is logged on the
     account's core `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`,
     `[DUCX1]` to `[DUCX4]`. See `context/delegation-model.md`.
+    From open-pryv.io 2.0.0-rc.107 (not released at this walk) a
+    delegation is bound to the delegate account, not its name:
+    Pryv asks the delegate's core, with the relationship's own
+    credential, whether that account still holds the relationship
+    (at every token issue, after the holder lists its delegates,
+    and by `bin/admin.js delegation audit-delegates`), and a
+    delegate found gone (erased, its name possibly registered
+    again by someone else) has its owner-equivalent token, the
+    control access and its grants removed on the controlled
+    account, the consent grants it gave left for the holder's
+    review `[DVF01]`, `[DVF02]`, `[DV2C1]`, `[DV2C2]`, `[DRET1]`,
+    `[DAUD3]`; before, a name registered again on another core
+    passed the check. An undecided answer changes nothing; a
+    token a client saved stays valid until the next check.
     Account auto-deletion (open-pryv.io 2.0.0-rc.66,
     `8521c8d5`): a delegate can read the controlled account's
     deletion schedule but cannot set it (`[ACST5]`), and arming a
@@ -4294,7 +4324,7 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
 - config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
