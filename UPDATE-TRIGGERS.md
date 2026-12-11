@@ -6150,7 +6150,8 @@ Section B:
 - **B.2 to B.10**: none.
 
 At merge and release:
-1. **Merge.** Once open-pryv.io master holds the branch, add the codes to
+1. **Merge.** Done 2026-12-11: codes added at open-pryv.io master
+   `fca190ec`, validated against it. Once open-pryv.io master holds the branch, add the codes to
    the rows' `tests:` and run `npm run validate` against master:
    `iso-27001.A.8.2` `PCH2`, `PCH3`, `PCH7`, `PCHA4`, `PCHA5`;
    `iso-27001.A.8.9` `PCH1`, `PCH3`..`PCH8`, `PCHA1`..`PCHA3`, `PCHA5`,

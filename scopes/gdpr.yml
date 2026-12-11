@@ -117,7 +117,7 @@ requirements:
     facilitation_mode: infrastructure
     draft: true
     pryv_primitives: [data-residency]
-    tests: [MCHR1, MC05E, MC05F, MC05G]
+    tests: [MCHR1, MC05E, MC05F, MC05G, PCHA1]
     overview: |
       Whether GDPR applies
       to your Pryv deployment depends on where you're established and
