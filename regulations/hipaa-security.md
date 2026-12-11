@@ -1831,7 +1831,7 @@ the admin call is also stored in the core's platform trail, next
 paragraph.)
 
 **Account suspension before the auto-deletion erasure** (open-pryv.io
-2.0.0-rc.105, not released at this walk; opt-in,
+2.0.0-rc.106, not released at this walk; opt-in,
 `account.autoDeletion.suspension.graceDays`). The sweep records the
 suspension (`account.autoDeletion.suspend`) and a lift by a change
 of policy or a use of the account

@@ -359,7 +359,7 @@ Per-principle breakdown, what Pryv does for you, what you do:
   reasoned, mailed to the holder and recorded in the account's
   trail (`POST /system/admin/auto-deletion/clear`, see Art.17)
   `[ADCL3]`.
-  Suspension before erasure, from open-pryv.io 2.0.0-rc.105
+  Suspension before erasure, from open-pryv.io 2.0.0-rc.106
   (not released at this walk), opt-in:
   `account.autoDeletion.suspension.graceDays` (0 to 365, default
   0, erased at the deadline `[ASUC1]`). Above 0, a due deletion
@@ -1659,7 +1659,7 @@ the live schedule, its source and their last activity
 `context/data-retention-operator-owned.md` and the operator page
 `customer-resources/account-auto-deletion`.
 
-**Suspension before erasure (open-pryv.io 2.0.0-rc.105, not
+**Suspension before erasure (open-pryv.io 2.0.0-rc.106, not
 released at this walk; opt-in, `account.autoDeletion.suspension.graceDays`,
 default 0).** With a grace above 0, an account due for deletion
 is suspended and erased `graceDays` later unless reactivated:
@@ -2102,7 +2102,7 @@ the same path. See `context/data-retention-operator-owned.md`,
 "Account-level auto-deletion", and the operator page
 `customer-resources/account-auto-deletion`.
 
-Suspension before erasure, from open-pryv.io 2.0.0-rc.105 (not
+Suspension before erasure, from open-pryv.io 2.0.0-rc.106 (not
 released at this walk), opt-in
 (`account.autoDeletion.suspension.graceDays`, default 0: erased at
 the deadline, `[ASUS1]`). With a grace, a due `delete` schedule

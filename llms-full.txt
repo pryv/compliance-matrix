@@ -1676,7 +1676,7 @@ Per-principle breakdown, what Pryv does for you, what you do:
   reasoned, mailed to the holder and recorded in the account's
   trail (`POST /system/admin/auto-deletion/clear`, see Art.17)
   `[ADCL3]`.
-  Suspension before erasure, from open-pryv.io 2.0.0-rc.105
+  Suspension before erasure, from open-pryv.io 2.0.0-rc.106
   (not released at this walk), opt-in:
   `account.autoDeletion.suspension.graceDays` (0 to 365, default
   0, erased at the deadline `[ASUC1]`). Above 0, a due deletion
@@ -2976,7 +2976,7 @@ the live schedule, its source and their last activity
 `context/data-retention-operator-owned.md` and the operator page
 `customer-resources/account-auto-deletion`.
 
-**Suspension before erasure (open-pryv.io 2.0.0-rc.105, not
+**Suspension before erasure (open-pryv.io 2.0.0-rc.106, not
 released at this walk; opt-in, `account.autoDeletion.suspension.graceDays`,
 default 0).** With a grace above 0, an account due for deletion
 is suspended and erased `graceDays` later unless reactivated:
@@ -3419,7 +3419,7 @@ the same path. See `context/data-retention-operator-owned.md`,
 "Account-level auto-deletion", and the operator page
 `customer-resources/account-auto-deletion`.
 
-Suspension before erasure, from open-pryv.io 2.0.0-rc.105 (not
+Suspension before erasure, from open-pryv.io 2.0.0-rc.106 (not
 released at this walk), opt-in
 (`account.autoDeletion.suspension.graceDays`, default 0: erased at
 the deadline, `[ASUS1]`). With a grace, a due `delete` schedule
@@ -9784,7 +9784,7 @@ the admin call is also stored in the core's platform trail, next
 paragraph.)
 
 **Account suspension before the auto-deletion erasure** (open-pryv.io
-2.0.0-rc.105, not released at this walk; opt-in,
+2.0.0-rc.106, not released at this walk; opt-in,
 `account.autoDeletion.suspension.graceDays`). The sweep records the
 suspension (`account.autoDeletion.suspend`) and a lift by a change
 of policy or a use of the account
@@ -12783,7 +12783,7 @@ interrupted halfway is completed at a later pass (`[ADSW19]`),
 from open-pryv.io 2.0.0-rc.101 (`efb1d47b`) also after a rename
 of the account, every step run again
 under the new name (`[ADSW14E]`, `[ADSW14F]`). From open-pryv.io
-2.0.0-rc.105 (not released at this walk), an opt-in grace
+2.0.0-rc.106 (not released at this walk), an opt-in grace
 (`account.autoDeletion.suspension.graceDays`, default 0) keeps a
 due account suspended, unreadable by its accesses, until its
 erasure `graceDays` later, which passes the same checks again
@@ -16725,7 +16725,7 @@ after the first notice (`[ACXP8]`); the PII principal may also
 schedule their own account's deletion at a date or after a
 period, where self-deletion is allowed (`[ACST10]`). The deletion
 is `system.users.delete`'s, guards included (`[ADSW8]`).
-From open-pryv.io 2.0.0-rc.105 (not released at this walk), an
+From open-pryv.io 2.0.0-rc.106 (not released at this walk), an
 opt-in grace (`account.autoDeletion.suspension.graceDays`, default
 0) suspends the account at the deadline (locked, no access reads
 it) and erases it that many days later unless the PII principal
@@ -17680,7 +17680,7 @@ reminder mails (`[ACXP3]`) and at least 7 days after the first
 notice (`[ACXP8]`), and each individual may schedule their own
 account's deletion. A preset covers only plain accounts with an
 email address (`[ACST14]`, `[ADSW9]`); state it in your privacy
-policy. From open-pryv.io 2.0.0-rc.105 (not released at this
+policy. From open-pryv.io 2.0.0-rc.106 (not released at this
 walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
 default 0) suspends a due account and erases it that many days
 later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
@@ -19933,7 +19933,7 @@ you measure a preset before arming it (`[ADSW13]`). Retention of
 records inside an account (events, streams) stays your scheduled
 job, which is why the row stays facilitated. When you attest
 P4.2, the preset's period is part of your stated retention
-policy. From open-pryv.io 2.0.0-rc.105 (not released at this
+policy. From open-pryv.io 2.0.0-rc.106 (not released at this
 walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
 default 0) suspends a due account (locked, no access reads it)
 and erases it that many days later unless its holder reactivates

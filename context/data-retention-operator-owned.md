@@ -9,7 +9,7 @@
 > `proposals/account-auto-deletion.md`. Transfer to a beneficiary
 > is implemented and merged, not released yet (last section). An
 > opt-in suspension before the erasure (a grace period) comes with
-> open-pryv.io 2.0.0-rc.105, not released at this note's update
+> open-pryv.io 2.0.0-rc.106, not released at this note's update
 > ("Suspension before erasure" below).
 
 GDPR Art.5(1)(e) "storage limitation" requires personal data to be
@@ -344,7 +344,7 @@ transfer record) again right before acting, and a
 change made meanwhile stops that account's pass. One sweep per
 core, no cluster coordination (an account lives on one core).
 
-### Suspension before erasure (open-pryv.io 2.0.0-rc.105, not released at this note's update)
+### Suspension before erasure (open-pryv.io 2.0.0-rc.106, not released at this note's update)
 
 **Opt-in:** `account.autoDeletion.suspension.graceDays`, per core or
 in the platform store, 0 to 365, default `0` (erased at the
@@ -444,7 +444,7 @@ never suspended (`[ASUS10]`, `[ASUS14]`).
    stop deletions on a core, set `inactivity.defaultDays: null`
    (stops the preset) or `enabled: false` (hides the feature and
    stops the sweep entirely, holders' own schedules included; from
-   2.0.0-rc.105 it also unlocks suspended accounts, see above for
+   2.0.0-rc.106 it also unlocks suspended accounts, see above for
    switching it on again).
    Build your litigation-hold procedure on those switches, or keep
    the preset off where holds are frequent. For one account (a

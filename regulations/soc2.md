@@ -2025,7 +2025,7 @@ you measure a preset before arming it (`[ADSW13]`). Retention of
 records inside an account (events, streams) stays your scheduled
 job, which is why the row stays facilitated. When you attest
 P4.2, the preset's period is part of your stated retention
-policy. From open-pryv.io 2.0.0-rc.105 (not released at this
+policy. From open-pryv.io 2.0.0-rc.106 (not released at this
 walk), an opt-in grace (`account.autoDeletion.suspension.graceDays`,
 default 0) suspends a due account (locked, no access reads it)
 and erases it that many days later unless its holder reactivates
