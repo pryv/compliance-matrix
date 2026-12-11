@@ -292,7 +292,13 @@ permissions (e.g. `audit:read`, `users:erase`) so that a
 platform-wide grant does not reach its ePHI-bearing acts
 `[ADRO10]`, `[ADRO21]`. An account with a delegate is refused a
 grant (2.0.0-rc.95) `[ADDG7]`. Grants are recorded in the
-platform trail with who granted them `[ADMR7]`. Your policy
+platform trail with who granted them `[ADMR7]`. From
+2.0.0-rc.106 (not released at this walk) the hierarchy the region,
+zone and hosting scopes are matched against can be held in the
+platform store, written by an owner with a recent second factor;
+a change that would leave an active grant's scope out of it is
+refused, so a scoped grant does not silently stop or start
+covering a core (see `iso-27001.A.8.2`). Your policy
 decides who is given which role. Guide: "Roles, scopes and local
 policy" on the developer site.
 
@@ -1906,7 +1912,14 @@ it cannot record; see `iso-27001.A.8.15`. From 2.0.0-rc.101 (master
 ledger's retention held in the platform store, records each such
 write the same way (`admin.cli.platformConfig.ledgerRetentionShortened`:
 the key, the values before and after, the OS user) and does nothing
-when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. Guide:
+when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. From
+2.0.0-rc.106 (not released at this walk) a core opened or closed to
+new accounts is recorded (`system.cores.setAvailability`, with
+`available` and `closed` before and after), and so is each
+`hostings` hierarchy written with `bin/platform-config.js
+--allow-orphans` (`admin.cli.platformConfig.orphansAllowed`, with
+the cores and grants it left out and the OS user), the tool doing
+nothing when it cannot record it; see `iso-27001.A.8.15`. Guide:
 "Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set

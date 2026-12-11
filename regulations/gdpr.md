@@ -158,6 +158,21 @@ available core `[MC05F]`, and a core without a hosting label is
 the hosting `default` `[MC05G]`: when your policy binds subjects
 to a jurisdiction, always send the `hosting` at registration.
 
+**The hierarchy in the platform store; cores closed to new
+accounts (open-pryv.io 2.0.0-rc.106, not released at this walk).**
+The regions > zones > hostings hierarchy can be held once for the
+whole platform (platform configuration key `hostings`, written by
+an owner with a recent second factor); it replaces every core's
+files' hierarchy, while each core's own hosting (`core.hosting`)
+stays in that core's files, so the store cannot move a core to
+another jurisdiction. A change that would leave a core's hosting
+out of the hierarchy is refused. An administrator can also close
+a core to new accounts from the administration API: a registration
+that names a hosting whose cores are all closed is refused as
+above (`hosting-unavailable`), but a registration without a
+hosting, with every core closed, still lands on the core that
+receives it, which is one more reason to send the `hosting`.
+
 Note: even with EU-only hosting, if you have a non-EU establishment
 offering services to EU subjects, Art.3(2) still pulls you into
 GDPR.
@@ -3813,7 +3828,9 @@ Per-aspect:
     too) let you keep administration where you manage it
     `[SYPC1]`, `[SL20]`; from 2.0.0-rc.98 lockdown can also refuse the acts of a permission
     (`admin.lockdown.permissions.refused`, `dns:zone`: the
-    platform's own DNS zone, an owner permission). Details on
+    platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
+    not released at this walk, `cores:availability`: a core
+    opened or closed to new accounts). Details on
     `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
     (`open-pryv.io/components/delegation/`) issues a delegate an

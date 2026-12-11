@@ -788,7 +788,14 @@ platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`;
 from 2.0.0-rc.98 the platform's
 own DNS zone (the bare domain's records, a static entry moved to
 the platform store) is the owner's permission `dns:zone`, which
-an `operator` writing other DNS records does not hold;
+an `operator` writing other DNS records does not hold; from
+2.0.0-rc.106 (not released at this walk) closing a core to new
+accounts is a permission of its own (`cores:availability`, owner
+and operator, platform scope, a recent second factor) that a core's
+lockdown can refuse while leaving the other `cores` acts open, and
+the hostings hierarchy the scopes are matched against is written by
+an owner only, a change that would orphan an active grant being
+refused;
 a core's local policy can withhold named permissions from
 replicated grants (e.g. `audit:read` from a platform owner)
 `[ADRO10]`, `[ADRO11]`. Separation of duties: an administrator

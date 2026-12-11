@@ -1475,6 +1475,21 @@ available core `[MC05F]`, and a core without a hosting label is
 the hosting `default` `[MC05G]`: when your policy binds subjects
 to a jurisdiction, always send the `hosting` at registration.
 
+**The hierarchy in the platform store; cores closed to new
+accounts (open-pryv.io 2.0.0-rc.106, not released at this walk).**
+The regions > zones > hostings hierarchy can be held once for the
+whole platform (platform configuration key `hostings`, written by
+an owner with a recent second factor); it replaces every core's
+files' hierarchy, while each core's own hosting (`core.hosting`)
+stays in that core's files, so the store cannot move a core to
+another jurisdiction. A change that would leave a core's hosting
+out of the hierarchy is refused. An administrator can also close
+a core to new accounts from the administration API: a registration
+that names a hosting whose cores are all closed is refused as
+above (`hosting-unavailable`), but a registration without a
+hosting, with every core closed, still lands on the core that
+receives it, which is one more reason to send the `hosting`.
+
 Note: even with EU-only hosting, if you have a non-EU establishment
 offering services to EU subjects, Art.3(2) still pulls you into
 GDPR.
@@ -5130,7 +5145,9 @@ Per-aspect:
     too) let you keep administration where you manage it
     `[SYPC1]`, `[SL20]`; from 2.0.0-rc.98 lockdown can also refuse the acts of a permission
     (`admin.lockdown.permissions.refused`, `dns:zone`: the
-    platform's own DNS zone, an owner permission). Details on
+    platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
+    not released at this walk, `cores:availability`: a core
+    opened or closed to new accounts). Details on
     `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
     (`open-pryv.io/components/delegation/`) issues a delegate an
@@ -8245,7 +8262,13 @@ permissions (e.g. `audit:read`, `users:erase`) so that a
 platform-wide grant does not reach its ePHI-bearing acts
 `[ADRO10]`, `[ADRO21]`. An account with a delegate is refused a
 grant (2.0.0-rc.95) `[ADDG7]`. Grants are recorded in the
-platform trail with who granted them `[ADMR7]`. Your policy
+platform trail with who granted them `[ADMR7]`. From
+2.0.0-rc.106 (not released at this walk) the hierarchy the region,
+zone and hosting scopes are matched against can be held in the
+platform store, written by an owner with a recent second factor;
+a change that would leave an active grant's scope out of it is
+refused, so a scoped grant does not silently stop or start
+covering a core (see `iso-27001.A.8.2`). Your policy
 decides who is given which role. Guide: "Roles, scopes and local
 policy" on the developer site.
 
@@ -9859,7 +9882,14 @@ it cannot record; see `iso-27001.A.8.15`. From 2.0.0-rc.101 (master
 ledger's retention held in the platform store, records each such
 write the same way (`admin.cli.platformConfig.ledgerRetentionShortened`:
 the key, the values before and after, the OS user) and does nothing
-when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. Guide:
+when it cannot `[PDX14]`; see `164.316(b)(2)(i)`. From
+2.0.0-rc.106 (not released at this walk) a core opened or closed to
+new accounts is recorded (`system.cores.setAvailability`, with
+`available` and `closed` before and after), and so is each
+`hostings` hierarchy written with `bin/platform-config.js
+--allow-orphans` (`admin.cli.platformConfig.orphansAllowed`, with
+the cores and grants it left out and the OS user), the tool doing
+nothing when it cannot record it; see `iso-27001.A.8.15`. Guide:
 "Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -11865,7 +11895,16 @@ scope platform, with a recent second factor; an operator keeps
 `dns:write` for other names. A core's
 `admin.lockdown.permissions.refused` can refuse the acts of
 `dns:zone` to every administrator and to the admin key on that
-core (the `gitops` lockdown profile does). Guide: "Roles, scopes and
+core (the `gitops` lockdown profile does). From open-pryv.io
+2.0.0-rc.106 (not released at this walk) the `hostings` hierarchy
+that the region, zone and hosting scopes are matched against can be
+held once in the platform store, replacing every core's files'
+hierarchy; writing it is an owner act with a recent second factor,
+and a write, removal or seed that would turn an active grant into an
+orphan or leave a core's hosting out is refused (`409
+platform-config-in-use`), so the reach of scoped grants does not
+shift unseen. Closing a core to new accounts has its own lockable
+permission, `cores:availability` (see A.8.2). Guide: "Roles, scopes and
 local policy" on the developer site.
 
 **OAuth2 redirect + scope enforcement.** Pryv's delegated-app
@@ -12143,7 +12182,7 @@ CAA set that would stop the platform's own certificate renewal and
 an NS set that no longer delegates to the platform's DNS cores,
 unless acknowledged. A core's `admin.lockdown.permissions.refused`
 refuses the acts of a listed permission (`dns:zone` in that
-release) to its administrator sessions and to the admin key alike
+release, `cores:availability` from 2.0.0-rc.106) to its administrator sessions and to the admin key alike
 (`403 admin-lockdown-permission`); the `gitops` profile lists it.
 From 2.0.0-rc.100 (master `19028696`)
 `config:security` with a recent second factor also gates the
@@ -12217,6 +12256,22 @@ session's home core where the second factor is off there)
 `[SYPF10]`, `[SYPF11]`, `[SYPF14]`. They are no barrier against an
 owner session in other hands: the owner permission, the step-up,
 the platform trail (values before and after) and the history are.
+From 2.0.0-rc.106 (not released at this walk) `config:security`
+with a recent second factor also gates the `hostings` hierarchy in
+the platform store, which decides what every `region:`, `zone:` and
+`hosting:` grant covers; a change that would leave an active
+grant's scope or a core's hosting out of it is refused through the
+API (`409 platform-config-in-use`, the grants and cores named), and
+only `bin/platform-config.js --allow-orphans`, on a core's shell,
+writes it, recorded in that core's platform trail (see A.8.15).
+Closing a core to new accounts, or opening it again (`PUT
+/system/admin/cores/:coreId/availability`), needs the new
+permission `cores:availability` besides `cores:write`, both from a
+grant at scope platform (`owner`, `operator`), with a recent second
+factor; a core's `admin.lockdown.permissions.refused` may refuse
+`cores:availability` alone (the `gitops` profile does, leaving the
+restart of workers allowed), and `core.available: false` in a
+core's own files cannot be overridden from the API.
 
 **Use of privileged rights.** A session is opened on the
 account's home core from a personal sign-in, stored as a hash,
@@ -12269,7 +12324,7 @@ no setting closes it on earlier releases.
 
 - tests: LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF, PCD1, PCD5, PCD7, PDX9, PDX10, PCSX3, PCSX4, PCF2, SYPF9, SYPF10, SYPF11, SYPF14, SYPF15, SYPF16, SYPF17, PSV1, PSV3
 - docs: customer-resources/administrators.md, customer-resources/admin-roles.md
-- config keys: auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, delegation.accountCreation.followRegistrationPolicy, sharedSecrets.enabled, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds
+- config keys: auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, delegation.accountCreation.followRegistrationPolicy, sharedSecrets.enabled, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings
 - primitives: access, system-streams, platform-administrators
 
 ### ISO 27001 A.8.3: A.8.3 Information access restriction
@@ -13349,6 +13404,20 @@ and records each such write in that core's platform trail
 values before and after, `shortening: true`, subject `cli` with the
 OS user), doing nothing when it cannot write that record `[PDX14]`.
 
+**The hostings hierarchy and core availability** (open-pryv.io
+2.0.0-rc.106, not released at this walk). Opening or closing a core
+to new accounts is recorded in the platform trail of the core that
+served it (`system.cores.setAvailability`: the core id, `available`
+and `closed` before and after, done or refused), as are the writes
+of the `hostings` row (`system.platformConfig.set` / `.delete` /
+`.seed`, with the values). `bin/platform-config.js
+--allow-orphans`, the one way to write a hierarchy that leaves a
+core's hosting or an active grant's scope out, records each such
+write in that core's platform trail
+(`admin.cli.platformConfig.orphansAllowed`: the cores and grants
+left out, subject `cli` with the OS user) and does nothing when it
+cannot write that record.
+
 **OAuth2 events added in open-pryv.io 2.0.0-rc.66 to 2.0.0-rc.77**:
 `oauth.nonce.reused`, `oauth.token.exchanged` (subject's trail),
 `oauth.consent.refused` reasons including
@@ -14295,6 +14364,36 @@ Still yours: writing them once every core runs the release, copying
 the `gitops` profile again (it lists the 25 keys), and setting the
 minimum of a regulated core in its own files.
 
+**The hostings hierarchy in the platform store; cores closed to new
+accounts** (open-pryv.io 2.0.0-rc.106, not released at this walk;
+developer site, "Platform configuration", "The hostings hierarchy"
+and "Closing a core to new accounts"). The regions > zones >
+hostings hierarchy can be held as one row for every core, owner
+only with a recent second factor, read at use. Unlike the other
+store keys the row is never merged with the files: it replaces
+each core's `hostings` whole, and its removal gives each core its
+files back. Its schema is closed and bounded, and a zone or hosting
+key listed twice is refused, as the boot refuses it. A write, a
+removal or a seed that would leave a core's hosting or an active
+administrator grant's scope out of the hierarchy is refused (`409
+platform-config-in-use`); the first row must list every core's
+hosting; OAuth clients and publishers restricted to a dropped
+region are reported in `warnings`, not refused. `core.hosting`
+stays in each core's files. A core can be closed to new accounts,
+or opened again, from the administration API without touching its
+files (`cores:availability`, see A.8.2); the files stay the floor
+(`core.available: false` cannot be opened from the API), the
+closure is kept over the core's restarts on this release and later,
+and `GET /system/admin/cores` says per core whether an
+administrator or its files closed it, whether it joined, and where
+its hosting sits in the hierarchy. A closure does not change the
+registration itself: on a single core, or with every core closed,
+registrations still create accounts (the answer warns). Still
+yours: writing the row once every core runs the release, copying
+the `gitops` profile again (it lists `hostings` read-only and
+refuses `cores:availability`), and moving cores and grants before
+taking a hosting out.
+
 **Checking a configuration before a restart** (open-pryv.io
 2.0.0-rc.103, `6a674404`, `39093eba`).
 `bin/check-config.js` runs the boot checks it lacked
@@ -14317,7 +14416,7 @@ run stopped part way `[BQPC1]`.
 
 - tests: CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12
 - docs: customer-resources/platform-configuration.md
-- config keys: service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds
+- config keys: service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings
 - primitives: audit, platform-administrators
 
 ### ISO 27001 A.8.11: A.8.11 Data masking
@@ -18696,7 +18795,14 @@ platform-wide writes need a `platform` grant `[ADRO6]`, `[ADRO7]`;
 from 2.0.0-rc.98 the platform's
 own DNS zone (the bare domain's records, a static entry moved to
 the platform store) is the owner's permission `dns:zone`, which
-an `operator` writing other DNS records does not hold;
+an `operator` writing other DNS records does not hold; from
+2.0.0-rc.106 (not released at this walk) closing a core to new
+accounts is a permission of its own (`cores:availability`, owner
+and operator, platform scope, a recent second factor) that a core's
+lockdown can refuse while leaving the other `cores` acts open, and
+the hostings hierarchy the scopes are matched against is written by
+an owner only, a change that would orphan an active grant being
+refused;
 a core's local policy can withhold named permissions from
 replicated grants (e.g. `audit:read` from a platform owner)
 `[ADRO10]`, `[ADRO11]`. Separation of duties: an administrator
