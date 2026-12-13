@@ -892,6 +892,13 @@ hostings (different countries / cloud regions / on-premise locations).
   each core's files; an administrator can close a core to new accounts
   (`PUT /system/admin/cores/:coreId/availability`, permission
   `cores:availability`), and `/reg/hostings` then counts it as unavailable.
+- **A core's own hosting as a row of that core** (open-pryv.io
+  2.0.0-rc.107, not released at this note's update): `core.hosting` may also
+  be held in the platform store as a row of the core concerned, written only
+  from a grant at scope platform holding `config:security`, with a recent
+  second factor, and only to a hosting of the hierarchy; it moves no data
+  but changes the hosting the platform lists for the core (registrations
+  naming a hosting, scoped grants) `[PCR5]`, `[PCK6]`.
 - **Two policies the implementer chooses between**:
   1. **End-user choice**: implementer's registration UI presents the
      available hostings; user picks. Useful for consumer apps where
@@ -1432,6 +1439,19 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   (`notApplied`) `[PCB3]`; `POST /system/admin/platform-config/seed`
   (`system.platformConfig.seed`, audited, recent second factor) takes values
   over from a core's files `[PCXD]`, `[PCXE]`.
+- **Values of one core** (open-pryv.io 2.0.0-rc.107, not released at this
+  note's update): rows of one core in the platform store, read over the
+  platform rows (`/system/admin/core-config/:coreId`, methods
+  `system.coreConfig.list` / `get` / `history` / `set` / `validate` /
+  `delete` / `seed`, served by that core only; `bin/platform-config.js
+  core`) `[PCR1]`, `[PCR2]`, `[PCC2]`; permissions `coreConfig:write`
+  (`owner`, `operator`) and `coreConfig:security` (`owner`), not
+  platform-only, given by a grant covering the core `[ADRO22]`, `[PCR3]`;
+  `core.hosting` needs `config:security` at scope platform `[PCR5]`,
+  `[PCR11]`; lockdown capability `coreConfig` (the `gitops` profile sets it
+  `readonly`) `[PCR6]`; writes in the core's platform trail
+  (`system.coreConfig.set` / `.delete` / `.seed`, `admin.cli.coreConfig.set`
+  / `.unset` / `.prune`) `[PCR7]`, `[PCK16]`.
 - **Mail templates that carry a one-time secret** (rc.100): written or removed with `config:security` (owner) and a
   recent second factor, `mail:write` alone keeping the other notices
   `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),

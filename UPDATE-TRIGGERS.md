@@ -6439,6 +6439,152 @@ At merge and release:
    delegation notices only ("sent once"), keeping the CMC correction
    (queued since 2.0.0-rc.64), which does not depend on this work.
 
+### Platform configuration: values of one core in the platform store; `coreConfig:write` and `coreConfig:security`; `core.hosting` as a row of a core (open-pryv.io 2.0.0-rc.107, not released at this walk; rows walked 2026-12-13)
+
+**Where the work lives.** open-pryv.io master, merge `bd0e739d` (review
+fixes in it), test fix `c36fe912`; codes validated against master
+`ae6f2345`. Code: `components/boiler/src/config.ts` (scopes `core-store`
+and `store-cache`), `components/business/src/platformConfig/schema.ts`
+(`CORE_SCHEMA`, `perCore`, `lengthenOnlyLocal`,
+`deletionRecordsRetentionCheck`), `platformConfig/pc/coreRows.ts`,
+`components/api-server/src/methods/systemCoreConfig.ts`,
+`routes/system-admin-core-config.ts`, `routes/systemRoutes/platformConfig.ts`,
+`components/api-server/src/storeConfigBoot.ts`,
+`components/business/src/admin/permissions.ts` and `admin/roles.ts`
+(`coreConfig:write`, `coreConfig:security`),
+`components/audit/src/apiMethods/platformConfig.ts`,
+`components/platform/src/Platform.ts` (`followHostingRow`),
+`bin/platform-config.js` (`core ...`, `export` `cores`, `import
+--with-core-rows`), `bin/master.js` (`PRYV_PREVIEWS_WORKER`),
+`config/lockdown-profiles/gitops.yml`. Public evidence: CHANGELOG-v2
+`## Unreleased` "Platform configuration: values of one core in the
+platform store", CHANGELOG-v2-back, `INSTALL.md` "Platform DB lost" (the
+configuration rows are not in the platform backup).
+
+No Section A slug, no `planned:` chip (none was queued), no tier shift;
+`reviewed_at` left unchanged. Rows say "2.0.0-rc.107, not released at this
+walk"; the primitive says "not released at this note's update". The codes
+are on open-pryv.io master, so they are in the rows' `tests:` at this walk.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.9 | new paragraph "Values of one core in the platform store" (precedence, judged at each load, a foreign row never loaded, the keys and their bounds, applies classes and readers, `core.hosting` republished, history, seed, `perCore` / `coreOverride`, files report, export / import / prune, what stays yours); the hostings paragraph points to it; one exception named: `storages.platform.integrityCheckIntervalMs` may be `0` from a row, without a second factor | `BCFL6`, `PCC1`..`PCC7`, `PCK1`, `PCK2`, `PCK3`, `PCK5`, `PCK6`, `PCK8`, `PCK9`, `PCK11`, `PCK14`..`PCK17`, `PCR1`, `PCR2`, `PCR7`, `PCR8` | the 41 per-core keys (`core.hosting` to `oauth.audienceBoundSessions`) |
+| iso-27001 | A.8.2 | new paragraph: the two permissions (not platform-only, a grant covering the core, `requireLocalScope`), the owner-only keys (trusted proxies, audience binding, mail sender, deletion-record retention lengthen only), `core.hosting` at scope platform only, the step-up keys, unknown-key rows, the dry run, lockdown `coreConfig` (`readonly`, `hidden`), the rollout order | `ADRO22`, `PCR3`, `PCR4`, `PCR5`, `PCR6`, `PCR9`, `PCR10`, `PCR11`, `PCK7`, `PCK8`, `PCK10`, `PCK12`, `PCK13` | `core.hosting`, `http.trustedProxies`, `oauth.audienceBoundSessions`, `accesses.deletionRecords.retentionDays` |
+| iso-27001 | A.5.15 | `core.hosting` as a row of the core: who may write it, a hosting of the hierarchy only, grants follow at once | `PCR5`, `PCR11`, `PCK6`, `PCK14` | `core.hosting` |
+| iso-27001 | A.8.15 | new paragraph "The rows of one core": `system.coreConfig.set` / `.delete` / `.seed` in the core's platform trail, reads and the dry run not; `admin.cli.coreConfig.set` / `.unset` / `.prune` with the OS user; the CLI writes the row first and exits 3 when the record is missing (unlike `--allow-orphans`) | `PCR7`, `PCK16`, `PCK18` | none |
+| iso-27001 | A.8.13 | new paragraph: no platform configuration row (platform-wide or of a core) is in the `bin/backup.js` platform backup; keep a `bin/platform-config.js export`, `import --with-core-rows` on each core | `PCK17` | none |
+| hipaa-security | 164.312(b) | the platform trail paragraph: the API and CLI records of the rows of one core, exit 3; the access deletion records paragraph: a row may only lengthen the retention | `PCK12`, `PCR7`, `PCK16`, `PCK18` | none (`accesses.deletionRecords.retentionDays` already there) |
+| hipaa-security | 164.316(b)(2)(i) | "Access deletion records": a row of a core, owner only, lengthen only against the core's files, a shorter row refused and not applied, removal gives the files back | `PCK10`, `PCK12` | none (already there) |
+| hipaa-security | 164.308(a)(4)(ii)(B) | `core.hosting` as a row (platform scope only); the two new permissions, scoped to the core, `requireLocalScope` | `PCR5`, `PCR11`, `ADRO22`, `PCR3` | none |
+| soc2 | CC6.3 | segregation: `coreConfig:write` (owner, operator) vs `coreConfig:security` (owner), a grant covering the core only, `core.hosting` to a platform owner only | `ADRO22`, `PCR3`, `PCR4`, `PCR11`, `PCK13` | none |
+| gdpr | Art.3 | new paragraph: `core.hosting` as a row of the core (the rc.106 sentence "the store cannot move a core" holds on rc.106 only); who may write it; moves no data but relabels the core's hosting | `PCR5`, `PCR7`, `PCR11`, `PCK6` | none |
+| gdpr | Art.32 | administrator access bullet: values of one core, the permissions, lockdown capability `coreConfig`; platform DB integrity: the check interval as a row may be `0` without a second factor | `ADRO22`, `PCR6` | none (`storages.platform.integrityCheckIntervalMs` already there) |
+| gdpr | Art.33 | breach scoping: the deletion-record retention as a row of a core may only lengthen | `PCK12` | none (already there) |
+
+Also updated: `docs/pryv-primitives.md` (`data-residency`: `core.hosting`
+as a row of a core; `platform-administrators`: "Values of one core").
+
+Walked without change:
+- **`iso-27001.A.8.21`, `iso-27001.A.8.6`, `hipaa-security.164.308(a)(5)(ii)(C)`,
+  `context/rate-limiting-and-dos-protection.md`** (the call, JSON, stream,
+  socket.io, access-request, DNS rate and password-check limits, the
+  trusted proxies): each limit, its default and its reader are unchanged;
+  a row of a core sets it within bounds that never turn it off (stated on
+  `iso-27001.A.8.9`), and the readers an API worker sets up before its load
+  take the row after it (`[PCK11]`). The previews worker takes
+  `http.trustedProxies` at a restart of the service only (A.8.9).
+- **`iso-27001.A.8.5`** (password checks under load, the mail templates):
+  the password-check slots as a row cannot be turned off; the mail sender
+  as a row of a core is owner only (A.8.2); no template rule changes.
+- **`gdpr.Art.5`, `gdpr.Art.15`, `gdpr.Art.25`** (the deletion records as
+  the narrow built-in purge): still opt-in and per core; the row rule is
+  stated on `hipaa-security.164.316(b)(2)(i)` and `gdpr.Art.33`.
+- **`hipaa-security.164.308(a)(7)(ii)(A)`**: configuration rows are not
+  ePHI; the backup note is on `iso-27001.A.8.13`.
+- **`soc2.CC8.1`, `iso-27001.A.8.32`** (change management): the history,
+  dry run, restart flags and trail of the rows of a core are cited on
+  `iso-27001.A.8.9` and A.8.15.
+- **`gdpr.Art.45`, `Art.46`, `hds`, `iso-27701`, `swiss-nlpd`** rows citing
+  `auth.hostings`: the refusal of a hosting no available core serves is
+  unchanged; the relabelling a `core.hosting` row allows is stated on
+  `gdpr.Art.3`, which they point to.
+
+Section B:
+- **B.1** (new API methods, `/system` administration): `GET
+  /system/admin/core-config/:coreId` (`system.coreConfig.list`,
+  `config:read`), `GET .../history` (`system.coreConfig.history`), `GET
+  .../:key` (`system.coreConfig.get`), `PUT .../:key` body `{ value,
+  ifRev?, validateOnly? }` (`system.coreConfig.set`, or
+  `system.coreConfig.validate` for the dry run, not recorded;
+  `coreConfig:write`), `DELETE .../:key?ifRev=`
+  (`system.coreConfig.delete`), `POST .../seed` body `{ keys }`
+  (`system.coreConfig.seed`, always a recent second factor). Served by the
+  core named only. New error ids `core-config-wrong-core` (409,
+  `data.coreId`: the core that answered) and `core-hosting-unknown` (409,
+  `data.hostings`); `platform-config-lengthen-only` now also for a row of
+  a core (`data.local`: the core's own value). `GET
+  /system/admin/platform-config` entries gain `perCore` and
+  `coreOverride`; `restartPending` / `hostRestartPending` count the rows
+  of each core. New audit method ids (platform trail):
+  `system.coreConfig.set`, `.delete`, `.seed`, and the CLI acts
+  `admin.cli.coreConfig.set`, `.unset`, `.prune`. CLI:
+  `bin/platform-config.js core list | get | set | unset | history | prune`,
+  `export` adds `cores`, `import --with-core-rows`.
+- **B.11** (config keys, permissions, platform DB, backups): 41 per-core
+  keys, plus the two `perCore` mail sender keys, may be held as rows of a
+  core (list in CHANGELOG-v2 and on `iso-27001.A.8.9`); security relevant: `core.hosting` (`config:security`
+  at scope platform, step-up, a hosting of the hierarchy),
+  `http.trustedProxies`, `oauth.audienceBoundSessions` (`true` only),
+  `accesses.deletionRecords.retentionDays` (owner only, lengthen only
+  against the core's files) and the mail sender `services.email.from.name`
+  / `.address` (owner only per core, `perCore` platform keys); step-up:
+  the access-request switches (strict value only), the DNS rate limits and
+  password-check slots (minimum 1), the worker counts; not guarded:
+  `storages.platform.integrityCheckIntervalMs` (`0` stops the check).
+  New administrator permissions `coreConfig:write` (`owner`, `operator`)
+  and `coreConfig:security` (`owner`, in the owner-only list), neither
+  platform-only; new lockdown capability `coreConfig` (the `gitops`
+  profile sets `readonly`; a release earlier than 2.0.0-rc.107 refuses a
+  lockdown naming it). Platform DB: rows `core-config/<coreId>/<key>`
+  with their revisions and history; nothing written at upgrade; a
+  downgrade ignores them. Backups: no configuration row is in the
+  `bin/backup.js` platform backup (platform rows included); the supported
+  copy is `bin/platform-config.js export` / `import --with-core-rows`. No
+  response header.
+- **B.2 to B.10**: none.
+
+Open point, not a row change: a row of
+`storages.platform.integrityCheckIntervalMs` set to `0` by
+`coreConfig:write` (no second factor) stops the master's platform-store
+check on that core at its next restart. The rows state it as it is; if
+open-pryv.io later guards the key, update `iso-27001.A.8.9`, `gdpr.Art.32`
+and the B.11 line above.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.107. If the work ships in
+   another release, replace "2.0.0-rc.107" in the rows, the primitive and
+   this heading. Remove "not released at this walk" / "not released at
+   this note's update" (the words may be split by line breaks) from
+   `iso-27001.A.8.9`, `A.8.2`, `A.5.15`, `A.8.15`, `A.8.13`,
+   `hipaa-security.164.312(b)` (twice), `164.316(b)(2)(i)`,
+   `164.308(a)(4)(ii)(B)`, `soc2.CC6.3`, `gdpr.Art.3`, `Art.32` (twice),
+   `Art.33` and `docs/pryv-primitives.md` (`data-residency`,
+   `platform-administrators`), keep the version, check the tag contains
+   `bd0e739d` and `c36fe912`, check every code of the table is in the
+   tag's test files, run `npm run validate` against the tag's tree and
+   rename this heading with the tag and its date.
+2. **Master commit named.** `iso-27001.A.8.2` and `A.8.9` name master
+   `bd0e739d`; keep it, or add the tag beside it.
+3. **Developer site.** When dev-site2 publishes the platform
+   configuration guide for per-core rows, the administrator roles
+   (`coreConfig:write`, `coreConfig:security`, capability `coreConfig`)
+   and the system reference (the six routes, `core-config-wrong-core`,
+   `core-hosting-unknown`), name the pages in "Where the work lives" and
+   in `iso-27001.A.8.9` and `A.8.2`.
+4. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the two primitive bullets and this block;
+   restore the gdpr Art.3 paragraph without its rc.107 follow-up.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
