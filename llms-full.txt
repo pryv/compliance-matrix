@@ -5473,10 +5473,10 @@ Per-aspect:
     `storages.platform.integrityCheckIntervalMs` (default 1 h,
     2.0.0-rc.33) and logs an error on a failed check; from
     2.0.0-rc.107 (not released at this walk) the interval may also
-    be a row of that core in the platform store, which an
-    administrator holding `coreConfig:write` can set to `0` (no
-    check) without a second factor, recorded in that core's
-    platform trail (see `iso-27001.A.8.9`). The 9.x to
+    be a row of that core in the platform store (a minute to a
+    day: a row cannot turn the check off, `0` stays a file line),
+    recorded in that core's platform trail (see
+    `iso-27001.A.8.9`). The 9.x to
     10.x upgrade is one-way for the rqlite data directory: follow
     `open-pryv.io/INSTALL.md`, "Upgrading the bundled rqlite (9.x
     to 10.x)", and keep rqlite's HTTP port (4001) closed to the
@@ -14838,11 +14838,10 @@ limits stop at a depth of 8 and 100 keys (they also bound the
 administration calls, so a lower row would leave the core's rows
 writable from its shell only), and the access-request switches and
 the audience binding take their strict value only, loosening them
-staying a file line `[PCK2]`. One exception to watch in the trail:
-a row of `storages.platform.integrityCheckIntervalMs` may be `0`,
-which stops the master's periodic check of the platform store on
-that core at its next restart, from `coreConfig:write` without a
-second factor. A key read at use applies at once and its
+staying a file line `[PCK2]`; likewise a row of
+`storages.platform.integrityCheckIntervalMs` holds a minute to a
+day, so it cannot stop the master's periodic check of the platform
+store (`0` stays a file line) `[PCK2]`. A key read at use applies at once and its
 removal gives the files back `[PCK3]`; a key read when a worker
 starts lists this core, and only it, as waiting for a restart of
 its workers, or of the service on its host for what the master or
