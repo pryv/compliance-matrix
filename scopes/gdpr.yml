@@ -4062,10 +4062,10 @@ requirements:
           `storages.platform.integrityCheckIntervalMs` (default 1 h,
           2.0.0-rc.33) and logs an error on a failed check; from
           2.0.0-rc.107 (not released at this walk) the interval may also
-          be a row of that core in the platform store, which an
-          administrator holding `coreConfig:write` can set to `0` (no
-          check) without a second factor, recorded in that core's
-          platform trail (see `iso-27001.A.8.9`). The 9.x to
+          be a row of that core in the platform store (a minute to a
+          day: a row cannot turn the check off, `0` stays a file line),
+          recorded in that core's platform trail (see
+          `iso-27001.A.8.9`). The 9.x to
           10.x upgrade is one-way for the rqlite data directory: follow
           `open-pryv.io/INSTALL.md`, "Upgrading the bundled rqlite (9.x
           to 10.x)", and keep rqlite's HTTP port (4001) closed to the

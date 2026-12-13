@@ -2777,11 +2777,10 @@ requirements:
       administration calls, so a lower row would leave the core's rows
       writable from its shell only), and the access-request switches and
       the audience binding take their strict value only, loosening them
-      staying a file line `[PCK2]`. One exception to watch in the trail:
-      a row of `storages.platform.integrityCheckIntervalMs` may be `0`,
-      which stops the master's periodic check of the platform store on
-      that core at its next restart, from `coreConfig:write` without a
-      second factor. A key read at use applies at once and its
+      staying a file line `[PCK2]`; likewise a row of
+      `storages.platform.integrityCheckIntervalMs` holds a minute to a
+      day, so it cannot stop the master's periodic check of the platform
+      store (`0` stays a file line) `[PCK2]`. A key read at use applies at once and its
       removal gives the files back `[PCK3]`; a key read when a worker
       starts lists this core, and only it, as waiting for a restart of
       its workers, or of the service on its host for what the master or

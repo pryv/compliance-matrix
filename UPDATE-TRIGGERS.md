@@ -6468,7 +6468,7 @@ are on open-pryv.io master, so they are in the rows' `tests:` at this walk.
 
 | Scope | Ref | What changed | Tests added | Config keys added |
 |---|---|---|---|---|
-| iso-27001 | A.8.9 | new paragraph "Values of one core in the platform store" (precedence, judged at each load, a foreign row never loaded, the keys and their bounds, applies classes and readers, `core.hosting` republished, history, seed, `perCore` / `coreOverride`, files report, export / import / prune, what stays yours); the hostings paragraph points to it; one exception named: `storages.platform.integrityCheckIntervalMs` may be `0` from a row, without a second factor | `BCFL6`, `PCC1`..`PCC7`, `PCK1`, `PCK2`, `PCK3`, `PCK5`, `PCK6`, `PCK8`, `PCK9`, `PCK11`, `PCK14`..`PCK17`, `PCR1`, `PCR2`, `PCR7`, `PCR8` | the 41 per-core keys (`core.hosting` to `oauth.audienceBoundSessions`) |
+| iso-27001 | A.8.9 | new paragraph "Values of one core in the platform store" (precedence, judged at each load, a foreign row never loaded, the keys and their bounds, applies classes and readers, `core.hosting` republished, history, seed, `perCore` / `coreOverride`, files report, export / import / prune, what stays yours); the hostings paragraph points to it; `storages.platform.integrityCheckIntervalMs` as a row cannot turn the check off | `BCFL6`, `PCC1`..`PCC7`, `PCK1`, `PCK2`, `PCK3`, `PCK5`, `PCK6`, `PCK8`, `PCK9`, `PCK11`, `PCK14`..`PCK17`, `PCR1`, `PCR2`, `PCR7`, `PCR8` | the 41 per-core keys (`core.hosting` to `oauth.audienceBoundSessions`) |
 | iso-27001 | A.8.2 | new paragraph: the two permissions (not platform-only, a grant covering the core, `requireLocalScope`), the owner-only keys (trusted proxies, audience binding, mail sender, deletion-record retention lengthen only), `core.hosting` at scope platform only, the step-up keys, unknown-key rows, the dry run, lockdown `coreConfig` (`readonly`, `hidden`), the rollout order | `ADRO22`, `PCR3`, `PCR4`, `PCR5`, `PCR6`, `PCR9`, `PCR10`, `PCR11`, `PCK7`, `PCK8`, `PCK10`, `PCK12`, `PCK13` | `core.hosting`, `http.trustedProxies`, `oauth.audienceBoundSessions`, `accesses.deletionRecords.retentionDays` |
 | iso-27001 | A.5.15 | `core.hosting` as a row of the core: who may write it, a hosting of the hierarchy only, grants follow at once | `PCR5`, `PCR11`, `PCK6`, `PCK14` | `core.hosting` |
 | iso-27001 | A.8.15 | new paragraph "The rows of one core": `system.coreConfig.set` / `.delete` / `.seed` in the core's platform trail, reads and the dry run not; `admin.cli.coreConfig.set` / `.unset` / `.prune` with the OS user; the CLI writes the row first and exits 3 when the record is missing (unlike `--allow-orphans`) | `PCR7`, `PCK16`, `PCK18` | none |
@@ -6478,7 +6478,7 @@ are on open-pryv.io master, so they are in the rows' `tests:` at this walk.
 | hipaa-security | 164.308(a)(4)(ii)(B) | `core.hosting` as a row (platform scope only); the two new permissions, scoped to the core, `requireLocalScope` | `PCR5`, `PCR11`, `ADRO22`, `PCR3` | none |
 | soc2 | CC6.3 | segregation: `coreConfig:write` (owner, operator) vs `coreConfig:security` (owner), a grant covering the core only, `core.hosting` to a platform owner only | `ADRO22`, `PCR3`, `PCR4`, `PCR11`, `PCK13` | none |
 | gdpr | Art.3 | new paragraph: `core.hosting` as a row of the core (the rc.106 sentence "the store cannot move a core" holds on rc.106 only); who may write it; moves no data but relabels the core's hosting | `PCR5`, `PCR7`, `PCR11`, `PCK6` | none |
-| gdpr | Art.32 | administrator access bullet: values of one core, the permissions, lockdown capability `coreConfig`; platform DB integrity: the check interval as a row may be `0` without a second factor | `ADRO22`, `PCR6` | none (`storages.platform.integrityCheckIntervalMs` already there) |
+| gdpr | Art.32 | administrator access bullet: values of one core, the permissions, lockdown capability `coreConfig`; platform DB integrity: the check interval as a row of a core, a minute to a day (a row cannot turn it off) | `ADRO22`, `PCR6` | none (`storages.platform.integrityCheckIntervalMs` already there) |
 | gdpr | Art.33 | breach scoping: the deletion-record retention as a row of a core may only lengthen | `PCK12` | none (already there) |
 
 Also updated: `docs/pryv-primitives.md` (`data-residency`: `core.hosting`
@@ -6539,8 +6539,9 @@ Section B:
   against the core's files) and the mail sender `services.email.from.name`
   / `.address` (owner only per core, `perCore` platform keys); step-up:
   the access-request switches (strict value only), the DNS rate limits and
-  password-check slots (minimum 1), the worker counts; not guarded:
-  `storages.platform.integrityCheckIntervalMs` (`0` stops the check).
+  password-check slots (minimum 1), the worker counts; bounded, not
+  step-up: `storages.platform.integrityCheckIntervalMs` (a minute to a
+  day: a row cannot turn the check off, `0` stays a file line).
   New administrator permissions `coreConfig:write` (`owner`, `operator`)
   and `coreConfig:security` (`owner`, in the owner-only list), neither
   platform-only; new lockdown capability `coreConfig` (the `gitops`
@@ -6553,12 +6554,11 @@ Section B:
   response header.
 - **B.2 to B.10**: none.
 
-Open point, not a row change: a row of
-`storages.platform.integrityCheckIntervalMs` set to `0` by
-`coreConfig:write` (no second factor) stops the master's platform-store
-check on that core at its next restart. The rows state it as it is; if
-open-pryv.io later guards the key, update `iso-27001.A.8.9`, `gdpr.Art.32`
-and the B.11 line above.
+Point found at this walk and closed before the release: a row of
+`storages.platform.integrityCheckIntervalMs` could be `0` (no check) from
+`coreConfig:write` without a second factor; open-pryv.io master now bounds
+the row to a minute to a day (`[PCK2]`), and `iso-27001.A.8.9`,
+`gdpr.Art.32` and the B.11 line above say so.
 
 At release:
 1. **Release.** This block assumes 2.0.0-rc.107. If the work ships in
