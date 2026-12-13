@@ -173,13 +173,30 @@ above (`hosting-unavailable`), but a registration without a
 hosting, with every core closed, still lands on the core that
 receives it, which is one more reason to send the `hosting`.
 
+**A core's own hosting as a row of that core (open-pryv.io
+2.0.0-rc.107, not released at this walk).** From this release
+`core.hosting` may also be held in the platform store, as a row of
+the core concerned, so the sentence above ("the store cannot move a
+core to another jurisdiction") holds on 2.0.0-rc.106 only. Such a
+row is written, removed or seeded only by an administrator holding
+`config:security` from a grant at scope platform, with a recent
+second factor, and only to a hosting of the hierarchy (`409
+core-hosting-unknown`); an owner scoped to the core cannot change
+it, and each change is in that core's platform trail `[PCR5]`,
+`[PCR11]`, `[PCR7]`. It moves no data: it changes the hosting the
+platform lists for the core, so which registrations naming a
+hosting may land there and which scoped grants cover it, at once
+`[PCK6]`. Keep it equal to where the core actually runs; a change
+that names another jurisdiction relabels the accounts the core
+already holds without moving them.
+
 Note: even with EU-only hosting, if you have a non-EU establishment
 offering services to EU subjects, Art.3(2) still pulls you into
 GDPR.
 
 **Evidence**
 
-- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1
+- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1, PCR5, PCR7, PCR11, PCK6
 - primitives: data-residency
 
 ## GDPR Art.4: Definitions
@@ -3844,7 +3861,12 @@ Per-aspect:
     (`admin.lockdown.permissions.refused`, `dns:zone`: the
     platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
     `cores:availability`: a core
-    opened or closed to new accounts). Details on
+    opened or closed to new accounts). From 2.0.0-rc.107 (not
+    released at this walk) the store also holds values of one core,
+    written through that core with `coreConfig:write` (owner-only
+    keys with `coreConfig:security`), and lockdown's capability
+    `coreConfig` refuses them on a core (the `gitops` profile sets
+    it `readonly`) `[ADRO22]`, `[PCR6]`. Details on
     `iso-27001.A.8.2`.
   - Delegate-account control: IMPLEMENTED, account delegation
     (`open-pryv.io/components/delegation/`) issues a delegate an
@@ -4132,7 +4154,12 @@ Per-aspect:
     than letting its copy diverge; the master also re-checks
     this node's copy every
     `storages.platform.integrityCheckIntervalMs` (default 1 h,
-    2.0.0-rc.33) and logs an error on a failed check. The 9.x to
+    2.0.0-rc.33) and logs an error on a failed check; from
+    2.0.0-rc.107 (not released at this walk) the interval may also
+    be a row of that core in the platform store, which an
+    administrator holding `coreConfig:write` can set to `0` (no
+    check) without a second factor, recorded in that core's
+    platform trail (see `iso-27001.A.8.9`). The 9.x to
     10.x upgrade is one-way for the rqlite data directory: follow
     `open-pryv.io/INSTALL.md`, "Upgrading the bundled rqlite (9.x
     to 10.x)", and keep rqlite's HTTP port (4001) closed to the
@@ -4322,7 +4349,7 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3, ADRO22, PCR6
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
 - config keys: auth.adminAccessKeyScope, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
@@ -4361,7 +4388,11 @@ Breach scoping is single-command (shipped in open-pryv.io
     deletion records were purged after
     `accesses.deletionRecords.retentionDays`, an opt-in setting
     since open-pryv.io 2.0.0-rc.56: choose it with breach
-    scoping in mind). Existing
+    scoping in mind; from 2.0.0-rc.107, not released at this walk,
+    it may also be a row of a core in the platform store, owner
+    only, which may only keep the records at least as long as the
+    core's own files, so no administration session can shorten
+    it `[PCK12]`). Existing
     deployments index pre-existing accesses once per core with
     `bin/backfill-access-index.js`.
   - Read audit rows carry `content.recordCount` and
@@ -4394,7 +4425,7 @@ run around the audit data.
 
 **Evidence**
 
-- tests: BRSC6, ADP1
+- tests: BRSC6, ADP1, PCK12
 - docs: customer-resources/audit-setup.md
 - config keys: accesses.deletionRecords.retentionDays
 - primitives: audit, encryption-at-rest-secrets

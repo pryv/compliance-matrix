@@ -322,7 +322,18 @@ zone and hosting scopes are matched against can be held in the
 platform store, written by an owner with a recent second factor;
 a change that would leave an active grant's scope out of it is
 refused, so a scoped grant does not silently stop or start
-covering a core (see `iso-27001.A.8.2`). Your policy
+covering a core (see `iso-27001.A.8.2`). From 2.0.0-rc.107 (not
+released at this walk) a core's own place in that hierarchy
+(`core.hosting`) can be a row of that core in the platform store,
+written only from a grant at scope platform holding
+`config:security`, with a recent second factor, and only to a
+hosting of the hierarchy; the scoped grants follow it at once, and
+an owner scoped to the core can neither write, remove nor seed it
+`[PCR5]`, `[PCR11]`. The same release adds `coreConfig:write`
+(`owner`, `operator`) and `coreConfig:security` (`owner`) for the
+other values of one core, given by a grant scoped to that core and
+withheld from replicated grants by
+`admin.localPolicy.requireLocalScope` `[ADRO22]`, `[PCR3]`. Your policy
 decides who is given which role. Guide: "Roles, scopes and local
 policy" on the developer site.
 
@@ -368,7 +379,7 @@ mint a new one, which revokes its children too).
 
 **Evidence**
 
-- tests: AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7, MGS3, MGS4, MGN5, MGS8, MGS9, MGC1, MGC2, MGC3, MGC4, MSA17, MSA18, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MGR3, MSP5, MSA10, MSA11, MGU7, MGU8, MGU9, MSP7
+- tests: AA01, ACCP, CMCMB, GA01, GA02, MB30, MB31, MB32, MB34, ADMR2, ADMS13, ADRO16, ADRO1, ADRO4, ADRO10, ADRO21, ADDG7, ADMR7, MGS3, MGS4, MGN5, MGS8, MGS9, MGC1, MGC2, MGC3, MGC4, MSA17, MSA18, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MGR3, MSP5, MSA10, MSA11, MGU7, MGU8, MGU9, MSP7, PCR5, PCR11, ADRO22, PCR3
 - docs: customer-resources/admin-roles.md
 - config keys: admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, managedStorage.active, managedStorage.userAccess.permissions
 - primitives: access, permissions, clientData, stream, CMC, platform-administrators, managed-storage
@@ -1830,7 +1841,9 @@ is deleted; since open-pryv.io 2.0.0-rc.56 you may have them
 purged after `accesses.deletionRecords.retentionDays`, past which
 an audit row shows such an access by id only `[ADP1]`, `[ADR5]`.
 Set it no shorter than your audit-review and retention needs
-(see 164.316(b)(2)(i)). The reference
+(see 164.316(b)(2)(i)); from 2.0.0-rc.107 (not released at this
+walk) a row of a core in the platform store may only lengthen it
+`[PCK12]`. The reference
 account app's audit page shows such an access as "<member
 access> via <grant name>", deleted accesses included, from its
 first release after 0.21.0 (app-web-user-account). On the
@@ -1969,7 +1982,15 @@ new accounts is recorded (`system.cores.setAvailability`, with
 `hostings` hierarchy written with `bin/platform-config.js
 --allow-orphans` (`admin.cli.platformConfig.orphansAllowed`, with
 the cores and grants it left out and the OS user), the tool doing
-nothing when it cannot record it; see `iso-27001.A.8.15`. Guide:
+nothing when it cannot record it; see `iso-27001.A.8.15`. From
+2.0.0-rc.107 (not released at this walk) the writes of a core's own
+configuration rows are recorded in that core's trail
+(`system.coreConfig.set` / `.delete` / `.seed`, with the values
+before and after) `[PCR7]`, and so are those of
+`bin/platform-config.js core` (`admin.cli.coreConfig.set` /
+`.unset` / `.prune`, with the OS user) `[PCK16]`; the tool writes
+the row first and ends with exit status 3 when it could not write
+the record `[PCK18]`. Guide:
 "Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -2048,7 +2069,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18
 - docs: customer-resources/admin-audit.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays
 - primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -3190,7 +3211,17 @@ you set `accesses.deletionRecords.retentionDays` above 0, in
 which case the master purges older ones once a day, whatever
 `audit.onUserDelete` says `[ADP1]`. The audit rows themselves are
 kept; past the purge they name such an access by id only. A
-retention shorter than six years shortens that attribution.
+retention shorter than six years shortens that attribution. From
+open-pryv.io 2.0.0-rc.107 (not released at this walk) the setting
+may also be a row of a core in the platform store: written by an
+owner only (`coreConfig:security`) with a recent second factor, and
+only when it keeps the records at least as long as that core's own
+files (`0`, the shipped value, is forever and the longest, so with
+it a row may only hold `0`); a shorter row is refused (`409
+platform-config-lengthen-only`) and, put straight into the platform
+database, is not applied; removing the row gives the files back
+`[PCK10]`, `[PCK12]`. Shortening stays a change of the core's own
+files.
 
 **Account auto-deletion (open-pryv.io 2.0.0-rc.66, `8521c8d5`).**
 An account erased because its holder scheduled it, or because
@@ -3266,7 +3297,7 @@ reading; the conservative one keeps them six years.
 
 **Evidence**
 
-- tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14
+- tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md
 - config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported
 - primitives: backup-restore, audit, account-auto-deletion
