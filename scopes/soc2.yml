@@ -739,7 +739,7 @@ requirements:
       that authority. In open-pryv.io 2.0.0-rc.23.
 
       **De-provisioning when the delegate's own account goes**
-      (open-pryv.io 2.0.0-rc.107, not released at this walk). A
+      (open-pryv.io 2.0.0-rc.107). A
       delegation is bound to the delegate account, not its username:
       Pryv asks the delegate's core, with the relationship's own
       credential, whether that account still holds the relationship (at
@@ -849,7 +849,7 @@ requirements:
       lockdown can refuse while leaving the other `cores` acts open, and
       the hostings hierarchy the scopes are matched against is written by
       an owner only, a change that would orphan an active grant being
-      refused; from 2.0.0-rc.107 (not released at this walk) the values
+      refused; from 2.0.0-rc.107 the values
       of one core held in the platform store split the same way:
       `coreConfig:write` (`owner`, `operator`) for that core's limits and
       tuning, `coreConfig:security` (`owner` only) for its owner-only

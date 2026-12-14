@@ -893,7 +893,7 @@ hostings (different countries / cloud regions / on-premise locations).
   (`PUT /system/admin/cores/:coreId/availability`, permission
   `cores:availability`), and `/reg/hostings` then counts it as unavailable.
 - **A core's own hosting as a row of that core** (open-pryv.io
-  2.0.0-rc.107, not released at this note's update): `core.hosting` may also
+  2.0.0-rc.107): `core.hosting` may also
   be held in the platform store as a row of the core concerned, written only
   from a grant at scope platform holding `config:security`, with a recent
   second factor, and only to a hosting of the hierarchy; it moves no data
@@ -1439,8 +1439,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   (`notApplied`) `[PCB3]`; `POST /system/admin/platform-config/seed`
   (`system.platformConfig.seed`, audited, recent second factor) takes values
   over from a core's files `[PCXD]`, `[PCXE]`.
-- **Values of one core** (open-pryv.io 2.0.0-rc.107, not released at this
-  note's update): rows of one core in the platform store, read over the
+- **Values of one core** (open-pryv.io 2.0.0-rc.107): rows of one core in the platform store, read over the
   platform rows (`/system/admin/core-config/:coreId`, methods
   `system.coreConfig.list` / `get` / `history` / `set` / `validate` /
   `delete` / `seed`, served by that core only; `bin/platform-config.js

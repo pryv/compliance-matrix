@@ -6349,22 +6349,23 @@ runs); `bin/bootstrap.js revoke-token` no longer removes a joined core
 its own resolves stored scopes again at start (the 2.0.0-rc.105 fix's
 coverage; the context note unchanged).
 
-### Account delegation: a relationship bound to the delegate account, not its name; teardown deliveries of a deleted account retried; `bin/admin.js delegation audit-delegates` (open-pryv.io 2.0.0-rc.107, not released at this walk; rows walked 2026-12-11)
+### Account delegation: a relationship bound to the delegate account, not its name; teardown deliveries of a deleted account retried; `bin/admin.js delegation audit-delegates` (open-pryv.io 2.0.0-rc.107, tag on `d9cc418f`, released 2026-12-13; rows walked 2026-12-11)
 
 **Where the work lives.** open-pryv.io branch
 `fix/delegation-teardown-binding` (head `65a0368e`, which merges master
-`2919d855`), not merged at this walk. Code:
+`2919d855`), fast-forwarded into master at `65a0368e`, in the
+2.0.0-rc.107 tag. Code:
 `components/delegation/src/verify.ts` (the verdict),
 `components/delegation/src/detach.ts` (`retireRelationship`),
 `components/delegation/src/patMint.ts` (token issue and `getToken`),
 `components/api-server/src/methods/helpers/delegationVerify.ts`,
 `delegationAudit.ts`, `methods/delegations.ts` (the peer method, the list
 checks, the outbox deliveries), `bin/admin.js` (the tool). Public
-evidence: CHANGELOG-v2 `## Unreleased` "Delegation: a relationship is
+evidence: CHANGELOG-v2 `## 2.0.0-rc.107` "Delegation: a relationship is
 bound to the delegate account, not its name";
-`docs/setup-and-administrators.md` "Delegation relationships"; dev-site2
-guide "When the delegate account is gone" (branch
-`docs/delegation-binding`, not published at this walk).
+`docs/setup-and-administrators.md` "Delegation relationships"; developer
+site guide "When the delegate account is gone"
+(`guides/account-delegation.md`, published with the release).
 
 No Section A slug, no `planned:` chip (none was queued), no tier shift;
 `reviewed_at` left unchanged. Rows say "2.0.0-rc.107, not released at
@@ -6439,7 +6440,22 @@ At merge and release:
    delegation notices only ("sent once"), keeping the CMC correction
    (queued since 2.0.0-rc.64), which does not depend on this work.
 
-### Platform configuration: values of one core in the platform store; `coreConfig:write` and `coreConfig:security`; `core.hosting` as a row of a core (open-pryv.io 2.0.0-rc.107, not released at this walk; rows walked 2026-12-13)
+Applied 2026-12-14, the delegation binding **released in 2.0.0-rc.107**
+(tag on `d9cc418f`, cut without the account transfer): the branch head
+`65a0368e` is in master and in the tag (`merge-base --is-ancestor`); "not
+released at this walk" / "not released at this note's update" removed from
+the rows (hipaa-security 164.312(a)(1), 164.308(a)(1)(ii)(D),
+164.308(a)(3)(ii)(C); gdpr Art.17, Art.32; soc2 CC6.2; iso-27001 A.5.15,
+A.5.16) and both context notes (`context/delegation-model.md`, twice;
+`context/code-security-review-2026.md`, "released 2026-12-13"). Every code
+of the table is in the tag's test files. `SECURITY-AUDIT.md` has no entry
+for 2.0.0-rc.107 at this update (its revision 44 follows the deploy):
+the residual wording of `context/code-security-review-2026.md` stays as
+walked until then. The developer site published the delegation pages with
+the release (pryv.github.io `641d64c2`, from dev-site2 `main` `33f474a`
+with the transfer docs reverted).
+
+### Platform configuration: values of one core in the platform store; `coreConfig:write` and `coreConfig:security`; `core.hosting` as a row of a core (open-pryv.io 2.0.0-rc.107, tag on `d9cc418f`, released 2026-12-13; rows walked 2026-12-13)
 
 **Where the work lives.** open-pryv.io master, merge `bd0e739d` (review
 fixes in it), test fix `c36fe912`; codes validated against master
@@ -6457,9 +6473,14 @@ and `store-cache`), `components/business/src/platformConfig/schema.ts`
 `bin/platform-config.js` (`core ...`, `export` `cores`, `import
 --with-core-rows`), `bin/master.js` (`PRYV_PREVIEWS_WORKER`),
 `config/lockdown-profiles/gitops.yml`. Public evidence: CHANGELOG-v2
-`## Unreleased` "Platform configuration: values of one core in the
+`## 2.0.0-rc.107` "Platform configuration: values of one core in the
 platform store", CHANGELOG-v2-back, `INSTALL.md` "Platform DB lost" (the
-configuration rows are not in the platform backup).
+configuration rows are not in the platform backup). Developer site
+(published with the release): "Platform configuration", "Per-core rows:
+values of one core" (`customer-resources/platform-configuration.md`);
+"Administrator roles", "Permissions" (`coreConfig:write`,
+`coreConfig:security`, capability `coreConfig`); the administration
+reference, "List a core's configuration rows" and the routes after it.
 
 No Section A slug, no `planned:` chip (none was queued), no tier shift;
 `reviewed_at` left unchanged. Rows say "2.0.0-rc.107, not released at this
@@ -6556,7 +6577,7 @@ Section B:
 
 Point found at this walk and closed before the release: a row of
 `storages.platform.integrityCheckIntervalMs` could be `0` (no check) from
-`coreConfig:write` without a second factor; open-pryv.io master now bounds
+`coreConfig:write` without a second factor; open-pryv.io 2.0.0-rc.107 bounds
 the row to a minute to a day (`[PCK2]`), and `iso-27001.A.8.9`,
 `gdpr.Art.32` and the B.11 line above say so.
 
@@ -6584,6 +6605,20 @@ At release:
 4. **Withdrawn before release.** Remove the sentences, the codes and the
    config keys added above, the two primitive bullets and this block;
    restore the gdpr Art.3 paragraph without its rc.107 follow-up.
+
+Applied 2026-12-14, the rows of one core **released in 2.0.0-rc.107** (tag
+on `d9cc418f`): `bd0e739d`, `c36fe912` and the validated master `ae6f2345`
+are in the tag (`merge-base --is-ancestor`), and so is the bound of
+`storages.platform.integrityCheckIntervalMs` as a row (a minute to a day in
+the tag's `CORE_SCHEMA`). "not released at this walk" / "not released at
+this note's update" removed from the rows (iso-27001 A.8.9, A.8.2, A.5.15,
+A.8.15, A.8.13; hipaa-security 164.312(b), twice, 164.316(b)(2)(i),
+164.308(a)(4)(ii)(B); soc2 CC6.3; gdpr Art.3, Art.32, twice, Art.33) and
+the two primitive bullets (`data-residency`, `platform-administrators`).
+Master `bd0e739d` kept in `iso-27001.A.8.2` and `A.8.9`, which now name the
+developer site pages (step 3). Every code of the table is in the tag's
+test files. Developer site published with the release (pryv.github.io
+`641d64c2`).
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

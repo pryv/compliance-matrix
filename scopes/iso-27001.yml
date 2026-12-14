@@ -126,7 +126,7 @@ requirements:
       platform-config-in-use`), so the reach of scoped grants does not
       shift unseen. Closing a core to new accounts has its own lockable
       permission, `cores:availability` (see A.8.2). From open-pryv.io
-      2.0.0-rc.107 (not released at this walk) a core's own place in that
+      2.0.0-rc.107 a core's own place in that
       hierarchy (`core.hosting`) can be a row of that core in the platform
       store: written, removed or seeded only from a grant at scope
       platform holding `config:security`, with a recent second factor,
@@ -190,8 +190,7 @@ requirements:
       a pending invite cancelled while its delegate obtained a token no
       longer leaves that token alive (detail on
       `hipaa-security.164.312(a)(1)`) `[DEU04]`, `[DUPG1]`, `[DCRC3]`,
-      `[DCRC4]`. From open-pryv.io 2.0.0-rc.107 (not released at this
-      walk) the delegate token is bound to the delegate account, not its
+      `[DCRC4]`. From open-pryv.io 2.0.0-rc.107 the delegate token is bound to the delegate account, not its
       name: a delegate account found gone (deleted, its name possibly
       registered again) loses its token, control access and grants on
       the controlled account at the next check `[DVF01]`, `[DV2C1]`,
@@ -508,8 +507,9 @@ requirements:
       `cores:availability` alone (the `gitops` profile does, leaving the
       restart of workers allowed), and `core.available: false` in a
       core's own files cannot be overridden from the API.
-      From 2.0.0-rc.107 (open-pryv.io master `bd0e739d`, not released at
-      this walk) the platform store also holds values of one core, as
+      From 2.0.0-rc.107 (open-pryv.io master `bd0e739d`; developer site,
+      "Administrator roles", "Permissions", and "Platform configuration",
+      "Who may write a per-core row") the platform store also holds values of one core, as
       rows of that core (see A.8.9), under two new permissions that are
       not platform-only: `coreConfig:write` (`owner`, `operator`) and
       `coreConfig:security` (`owner` only, for the keys marked
@@ -1518,8 +1518,7 @@ requirements:
       **The configuration rows of the platform store are not in the
       platform backup.** `bin/backup.js` carries no platform
       configuration row: neither the platform-wide values (held in the
-      store since 2.0.0-rc.99) nor, from 2.0.0-rc.107 (not released at
-      this walk), the values of one core (see A.8.9). The server's
+      store since 2.0.0-rc.99) nor, from 2.0.0-rc.107, the values of one core (see A.8.9). The server's
       `INSTALL.md` says so from that release. Keep a `node
       bin/platform-config.js export` with your backups: it holds the
       platform rows and the rows of every core (`cores`); `import`
@@ -1790,8 +1789,7 @@ requirements:
       left out, subject `cli` with the OS user) and does nothing when it
       cannot write that record.
 
-      **The rows of one core** (open-pryv.io 2.0.0-rc.107, not released at
-      this walk; see A.8.9). A write, removal or seed of a core's own rows
+      **The rows of one core** (open-pryv.io 2.0.0-rc.107; see A.8.9). A write, removal or seed of a core's own rows
       through the administration API is recorded in that core's platform
       trail (`system.coreConfig.set` / `.delete` / `.seed`: the core id,
       the key, the values before and after, done or refused, with the
@@ -2746,7 +2744,8 @@ requirements:
       taking a hosting out.
 
       **Values of one core in the platform store** (open-pryv.io
-      2.0.0-rc.107, master `bd0e739d`, not released at this walk). Besides
+      2.0.0-rc.107, master `bd0e739d`; developer site, "Platform
+      configuration", "Per-core rows: values of one core"). Besides
       the platform-wide rows, the store holds rows of one core, written
       through that core only (`/system/admin/core-config/:coreId`; another
       core answers `409 core-config-wrong-core`) or with
@@ -3176,7 +3175,7 @@ requirements:
       `context/delegation-model.md`.
 
       **The relationship follows the delegate's identity, not its
-      name** (open-pryv.io 2.0.0-rc.107, not released at this walk). A
+      name** (open-pryv.io 2.0.0-rc.107). A
       username freed by an account's deletion can be registered again
       by someone else. From that release a delegation is bound to the
       delegate account it was opened with: Pryv checks, with the

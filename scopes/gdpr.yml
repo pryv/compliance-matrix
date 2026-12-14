@@ -174,7 +174,7 @@ requirements:
       receives it, which is one more reason to send the `hosting`.
 
       **A core's own hosting as a row of that core (open-pryv.io
-      2.0.0-rc.107, not released at this walk).** From this release
+      2.0.0-rc.107).** From this release
       `core.hosting` may also be held in the platform store, as a row of
       the core concerned, so the sentence above ("the store cannot move a
       core to another jurisdiction") holds on 2.0.0-rc.106 only. Such a
@@ -2273,8 +2273,7 @@ requirements:
           since 2.0.0-rc.53, https://github.com/pryv/open-pryv.io/issues/157);
           the delegation ones (the release of a deleted delegate, the
           refusal of its pending invites, the detach notice of a deleted
-          controlled account) from 2.0.0-rc.107 (not released at this
-          walk), for 30 hours `[DRO01]`, `[DRO03]`, with
+          controlled account) from 2.0.0-rc.107, for 30 hours `[DRO01]`, `[DRO03]`, with
           `cmc.retryLoop.enabled` on (the default). From the same
           release a delegation is bound to the delegate account, not
           its name: a controlled account whose delegate was erased has
@@ -3767,8 +3766,7 @@ requirements:
           (`admin.lockdown.permissions.refused`, `dns:zone`: the
           platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
           `cores:availability`: a core
-          opened or closed to new accounts). From 2.0.0-rc.107 (not
-          released at this walk) the store also holds values of one core,
+          opened or closed to new accounts). From 2.0.0-rc.107 the store also holds values of one core,
           written through that core with `coreConfig:write` (owner-only
           keys with `coreConfig:security`), and lockdown's capability
           `coreConfig` refuses them on a core (the `gitops` profile sets
@@ -3842,7 +3840,7 @@ requirements:
           recorded); every refusal answers one `403` and is logged on the
           account's core `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`,
           `[DUCX1]` to `[DUCX4]`. See `context/delegation-model.md`.
-          From open-pryv.io 2.0.0-rc.107 (not released at this walk) a
+          From open-pryv.io 2.0.0-rc.107 a
           delegation is bound to the delegate account, not its name:
           Pryv asks the delegate's core, with the relationship's own
           credential, whether that account still holds the relationship
@@ -4061,7 +4059,7 @@ requirements:
           this node's copy every
           `storages.platform.integrityCheckIntervalMs` (default 1 h,
           2.0.0-rc.33) and logs an error on a failed check; from
-          2.0.0-rc.107 (not released at this walk) the interval may also
+          2.0.0-rc.107 the interval may also
           be a row of that core in the platform store (a minute to a
           day: a row cannot turn the check off, `0` stays a file line),
           recorded in that core's platform trail (see
@@ -4284,7 +4282,7 @@ requirements:
           deletion records were purged after
           `accesses.deletionRecords.retentionDays`, an opt-in setting
           since open-pryv.io 2.0.0-rc.56: choose it with breach
-          scoping in mind; from 2.0.0-rc.107, not released at this walk,
+          scoping in mind; from 2.0.0-rc.107,
           it may also be a row of a core in the platform store, owner
           only, which may only keep the records at least as long as the
           core's own files, so no administration session can shorten
