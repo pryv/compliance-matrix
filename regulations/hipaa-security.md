@@ -72,7 +72,7 @@ each run leaves one record in the platform trail
 `[CMAP2]`, `[CMAP7]`, `[CMAP8]`. `node bin/admin.js limits report`
 (merged on master `ad471bb2`) lists what accounts hold against the
 size limits and quotas `[LRPT1]`; it is not recorded in the trail.
-From open-pryv.io 2.0.0-rc.107 (not released at this walk)
+From open-pryv.io 2.0.0-rc.107
 `node bin/admin.js delegation audit-delegates` lists the
 delegation relationships of a core's accounts whose delegate
 account no longer holds them (deleted, or its name registered
@@ -231,8 +231,7 @@ shared admin key, rotate it, or run with
 `auth.adminAccessKeyScope: break-glass` so that it reaches few
 routes (see 164.312(a)(2)(ii)).
 
-**Delegates whose account is deleted** (open-pryv.io 2.0.0-rc.107,
-not released at this walk). A workforce member acting as the
+**Delegates whose account is deleted** (open-pryv.io 2.0.0-rc.107). A workforce member acting as the
 delegate of a patient's account (a caregiver, a personal
 representative) holds an owner-equivalent token there. Deleting
 that member's own account ends what it held on each account it
@@ -322,8 +321,7 @@ zone and hosting scopes are matched against can be held in the
 platform store, written by an owner with a recent second factor;
 a change that would leave an active grant's scope out of it is
 refused, so a scoped grant does not silently stop or start
-covering a core (see `iso-27001.A.8.2`). From 2.0.0-rc.107 (not
-released at this walk) a core's own place in that hierarchy
+covering a core (see `iso-27001.A.8.2`). From 2.0.0-rc.107 a core's own place in that hierarchy
 (`core.hosting`) can be a row of that core in the platform store,
 written only from a grant at scope platform holding
 `config:security`, with a recent second factor, and only to a
@@ -1022,7 +1020,7 @@ delegation-not-active`) `[DCRC1]` to `[DCRC5]`, `[DCOL1]`. See
 `context/delegation-model.md`.
 
 **A delegation is bound to the delegate account, not its name**
-(open-pryv.io 2.0.0-rc.107, not released at this walk). Up to
+(open-pryv.io 2.0.0-rc.107). Up to
 2.0.0-rc.106, when the end of a deleted delegate's relationships
 did not reach the controlled account's core, the relationship kept
 a working owner-equivalent token there, and a delegate on another
@@ -1841,8 +1839,7 @@ is deleted; since open-pryv.io 2.0.0-rc.56 you may have them
 purged after `accesses.deletionRecords.retentionDays`, past which
 an audit row shows such an access by id only `[ADP1]`, `[ADR5]`.
 Set it no shorter than your audit-review and retention needs
-(see 164.316(b)(2)(i)); from 2.0.0-rc.107 (not released at this
-walk) a row of a core in the platform store may only lengthen it
+(see 164.316(b)(2)(i)); from 2.0.0-rc.107 a row of a core in the platform store may only lengthen it
 `[PCK12]`. The reference
 account app's audit page shows such an access as "<member
 access> via <grant name>", deleted accesses included, from its
@@ -1983,7 +1980,7 @@ new accounts is recorded (`system.cores.setAvailability`, with
 --allow-orphans` (`admin.cli.platformConfig.orphansAllowed`, with
 the cores and grants it left out and the OS user), the tool doing
 nothing when it cannot record it; see `iso-27001.A.8.15`. From
-2.0.0-rc.107 (not released at this walk) the writes of a core's own
+2.0.0-rc.107 the writes of a core's own
 configuration rows are recorded in that core's trail
 (`system.coreConfig.set` / `.delete` / `.seed`, with the values
 before and after) `[PCR7]`, and so are those of
@@ -3212,7 +3209,7 @@ which case the master purges older ones once a day, whatever
 `audit.onUserDelete` says `[ADP1]`. The audit rows themselves are
 kept; past the purge they name such an access by id only. A
 retention shorter than six years shortens that attribution. From
-open-pryv.io 2.0.0-rc.107 (not released at this walk) the setting
+open-pryv.io 2.0.0-rc.107 the setting
 may also be a row of a core in the platform store: written by an
 owner only (`coreConfig:security`) with a recent second factor, and
 only when it keeps the records at least as long as that core's own

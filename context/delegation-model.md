@@ -280,7 +280,7 @@ account. Up to 2.0.0-rc.98 neither was bounded:
   the accounts living on different cores, but a reader auditing a deployment
   running rc.20 or earlier should expect same-core only.
 
-## Bound to the delegate account, not its name (open-pryv.io 2.0.0-rc.107, not released at this walk)
+## Bound to the delegate account, not its name (open-pryv.io 2.0.0-rc.107)
 
 Since open-pryv.io 2.0.0-rc.47 the deletion of a delegate account sends the
 end of each of its relationships to the controlled account (on the same core
@@ -739,7 +739,7 @@ either).
   limit (see "Bounded invites and controlled-account creation" above).
 - **Termination and erasure rows** (HIPAA-Security §164.308(a)(3)(ii)(C) and
   §164.312(a)(1), GDPR Art.17 and Art.32, SOC 2 CC6.2, ISO 27001 A.5.15 /
-  A.5.16), from open-pryv.io 2.0.0-rc.107 (not released at this walk): a
+  A.5.16), from open-pryv.io 2.0.0-rc.107: a
   relationship bound to the delegate account, its credentials retired when
   that account is gone, the teardown of a deleted account retried, and the
   operator's `audit-delegates` (see "Bound to the delegate account, not its

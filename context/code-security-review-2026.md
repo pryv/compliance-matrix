@@ -197,8 +197,8 @@ deployed on the platforms Pryv operates.
   but that end was sent once, and a delegate on another core was checked
   by name: a name registered again after the deletion passed; listed in the
   report's planned work as "a peer check of the delegate's identity").
-  **Narrowed in open-pryv.io 2.0.0-rc.107 (not released at this note's
-  update).** A relationship is bound to the delegate account: the
+  **Narrowed in open-pryv.io 2.0.0-rc.107
+  (released 2026-12-13).** A relationship is bound to the delegate account: the
   controlled account's core asks the delegate's core, with the
   relationship's own notify credential, whether that account still holds
   it, at every token issue, after the holder lists its delegates and with

@@ -1491,7 +1491,7 @@ hosting, with every core closed, still lands on the core that
 receives it, which is one more reason to send the `hosting`.
 
 **A core's own hosting as a row of that core (open-pryv.io
-2.0.0-rc.107, not released at this walk).** From this release
+2.0.0-rc.107).** From this release
 `core.hosting` may also be held in the platform store, as a row of
 the core concerned, so the sentence above ("the store cannot move a
 core to another jurisdiction") holds on 2.0.0-rc.106 only. Such a
@@ -3641,8 +3641,7 @@ What an account deletion reaches, as of open-pryv.io 2.0.0-rc.50
     since 2.0.0-rc.53, https://github.com/pryv/open-pryv.io/issues/157);
     the delegation ones (the release of a deleted delegate, the
     refusal of its pending invites, the detach notice of a deleted
-    controlled account) from 2.0.0-rc.107 (not released at this
-    walk), for 30 hours `[DRO01]`, `[DRO03]`, with
+    controlled account) from 2.0.0-rc.107, for 30 hours `[DRO01]`, `[DRO03]`, with
     `cmc.retryLoop.enabled` on (the default). From the same
     release a delegation is bound to the delegate account, not
     its name: a controlled account whose delegate was erased has
@@ -5178,8 +5177,7 @@ Per-aspect:
     (`admin.lockdown.permissions.refused`, `dns:zone`: the
     platform's own DNS zone, an owner permission; from 2.0.0-rc.106,
     `cores:availability`: a core
-    opened or closed to new accounts). From 2.0.0-rc.107 (not
-    released at this walk) the store also holds values of one core,
+    opened or closed to new accounts). From 2.0.0-rc.107 the store also holds values of one core,
     written through that core with `coreConfig:write` (owner-only
     keys with `coreConfig:security`), and lockdown's capability
     `coreConfig` refuses them on a core (the `gitops` profile sets
@@ -5253,7 +5251,7 @@ Per-aspect:
     recorded); every refusal answers one `403` and is logged on the
     account's core `[DUCB1]` to `[DUCB4]`, `[DUCC1]` to `[DUCC7]`,
     `[DUCX1]` to `[DUCX4]`. See `context/delegation-model.md`.
-    From open-pryv.io 2.0.0-rc.107 (not released at this walk) a
+    From open-pryv.io 2.0.0-rc.107 a
     delegation is bound to the delegate account, not its name:
     Pryv asks the delegate's core, with the relationship's own
     credential, whether that account still holds the relationship
@@ -5472,7 +5470,7 @@ Per-aspect:
     this node's copy every
     `storages.platform.integrityCheckIntervalMs` (default 1 h,
     2.0.0-rc.33) and logs an error on a failed check; from
-    2.0.0-rc.107 (not released at this walk) the interval may also
+    2.0.0-rc.107 the interval may also
     be a row of that core in the platform store (a minute to a
     day: a row cannot turn the check off, `0` stays a file line),
     recorded in that core's platform trail (see
@@ -5705,7 +5703,7 @@ Breach scoping is single-command (shipped in open-pryv.io
     deletion records were purged after
     `accesses.deletionRecords.retentionDays`, an opt-in setting
     since open-pryv.io 2.0.0-rc.56: choose it with breach
-    scoping in mind; from 2.0.0-rc.107, not released at this walk,
+    scoping in mind; from 2.0.0-rc.107,
     it may also be a row of a core in the platform store, owner
     only, which may only keep the records at least as long as the
     core's own files, so no administration session can shorten
@@ -8142,7 +8140,7 @@ each run leaves one record in the platform trail
 `[CMAP2]`, `[CMAP7]`, `[CMAP8]`. `node bin/admin.js limits report`
 (merged on master `ad471bb2`) lists what accounts hold against the
 size limits and quotas `[LRPT1]`; it is not recorded in the trail.
-From open-pryv.io 2.0.0-rc.107 (not released at this walk)
+From open-pryv.io 2.0.0-rc.107
 `node bin/admin.js delegation audit-delegates` lists the
 delegation relationships of a core's accounts whose delegate
 account no longer holds them (deleted, or its name registered
@@ -8301,8 +8299,7 @@ shared admin key, rotate it, or run with
 `auth.adminAccessKeyScope: break-glass` so that it reaches few
 routes (see 164.312(a)(2)(ii)).
 
-**Delegates whose account is deleted** (open-pryv.io 2.0.0-rc.107,
-not released at this walk). A workforce member acting as the
+**Delegates whose account is deleted** (open-pryv.io 2.0.0-rc.107). A workforce member acting as the
 delegate of a patient's account (a caregiver, a personal
 representative) holds an owner-equivalent token there. Deleting
 that member's own account ends what it held on each account it
@@ -8392,8 +8389,7 @@ zone and hosting scopes are matched against can be held in the
 platform store, written by an owner with a recent second factor;
 a change that would leave an active grant's scope out of it is
 refused, so a scoped grant does not silently stop or start
-covering a core (see `iso-27001.A.8.2`). From 2.0.0-rc.107 (not
-released at this walk) a core's own place in that hierarchy
+covering a core (see `iso-27001.A.8.2`). From 2.0.0-rc.107 a core's own place in that hierarchy
 (`core.hosting`) can be a row of that core in the platform store,
 written only from a grant at scope platform holding
 `config:security`, with a recent second factor, and only to a
@@ -9092,7 +9088,7 @@ delegation-not-active`) `[DCRC1]` to `[DCRC5]`, `[DCOL1]`. See
 `context/delegation-model.md`.
 
 **A delegation is bound to the delegate account, not its name**
-(open-pryv.io 2.0.0-rc.107, not released at this walk). Up to
+(open-pryv.io 2.0.0-rc.107). Up to
 2.0.0-rc.106, when the end of a deleted delegate's relationships
 did not reach the controlled account's core, the relationship kept
 a working owner-equivalent token there, and a delegate on another
@@ -9911,8 +9907,7 @@ is deleted; since open-pryv.io 2.0.0-rc.56 you may have them
 purged after `accesses.deletionRecords.retentionDays`, past which
 an audit row shows such an access by id only `[ADP1]`, `[ADR5]`.
 Set it no shorter than your audit-review and retention needs
-(see 164.316(b)(2)(i)); from 2.0.0-rc.107 (not released at this
-walk) a row of a core in the platform store may only lengthen it
+(see 164.316(b)(2)(i)); from 2.0.0-rc.107 a row of a core in the platform store may only lengthen it
 `[PCK12]`. The reference
 account app's audit page shows such an access as "<member
 access> via <grant name>", deleted accesses included, from its
@@ -10053,7 +10048,7 @@ new accounts is recorded (`system.cores.setAvailability`, with
 --allow-orphans` (`admin.cli.platformConfig.orphansAllowed`, with
 the cores and grants it left out and the OS user), the tool doing
 nothing when it cannot record it; see `iso-27001.A.8.15`. From
-2.0.0-rc.107 (not released at this walk) the writes of a core's own
+2.0.0-rc.107 the writes of a core's own
 configuration rows are recorded in that core's trail
 (`system.coreConfig.set` / `.delete` / `.seed`, with the values
 before and after) `[PCR7]`, and so are those of
@@ -11282,7 +11277,7 @@ which case the master purges older ones once a day, whatever
 `audit.onUserDelete` says `[ADP1]`. The audit rows themselves are
 kept; past the purge they name such an access by id only. A
 retention shorter than six years shortens that attribution. From
-open-pryv.io 2.0.0-rc.107 (not released at this walk) the setting
+open-pryv.io 2.0.0-rc.107 the setting
 may also be a row of a core in the platform store: written by an
 owner only (`coreConfig:security`) with a recent second factor, and
 only when it keeps the records at least as long as that core's own
@@ -12132,7 +12127,7 @@ orphan or leave a core's hosting out is refused (`409
 platform-config-in-use`), so the reach of scoped grants does not
 shift unseen. Closing a core to new accounts has its own lockable
 permission, `cores:availability` (see A.8.2). From open-pryv.io
-2.0.0-rc.107 (not released at this walk) a core's own place in that
+2.0.0-rc.107 a core's own place in that
 hierarchy (`core.hosting`) can be a row of that core in the platform
 store: written, removed or seeded only from a grant at scope
 platform holding `config:security`, with a recent second factor,
@@ -12196,8 +12191,7 @@ token; from open-pryv.io 2.0.0-rc.102 (commits `1639bcf2`,
 a pending invite cancelled while its delegate obtained a token no
 longer leaves that token alive (detail on
 `hipaa-security.164.312(a)(1)`) `[DEU04]`, `[DUPG1]`, `[DCRC3]`,
-`[DCRC4]`. From open-pryv.io 2.0.0-rc.107 (not released at this
-walk) the delegate token is bound to the delegate account, not its
+`[DCRC4]`. From open-pryv.io 2.0.0-rc.107 the delegate token is bound to the delegate account, not its
 name: a delegate account found gone (deleted, its name possibly
 registered again) loses its token, control access and grants on
 the controlled account at the next check `[DVF01]`, `[DV2C1]`,
@@ -12515,8 +12509,9 @@ factor; a core's `admin.lockdown.permissions.refused` may refuse
 `cores:availability` alone (the `gitops` profile does, leaving the
 restart of workers allowed), and `core.available: false` in a
 core's own files cannot be overridden from the API.
-From 2.0.0-rc.107 (open-pryv.io master `bd0e739d`, not released at
-this walk) the platform store also holds values of one core, as
+From 2.0.0-rc.107 (open-pryv.io master `bd0e739d`; developer site,
+"Administrator roles", "Permissions", and "Platform configuration",
+"Who may write a per-core row") the platform store also holds values of one core, as
 rows of that core (see A.8.9), under two new permissions that are
 not platform-only: `coreConfig:write` (`owner`, `operator`) and
 `coreConfig:security` (`owner` only, for the keys marked
@@ -13542,8 +13537,7 @@ whole-core backup once this release runs.
 **The configuration rows of the platform store are not in the
 platform backup.** `bin/backup.js` carries no platform
 configuration row: neither the platform-wide values (held in the
-store since 2.0.0-rc.99) nor, from 2.0.0-rc.107 (not released at
-this walk), the values of one core (see A.8.9). The server's
+store since 2.0.0-rc.99) nor, from 2.0.0-rc.107, the values of one core (see A.8.9). The server's
 `INSTALL.md` says so from that release. Keep a `node
 bin/platform-config.js export` with your backups: it holds the
 platform rows and the rows of every core (`cores`); `import`
@@ -13813,8 +13807,7 @@ write in that core's platform trail
 left out, subject `cli` with the OS user) and does nothing when it
 cannot write that record.
 
-**The rows of one core** (open-pryv.io 2.0.0-rc.107, not released at
-this walk; see A.8.9). A write, removal or seed of a core's own rows
+**The rows of one core** (open-pryv.io 2.0.0-rc.107; see A.8.9). A write, removal or seed of a core's own rows
 through the administration API is recorded in that core's platform
 trail (`system.coreConfig.set` / `.delete` / `.seed`: the core id,
 the key, the values before and after, done or refused, with the
@@ -14807,7 +14800,8 @@ refuses `cores:availability`), and moving cores and grants before
 taking a hosting out.
 
 **Values of one core in the platform store** (open-pryv.io
-2.0.0-rc.107, master `bd0e739d`, not released at this walk). Besides
+2.0.0-rc.107, master `bd0e739d`; developer site, "Platform
+configuration", "Per-core rows: values of one core"). Besides
 the platform-wide rows, the store holds rows of one core, written
 through that core only (`/system/admin/core-config/:coreId`; another
 core answers `409 core-config-wrong-core`) or with
@@ -15262,7 +15256,7 @@ attributable token, audited on the controlled account (same-core
 `context/delegation-model.md`.
 
 **The relationship follows the delegate's identity, not its
-name** (open-pryv.io 2.0.0-rc.107, not released at this walk). A
+name** (open-pryv.io 2.0.0-rc.107). A
 username freed by an account's deletion can be registered again
 by someone else. From that release a delegation is bound to the
 delegate account it was opened with: Pryv checks, with the
@@ -19246,7 +19240,7 @@ issued under a delegate's authority do not survive the end of
 that authority. In open-pryv.io 2.0.0-rc.23.
 
 **De-provisioning when the delegate's own account goes**
-(open-pryv.io 2.0.0-rc.107, not released at this walk). A
+(open-pryv.io 2.0.0-rc.107). A
 delegation is bound to the delegate account, not its username:
 Pryv asks the delegate's core, with the relationship's own
 credential, whether that account still holds the relationship (at
@@ -19362,7 +19356,7 @@ and operator, platform scope, a recent second factor) that a core's
 lockdown can refuse while leaving the other `cores` acts open, and
 the hostings hierarchy the scopes are matched against is written by
 an owner only, a change that would orphan an active grant being
-refused; from 2.0.0-rc.107 (not released at this walk) the values
+refused; from 2.0.0-rc.107 the values
 of one core held in the platform store split the same way:
 `coreConfig:write` (`owner`, `operator`) for that core's limits and
 tuning, `coreConfig:security` (`owner` only) for its owner-only
