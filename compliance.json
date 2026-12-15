@@ -2,7 +2,7 @@
  "name": "Pryv compliance matrix",
  "description": "Maps 15 regulations and standards (GDPR, HIPAA, Swiss nLPD, CCPA, PIPEDA, DiGA, MDR, HDS, ISO 27001, ISO 27701, ISO 13485, SOC 2 and more) requirement by requirement onto what Pryv, the platform built from open-pryv.io, implements, makes configurable, facilitates or documents, and what stays with the implementer. 439 requirements, each backed by evidence (tests, docs, configuration keys).",
  "disclaimer": "This matrix describes the software's contribution to compliance. It is not legal advice and not a certification: implementer organisations remain responsible for their own GDPR, HIPAA, ISO, MDR or HDS posture. Rows marked draft are authored but not yet reviewed.",
- "generated_at": "2026-12-15T18:22:16.857Z",
+ "generated_at": "2026-12-15T18:24:52.043Z",
  "site": "https://pryv.github.io/compliance-matrix/",
  "source": "https://github.com/pryv/compliance-matrix",
  "license": "BSD-3-Clause",
@@ -5257,7 +5257,7 @@
      "pryv_effort_saved": "high",
      "facilitation_mode": null,
      "overview": "Pryv's audit log is the §164.528 substrate: API calls on an\naccount, attributed to an access (with version), are recorded\n(high-frequency series and preview reads are not: account for\nthose disclosures by other means if you use them). Filtering by\naccess category, TPO accesses, §164.512 disclosures, etc., lets\nyou derive the §164.528-eligible subset (which excludes TPO).\nSix-year retention of the audit log is your operator-side\nconfiguration.\n",
-     "detail": "The accounting must include: date, recipient, brief description\nof PHI disclosed, purpose. Each field has a Pryv source:\n  - date → audit row timestamp\n  - recipient → access holder (`access.id`) or counterparty (for\n    shared / CMC accesses)\n  - description → API method + URL query parameters recorded\n    in audit, not the path (for example the id in\n    `events.getOne`; the rows of `accesses.update` and\n    `accesses.delete` name the access from open-pryv.io\n    2.0.0-rc.90). **The audit log does NOT capture\n    the request body**, so the description is \"what was disclosed\" at the\n    API-shape level (e.g., `events.get` on a given stream),\n    not the per-event content, sufficient under §164.528 and\n    favourable for data minimisation (the audit row carries\n    no residual PHI when the underlying event is later erased).\n    See `docs/pryv-primitives.md` audit entry for the full\n    capture catalogue.\n  - purpose → `access.clientData.purpose` recorded at grant time\nA record that cannot be written is a disclosure the trail cannot\naccount for: it is logged and, from open-pryv.io 2.0.0-rc.90, counted (see hipaa-security 164.312(b)); it is not\nrecovered.\nTo whom access was open, and until when, is on the trail too: from\nthe same release each app or shared access the server itself\ncreates, changes or deletes leaves a record naming it (see\nhipaa-security 164.312(b)).\nPre-computing per-subject accounting reports periodically (and\nstoring them on a dedicated stream) is a useful operational\npattern for fast response to requests.\n",
+     "detail": "The accounting must include: date, recipient, brief description\nof PHI disclosed, purpose. Each field has a Pryv source:\n  - date → audit row timestamp\n  - recipient → access holder (`access.id`) or counterparty (for\n    shared / CMC accesses)\n  - description → API method + URL query parameters recorded\n    in audit, not the path (for example the id in\n    `events.getOne`; the rows of `accesses.update` and\n    `accesses.delete` name the access from open-pryv.io\n    2.0.0-rc.90). **The audit log does NOT capture\n    the request body**, so the description is \"what was disclosed\" at the\n    API-shape level (e.g., `events.get` on a given stream),\n    not the per-event content, sufficient under §164.528 and\n    favourable for data minimisation (the audit row carries\n    no residual PHI when the underlying event is later erased).\n    See `docs/pryv-primitives.md` audit entry for the full\n    capture catalogue.\n  - purpose → `access.clientData.purpose` recorded at grant time\nA record that cannot be written is a disclosure the trail cannot\naccount for: it is logged and, from open-pryv.io 2.0.0-rc.90, counted (see hipaa-security 164.312(b)); it is not\nrecovered.\nTo whom access was open, and until when, is on the trail too: from\nthe same release each app or shared access the server itself\ncreates, changes or deletes leaves a record naming it (see\nhipaa-security 164.312(b)).\nPre-computing per-subject accounting reports periodically (and\nstoring them on a dedicated stream) is a useful operational\npattern for fast response to requests.\n\n**Robustness of the trail the accounting is drawn from\n(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`, not yet\nreleased at this walk; `audit-chain` primitive, guide open-pryv.io\n`docs/audit-chain.md`).** Every stored audit record is linked to\nthe one before it by a SHA-256 hash, on by default `[ACH01]`, and\n`node bin/audit-chain.js verify` shows offline, on a read-only\ncopy, whether a record was edited, deleted, inserted or reordered\nsince it was written, and lists the records outside the chain\n`[ACV01]`, `[ACCL1]`: an accounting you produce can be backed by a\nverified trail. What that proves depends on your configuration:\nhash-only (the default) does not stop someone who can write the\nstore and recomputes the chain; with a checkpoint key you configure\n(`audit.chain.checkpoint.privateKeyFile`) a rewrite below a signed\ncheckpoint fails for anyone without the key `[ACKP1]`; only an\nanchor copy kept out of the writer's reach (`anchorFile` /\n`anchorCommand`) finds a rewrite that also replaced the\ncheckpoints, or a removed tail. Not covered: someone holding both\nthe store and the key, the records since the last signed checkpoint\n(hash chain only), records written before the chain started\n(counted, not protected), and records restored from a backup, which\nare linked as history the chain did not witness `[ACRS1]`. The\nchain does not make the accounting more complete: what is not\naudited (above) or a record that could not be written stays\noutside it.\n",
      "technical": null,
      "draft": true,
      "reviewed_at": null,
@@ -5267,10 +5267,22 @@
        "AT01",
        "AT51",
        "AT61",
-       "AT65"
+       "AT65",
+       "ACH01",
+       "ACV01",
+       "ACCL1",
+       "ACKP1",
+       "ACRS1"
+      ],
+      "config_keys": [
+       "audit.chain.active",
+       "audit.chain.checkpoint.privateKeyFile",
+       "audit.chain.checkpoint.anchorFile",
+       "audit.chain.checkpoint.anchorCommand"
       ],
       "primitives": [
        "audit",
+       "audit-chain",
        "access",
        "clientData"
       ]
@@ -8577,7 +8589,7 @@
      "coverage": "facilitated",
      "pryv_effort_saved": "medium",
      "facilitation_mode": "storage",
-     "overview": "The design history file\n(DHF in FDA QSR terms) is a curated set of records spanning a\ndevice's design lifetime. Pryv supports it by storing each\ndesign record as an event on a designated\n`design-history/<device-id>/*` stream, with event versioning\nfor change traceability (set `versioning.forceKeepHistory: true`;\nit is off by default) + audit log for tamper evidence +\nbackup-restore for retention. The curation methodology (what's\n\"in\" the file vs ambient project history) is the manufacturer's\neditorial decision.\n",
+     "overview": "The design history file\n(DHF in FDA QSR terms) is a curated set of records spanning a\ndevice's design lifetime. Pryv supports it by storing each\ndesign record as an event on a designated\n`design-history/<device-id>/*` stream, with event versioning\nfor change traceability (set `versioning.forceKeepHistory: true`;\nit is off by default) + the audit log, which records each change\nwith the event's checksum and, from open-pryv.io 2.0.0-rc.108\n(merged on master `1d18837d`, not yet released at this walk), is\nhash-chained for tamper evidence (`audit-chain` primitive: hash-only\nby default, which does not stop someone who can write the store and\nrecomputes the chain; stronger with the checkpoint key and an anchor\ncopy out of reach that you configure; up to 2.0.0-rc.107 the log's\nprotection rests on your host alone) +\nbackup-restore for retention. The curation methodology (what's\n\"in\" the file vs ambient project history) is the manufacturer's\neditorial decision.\n",
      "detail": null,
      "technical": null,
      "draft": true,
@@ -8592,6 +8604,7 @@
        "event",
        "stream",
        "audit",
+       "audit-chain",
        "backup-restore"
       ]
      },
