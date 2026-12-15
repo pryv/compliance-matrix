@@ -901,7 +901,13 @@ hostings (different countries / cloud regions / on-premise locations).
   `hosting-unavailable`) before anything is reserved, instead of being
   created on the core that received it; a core without a hosting label is
   the hosting `default`; a registration without a hosting goes to any
-  available core.
+  available core. From open-pryv.io 2.0.0-rc.108 (not yet released at
+  this note's update), on a platform without `dns.domain`, a registration
+  for the hosting of a core whose address the receiving core does not know
+  yet (a core that joined moments ago) answers `503
+  cross-core-registration-failed` and is not created, where it could be
+  created on the receiving core for up to 30 s after the join; `/reg/hostings`
+  lists such a hosting as unavailable `[DLRF1]`, `[DLCU1]`.
 - **Hierarchy in the platform store; closed cores** (open-pryv.io
   2.0.0-rc.106): the hierarchy can be
   held once for every core (platform configuration key `hostings`, owner
@@ -1013,6 +1019,17 @@ certificates are unchanged.
   holds the key root too, which cannot be changed in that release: after
   an exposed bundle, the stored data is moved to dedicated keys (see
   `encryption-at-rest-secrets`).
+- **DNSless join** (open-pryv.io 2.0.0-rc.108, not yet released at this
+  note's update): a core without `dns.domain` has no DNS discovery; the
+  bundle (still version 6, optional field `rqlite.joinAddresses`) carries
+  the issuing core's Raft address (`core.ip:<raft port>`), written on the
+  new core as `storages.engines.rqlite.joinAddresses`, through which it
+  joins over the same mTLS `[DLJN3]`, `[DLJN8]`, `[DLJN9]`. A bundle
+  that gives no way to join is refused before the ack (token unused)
+  `[DLJN6]`; a failed first join is retried at the next start from a
+  cleared Raft data dir (`join-pending` marker), for DNS joins too
+  `[DLJN4]`, `[DLJNC]`. Only the issuing core's address is carried: it
+  must be reachable at the new core's first start.
 - **Compliance role**: high availability (GDPR Art.32 §1(b) "ongoing
   CIA"); inter-core authentication separate from end-user auth.
 

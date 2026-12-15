@@ -6960,6 +6960,133 @@ At release:
    config keys added above, the primitive bullet, the context note bullet
    and this block; restore the data policy sentence of `iso-27001.A.8.9`.
 
+### DNSless multi-core: the Raft join of a new core, service URLs, registration placement (open-pryv.io 2.0.0-rc.108, merged on master `b704f3aa`, not yet released at this walk; rows walked 2026-12-15)
+
+**Where the work lives.** open-pryv.io master `b704f3aa` (fast-forward,
+commits `2b293656` Raft join of a DNSless member, `57ad03a8` service URLs,
+`72d26498` never this core's URL for another core, `7c713aa2` setup code
+file in Docker, `3fa9bff7` docs, `f82c5c9a` join retried after a failed
+first join, `fb732a96` external-id lookup and hostings, `5734c947` docs
+and tests, `6973a1b5` boot refusal without service URLs and the cores
+listing, `04e9ca04` the cleared Raft files, `b704f3aa` the service URL
+check), merged, not released at this walk, to ship in 2.0.0-rc.108
+(version name unconfirmed). Code:
+`storages/engines/rqlite/src/rqliteProcess.ts` (start mode
+`join-configured`, `joinAddressesProblem`, `clearIncompleteJoin`, the
+`join-pending` marker), `components/business/src/bootstrap/{Bundle,resolveContext,cliOps,applyBundle}.ts`
+(optional bundle field `rqlite.joinAddresses`, still version 6;
+`raftJoinPathProblem` before the ack), `config/plugins/public-url.js`,
+`config/plugins/config-validation.js` (`checkDerivedServiceUrls`),
+`components/platform/src/Platform.ts` (`coreIdToUrl`, `resolveCoreUrl`),
+`components/business/src/auth/registration.ts`,
+`components/api-server/src/methods/auth/register.ts`,
+`components/business/src/external-ids/service.ts`,
+`components/api-server/src/methods/system.ts` (`system.listCores`),
+`components/business/src/admin/setupBoot.ts`. Public evidence: CHANGELOG-v2
+`## Unreleased` "DNSless multi-core: a joining core joins the Raft
+cluster; service URLs; registration placement", CHANGELOG-v2-back,
+`SINGLE-TO-MULTIPLE.md` "DNSless multi-core" ("How a DNSless core joins
+the Raft cluster", "Known limits"), `INSTALL.md` (cluster bullet, "First
+boot"), `config/default-config.yml` (all on master); developer site
+`customer-resources/single-node-to-cluster.md` "How a DNSless core joins
+the Raft cluster" and the edits to `pryv.io-setup.md`,
+`infrastructure-procurement.md`, `platform-validation.md`,
+`administrators.md`, `quickstart-docker.md` and the system / admin API
+reference (Create user, Get hostings, Get core, Get core holding an
+external id, List cores), edited at this walk, not published.
+
+What changed: (1) a core without `dns.domain` (its own `core.url`) now
+joins the platform's Raft cluster through the issuing core's Raft address
+carried in its join bundle, written as the new per-core key
+`storages.engines.rqlite.joinAddresses`; a failed first join is retried at
+the next start (a `join-pending` marker, for DNS joins too); bundles that
+give no way to join are refused before the ack, the token unused; the
+issuing core needs `core.ip`. Up to 2.0.0-rc.107 such a core's rqlited
+exited at its first start, after the ack. (2) Such a core derives its
+service URLs path-style from `core.url`; a boot with no service URL to
+derive is refused. (3) A core never answers its own URL for another core:
+a registration for the hosting of a core whose address is not known yet
+answers `503 cross-core-registration-failed` and is not created (before,
+for up to 30 s after a join, it was created on the receiving core, under
+its hosting), `/reg/cores` and the external-id core lookup answer `503
+api-unavailable`, `/reg/hostings` lists such a hosting as unavailable,
+`/system/admin/cores` reads the new core's row. (4) Docker: the unwritten
+setup-code file is an info line. Platforms with `dns.domain` are affected
+by the join retry only.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added names its release with "not yet released
+at this walk" / "not yet released at this note's update". The work was
+merged before the walk, so every test code below was checked in a test
+file of master `b704f3aa` (`storages/engines/rqlite/test/rqliteProcess-args.test.js`,
+`components/business/test/unit/bootstrap-{Bundle,applyBundle,cliOps,resolveContext}.test.js`,
+`components/business/test/unit/registration-forwardAnswer.test.js`,
+`components/business/test/unit/external-ids-service.test.js`,
+`components/business/test/unit/admin-setupBoot.test.js`,
+`components/platform/test/unit/Platform-init-refresh.test.js`,
+`components/api-server/test/{reg-multicore,public-url-assets,config-validation-dnsless-member}.test.js`)
+and joined the rows' `tests:` at the walk.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| gdpr | Art.3 | new paragraph "A core whose address is not known yet": a registration for a just-joined core's hosting answers 503 instead of being created on the receiving core; hostings listing | `DLRF1`, `DLCU1`, `DLCU2` |
+| gdpr | Art.45 | the same, one sentence | `DLRF1` |
+| swiss-nlpd | Art.34 | the same for a CH hosting | `DLRF1` |
+| iso-27001 | A.8.14 | new paragraph "DNSless multi-core: the join, and no wrong core address"; `storages.engines.rqlite.joinAddresses` added to `config_keys:` | `DLJN1`..`DLJN9`, `DLJNA`..`DLJNE`, `DLCU1`, `DLCU2`, `DLRF1`, `DLRC1`, `DLXC1`, `DLAC1` |
+| iso-27001 | A.8.9 | new paragraph "Service URLs of a core without `dns.domain`": derived service URLs, the two boot refusals (not mirrored by `bin/check-config.js` at this walk), the setup-code info line | `DLSU1`, `DLSV1`, `DLSV2`, `DLSC1` |
+| iso-27001 | A.8.20 | the DNSless join keeps Raft mTLS and credentials; a join list without `core.ip` refused | `DLJN3`, `DLJND` |
+| hipaa-security | 164.308(a)(7)(ii)(B) | the recovery commands: rebuilding a DNSless core, refusal before the ack, a failed first join retried; `storages.engines.rqlite.joinAddresses` added to `config_keys:` | `DLJN4`, `DLJN6`, `DLJNA`, `DLJNB` |
+
+Also updated: `docs/pryv-primitives.md` (`data-residency` "Assignment";
+`multi-core-mTLS` new bullet "DNSless join").
+
+Walked without change:
+- **`soc2.CC6.1`, `soc2.CC6.7`, `hipaa-security.164.312(e)(1)`,
+  `164.312(d)`**: the join uses the existing mTLS and credentials; no new
+  authentication path (stated on `iso-27001.A.8.20`).
+- **`gdpr.Art.32`, `soc2.A1.2`, `iso-27001.A.8.13`**: availability of the
+  platform DB is on A.8.14; no backup change.
+- **`context/core-affinity-architecture.md`**: the residency guarantee is
+  unchanged (cores still share no account data); the fix removes a
+  placement error, stated on the residency rows.
+
+Section B:
+- **B.11**: new config key `storages.engines.rqlite.joinAddresses` (per
+  core, default `[]`, a list of `host:port`; not a secret; validated at
+  the rqlited start; written by `--bootstrap` from the bundle; refused
+  without `core.ip`), in the `config_keys:` of `iso-27001.A.8.14` and
+  `hipaa-security.164.308(a)(7)(ii)(B)`. Bootstrap bundle version 6 gains
+  the optional field `rqlite.joinAddresses` (the issuing core's Raft
+  address; no secret). Platform DB: no new row (the cores' rows are read
+  on a miss, at most once per core id every 3 s). Boot refusals: no
+  service URL to derive; join list malformed or without `core.ip`. Backup:
+  unchanged. No response header.
+- **B.1**: no new API method and no new error id; new answers of existing
+  methods: `auth.register` `503 cross-core-registration-failed` in a new
+  case, `auth.cores` and `auth.extIdCores` `503 api-unavailable`,
+  `auth.hostings` `available: false` for a hosting without a known core
+  address, `system.listCores` the new core's URL. **B.4**: no new
+  primitive (`multi-core-mTLS`, `data-residency` extended). **B.2, B.3,
+  B.5 to B.10**: none.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.108. If the work ships in
+   another release, replace "2.0.0-rc.108" in the rows, the primitives
+   and this heading. Remove "not yet released at this walk" / "not yet
+   released at this note's update" (the words may be split by line
+   breaks) from `gdpr.Art.3`, `gdpr.Art.45`, `swiss-nlpd.Art.34`,
+   `iso-27001.A.8.14`, `A.8.9` (twice: also "at this walk" after
+   `bin/check-config.js`; reword it if that tool mirrors the two checks
+   by then), `A.8.20`, `hipaa-security.164.308(a)(7)(ii)(B)` and the two
+   primitive places; rename this heading with the tag and its date. If a
+   change before the release alters the contract (the bundle field, the
+   refusals, the 503 answers), re-walk the paragraphs.
+2. **Developer site.** When dev-site2 publishes the pages named in
+   "Where the work lives", name them here if an anchor changed.
+3. **Withdrawn before release.** Remove the sentences, the
+   `storages.engines.rqlite.joinAddresses` config keys, the `DL*` test
+   codes, the primitive additions and this block.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

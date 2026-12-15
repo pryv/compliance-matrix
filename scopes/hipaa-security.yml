@@ -699,9 +699,9 @@ requirements:
     pryv_effort_saved: low
     draft: true
     pryv_primitives: [backup-restore, multi-core-mTLS, letsEncrypt-integration]
-    config_keys: [cluster.discoveryEnabled, letsEncrypt.certRenewer]
+    config_keys: [cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses]
     docs: [customer-resources/backup.md]
-    tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2]
+    tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB]
     overview: |
       Two layers Pryv gives you, covering different data: (1) cold
       restore from `bin/backup.js --restore`, the only recovery path
@@ -802,6 +802,15 @@ requirements:
       before the bundle is read; such a join used the token and started
       without the bundle's settings `[BQMA1]`. In both refusals the join
       token stays unused, so the same command runs again once fixed.
+      From open-pryv.io 2.0.0-rc.108 (master `2b293656`, `f82c5c9a`, not
+      yet released at this walk), rebuilding a core of a platform without
+      `dns.domain` works the same way: the bundle carries the issuing
+      core's Raft address, a bundle that gives no way to join is refused
+      before the ack with the token unused `[DLJN6]`, `[DLJNA]`, and a
+      first join that fails is joined again at the next start instead of
+      leaving the core unable to start (or, for a voter, on a cluster of
+      its own) `[DLJN4]`, `[DLJNB]`. Up to 2.0.0-rc.107 such a core could
+      not join at all. See `iso-27001.A.8.14`.
 
   # ───────────────────────────────────────────────────────────────
   # §164.310 Physical Safeguards (framing only)

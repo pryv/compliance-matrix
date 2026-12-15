@@ -340,7 +340,7 @@ requirements:
     pryv_primitives: [data-residency, CMC]
     derives_from: [gdpr.Art.44, gdpr.Art.46]
     config_keys: [auth.hostings]
-    tests: [BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F]
+    tests: [BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F, DLRF1]
     overview: |
       The `data-residency` primitive is the technical control here:
       bind each subject's data to a hosting whose jurisdiction matches
@@ -363,7 +363,13 @@ requirements:
       `[MCHR1]`, `[MC05E]`; earlier releases created it on the core that
       received the request. A registration without a hosting goes to any
       available core `[MC05F]`: send the hosting whenever the subject's
-      data must stay in Switzerland.
+      data must stay in Switzerland. From open-pryv.io 2.0.0-rc.108 (not
+      yet released at this walk), on a platform without `dns.domain`, a
+      registration for the hosting of a core that joined moments ago,
+      whose address the receiving core does not know yet, answers `503
+      cross-core-registration-failed` and is retried by the client;
+      before, for up to 30 s after the join, it could be created on the
+      receiving core, under its hosting `[DLRF1]` (see `gdpr.Art.3`).
 
       **Residency guarantee level**: core-level, enforced by
       architecture (see `context/core-affinity-architecture.md`).
