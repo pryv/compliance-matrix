@@ -34,7 +34,23 @@ tracked under internal backlog slug `E2E-ENCRYPTION`.
 
 ### Q2: Is the audit log tamper-resistant against an admin with root on the Pryv host?
 
-**Short answer:** **voluntarily missing today**. Audit log rows are
+**Update 2026-12-15: the audit chain (open-pryv.io 2.0.0-rc.108,
+merged on master `1d18837d`, not yet released at this update).** Every
+stored audit record is linked to the one before it by a SHA-256 hash,
+on by default, and `bin/audit-chain.js verify` checks a read-only copy
+offline. Against an admin with root the answer depends on what you
+configure: hash-only (the default) does **not** stop them (they can
+recompute the chain); a checkpoint key they cannot read makes a rewrite
+below a signed checkpoint fail; only an anchor copy of the signed
+checkpoints out of their reach (another host, a write-once store) finds
+a rewrite that also deleted the checkpoints, or a removed tail. An
+admin who holds both the store and the key is found only through that
+anchor copy. See the `audit-chain` primitive in `docs/pryv-primitives.md`
+and open-pryv.io `docs/audit-chain.md`; rows `hipaa-security.164.312(b)`,
+`(c)(1)`, `(c)(2)`, `iso-27001.A.8.15`, `A.5.24`, `hipaa-breach.164.414`.
+The answer below is the one given before that release.
+
+**Short answer (2026-05-19, up to 2.0.0-rc.107):** **voluntarily missing today**. Audit log rows are
 append-only by convention in the write path, but there is no
 software-side tamper-resistance signal, no hash chain, no per-row
 signature, no operator-signed checkpoint, no automated WORM export.

@@ -109,25 +109,114 @@ not implemented). No tier change, no chips.
 
 Proposal: `proposals/aliases-as-pseudonymization-primitive.md`
 
-### `AUDIT-LOG-CHAINING`
+### `AUDIT-LOG-CHAINING` (SHIPPED: open-pryv.io master `1d18837d`, merged 2026-12-15, release 2.0.0-rc.108 not yet tagged at this walk; all chips discharged)
 
-**Where the work lives**: `open-pryv.io` (new chained / signed
-audit-log primitive). Per-row `prev_hash` + periodic signed
-checkpoints. Precondition: per-core monotonic time (see
-`CLOCK-SKEW-CLUSTER-CHECKS`).
+**Where the work lives.** open-pryv.io master, merge `1d18837d`, to ship
+in 2.0.0-rc.108 (version name unconfirmed until tagged). Public issue:
+https://github.com/pryv/open-pryv.io/issues/74 (closed at release). Code:
+`storages/interfaces/auditStorage/auditChain.ts` (canonical form, hashes,
+genesis, checkpoint message), `storages/interfaces/auditStorage/AuditStorage.ts`
+and `UserAuditDatabase.ts` (chain methods, `AUDIT_CHAIN_READ_METHODS`),
+the SQLite and PostgreSQL audit engines (sidecar tables `audit_chain`,
+`audit_chain_head`, `audit_checkpoints`; per-trail lock), the checkpoint
+module under `components/audit/src/`, `components/audit/src/platformTrailRetention.ts`
+(prune anchor), `bin/audit-chain.js` (`verify`, `keygen`, `checkpoint`),
+the backup and restore orchestrators (manifest summary, linking import),
+`config/default-config.yml` (`audit.chain.*`), `config-validation.js` and
+`bin/check-config.js`. Public evidence: CHANGELOG-v2 `## Unreleased`
+"Operator notice: the audit chain is on by default", "New command:
+`bin/audit-chain.js verify`", "Audit chain: signed checkpoints, `keygen`
+and `checkpoint` commands, prune anchors", "Audit chain: backup and
+restore"; the guide `docs/audit-chain.md`. Developer site: no page at this
+walk (owed with the release).
 
-| Scope | Ref | Kind | Impact | After shipping |
+New primitive `audit-chain` in `docs/pryv-primitives.md` (B.4). Every
+sentence added names "open-pryv.io 2.0.0-rc.108, merged on master
+`1d18837d`, not yet released at this walk" (or "at this update"). What
+the rows claim is bounded by the guide's "What the chain proves, and
+what it does not": hash-only by default, signing only with a key the
+operator configures, the anchor optional, and the residual without an
+anchor copy out of reach stated on each row that cites the chain.
+
+**Applied 2026-12-15** (test codes are on open-pryv.io `1d18837d`; the
+validator was run against that tree):
+
+| Scope | Ref | Before | After | Tests added |
 |---|---|---|---|---|
-| gdpr | Art.30 | feature | low | tamper-evident Article 30 register |
-| hipaa-security | 164.312(b) | feature | low | cite chain primitive |
-| hipaa-security | 164.312(c)(1) | feature | medium | row could shift F:Primitive Med → F:Primitive High |
-| hipaa-security | 164.312(c)(2) | feature | medium | row moves F:Evidence Low → F:Evidence Med |
-| iso-27001 | A.8.15 | feature | low | cite chain |
-| iso-27001 | A.5.24 | feature | medium | F:Evidence Med → F:Evidence High |
-| hipaa-breach | 164.414 | feature | medium | F:Evidence Med → F:Evidence High |
-| pipeda | s.10.1 | feature | low | strengthen RROSH evidence narrative |
+| hipaa-security | 164.312(b) | Implemented \| High | unchanged; new detail paragraph "Audit chain", overview sentence, platform-trail "not chained" corrected, 7 `audit.chain.*` config keys | `ACH01`, `ACH02`, `ACH07`, `ACH10`, `ACHV1`, `PGCL1`, `ACV01`, `ACV05`, `ACVU1`, `ACCL1`, `ACCL5`, `ACKP1`, `ACKP4`, `ACCK1`, `ACPA1`, `ACRS1` |
+| hipaa-security | 164.312(c)(1) | F:Primitive \| Medium | F:Primitive \| **High** (overview layer + detail paragraph) | `ACH01`, `ACH03`, `ACV01`, `ACV05`, `ACCL1`, `ACKP1` |
+| hipaa-security | 164.312(c)(2) | F:Evidence \| Low | F:Evidence \| **Medium** ("voluntarily missing" and "future direction" replaced by the three modes and their limits; the chain covers the event checksum the audit record holds) | `ACH01`, `ACHV1`, `ACV01`, `ACV05`, `ACVU1`, `ACCL1`, `ACKP1`, `ACKP4`, `ACCK1` |
+| iso-27001 | A.8.15 | Implemented \| High | unchanged; "Stored, protected" caveat rewritten as the three layers and their limits; platform-trail "no chaining yet" and retention "until the chained audit log ships" corrected | `ACH01`, `ACH07`, `ACV01`, `ACV05`, `ACVU1`, `ACCL1`, `ACCL5`, `ACKP1`, `ACKP4`, `ACCK1`, `ACPA1`, `ACPA2`, `ACRS1`, `ACRS7` |
+| iso-27001 | A.5.24 | F:Evidence \| Medium | F:Evidence \| **High** (new detail: forensic integrity, what to prepare) | `ACV01`, `ACVU1`, `ACCL1`, `ACKP1` |
+| gdpr | Art.30 | Implemented \| High | unchanged; paragraph "Robustness of the audit part of the register" (accesses and `clientData` not under the chain); `reviewed_at` unchanged | `ACH01`, `ACV01`, `ACCL1`, `ACKP1`, `ACRS1` |
+| hipaa-breach | 164.414 | F:Evidence \| Medium | F:Evidence \| **High** (new detail: what each mode lets you claim) | `ACH01`, `ACV01`, `ACVU1`, `ACCL1`, `ACCL5`, `ACKP1`, `ACKP4` |
+| pipeda | s.10.1 | F:Evidence \| High | unchanged (the BREACH-SCOPE-TOOL walk already set High); paragraph on the integrity of the audit evidence | `ACV01`, `ACCL1`, `ACKP1` |
+| soc2 | CC7.4 | F:Evidence \| Medium | F:Evidence \| **High** (its chip said Medium to High; follows `iso-27001.A.5.24`, from which it derives) | `ACV01`, `ACVU1`, `ACCL1`, `ACKP1` |
+| soc2 | P6.6 | F:Evidence \| High | unchanged; overview sentence | `ACV01`, `ACCL1`, `ACKP1` |
 
-Proposal: `proposals/audit-log-chaining.md`
+The two soc2 chips were not in this block's table before; they are
+discharged with the rest. Ten chips removed in all.
+
+Also walked (no chip): `diga.A1.2.10` (Implemented \| High; its "logs
+must be protected against tampering" now cites the chain and its limits,
+tests `ACH01`, `ACV01`, `ACCL1`, `ACKP1`); `soc2.PI1.3` and `PI1.5`
+("no hash chain" / "a future primitive" corrected, `audit-chain` cited,
+no tier change). `docs/pryv-primitives.md`: new `audit-chain` entry, a
+"Tamper evidence" bullet in `audit`, "not chained" corrected in
+`platform-administrators`. `docs/implementer-faq.md` Q2: an update
+paragraph above the original answer. Context notes:
+`audit-archival-via-custom-datastore.md` (the chain's methods are an
+optional part of the audit storage interface: a custom audit engine is
+unchained until shown otherwise), `core-affinity-architecture.md`.
+
+Wording corrected, no tier change: `iso-13485.7.3.8` ("audit chain
+proves authenticity over time", written before any chain existed),
+`iso-13485.8.5` and `iso-27001.10.2` ("audit chain provides tamper
+evidence" for records kept as events): each now says the audit trail is
+hash-chained from 2.0.0-rc.108 within the primitive's limits (it reaches
+those records through the event checksum each create or update records
+in a chained audit record). Not walked: `iso-13485.7.3.10` ("audit log
+for tamper evidence", left as is) and `hipaa-privacy.164.528` (not in
+the chip list; the accounting of disclosures rides on the same audit
+records, cite on its next walk).
+
+Section B:
+- **B.1** (API methods): no API method or route; the audit read API is
+  unchanged. New CLI `bin/audit-chain.js` (`verify`, read-only, no
+  server; `keygen`; `checkpoint [--user] [--reanchor]`), recorded under
+  B.11 below. `bin/admin.js audit prune` output changed (refusal class
+  and seq, "at most" for `--dry-run`). `account.restored` gains
+  `record.auditChain`; `admin.platformTrail.pruned` fills its reserved
+  `result.anchor`.
+- **B.4**: new primitive `audit-chain` (see above).
+- **B.11**: walked 2026-12-15, see the B.11 entry "audit chain".
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.108. If the work ships in
+   another release, replace "2.0.0-rc.108" in the rows, the primitive,
+   the FAQ, the two context notes, the proposal and this heading. Remove
+   "not yet released at this walk" / "at this update" (the words may be
+   split by line breaks) from `hipaa-security.164.312(b)` (overview,
+   detail paragraph, platform-trail sentence), `164.312(c)(1)` (overview,
+   detail), `164.312(c)(2)` (overview, detail), `iso-27001.A.8.15`
+   (overview, platform trail, retention, "Stored, protected"),
+   `iso-27001.A.5.24`, `gdpr.Art.30`, `hipaa-breach.164.414` (overview),
+   `pipeda.s.10.1`, `soc2.CC7.4`, `soc2.P6.6`, `soc2.PI1.3`,
+   `soc2.PI1.5`, `diga.A1.2.10`, `iso-13485.7.3.8`, `iso-13485.8.5`,
+   `iso-27001.10.2`, the `audit`, `audit-chain` and
+   `platform-administrators` primitive entries, FAQ Q2, the two context
+   notes; keep the version, check the tag contains `1d18837d`, check
+   every code of the table is in the tag's test files, run
+   `npm run validate` against the tag's tree, rename this heading with
+   the tag and its date, and set the proposal's Status to the release.
+2. **Developer site.** When dev-site2 publishes the audit chain page,
+   add it to the rows' `docs:` and name it in the primitive.
+3. **Withdrawn before release** (or the default turned back to off):
+   restore the five tiers above, remove the paragraphs, codes, config
+   keys and the primitive, and put the chips back (proposal Status back
+   to future).
+
+Proposal: `proposals/audit-log-chaining.md` (Status: shipped in `1d18837d`)
 
 ### `CONTAINER-ENCRYPTED-VOLUME`: SHIPPED 2026-06-23
 
@@ -291,7 +380,7 @@ applied below.
 | pipeda | s.10.1 | F:Evidence Medium → F:Evidence High |
 | hipaa-breach | 164.404(b) | F:Evidence Low → F:Evidence Medium |
 | hipaa-breach | 164.404(c) | Out-of-scope → F:Evidence Low (report feeds 2 of 5 content elements; no PHI-category derivation) |
-| hipaa-breach | 164.414 | unchanged (the Medium → High move stays with AUDIT-LOG-CHAINING) |
+| hipaa-breach | 164.414 | unchanged (the Medium → High move stayed with AUDIT-LOG-CHAINING; applied 2026-12-15 at its merge, `1d18837d`) |
 | soc2 | P6.6 | F:Evidence Medium → F:Evidence High (this row's chip predated its listing here) |
 
 Proposal: `proposals/breach-scope-tool.md` (Status: shipped)
@@ -8578,7 +8667,14 @@ Reverse-check: which rows should cite the new primitive in their
 `pryv_primitives: [...]` array? Greppable from
 `docs/pryv-primitives.md`.
 
-Most recent: `managed-storage` (walked 2026-12-01, released 2026-12-02 in
+Most recent: `audit-chain` (walked 2026-12-15, open-pryv.io master
+`1d18837d`, to ship in 2.0.0-rc.108, not yet released at this walk),
+cited on `hipaa-security.164.312(b)` / `(c)(1)` / `(c)(2)`,
+`iso-27001.A.8.15` / `A.5.24`, `gdpr.Art.30`, `hipaa-breach.164.414`,
+`pipeda.s.10.1`, `soc2.CC7.4` / `P6.6` / `PI1.3` / `PI1.5`,
+`diga.A1.2.10`. See the Section A entry `AUDIT-LOG-CHAINING`.
+
+Before it: `managed-storage` (walked 2026-12-01, released 2026-12-02 in
 open-pryv.io 2.0.0-rc.97), cited on `gdpr.Art.5` /
 `Art.13` / `Art.14` / `Art.15` / `Art.17` / `Art.20` / `Art.25` /
 `Art.30`, `hipaa-security.164.308(a)(4)(ii)(B)` / `164.312(b)`,
@@ -11218,6 +11314,53 @@ the two B.1 walks of the same date):
   finish its requests, during which a webhook can be sent twice; the CMC
   retry loop is handed from a replaced worker to its replacement without
   overlap (`8591059b`).
+No response header changes.
+
+**Walked 2026-12-15 for the audit chain (open-pryv.io master
+`1d18837d`, to ship in 2.0.0-rc.108, not yet released at this walk)**,
+rows in the Section A entry `AUDIT-LOG-CHAINING`:
+- **New platform-wide keys** (files only; never in the platform store's
+  schema, so `/system/admin/platform-config` cannot change them; the same
+  value is expected on every core): `audit.chain.active` (`true` by
+  default from this release: the shipped default turns the chain on at
+  upgrade), `audit.chain.checkpoint.everyRows` (1000, 1 to 100 000 000),
+  `audit.chain.checkpoint.everySeconds` (3600, 1 to 31 622 400).
+  **Security-relevant**: turning the chain off makes every record written
+  meanwhile an `unchained-row` finding in a chained trail, and keeping the
+  keys out of the administration API is what stops an administrator
+  session from weakening the evidence of its own acts.
+- **New per-core keys** (files only, `null` by default):
+  `audit.chain.checkpoint.privateKeyFile` (Ed25519 PEM; `null` = hash-only,
+  nothing signed), `.keyId` (pins the key's `sha256:` id: the boot refuses
+  another key), `.anchorFile`, `.anchorCommand` (argv list, no shell; its
+  credentials must come from its own environment or files, never its
+  arguments). The boot and `bin/check-config.js` refuse an unreadable or
+  non-Ed25519 key, a `keyId` that does not match, an anchor or `keyId`
+  without a key file; they warn when the key file or its directory is
+  readable or writable by others and when the anchor file's directory is
+  missing. The key is never printed.
+- All seven are in the `config_keys:` of `hipaa-security.164.312(b)` and
+  `iso-27001.A.8.15`; subsets on `164.312(c)(1)`, `164.312(c)(2)`,
+  `gdpr.Art.30`, `hipaa-breach.164.414`.
+- **Shell tool, not config:** `bin/audit-chain.js verify` (offline,
+  read-only: nothing created or changed; on PostgreSQL a role with
+  `SELECT` on the four audit tables suffices; exit 0 / 1 / 2),
+  `keygen --out <file>` (mode 600, never over a file), `checkpoint
+  [--user <id>] [--reanchor]` (signs idle trails; run from cron as the
+  server's OS user). `bin/admin.js audit prune` refuses with the class
+  and the seq when the range it would remove fails its check.
+- **Storage at rest:** three tables beside the audit records in each
+  audit store (`audit_chain`, `audit_chain_head`, `audit_checkpoints`;
+  SQLite: in each audit file; PostgreSQL: in the schema), about 200 bytes
+  per record. New file at rest when configured: the anchor file (one JSON
+  line per signed checkpoint: user id, seq, row hash, time, reason, key
+  id, signature; no record content). **Platform DB:** unchanged.
+- **Backup:** the chain tables are not in backups; each account's entry of
+  a run manifest gains `auditChain` (head seq and hash, last checkpoint),
+  covered by the run's signature when runs are signed; a restore links
+  the records it imports (origin `restore`), records it in
+  `account.restored` (`record.auditChain`) and checkpoints the head; the
+  platform trail refuses an import. Older backups restore as before.
 No response header changes.
 
 ## Section C: Maintenance reminders

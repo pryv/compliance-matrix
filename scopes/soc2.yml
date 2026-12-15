@@ -1466,22 +1466,24 @@ requirements:
       a defined incident response program to understand, contain,
       remediate, and communicate security incidents, as appropriate.
     coverage: facilitated
-    pryv_effort_saved: medium
+    pryv_effort_saved: high
     facilitation_mode: evidence
     draft: true
-    pryv_primitives: [audit, observability-provider, access]
+    pryv_primitives: [audit, audit-chain, observability-provider, access]
     derives_from: [iso-27001.A.5.24, hipaa-security.164.308(a)(6)(i)]
-    planned:
-      - kind: feature
-        summary: "Chained / signed audit log strengthens forensic evidence during incident analysis (F:Evidence Med → High)"
-        proposal: proposals/audit-log-chaining.md
-        backlog: AUDIT-LOG-CHAINING
-        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=190467766&issue=pryv%7Copen-pryv.io%7C74
-        impact: low
+    tests: [ACV01, ACVU1, ACCL1, ACKP1]
     overview: |
       Pryv contributes the technical halves of incident response:
       detection + scoping (audit + observability) and containment
       (accesses.delete revokes a compromised credential immediately).
+      From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`, not
+      yet released at this walk) the audit records the analysis relies
+      on are hash-chained and checked offline with
+      `bin/audit-chain.js verify` before you rely on them `[ACV01]`,
+      `[ACVU1]`, `[ACCL1]`; hash-only by default (not proof against
+      someone who can write the store and recomputes the chain), stronger
+      with the checkpoint key `[ACKP1]` and anchor copy you configure
+      (see `iso-27001.A.5.24`).
       The external intake channel for substrate-vulnerability reports
       is published in `SECURITY.md` (coordinated disclosure policy:
       private GHSA flow + `security-dev@` mailbox + SLA + scope +
@@ -1808,12 +1810,14 @@ requirements:
     pryv_effort_saved: medium
     facilitation_mode: primitive
     draft: true
-    pryv_primitives: [event, audit, permissions]
+    pryv_primitives: [event, audit, audit-chain, permissions]
     tests: [ESR1, ESR4, ESR5, ESR6A]
     overview: |
       Pryv's processing model is deterministic + attributable: the
-      audit log is append-only by convention of its write path (no
-      hash chain, see `proposals/audit-log-chaining.md`), an access keeps
+      audit log is append-only by convention of its write path, and from
+      open-pryv.io 2.0.0-rc.108 (not yet released at this walk)
+      hash-chained (`audit-chain` primitive: hash-only by default,
+      checkpoints and anchor yours to configure), an access keeps
       every previous version, events.update snapshots the prior state
       of an event into version history only with
       `versioning.forceKeepHistory: true` (the default keeps no event
@@ -1864,7 +1868,7 @@ requirements:
     pryv_effort_saved: medium
     facilitation_mode: storage
     draft: true
-    pryv_primitives: [event, audit, backup-restore]
+    pryv_primitives: [event, audit, audit-chain, backup-restore]
     derives_from: [hipaa-security.164.312(c)(1)]
     tests: [BKSR, BKEV, BKC1, BKC2, BKC3, BKSM1, BKSM2, BKIS3]
     overview: |
@@ -1874,8 +1878,10 @@ requirements:
       as created or updated (integrity is on by default), and
       backup-restore provides a recoverable copy. Together these give an
       accuracy + completeness signal for stored data. Tamper-evidence on
-      the audit log itself (hash chaining) is a future primitive, see
-      the CC7.4 chain proposal. The recoverable copy is complete for
+      the audit log itself comes with open-pryv.io 2.0.0-rc.108 (not yet
+      released at this walk): the `audit-chain` primitive (hash-only by
+      default; signed checkpoints and an anchor copy are yours to
+      configure; see `hipaa-security.164.312(c)(2)`). The recoverable copy is complete for
       high-frequency series only from open-pryv.io 2.0.0-rc.34 (earlier
       operator backups held no series data); the backup and restore
       round trip is tested (`[BKSR]`, `[BKEV]`). Incremental backups are
@@ -2266,23 +2272,23 @@ requirements:
     pryv_effort_saved: high
     facilitation_mode: evidence
     draft: true
-    pryv_primitives: [audit, access]
+    pryv_primitives: [audit, audit-chain, access]
     derives_from: [gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.404]
-    planned:
-      - kind: feature
-        summary: "Chained audit log raises forensic confidence in the breach-scope determination"
-        proposal: proposals/audit-log-chaining.md
-        backlog: AUDIT-LOG-CHAINING
-        tracking_url: https://github.com/orgs/pryv/projects/5?pane=issue&itemId=190467766&issue=pryv%7Copen-pryv.io%7C74
-        impact: low
+    tests: [ACV01, ACCL1, ACKP1]
     overview: |
       Pryv contributes the scoping evidence a breach notice needs, the
       audit log ties a compromised access to the user + data it
       touched. The shipped `bin/breach-scope.js` (accessId → user
       reverse-index + audit `recordCount` + `scopedStreamIds` query
       scope) automates "who was affected, how many records, which
-      streams in scope" in one command. Drafting and sending the
-      notifications within the regulatory deadline is your process.
+      streams in scope" in one command. From open-pryv.io 2.0.0-rc.108
+      (merged on master `1d18837d`, not yet released at this walk) the
+      audit records that scope rests on are hash-chained and checked
+      offline with `bin/audit-chain.js verify` `[ACV01]`, `[ACCL1]`:
+      hash-only by default, stronger with the checkpoint key `[ACKP1]` and
+      anchor copy you configure (see `hipaa-breach.164.414`). Drafting
+      and sending the notifications within the regulatory deadline is
+      your process.
 
   - ref: P6.7
     title: P6.7, Accounting of disclosures to data subjects

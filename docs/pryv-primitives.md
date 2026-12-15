@@ -391,6 +391,97 @@ Records API method invocations per user.
   + webhook payloads include the same. Clients use this to detect
   their own clock skew vs the server, the client-side primitive
   that pairs with the server-side skew checks.
+- **Tamper evidence**: from open-pryv.io 2.0.0-rc.108 (merged on master
+  `1d18837d`, not yet released at this walk) every stored record is
+  linked into a hash chain, on by default; see `audit-chain` below for
+  what it proves and what it does not. Before that release, the
+  protection of stored records rests on the host alone.
+
+### `audit-chain`
+
+Tamper evidence for the audit log: open-pryv.io 2.0.0-rc.108, merged on
+master `1d18837d`, not yet released at this walk. Operator and auditor
+guide: open-pryv.io `docs/audit-chain.md`.
+
+- **What it is**: every stored audit record, in each account's trail and
+  in the core's platform trail, on both audit engines, is linked to the
+  record before it by a SHA-256 hash over every stored field of the
+  record, its position (`seq`), its origin (`live`, `restore`, `restart`)
+  and the previous hash, written in the same transaction as the record
+  `[ACH01]`..`[ACH30]`, `[ACHV1]`..`[ACHV8]`, `[PGCL1]`..`[PGCL7]`. The
+  first chained record of a trail starts from a genesis hash bound to the
+  trail's id, the number of records the trail already held and the time
+  the chain started. The chain rows live in tables beside the records;
+  the records and the audit read API are unchanged.
+- **On by default, hash-only by default**: `audit.chain.active`
+  (platform-wide, `true`). Without `audit.chain.checkpoint.privateKeyFile`
+  (per core, `null` by default) nothing is signed. With an Ed25519 key
+  (`node bin/audit-chain.js keygen`), Pryv signs the head of a trail after
+  1000 chained records or one hour with a record chained
+  (`audit.chain.checkpoint.everyRows`, `.everySeconds`, platform-wide)
+  `[ACKP1]`..`[ACKP9]`; `node bin/audit-chain.js checkpoint` signs the
+  trails nobody writes to (run it from cron) `[ACCK1]`..`[ACCK4]`. Each
+  signed checkpoint can also be copied outside the store, the anchor
+  (`audit.chain.checkpoint.anchorFile`, `.anchorCommand`, per core,
+  optional, off by default). Every `audit.chain.*` key is set in the
+  configuration files only: the platform configuration API cannot change
+  them.
+- **Verification**: `node bin/audit-chain.js verify` reads the audit store
+  offline, opened read-only (verify a copy; on PostgreSQL a role holding
+  `SELECT` on the audit tables), with `--pubkey` (every public key the
+  core signed with), `--anchors` (the anchor copy), `--chain-since`,
+  `--json`. It names the class and the position of each finding and lists
+  the records outside the chain `[ACV01]`..`[ACV19]`,
+  `[ACVU1]`..`[ACVU23]`, `[ACCL1]`..`[ACCL11]`.
+- **What it finds**: an edit, a deletion, an insertion, a reordering or a
+  hiding of stored records made by anyone who does not also recompute the
+  chain after it (SQL on the audit tables, a bug, a restore gone wrong);
+  with signed checkpoints and `--pubkey`, a rewrite of the chain below a
+  signed checkpoint by anyone who does not hold the key; with `--anchors`
+  and an anchor copy out of the writer's reach, a rewrite that also removed
+  or replaced the stored checkpoints, and a cut of the most recent records;
+  records of one trail grafted into another.
+- **What it does not find** (the limits the guide states): no secret
+  enters a hash, so in hash-only mode (the default) whoever can write the
+  store can recompute the chain from any position, cut its tail, rebuild a
+  trail or drop the chain's tables (`no-chain`, a warning). Without an
+  anchor copy out of reach, signed checkpoints do not stop someone who
+  deletes or replaces them (warnings at most, nothing once the server has
+  signed the rewritten chain again). Not covered either: someone holding
+  both the store and the checkpoint key (only an anchor copy out of their
+  reach shows it); the most recent records since the last signed
+  checkpoint (at most 1000 records or one hour while the trail is written
+  to; an idle trail until its next record or `checkpoint` run), protected
+  by the hash chain only; records written before the chain started
+  (counted, not protected); records suppressed before they are written (a
+  patched server); clocks (a record's `time` is not checked).
+- **Fail open**: a failure of the chain never loses a record and never
+  fails a call. The record is written once outside the chain with an
+  ERROR log, and `verify` reports it (`unchained-row`); a lost head gives
+  a `restart` row, a permanent finding the operator explains once.
+- **Platform trail retention**: with `audit.platformTrail.retentionDays`
+  set, each removal first checks the range it removes against its hashes
+  and links, then leaves a prune anchor at its cut (signed when the core
+  has a key), from which `verify` starts the platform trail; a failed check
+  removes nothing `[ACPA1]`..`[ACPA21]`.
+- **Backup and restore**: the chain tables are not in backups; a backup
+  run records each account's chain head in its manifest. A restore links
+  the records it imports with origin `restore` (history the chain did not
+  witness), states what it did in `account.restored` (`record.auditChain`)
+  and checkpoints the head `[ACRS1]`..`[ACRS9]`. An overwrite restore
+  starts a new chain that passes `verify --pubkey`; only the anchor copy
+  shows the trail it replaced.
+- **Still yours**: whether to configure a key and its custody (off the
+  database volume, readable by the core's OS user only; `keyId` set);
+  handing the auditor every public key the core ever signed with; where
+  the anchor copy lives (another host or a write-once store: the guide
+  ships an S3 Object Lock recipe); running `checkpoint` from cron and
+  `verify` in your audit review; upgrading every process of a platform
+  together (records written by an older image are `unchained-row`); and
+  explaining permanent findings (a `restart`, a gap left by an earlier
+  removal) once to your auditor.
+- **Cost** (guide, laptop measure): about 200 bytes per audit record;
+  about 0.4 to 0.5 ms more per record on PostgreSQL, 0.05 ms on SQLite.
 
 ### `system-streams`
 
@@ -1426,8 +1517,9 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   administrator's and the target account's own trails `[SYAU1]`, `[SYAU3]`,
   `[SYAU5]`, `[ADMR7]`, `[ADMR9]`. Read per core with `GET /system/admin/audit`
   (`audit:read`) `[SYAU6]`; reads of the trail are themselves recorded since
-  rc.96 `[SYAU20]`. No retention period by default (as every audit trail), not
-  chained. From rc.99: an opt-in retention per
+  rc.96 `[SYAU20]`. No retention period by default (as every audit trail);
+  chained like every trail from rc.108 (not yet released at this walk, see
+  `audit-chain`). From rc.99: an opt-in retention per
   core, `audit.platformTrail.retentionDays` (`null` keeps; 30 to 36500 days;
   configuration files only), applied by a daily pass that records each removal
   in the trail before it (`admin.platformTrail.pruned`; no record, no removal)

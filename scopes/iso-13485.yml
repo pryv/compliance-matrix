@@ -164,7 +164,11 @@ requirements:
     overview: |
       Same Pryv contribution as
       7.3.7, validation records stored as events with attachments;
-      audit chain proves authenticity over time. Clinical validation
+      the audit trail records each change with the event's checksum,
+      and from open-pryv.io 2.0.0-rc.108 (not yet released at this walk)
+      that trail is hash-chained (`audit-chain` primitive: hash-only by
+      default, stronger with the checkpoint key and anchor copy you
+      configure). Clinical validation
       (the typical method for medical-device design validation)
       cross-references the MDR Art. 61 clinical-evaluation row.
 
@@ -203,8 +207,10 @@ requirements:
     pryv_primitives: [event, audit]
     overview: |
       CAPA records stored as Pryv
-      events with attachments; audit chain provides the tamper-
-      evidence layer. The corrective + preventive action workflow
+      events with attachments; the audit trail, hash-chained from
+      open-pryv.io 2.0.0-rc.108 (not yet released at this walk;
+      `audit-chain` primitive, within its stated limits), provides the
+      tamper-evidence layer. The corrective + preventive action workflow
       itself (root-cause analysis, effectiveness check, verification)
       is the manufacturer's process. Pryv carries the records.
 

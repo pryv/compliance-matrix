@@ -169,8 +169,11 @@ It is **not** the right mental model for:
   cites the user-to-core binding mechanism.
 - `proposals/clock-skew-cluster-checks.md`: Q11-outcome proposal
   (shipped) that depends on this architecture.
-- `proposals/audit-log-chaining.md`: the chain is per-core because
-  the data plane is per-core.
+- `proposals/audit-log-chaining.md` (shipped as the `audit-chain`
+  primitive, open-pryv.io 2.0.0-rc.108, not yet released at this
+  update): the chain is per trail, on the core that holds the trail,
+  because the data plane is per-core; it orders records by its links,
+  not by their times, so it needs no clock agreement between cores.
 - `proposals/account-backup-dsar-completeness.md`: CMC-shared data
   on peer cores is the one "cross-core" concern for DSAR; resolved
   by the subject running the backup against the counterparty's

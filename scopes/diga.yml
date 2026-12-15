@@ -349,9 +349,9 @@ requirements:
     coverage: implemented
     pryv_effort_saved: high
     draft: true
-    pryv_primitives: [audit, audit-event-stream]
+    pryv_primitives: [audit, audit-chain, audit-event-stream]
     derives_from: [iso-27001.A.8.15, hipaa-security.164.312(b)]
-    tests: [AT01, AT02, AT51, AT61, AT65]
+    tests: [AT01, AT02, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1]
     overview: |
       Per-user audit log records the API calls on an account; storage
       has its own engine setting (per-user SQLite files by default, or a
@@ -359,7 +359,16 @@ requirements:
       from the data path. The
       audit-event-stream optional channel additionally emits audit
       records into the subject's own streams when surface-side
-      visibility is required.
+      visibility is required. Protection against tampering: up to
+      open-pryv.io 2.0.0-rc.107 it rests on your host hardening alone;
+      from 2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
+      this walk) every stored record is hash-chained, on by default, and
+      checked offline with `bin/audit-chain.js verify` `[ACH01]`,
+      `[ACV01]`, `[ACCL1]`. Hash-only by default, it does not stop someone
+      who can write the store and recomputes the chain; the checkpoint
+      key `[ACKP1]` and the anchor copy out of their reach that make it
+      do are yours to configure (`iso-27001.A.8.15`, `audit-chain`
+      primitive).
 
   - ref: A1.3.6
     title: Annex 1.3, Use of established healthcare data standards
