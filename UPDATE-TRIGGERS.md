@@ -175,10 +175,22 @@ proves authenticity over time", written before any chain existed),
 evidence" for records kept as events): each now says the audit trail is
 hash-chained from 2.0.0-rc.108 within the primitive's limits (it reaches
 those records through the event checksum each create or update records
-in a chained audit record). Not walked: `iso-13485.7.3.10` ("audit log
-for tamper evidence", left as is) and `hipaa-privacy.164.528` (not in
-the chip list; the accounting of disclosures rides on the same audit
-records, cite on its next walk).
+in a chained audit record).
+
+Walked 2026-12-15 in a second pass (no chip):
+- `hipaa-privacy.164.528` (Implemented \| High, unchanged): the
+  accounting of disclosures is drawn from the same audit records; new
+  detail paragraph "Robustness of the trail the accounting is drawn
+  from" with the same limits; `audit-chain` cited, four `audit.chain.*`
+  config keys, tests `ACH01`, `ACV01`, `ACCL1`, `ACKP1`, `ACRS1`. Tier
+  unchanged: the chain adds integrity evidence to a substrate already
+  rated High; it does not make the accounting more complete (unaudited
+  calls and records that could not be written stay outside it).
+- `iso-13485.7.3.10` (F:Storage \| Medium, unchanged): "audit log for
+  tamper evidence" overclaimed up to 2.0.0-rc.107 (no software-side
+  tamper signal then); rewritten to say the audit log records each change
+  with the event's checksum and is hash-chained from 2.0.0-rc.108 within
+  the primitive's limits; `audit-chain` cited.
 
 Section B:
 - **B.1** (API methods): no API method or route; the audit read API is
@@ -203,7 +215,8 @@ At release:
    `iso-27001.A.5.24`, `gdpr.Art.30`, `hipaa-breach.164.414` (overview),
    `pipeda.s.10.1`, `soc2.CC7.4`, `soc2.P6.6`, `soc2.PI1.3`,
    `soc2.PI1.5`, `diga.A1.2.10`, `iso-13485.7.3.8`, `iso-13485.8.5`,
-   `iso-27001.10.2`, the `audit`, `audit-chain` and
+   `iso-13485.7.3.10`, `iso-27001.10.2`, `hipaa-privacy.164.528`, the
+   `audit`, `audit-chain` and
    `platform-administrators` primitive entries, FAQ Q2, the two context
    notes; keep the version, check the tag contains `1d18837d`, check
    every code of the table is in the tag's test files, run
@@ -8672,7 +8685,8 @@ Most recent: `audit-chain` (walked 2026-12-15, open-pryv.io master
 cited on `hipaa-security.164.312(b)` / `(c)(1)` / `(c)(2)`,
 `iso-27001.A.8.15` / `A.5.24`, `gdpr.Art.30`, `hipaa-breach.164.414`,
 `pipeda.s.10.1`, `soc2.CC7.4` / `P6.6` / `PI1.3` / `PI1.5`,
-`diga.A1.2.10`. See the Section A entry `AUDIT-LOG-CHAINING`.
+`diga.A1.2.10`, `hipaa-privacy.164.528`, `iso-13485.7.3.10`. See the
+Section A entry `AUDIT-LOG-CHAINING`.
 
 Before it: `managed-storage` (walked 2026-12-01, released 2026-12-02 in
 open-pryv.io 2.0.0-rc.97), cited on `gdpr.Art.5` /
@@ -11341,7 +11355,7 @@ rows in the Section A entry `AUDIT-LOG-CHAINING`:
   missing. The key is never printed.
 - All seven are in the `config_keys:` of `hipaa-security.164.312(b)` and
   `iso-27001.A.8.15`; subsets on `164.312(c)(1)`, `164.312(c)(2)`,
-  `gdpr.Art.30`, `hipaa-breach.164.414`.
+  `gdpr.Art.30`, `hipaa-breach.164.414`, `hipaa-privacy.164.528`.
 - **Shell tool, not config:** `bin/audit-chain.js verify` (offline,
   read-only: nothing created or changed; on PostgreSQL a role with
   `SELECT` on the four audit tables suffices; exit 0 / 1 / 2),

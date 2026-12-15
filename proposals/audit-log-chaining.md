@@ -50,7 +50,8 @@ Medium to High; `164.312(c)(2)` F:Evidence Low to Medium;
 `iso-27001.A.5.24` and `soc2.CC7.4` F:Evidence Medium to High;
 `hipaa-breach.164.414` F:Evidence Medium to High. Cited without tier
 change: `hipaa-security.164.312(b)`, `iso-27001.A.8.15`, `gdpr.Art.30`,
-`pipeda.s.10.1`, `soc2.P6.6`, `diga.A1.2.10`, `soc2.PI1.3`, `soc2.PI1.5`.
+`pipeda.s.10.1`, `soc2.P6.6`, `diga.A1.2.10`, `soc2.PI1.3`, `soc2.PI1.5`,
+`hipaa-privacy.164.528`, `iso-13485.7.3.10`.
 
 The sections below are the proposal as filed, kept for history.
 

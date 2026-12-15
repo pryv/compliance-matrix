@@ -371,8 +371,9 @@ requirements:
     coverage: implemented
     pryv_effort_saved: high
     draft: true
-    pryv_primitives: [audit, access, clientData]
-    tests: [AT01, AT51, AT61, AT65]
+    pryv_primitives: [audit, audit-chain, access, clientData]
+    config_keys: [audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand]
+    tests: [AT01, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1, ACRS1]
     overview: |
       Pryv's audit log is the §164.528 substrate: API calls on an
       account, attributed to an access (with version), are recorded
@@ -411,6 +412,31 @@ requirements:
       Pre-computing per-subject accounting reports periodically (and
       storing them on a dedicated stream) is a useful operational
       pattern for fast response to requests.
+
+      **Robustness of the trail the accounting is drawn from
+      (open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`, not yet
+      released at this walk; `audit-chain` primitive, guide open-pryv.io
+      `docs/audit-chain.md`).** Every stored audit record is linked to
+      the one before it by a SHA-256 hash, on by default `[ACH01]`, and
+      `node bin/audit-chain.js verify` shows offline, on a read-only
+      copy, whether a record was edited, deleted, inserted or reordered
+      since it was written, and lists the records outside the chain
+      `[ACV01]`, `[ACCL1]`: an accounting you produce can be backed by a
+      verified trail. What that proves depends on your configuration:
+      hash-only (the default) does not stop someone who can write the
+      store and recomputes the chain; with a checkpoint key you configure
+      (`audit.chain.checkpoint.privateKeyFile`) a rewrite below a signed
+      checkpoint fails for anyone without the key `[ACKP1]`; only an
+      anchor copy kept out of the writer's reach (`anchorFile` /
+      `anchorCommand`) finds a rewrite that also replaced the
+      checkpoints, or a removed tail. Not covered: someone holding both
+      the store and the key, the records since the last signed checkpoint
+      (hash chain only), records written before the chain started
+      (counted, not protected), and records restored from a backup, which
+      are linked as history the chain did not witness `[ACRS1]`. The
+      chain does not make the accounting more complete: what is not
+      audited (above) or a record that could not be written stays
+      outside it.
 
   # ───────────────────────────────────────────────────────────────
   # §164.530 Administrative requirements (training, complaints, sanctions, mitigation)
