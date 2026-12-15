@@ -552,7 +552,9 @@ access to that email address. Those two fields are stored
 AES-256-GCM encrypted in their own field (key
 `account.autoDeletion.transfer.identitySecretsKey`, or derived from
 the admin key: rotating the admin key without a dedicated key makes
-stored values unreadable), unreadable before the transfer starts,
+stored values unreadable; from open-pryv.io 2.0.0-rc.108, not yet
+released at this note's update, derived from `auth.keyRoot` when it is
+set, which keeps them readable across admin-key rotations), unreadable before the transfer starts,
 and erased with every version on claim, cancellation, decline or
 account deletion. The method by which you would read them (admin
 key, stated reason, audited, reported to the holder) is deferred: in
