@@ -2027,7 +2027,11 @@ before and after) `[PCR7]`, and so are those of
 `bin/platform-config.js core` (`admin.cli.coreConfig.set` /
 `.unset` / `.prune`, with the OS user) `[PCK16]`; the tool writes
 the row first and ends with exit status 3 when it could not write
-the record `[PCK18]`. Guide:
+the record `[PCK18]`. From 2.0.0-rc.108 (not yet released at this
+walk) removing the row of a value the boot requires is refused
+(`409 core-config-boot-required`) unless forced `[SYPC29]`,
+`[SYPC30]`; a forced removal is recorded as any removal, and the
+record does not say it was forced (see `iso-27001.A.8.15`). Guide:
 "Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -2106,7 +2110,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30
 - docs: customer-resources/admin-audit.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays
 - primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -2270,6 +2274,21 @@ With integrity on nothing changes. Values an earlier release left
 stale still read as a mismatch: after switching integrity back on,
 tell those apart from tampering by the period it was off.
 
+**Integrity switches as platform rows (open-pryv.io 2.0.0-rc.108,
+merged on master `8455afaa`, not yet released at this walk; see
+`iso-27001.A.8.9`).** `integrity.isActive.events`, `.attachments`
+and `.accesses` may be held in the platform store, `true` only,
+owner only with a recent second factor: a row can turn a check on
+for every core whose files turned it off, never off (that stays a
+line of a core's files; the shipped default is on). The value is
+read when the storages start, before the store answers, so a row
+reaches a core through its boot cache at the next restart of its
+workers (of the service for `.accesses`); a core without a boot
+cache lists the row as not applied `[PCK19]`, `[PCK22]`.
+`integrity.algorithm` stays in the files. Still yours: knowing
+which cores run with a check off in their files, which the
+effective configuration shows.
+
 Audit-log tamper resistance itself is **voluntarily missing
 today**: rows are append-only by convention in the audit-write
 code path, but there is no software-side hash chain or
@@ -2285,8 +2304,8 @@ moves from `F: Evidence | Low` to `F: Evidence | Med`.
 
 **Evidence**
 
-- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16
-- config keys: integrity.algorithm
+- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16, PCK19, PCK22
+- config keys: integrity.algorithm, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses
 - primitives: event, audit
 - context notes: event-history
 
@@ -3554,8 +3573,24 @@ support continued operation when a single facility fails. The
 runbook are the operator's. See also Art.5+ of the Disaster
 Recovery row.
 
+**Detail**
+
+**The configuration of a core restarted during an outage of the
+platform store (open-pryv.io 2.0.0-rc.108, merged on master
+`8455afaa`, not yet released at this walk).** Such a core runs on
+the configuration it last applied, from a signed file on its own
+disk, instead of its files alone, so the security settings held
+for it in the store (sign-in policy, allow-lists, integrity checks
+a row turned on) stay in force through the restart `[PCB16]`,
+`[PCB17]`; see `iso-27001.A.8.14` and A.8.9. In your emergency-mode
+procedure: keep that file on the core's data volume, and read
+`system.coreConfig.list` (`bootCache`) to see whether a core
+started on it and at which revision.
+
 **Evidence**
 
+- tests: PCB16, PCB17
+- config keys: platform.configStore.cacheFile
 - derives from: hipaa-security.164.308(a)(7)(ii)(A), hipaa-security.164.308(a)(7)(ii)(B)
 - primitives: multi-core-mTLS, backup-restore, letsEncrypt-integration
 

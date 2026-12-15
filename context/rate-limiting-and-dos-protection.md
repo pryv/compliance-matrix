@@ -512,6 +512,12 @@ Rows whose `detail` should call out the operator-side responsibility
   became the default `[CKLM1]`, `[CKLM2]`, `[CKLM3]`. A custom storage engine
   must implement the `baseStorage` interface version 3 (version 4 from
   open-pryv.io 2.0.0-rc.103, master `dcc66660`, with `seriesStorage` 2, `fileStorage` 2 and `auditStorage` 2).
+- **In the platform store** (open-pryv.io 2.0.0-rc.108, merged on master `8455afaa`, not yet released at this
+  note's update): the field sizes and account quotas above can be held once for every core, with a recent
+  second factor, applied at once. A row cannot turn a field limit off (minimums: 1024 bytes for `clientData`
+  and content, 256 for a description, 10 permissions, 1 attachment); the quotas accept 0 (off). A quota of
+  events or attachment bytes is not applied on a core whose data store cannot count it `[PCK20]`. See
+  `iso-27001.A.8.6`.
 - **Recovery**: a worker that keeps crashing is replaced after a
   delay doubling up to 30 s (2.0.0-rc.50) `[WRBO1]`.
 
