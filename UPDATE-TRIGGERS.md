@@ -6620,6 +6620,154 @@ developer site pages (step 3). Every code of the table is in the tag's
 test files. Developer site published with the release (pryv.github.io
 `641d64c2`).
 
+### The key root `auth.keyRoot`, apart from the admin key (open-pryv.io 2.0.0-rc.108, merged on master `886acf4d`, not yet released at this walk; rows walked 2026-12-14)
+
+**Where the work lives.** open-pryv.io master `886acf4d` (commits
+`37497492` key root, `afd78cbb` bootstrap bundle version 6, `a50b1c9c`
+docs, `5af70eb9` `bin/init.js` and `bin/check-config.js`, `13dfbadd`
+review fixes), merged, not released at this walk, to ship in
+2.0.0-rc.108 (version name unconfirmed).
+Code: `components/business/src/keys/keyRoot.ts` (`readKeyRoot`,
+`purposeKey`, `keyRootCheck`, `describeKeyRoot`),
+`components/business/src/keys/keyRootGuard.ts` (platform store row
+`key-root/check`, `keyRootAtBoot`, `verifyKeyRoot`), the resolvers that
+read the root instead of the admin key (`accesses/tokenProtection.ts`,
+`auth/storeKeyHash.ts`, `autoDeletion/state.ts`, `erasureLedger/index.ts`,
+`mfa/totpKeys.ts`, `mfa/smsSendLimits.ts`, `components/platform/src/Platform.ts`
+for the telemetry credentials), `bootstrap/{Bundle,resolveContext,cliOps,applyBundle}.ts`,
+`effectiveConfig/{classification,snapshot}.ts`, `platformConfig/schema.ts`,
+`admin/setupChecks.ts`, `bin/init.js`, `bin/check-config.js`. Public
+evidence once merged: CHANGELOG-v2 `## Unreleased` "Operator notice: the
+key root `auth.keyRoot`, apart from the admin key", CHANGELOG-v2-back,
+`INSTALL.md` "The key root", `SINGLE-TO-MULTIPLE.md` "Rotating the admin
+key" and "Taking the stored data off an exposed root",
+`config/default-config.yml` (all on master); developer site
+`customer-resources/administrators.md` "The key root and rotating the
+admin key" (edited at this walk, not published).
+
+What changed: a new optional SECRET, platform-wide key `auth.keyRoot`
+(YAML only, a string used as is) becomes the root of every key derived
+without a dedicated setting (stored tokens and session ids, TOTP secrets,
+the erasure ledger, transfer identities and links, store-key hashes, SMS
+destination counters, telemetry credentials); empty, the admin key, as
+before, with a warning at every start. A root equal to the former admin
+key gives every key byte for byte, so the admin key rotates with no
+migration. The first core of the release records a check value of the
+root in the platform store; a core with another root refuses to start
+(before, a changed admin key made TOTP codes and the telemetry
+credentials fail silently). The root cannot be changed in that release;
+the exposed-root remedy is a dedicated key per purpose. Mandatory in a
+later release.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added names its release with "not yet released
+at this walk" / "not yet released at this note's update". The rows were
+walked on the branch, so the test codes stayed in prose until the merge
+(the validator resolves `tests:` against the default branch); they joined
+the rows' `tests:` at the merge (see "Merge applied" below).
+`auth.keyRoot` joined the `config_keys:` at the walk (the validator does
+not resolve config keys).
+
+| Scope | Ref | What changed | Tests added at this walk | To add at the merge |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | new paragraph "The key root apart from the admin key": what derives from it, zero-migration separation, the `key-root/check` refusal, checks, not changeable, exposed-root remedy, key inventory | none | `KRT1`..`KRT9`, `KRG1`..`KRG6`, `KRAC1`..`KRAC4`, `PLKR1`, `PLKR2`, `CKKR1` |
+| iso-27001 | A.8.2 | overview: the admin key is the derivation root only while `auth.keyRoot` is unset; new paragraph "Rotating the admin key" | none | `KRAC1`, `KRG2`, `KRT7` |
+| iso-27001 | A.8.5 | tokens at rest: keys from the key root; rotating the admin key with `auth.keyRoot` set needs no `rekey` | none | `KRAC1`, `KRT2` |
+| iso-27001 | A.8.11 | store-key hashes: the holder to consider is the key root's | none (row has no `config_keys:`) | `KRT6` |
+| iso-27001 | A.5.17 | new paragraph: `auth.keyRoot` in the key inventory | none | `KRT4`, `CKKR1`, `KRAC1`, `KRG2`, `PLKR1` |
+| hipaa-security | 164.312(a)(2)(ii) | "cannot be retired" reworded; new paragraph "Rotating the key after an emergency use" | none | `KRAC1`, `KRT2`, `KRG2` |
+| hipaa-security | 164.312(a)(2)(iv) | new paragraph "The key root"; token keys from the key root | none | `KRT1`, `KRT2`, `KRAC1`, `KRG2` |
+| hipaa-security | 164.308(a)(3)(ii)(C) | termination: set `auth.keyRoot` before rotating the admin key; a former holder still knows the root | none | `KRAC1` |
+| hipaa-security | 164.316(b)(2)(i) | ledger key derived from the root survives admin-key rotations; a changed root refuses the start | none | `KRAC1`, `KRAC4`, `KRG2` |
+| gdpr | Art.17 | erasure ledger residual: the derived key follows `auth.keyRoot` | none | `KRAC1`, `KRAC4`, `KRG2` |
+| gdpr | Art.32 | store-key hashes and SMS counters keyed from the root; transfer identity key; tokens at rest | none | `KRT6`, `KRAC1`, `KRAC4`, `KRG2` |
+
+Also updated: `docs/pryv-primitives.md` (`access` stored form;
+`MFA` TOTP key; `encryption-at-rest-secrets` new bullet "The key root";
+`multi-core-mTLS` "Bundle version 6"; `platform-administrators` "Not
+covered"), `context/core-affinity-architecture.md` (cluster-wide secret
+rotation), `context/data-retention-operator-owned.md` (transfer identity
+key), `context/delegation-model.md` (sealed delegation credentials),
+`context/operator-backup-coverage.md` (TOTP key apart from the backups).
+
+Walked without change:
+- **`soc2.CC6.1`, `soc2.CC6.7`, `iso-27001.A.8.20`, `hipaa-security.164.312(d)`,
+  `164.312(e)(1)`**: transport and inter-core authentication;
+  `cluster.peerKey` already must differ from the admin key, and now from
+  `auth.keyRoot` too (stated on A.8.24 and A.5.17); no call between cores
+  carries the root.
+- **`iso-27001.A.8.13`, `hipaa-security.164.308(a)(7)(ii)(A)`, the
+  `backup-restore` primitive**: backups restore as before (a root equal to
+  the former admin key gives the same keys `[KRAC4]`); the custody note
+  (back the root up with the platform secrets) is on A.8.24 and A.5.17.
+- **`iso-27001.A.8.9`** (configuration): `bin/check-config.js` checks the
+  key; the paragraph there lists rc.103 checks only; the new check is on
+  A.8.24.
+- **`iso-27001.A.8.15`**: no new audit action; the boot warning and the
+  refusal are log lines, the setup check is read with `setup:read`.
+
+Section B:
+- **B.11** (new SECRET config key `auth.keyRoot`, platform-wide, YAML
+  only, never stored in the platform configuration store; classified
+  SECRET, platform-wide in the effective configuration;
+  the `[platform-config-snapshot]` line carries `auth.keyRoot.fingerprint`
+  when set, the hash of a platform without it unchanged; not in the
+  `secretFingerprints` of `GET /system/admin/cores`). Platform DB: one new
+  row `key-root/check` (`{ v: 1, checks: [<16 hex>], writtenAt, coreId }`,
+  no account data, insert-if-absent, never written by a CLI, ignored by
+  earlier releases). Bootstrap bundles version 6 (`platformSecrets.auth.keyRoot`;
+  a joiner on an earlier release refuses them). Setup checks: new
+  `key-root`. Boot refusal on a mismatched or invalid root. MFA SMS
+  per-destination counters keyed anew once (up to twice the daily budget
+  for one day during a rolling upgrade). Backups: unchanged (no
+  configuration secret is in `bin/backup.js` output). No response header.
+- **B.1**: no new API method, no new error id (the refusal is a boot
+  failure). **B.4**: no new primitive (`encryption-at-rest-secrets`
+  extended). **B.2, B.3, B.5 to B.10**: none.
+
+At release:
+1. **Merge** (done 2026-12-14, see below). When the branch merges to open-pryv.io master, record the
+   merge SHA here, add the codes of the last column to the rows' `tests:`
+   (check each is in a test file of the merged tree:
+   `components/business/test/unit/keys-keyRoot.test.js`,
+   `components/api-server/test/key-root-seq.test.js`,
+   `components/platform/test/unit/Platform-key-root.test.js`,
+   `components/api-server/test/check-config-cli.test.js`), and run
+   `npm run validate`. If the merge changes the contract (what derives
+   from the root, the refusal, bundle version, the exposed-root steps),
+   re-walk the paragraphs.
+2. **Release.** This block assumes 2.0.0-rc.108. If the work ships in
+   another release, replace "2.0.0-rc.108" in the rows, the primitives,
+   the context notes and this heading. Remove "not yet released at this
+   walk" / "not yet released at this note's update" (the words may be
+   split by line breaks) from `iso-27001.A.8.24`, `A.8.2` (twice),
+   `A.8.5`, `A.8.11`, `A.5.17`, `hipaa-security.164.312(a)(2)(ii)`,
+   `164.312(a)(2)(iv)` (twice), `164.308(a)(3)(ii)(C)`,
+   `164.316(b)(2)(i)`, `gdpr.Art.17`, `gdpr.Art.32` (three times), the
+   five primitive places and the four context notes; rename this heading
+   with the tag and its date.
+3. **Developer site.** When dev-site2 publishes "The key root and
+   rotating the admin key" (administrators page) and the related edits
+   (MFA, backup, account auto-deletion, observability, platform
+   configuration, single node to cluster, quickstart), name the page in
+   "Where the work lives" if its anchor changed.
+4. **Withdrawn before release.** Remove the sentences, the
+   `auth.keyRoot` config keys, the primitive and context additions and
+   this block.
+
+Merge applied 2026-12-14 (step 1 done): the branch reached open-pryv.io
+master `886acf4d`, rebased as `37497492` (key root), `afd78cbb`
+(bootstrap bundle version 6), `a50b1c9c` (docs), `5af70eb9`
+(`bin/init.js`, `bin/check-config.js`) and `13dfbadd` (review fixes).
+The rebased commits carry the same patches as the walked ones (only the
+docs commit's surrounding context moved), so no paragraph changed. Every
+code of the last column is in a test file of master `886acf4d` and
+joined the rows' `tests:`: `iso-27001.A.8.24` (all 22), `A.8.2`,
+`A.8.5`, `A.8.11`, `A.5.17`, `hipaa-security.164.312(a)(2)(ii)`,
+`164.312(a)(2)(iv)`, `164.308(a)(3)(ii)(C)`, `164.316(b)(2)(i)`,
+`gdpr.Art.17`, `gdpr.Art.32`; `npm run validate` clean. Merged, not
+released: steps 2 and 3 are left.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued

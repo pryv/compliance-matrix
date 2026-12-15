@@ -103,8 +103,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [access, permissions, audit, CMC, platform-administrators, delegation]
-    config_keys: [cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs, auth.adminAccessKeyScope]
-    tests: [ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3, CSA10, CSA16, MRVU1, DRO01, DRO03, DVF01, DV2C1, DRET1, DAUD3]
+    config_keys: [cmc.retryLoop.enabled, cmc.memberAccess.maxTtl, cmc.memberAccess.sweepIntervalMs, auth.adminAccessKeyScope, auth.keyRoot]
+    tests: [ADMS15, ADMS23, ADMS24, ADMR3, AA02, ACCP, LG20, CMCGA, CMCMR, GA20, GA21, GA22, GA23, GA40, GA41, MA32, CMCSA, CSA01, CSA11, CSA14, CSA20, CSA22, CSA23, CSERG1, CSERG2, CSERG3, CSERG4, CSERG5, CSERP1, CSERP3, CSA10, CSA16, MRVU1, DRO01, DRO03, DVF01, DV2C1, DRET1, DAUD3, KRAC1]
     overview: |
       Workforce access to ePHI is mediated by Pryv accesses. Termination
       is a single API call (`accesses.delete`) which immediately revokes
@@ -231,7 +231,12 @@ requirements:
       is never left without one `[ADMR3]`. If staff also knew the
       shared admin key, rotate it, or run with
       `auth.adminAccessKeyScope: break-glass` so that it reaches few
-      routes (see 164.312(a)(2)(ii)).
+      routes (see 164.312(a)(2)(ii)). From open-pryv.io 2.0.0-rc.108
+      (not yet released at this walk), set `auth.keyRoot` to the
+      current admin key value first: the rotation then touches no stored
+      token or TOTP enrolment `[KRAC1]`. A person who knew the former
+      admin key still knows that root value; when that matters, give
+      the stored data dedicated keys (see 164.312(a)(2)(iv)).
 
       **Delegates whose account is deleted** (open-pryv.io 2.0.0-rc.107). A workforce member acting as the
       delegate of a patient's account (a caregiver, a personal
@@ -1338,8 +1343,8 @@ requirements:
     draft: true
     pryv_primitives: [access, system-streams, platform-administrators]
     docs: [customer-resources/administrators.md]
-    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope]
-    tests: [LG20, GF33, SYAU1, SYAU12, ADMS7, ADMS13, ADMR2, ADER9]
+    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope, auth.keyRoot]
+    tests: [LG20, GF33, SYAU1, SYAU12, ADMS7, ADMS13, ADMR2, ADER9, KRAC1, KRT2, KRG2]
     overview: |
       The operator-held admin access key (`auth.adminAccessKey`) is the
       break-glass mechanism: it grants administrative acts not
@@ -1355,7 +1360,25 @@ requirements:
       The admin access key is operator-side and rotates only at
       operator-supplied cadence, treat it as a privileged credential
       under custody controls equivalent to a root password. It cannot
-      be retired: it is the derivation root of other keys.
+      be retired: it is the break-glass credential and, while
+      `auth.keyRoot` is not set, the derivation root of other keys.
+
+      **Rotating the key after an emergency use** (open-pryv.io
+      2.0.0-rc.108, not yet released at this walk). Up to 2.0.0-rc.107,
+      rotating the admin key after it was used or shared broke what is
+      derived from it (enrolled TOTP secrets, stored tokens, the erasure
+      ledger, transfer identities) unless a dedicated key was set for
+      each. From 2.0.0-rc.108 the optional secret `auth.keyRoot` takes
+      the derivation role: set it on every core to the current admin key
+      value (no stored data changes), then set a new
+      `auth.adminAccessKey` on every core; the derived keys stay the same
+      `[KRAC1]`, `[KRT2]`. A rotation in the wrong order (the admin key
+      changed while `auth.keyRoot` is unset) is refused at start rather
+      than silently breaking TOTP sign-in `[KRG2]`. Until `auth.keyRoot`
+      is set the core warns at every start; it becomes mandatory in a
+      later release. Procedure: "The key root and rotating the admin
+      key" on the developer site; the server's `SINGLE-TO-MULTIPLE.md`,
+      "Rotating the admin key".
 
       **Break-glass scope** (open-pryv.io 2.0.0-rc.91). With
       `auth.adminAccessKeyScope: break-glass` the key is accepted only
@@ -1435,8 +1458,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [encryption-at-rest-user-data, encryption-at-rest-secrets, letsEncrypt-integration]
-    config_keys: [CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey]
-    tests: [ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2]
+    config_keys: [CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey, auth.keyRoot]
+    tests: [ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, KRT1, KRT2, KRAC1, KRG2]
     planned:
       - kind: feature
         summary: "End-to-end (server-blind) encryption via proxy re-encryption brings CMEK / BYOK to the Pryv layer"
@@ -1476,11 +1499,28 @@ requirements:
       observability tokens, cluster bootstrap bundles) remains on by
       default (`encryption-at-rest-secrets`).
 
+      **The key root** (open-pryv.io 2.0.0-rc.108, not yet released at
+      this walk). The keys that encrypt stored tokens, TOTP secrets,
+      transfer identities and the telemetry credentials, when no
+      dedicated key is set, derive from one root. Up to 2.0.0-rc.107 it
+      is `auth.adminAccessKey`; from 2.0.0-rc.108 the optional secret
+      `auth.keyRoot` (same on every core, YAML only), falling back to the
+      admin key while empty `[KRT1]`. Setting it to the current admin key
+      value keeps every key and stored ciphertext as is `[KRT2]`, after
+      which the admin key rotates without touching encrypted data
+      `[KRAC1]`; a core whose root does not match the one the platform
+      recorded refuses to start instead of failing to decrypt `[KRG2]`.
+      The root cannot be changed in that release; when it may be
+      exposed, set a dedicated key per purpose (details on
+      `iso-27001.A.8.24`). Its custody and backup are yours: losing it
+      loses the keys of stored tokens and TOTP secrets.
+
       Access tokens and personal session ids (from open-pryv.io
       2.0.0-rc.92): the core no longer stores them in clear but as a keyed hash plus an
       AES-256-GCM encrypted copy, on by default with nothing to
-      configure (keys from `auth.accessTokensKey`, else derived from
-      `auth.adminAccessKey`), so a database dump no longer hands out a
+      configure (keys from `auth.accessTokensKey`, else derived from the
+      key root: `auth.adminAccessKey`, or from open-pryv.io 2.0.0-rc.108,
+      not yet released at this walk, `auth.keyRoot` when it is set), so a database dump no longer hands out a
       server-generated credential that reads ePHI. In the same release
       the stored
       `integrity` of each access, an unkeyed hash that covers its token,
@@ -3037,9 +3077,9 @@ requirements:
     facilitation_mode: storage
     draft: true
     pryv_primitives: [backup-restore, audit, account-auto-deletion]
-    config_keys: [audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported]
+    config_keys: [audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md]
-    tests: [DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12]
+    tests: [DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2]
     overview: |
       Six-year is a **minimum** retention period, not a maximum
       (the statute says "retain … for 6 years"; covered entities
@@ -3182,7 +3222,12 @@ requirements:
       keep the six-year value in each core's files too. Keep `accountErasure.ledger.hmacKey` set across
       admin-key rotations: records under an older key stay listed but
       no longer match a lookup by id or name (the lookup counts them)
-      `[ERLA6]`.
+      `[ERLA6]`. From open-pryv.io 2.0.0-rc.108 (not yet released at
+      this walk), with `hmacKey` empty the key derives from
+      `auth.keyRoot` when it is set: setting the root to the current
+      admin key value keeps the ledger key across admin-key rotations,
+      and a core whose root changed refuses to start instead of losing
+      the matches silently `[KRAC1]`, `[KRAC4]`, `[KRG2]`.
 
       **Retention of the platform trail** (open-pryv.io 2.0.0-rc.99).
       Each core's record of its administration acts (the platform trail,

@@ -432,7 +432,9 @@ accept). No API result returns them; the read guards above keep the records
 themselves from clients.
 
 From open-pryv.io 2.0.0-rc.94 the three are also stored sealed in the record, under the
-access-token key (`auth.accessTokensKey`, else `auth.adminAccessKey`), bound to
+access-token key (`auth.accessTokensKey`, else the key root: `auth.keyRoot` from
+open-pryv.io 2.0.0-rc.108, not yet released at this note's update, else
+`auth.adminAccessKey`), bound to
 the account, the record and the field: a value copied to another record, field
 or account does not open. A record of an earlier release is sealed at its
 first read; `node bin/access-tokens.js seal-records`, run once after the

@@ -365,8 +365,8 @@ requirements:
     draft: true
     pryv_primitives: [access, system-streams, platform-administrators]
     docs: [customer-resources/administrators.md, customer-resources/admin-roles.md]
-    config_keys: [auth.adminAccessKey, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, delegation.accountCreation.followRegistrationPolicy, sharedSecrets.enabled, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, http.trustedProxies, oauth.audienceBoundSessions, accesses.deletionRecords.retentionDays]
-    tests: [LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF, PCD1, PCD5, PCD7, PDX9, PDX10, PCSX3, PCSX4, PCF2, SYPF9, SYPF10, SYPF11, SYPF14, SYPF15, SYPF16, SYPF17, PSV1, PSV3, PCH2, PCH3, PCH7, PCHA4, PCHA5, ADRO22, PCR3, PCR4, PCR5, PCR6, PCR9, PCR10, PCR11, PCK7, PCK8, PCK10, PCK12, PCK13]
+    config_keys: [auth.adminAccessKey, auth.keyRoot, auth.adminAccessKeyScope, admin.session.requireMfa, admin.session.stepUpMinutes, admin.localPolicy.requireLocalScope, admin.localPolicy.acceptReplicatedGrants, admin.lockdown.permissions.refused, versioning.forceKeepHistory, versioning.deletionMode, accessTracking.isActive, user-account.delete, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, delegation.accountCreation.followRegistrationPolicy, sharedSecrets.enabled, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, http.trustedProxies, oauth.audienceBoundSessions, accesses.deletionRecords.retentionDays]
+    tests: [LG20, GF33, ASA1, ASA2, ASA3, ASA6, ADMS4, ADMS8, ADMS10, ADMS13, ADMS15, ADMR2, ADMR3, ADMR12, ADRO2, ADRO6, ADRO7, ADRO10, ADDG1, ADDG7, ADDG9, ADER3, ADER4, ADMR7, DNSZ1, DNSZ2, DNSZ3, DNSZ4, DNSZ5, DNSZ6, DNSZ7, DNSZ15, DNSZ18, LK25, PCX9, PLCSA, PLCS7, PCB2, MA61, MA64, PCXA, PCXF, PCD1, PCD5, PCD7, PDX9, PDX10, PCSX3, PCSX4, PCF2, SYPF9, SYPF10, SYPF11, SYPF14, SYPF15, SYPF16, SYPF17, PSV1, PSV3, PCH2, PCH3, PCH7, PCHA4, PCHA5, ADRO22, PCR3, PCR4, PCR5, PCR6, PCR9, PCR10, PCR11, PCK7, PCK8, PCK10, PCK12, PCK13, KRAC1, KRG2, KRT7]
     overview: |
       From open-pryv.io 2.0.0-rc.91 (six roles and scopes from
       2.0.0-rc.92), Pryv administrators are named Pryv.io accounts
@@ -376,8 +376,11 @@ requirements:
       from their own sign-in, with the second factor when MFA is on, and
       a fresh second factor for sensitive acts; every act is recorded
       with the account, role and scope used. The shared
-      `auth.adminAccessKey` remains, as the derivation root of several
-      keys and a break-glass credential: `auth.adminAccessKeyScope:
+      `auth.adminAccessKey` remains, as a break-glass credential and,
+      while `auth.keyRoot` is not set, as the derivation root of several
+      keys (from open-pryv.io 2.0.0-rc.108, not yet released at this
+      walk, `auth.keyRoot` takes that role apart from the admin key, so
+      the admin key rotates without touching stored data; see A.8.24): `auth.adminAccessKeyScope:
       break-glass` restricts it to a short list of routes; the default
       `full` keeps every power it had on upgrade, so set `break-glass`
       to make named accounts the normal path. System streams (account,
@@ -584,6 +587,24 @@ requirements:
       administrators" and "Roles, scopes and local policy" on the
       developer site.
 
+      **Rotating the admin key** (open-pryv.io 2.0.0-rc.108, not yet
+      released at this walk). Up to 2.0.0-rc.107 the admin key was also
+      the root of the keys protecting stored tokens, TOTP secrets, the
+      erasure ledger and other data, so rotating it (after a person with
+      the key leaves, or after a bundle is exposed) broke those unless a
+      dedicated key was set for each. From 2.0.0-rc.108 the optional
+      secret `auth.keyRoot` holds that role: set it on every core to the
+      current admin key value (no stored data changes), then set a new
+      `auth.adminAccessKey` on every core; nothing else moves `[KRAC1]`.
+      A core whose key root differs from the one the platform recorded
+      (a changed admin key with `auth.keyRoot` unset, or a root that
+      differs between cores) refuses to start `[KRG2]`, so a rotation
+      done in the wrong order is stopped rather than silently breaking
+      TOTP sign-in. Until you set `auth.keyRoot`, the core warns at every
+      start and the setup checks show `key-root` as `warn` `[KRT7]`.
+      Who holds the key root and when you rotate the admin key are
+      yours; details on A.8.24.
+
       **Account fields.** The account-field guards (the primary email, written only through
       `account.update`; the non-editable and hidden fields; the level
       caps on account-stream permissions) judge the canonical stream id
@@ -684,8 +705,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [access, MFA, system-streams]
-    config_keys: [services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, services.mfa.methods.sms.sendLimits, services.mfa.sessions.maxPendingPerUser, auth.passwordCheckConcurrency, auth.passwordCheckQueue, auth.accessTokensKey, services.email.templateLinkHosts, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, admin.session.requireMfa, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint]
-    tests: [MFAA, MA15A, MA15C, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA12A, MBKF1, PCS1, MCHK1, CEPB1, CEPI1, CEDB1, PWSL1, MSSL1, MSSL11, MCPU1, MLSX1, MACC2, PCLM1, PCLM2, PCLM3, OPCL2, TKMN1, SCTK1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, MA61, MA62, MA63, MA64, MA65, MA70, MA72, MTPA1, MTPA4, MTPR1, MTPR2, MTPR3, MTPR4, MTPR5, MTPT1, MTPT2, MTPT3, MTPT4, MTPT6, MTRB, MTRE, MTRF, MTRG, PCXG, MCL12, MCL13, MSD7, CKLH1, EMFLA, PCSX3, SYPF1, SYPF2, SYPF3, SYPF6, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF13, PSV5, RAPV1, RAPV2, RAPV3, RAPV4, RAPV5, RAPV6, RAPV7, RAPV8, RAPV9, RAPV10, RAPV11, RAPV12, RAPV13, XS12D, RAL6, SN15, RADP1, RADP2, RADP3, RADP4, RADP5, RADP6, RADP7, RADP8, RADP9, RADP10, RADP11, RADP12, RADP13, RADP14, RADP15, RADP16, XS12E, RAL7, RAEP1, RAEP2, RAEP3, RAL8, SN16, XIDFF10]
+    config_keys: [services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, services.mfa.methods.sms.sendLimits, services.mfa.sessions.maxPendingPerUser, auth.passwordCheckConcurrency, auth.passwordCheckQueue, auth.accessTokensKey, auth.keyRoot, services.email.templateLinkHosts, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, admin.session.requireMfa, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint]
+    tests: [MFAA, MA15A, MA15C, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA12A, MBKF1, PCS1, MCHK1, CEPB1, CEPI1, CEDB1, PWSL1, MSSL1, MSSL11, MCPU1, MLSX1, MACC2, PCLM1, PCLM2, PCLM3, OPCL2, TKMN1, SCTK1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, MA61, MA62, MA63, MA64, MA65, MA70, MA72, MTPA1, MTPA4, MTPR1, MTPR2, MTPR3, MTPR4, MTPR5, MTPT1, MTPT2, MTPT3, MTPT4, MTPT6, MTRB, MTRE, MTRF, MTRG, PCXG, MCL12, MCL13, MSD7, CKLH1, EMFLA, PCSX3, SYPF1, SYPF2, SYPF3, SYPF6, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF13, PSV5, RAPV1, RAPV2, RAPV3, RAPV4, RAPV5, RAPV6, RAPV7, RAPV8, RAPV9, RAPV10, RAPV11, RAPV12, RAPV13, XS12D, RAL6, SN15, RADP1, RADP2, RADP3, RADP4, RADP5, RADP6, RADP7, RADP8, RADP9, RADP10, RADP11, RADP12, RADP13, RADP14, RADP15, RADP16, XS12E, RAL7, RAEP1, RAEP2, RAEP3, RAL8, SN16, XIDFF10, KRAC1, KRT2]
     planned:
       - kind: enhancement
         summary: "Reference TOTP / WebAuthn plugins + AAL-tier mapping doc strengthen the A.8.5 evidence chain"
@@ -872,8 +893,10 @@ requirements:
       change: same tokens, same answers, no forced sign-in. The keys
       derive from the optional secret `auth.accessTokensKey` (base64, 32
       bytes, YAML only; a placeholder value refuses the boot) or, when it
-      is not set, from `auth.adminAccessKey`; they never enter the
-      database. What you operate:
+      is not set, from the key root (`auth.keyRoot` from open-pryv.io
+      2.0.0-rc.108, not yet released at this walk, else
+      `auth.adminAccessKey`); they never enter the database. What you
+      operate:
       - The first start converts every stored token in place (live,
         deleted and history accesses, sessions) before the workers
         start; on PostgreSQL it is a migration, and with
@@ -883,10 +906,15 @@ requirements:
         configured one refuses to start, since every token would be
         rejected: restore the previous key, or, core stopped, run
         `node bin/access-tokens.js rekey --previous-key-file <path>`.
-        Changing `auth.adminAccessKey` while `auth.accessTokensKey` is
-        not set is such a change; set `auth.accessTokensKey` to rotate
-        the admin key independently (switching to it is itself a key
-        change).
+        Up to 2.0.0-rc.107, changing `auth.adminAccessKey` while
+        `auth.accessTokensKey` is not set is such a change; set
+        `auth.accessTokensKey` to rotate the admin key independently
+        (switching to it is itself a key change). From 2.0.0-rc.108,
+        set `auth.keyRoot` to the current admin key value instead: the
+        token keys stay the same and the admin key rotates without a
+        `rekey` `[KRAC1]`, `[KRT2]` (A.8.24); `auth.accessTokensKey`
+        with `rekey` remains the way to take the tokens off an exposed
+        root.
       - Going back to an earlier image needs `node bin/access-tokens.js
         unprotect --yes` first, run with this image and the core stopped
         (it writes the tokens back in clear); `node bin/access-tokens.js
@@ -2124,8 +2152,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [letsEncrypt-integration, encryption-at-rest-secrets, multi-core-mTLS, backup-payload-encryption]
-    config_keys: [letsEncrypt.atRestKey, auth.accessTokensKey]
-    tests: [ACMEINT, ATRENC, BUNDLEENC, AREV1, AREV2, AREV3, BNEV1, BKSM4, SCTK1, SCTK2, CLCX1, CLCX2, CLCX3, WHSG1, WHSG8, WHSR5, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, CVWS2B]
+    config_keys: [letsEncrypt.atRestKey, auth.accessTokensKey, auth.keyRoot]
+    tests: [ACMEINT, ATRENC, BUNDLEENC, AREV1, AREV2, AREV3, BNEV1, BKSM4, SCTK1, SCTK2, CLCX1, CLCX2, CLCX3, WHSG1, WHSG8, WHSR5, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, CVWS2B, KRT1, KRT2, KRT3, KRT4, KRT5, KRT6, KRT7, KRT8, KRT9, KRG1, KRG2, KRG3, KRG4, KRG5, KRG6, KRAC1, KRAC2, KRAC3, KRAC4, PLKR1, PLKR2, CKKR1]
     planned:
       - kind: feature
         summary: "End-to-end encryption adds a customer-key flow (CMEK / BYOK) to the cryptography catalogue"
@@ -2156,6 +2184,72 @@ requirements:
       passes `[CVWS2B]`. Run the check with the new release before
       restarting; replacing a weak key is a key-management act of
       yours.
+
+      **The key root apart from the admin key (open-pryv.io
+      2.0.0-rc.108, not yet released at this walk).** Every key Pryv
+      derives without a dedicated setting (HKDF-SHA256, one label per
+      purpose) comes from one root: those of stored access tokens and
+      session ids, TOTP secrets, the erasure ledger, account-transfer
+      identities and links, the store-key hashes of budgets and
+      challenges, the SMS destination counters (keyed with a derived key
+      from this release; before, with the admin key string itself) and
+      the telemetry credentials. Up to 2.0.0-rc.107 that root is
+      `auth.adminAccessKey`, a credential also sent over the wire. From
+      2.0.0-rc.108 it is the new optional secret `auth.keyRoot`
+      (platform-wide, the same on every core, YAML only, a string used
+      as is, never decoded), falling back to `auth.adminAccessKey` while
+      it is empty `[KRT1]`. What it gives you:
+      - **Zero-migration separation.** `auth.keyRoot` set to the current
+        admin key value gives every derived key byte for byte, so no
+        stored token, TOTP enrolment, ledger record or backup changes
+        `[KRT2]`, `[KRT5]`, `[KRAC4]`; the admin key is then rotated on
+        its own `[KRAC1]`. A dedicated key (`auth.accessTokensKey`,
+        `services.mfa.methods.totp.secretsKey`,
+        `accountErasure.ledger.hmacKey`,
+        `account.autoDeletion.transfer.identitySecretsKey`) still wins
+        for its purpose `[KRT5]`, `[KRT6]`.
+      - **A wrong root is refused, not silent.** The first core started
+        with the release writes a check value of the root (16 hex
+        characters of an HMAC under a derived key, revealing nothing of
+        the root) to the platform store row `key-root/check`, once,
+        insert-if-absent; command-line tools never write it `[KRG1]`,
+        `[KRAC2]`. A core whose root is not that one (a changed admin key
+        with `auth.keyRoot` unset, or roots that differ between cores)
+        refuses to start before its schema migrations and its token
+        checks, naming the setting to fix `[KRG2]`, `[KRG3]`, `[KRG5]`;
+        the row is read at the strongest consistency, and a first write
+        lost to another core whose row is still not readable refuses too
+        `[KRG6]`; a row that is not one is reported and left alone
+        `[KRG4]`. Before, a changed admin key made TOTP codes and the
+        telemetry credentials fail silently. Rolling upgrade and rollback
+        keep the same keys `[KRT8]`, `[KRT9]`, `[KRAC3]`; the telemetry
+        credentials stored under the admin key read under the root
+        `[PLKR2]`.
+      - **Checks.** The boot refuses a root that is not a string, a
+        placeholder (in production, also a short or published value), or
+        equal to `auth.filesReadTokenSecret`, `cluster.peerKey` or the
+        rqlite password; it warns at every start while the root is unset
+        (it becomes mandatory in a later release) and while it equals the
+        admin key `[KRT4]`; `bin/check-config.js` says the same `[CKKR1]`;
+        the setup checks show `key-root` (`warn` until it is set apart)
+        `[KRT7]`. The startup snapshot carries a fingerprint of the root
+        when it is set `[PLKR1]`. `bin/init.js` generates it for new
+        installs; bootstrap bundles (version 6) carry it to a joining core.
+      - **Not changeable in this release.** A change of root is refused
+        at start, and `bin/access-tokens.js rekey` serves
+        `auth.accessTokensKey`, not the root. When the root may be known
+        to someone else, the remedy is a dedicated key per purpose kept
+        at rest (tokens with `rekey`, TOTP secrets with re-enrolment,
+        transfer identities, the ledger key, the telemetry credential
+        rotated); the pseudonymous store-key hashes and SMS counters stay
+        on the root. The server's `SINGLE-TO-MULTIPLE.md` ("Rotating the
+        admin key", "Taking the stored data off an exposed root") and the
+        developer site ("The key root and rotating the admin key") give
+        the steps.
+      Add `auth.keyRoot` to your key inventory (A.5.17): its custody,
+      its backup with the other platform secrets (losing it loses the
+      keys of stored tokens and TOTP secrets) and the decision to set it
+      on an upgraded platform are yours.
 
       **Changes in open-pryv.io 2.0.0-rc.86.** Backups: encrypted files
       carry authenticated data naming their file, run and chain, with a
@@ -2841,7 +2935,7 @@ requirements:
     facilitation_mode: primitive
     draft: true
     pryv_primitives: [randomAlias, stream, system-streams, event, external-id-index]
-    tests: [XIDC1, XIDC7, XIDG1, XIDN4, AL13, OPSE5, SKHA1, SKHA2, SKHA3, SKHA4, VECD1]
+    tests: [XIDC1, XIDC7, XIDG1, XIDN4, AL13, OPSE5, SKHA1, SKHA2, SKHA3, SKHA4, VECD1, KRT6]
     overview: |
       Pryv enforces masking by **projection**, not transformation:
       stream-level isolation + permission-scoped access tokens hide
@@ -2889,7 +2983,10 @@ requirements:
           plain SHA-256, which a listing of the platform database
           reverses by enumerating addresses or running a mailing list
           through it; the keyed hash leaves that to holders of the
-          admin key.
+          admin key (from open-pryv.io 2.0.0-rc.108, not yet released
+          at this walk, of the key root `auth.keyRoot` when it is set,
+          see A.8.24; the derived key is unchanged when the root is set
+          to the former admin key value `[KRT6]`).
           From open-pryv.io 2.0.0-rc.99 the rows of the short verification codes of
           account addresses use the same keyed hash, for the address in
           their key and for the code; the account id in the key is in
@@ -3211,8 +3308,8 @@ requirements:
     facilitation_mode: infrastructure
     draft: true
     pryv_primitives: [system-streams, MFA, encryption-at-rest-secrets, shared-secrets]
-    config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof]
-    tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9]
+    config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, auth.keyRoot, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof]
+    tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9, KRT4, CKKR1, KRAC1, KRG2, PLKR1]
     planned:
       - kind: enhancement
         summary: "Reference MFA plugins broaden the authentication-information catalogue"
@@ -3370,6 +3467,24 @@ requirements:
       control endpoint, with which delegate tokens are minted, the
       notify endpoint and the invite capability URL): same key, same
       `rekey` step (the retry records excepted), see A.8.5 and A.8.24.
+
+      **The key root `auth.keyRoot` (open-pryv.io 2.0.0-rc.108, not yet
+      released at this walk).** One more secret for your key inventory:
+      the root of every key Pryv derives without a dedicated setting
+      (stored tokens when `auth.accessTokensKey` is empty, TOTP secrets,
+      the erasure ledger, transfer identities, store-key hashes,
+      telemetry credentials). Optional in that release (empty: the admin
+      key, with a warning at every start; mandatory in a later release),
+      platform-wide, YAML only, distinct from `auth.filesReadTokenSecret`,
+      `cluster.peerKey` and the rqlite password `[KRT4]`, `[CKKR1]`.
+      Setting it to the current admin key value changes no stored data,
+      after which `auth.adminAccessKey` becomes an ordinary rotatable
+      credential `[KRAC1]`. It cannot itself be changed in that release:
+      a core with another root refuses to start `[KRG2]`; when it may be
+      exposed, give each purpose its dedicated key (A.8.24). `bin/init.js`
+      generates it; bootstrap bundles (version 6) carry it; the
+      `[platform-config-snapshot]` boot line shows its fingerprint when it
+      is set `[PLKR1]`. Back it up with the other platform secrets.
 
       **Cluster credentials (open-pryv.io 2.0.0-rc.93; opt-in on
       existing platforms).** Two more secrets for your key inventory

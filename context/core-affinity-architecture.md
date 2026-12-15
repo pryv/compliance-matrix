@@ -151,7 +151,11 @@ It is **not** the right mental model for:
 - **Cluster-wide secret rotation**: `auth.adminAccessKey`,
   `letsEncrypt.atRestKey` etc. are operator-supplied + must be
   identical across cores. Mismatched at-rest-encryption keys
-  produce per-core decryption failures.
+  produce per-core decryption failures. From open-pryv.io
+  2.0.0-rc.108 (not yet released at this note's update) the key root
+  `auth.keyRoot` (else the admin key) is checked against a value the
+  platform store records: a core holding another root refuses to start
+  instead of failing per request.
 - **Cluster-wide config drift**: `override-config.yml` is per-
   host; operator hygiene applies. Pryv doesn't enforce config
   alignment between cores beyond the bootstrap-bundle inheritance.
