@@ -6313,6 +6313,15 @@ requests, named in `iso-27001.A.8.5`; lib-js sends the poll proof from the
 walk)" stays until then. Developer site published with the release
 (pryv.github.io `3e6c7e46`).
 
+Applied 2026-12-15: lib-js **`pryv` 3.25.0** (released 2026-12-11, on npm,
+tag `3.25.0`) sends the poll proof by default in the sign-in button and
+`AuthController` (`authRequest.pollProof: 'none'` opts out), opt-in in
+`Service.startAccessRequest` (`{ pollProof: true }`); against a core older
+than 2.0.0-rc.106 it sends no verifier. "from the release that ships it (not
+released at this walk)" replaced with that release in `iso-27001.A.8.5` and
+`gdpr.Art.32`. Source: lib-js `CHANGELOG.md` "3.25.0"; lib-js tests are
+not in the validator's test-code scan, so no code was added.
+
 **One sentence of this walk changed by the release:** "`iso-27001.A.8.21`
 walked without change ... the claim write ... is not subject to
 `access.maxRequestBytes`" no longer holds. 2.0.0-rc.106 bounds a request at
@@ -6767,6 +6776,189 @@ joined the rows' `tests:`: `iso-27001.A.8.24` (all 22), `A.8.2`,
 `164.312(a)(2)(iv)`, `164.308(a)(3)(ii)(C)`, `164.316(b)(2)(i)`,
 `gdpr.Art.17`, `gdpr.Art.32`; `npm run validate` clean. Merged, not
 released: steps 2 and 3 are left.
+
+### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, merged on master `8455afaa`, not yet released at this walk; rows walked 2026-12-15)
+
+**Where the work lives.** open-pryv.io master, merge `8455afaa` (branch
+merged with master `7a285859` as `2efb5dfc`; review fixes `df6a0aa3`,
+`86090f42`, `9ad52870`, `fb737b0a` in it), to ship in 2.0.0-rc.108
+(version name unconfirmed). Code:
+`components/business/src/platformConfig/bootCache.ts` (read, judge,
+write, `mac`, sweep, rewrite, `removeCachedKey`, `describeCacheFile`),
+`platformConfig/cachePath.ts` (`cacheFilePath`,
+`cacheFileSettingProblem`), `platformConfig/deferred.ts` (deferred and
+re-checked boot-required values), `platformConfig/master.ts`,
+`platformConfig/schema.ts` (`KeyDef.early`, `earlyLocalCheck`,
+`integrity.isActive.*`, `limits.*`, per-core `logs.*.level`,
+`BOOT_REQUIRED_KEYS`), `components/boiler/src` (`lateSync` step),
+`components/api-server/src/methods/helpers/platformConfigShared.ts`
+(`forceParam`, `bootRequiredRefusal`), `methods/systemPlatformConfig.ts`
+and `methods/systemCoreConfig.ts` (DELETE `force`), `config-validation.js`
+(`validateWithStore`, `bootCachePersistenceWarnings`),
+`bin/platform-config.js` (`cache show | clear`, `unset` / `core unset` /
+`revert` `--force`), `bin/check-config.js` (boot-required note). Public
+evidence: CHANGELOG-v2 `## Unreleased` "Platform configuration: the boot
+cache, the keys read before the store answers", CHANGELOG-v2-back
+"Platform configuration: the boot cache", `INSTALL.md` "Boot cache" and
+"Values the boot requires" (platform configuration section) and "Data
+directories", `AGENTS.md`. Developer site: the boot cache page and the
+`bootCache` / `early` fields of the system reference are owed, not
+published at this walk.
+
+What changed: each core's master keeps a signed file of the platform store
+values the core applied (new key `platform.configStore.cacheFile`), read by
+every process at its start before the store answers: a core restarted
+while the store is down runs on its last applied configuration, keys read
+that early (`integrity.isActive.*`, `true` only; per-core
+`logs.console.level` / `logs.file.level`) can be rows, the account limits
+become platform rows, values the boot requires may come from the store,
+and removing the row of such a value answers `409
+core-config-boot-required` unless forced.
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added names its release with "not yet released
+at this walk" / "not yet released at this note's update". The codes are on
+open-pryv.io master, so they joined the rows' `tests:` at this walk.
+
+**Test codes not cited.** In
+`components/business/test/unit/platformConfig-bootCache.test.js` the codes
+`PCB1` to `PCB9` are also used by
+`components/business/test/unit/platformConfig-urls.test.js` (the
+rc.100 portal and sign-in pages tests, already cited on
+`iso-27001.A.8.9` and in the `platform-administrators` primitive), and
+`PCDR1`, `PCDR2` by `components/delegation/test/recordSeal.test.js`
+(already cited on `iso-27001.A.8.24`). The validator resolves a code to
+any file, so these were left out of every row and the file is named in
+prose (`iso-27001.A.8.9`). Once open-pryv.io renames them, add the new
+codes: mode 600, never a sensitive key, signed (today `PCB1`); nothing
+written without a row, under `ignore` or with the cache off (`PCB2`); read
+into `store-cache` (`PCB3`); a file failing a check ignored (`PCB4`);
+judged again as a row (`PCB5`); `ignore` (`PCB6`); written before any fork
+(`PCB7`); store down at boot (`PCB8`); early key changed while down
+(`PCB9`); required values deferred (`PCDR1`, `PCDR2`).
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.9 | new paragraph "The boot cache, keys read before the store answers, values the boot requires" (file, writer, readers, judged again, drop rule, store down, early keys, account limits, boot-required values and the 409 guard, reporting, CLI, container warning, rollback, what stays yours); data policy paragraph: `integrity.isActive.*` may be rows from rc.108 | `PCB10`..`PCB19`, `PCBW1`..`PCBW6`, `PCK19`, `PCK20`, `PCK22`, `SYPC29`, `SYPC30`, `CVBC1` | `platform.configStore.cacheFile`, `integrity.isActive.events`, `.attachments`, `.accesses`, `logs.console.level`, `logs.file.level`, the eight `limits.*` keys |
+| iso-27001 | A.8.24 | new paragraph "The `mac` of the boot cache": HMAC-SHA-256, key by HKDF from `auth.adminAccessKey` and the core id (not from `auth.keyRoot`), not a boundary, no secret in the file | `PCB12`, `PCBW6` | `platform.configStore.cacheFile` |
+| iso-27001 | A.8.15 | new paragraph: forced removals (API record without a force field; `admin.cli.coreConfig.unset` without a marker; a platform `unset` not in the trail; `cache clear` logged by the tool only); per-core log levels (a row at `error` leaves warnings out; audit not set by them) | `SYPC29`, `SYPC30`, `PCK19` | `logs.console.level`, `logs.file.level` |
+| iso-27001 | A.8.13 | the boot cache is no backup of the rows; removed after a restore to no row nor revision | `PCB14` | none |
+| iso-27001 | A.8.6 | new paragraph "Account limits in the platform store" (second factor, minimums, quotas where countable, during an outage) | `PCK20`, `PCB15` | none (already there) |
+| iso-27001 | A.8.14 | new paragraph: a core restarted while the store does not answer runs on its last applied configuration; not a replica of the store | `PCB15`, `PCB16`, `PCB17` | `platform.configStore.cacheFile` |
+| iso-27001 | A.8.5 | lib-js `pryv` 3.25.0 named for the poll proof (rc.107 follow-up) | none | none |
+| hipaa-security | 164.312(c)(2) | new paragraph "Integrity switches as platform rows" (`true` only, owner, second factor, through the boot cache, not applied without one) | `PCK19`, `PCK22` | `integrity.isActive.events`, `.attachments`, `.accesses` |
+| hipaa-security | 164.312(b) | the 409 guard; a forced removal recorded as any removal, without saying so | `SYPC29`, `SYPC30` | none |
+| hipaa-security | 164.308(a)(7)(ii)(C) | new `detail`: configuration of a core restarted during an outage of the store; what to put in the emergency-mode procedure | `PCB16`, `PCB17` | `platform.configStore.cacheFile` |
+| gdpr | Art.32 | §1(b): a core restarted while the store is down keeps its store settings; lib-js `pryv` 3.25.0 named for the poll proof (rc.107 follow-up) | `PCB16`, `PCB17` | `platform.configStore.cacheFile` |
+
+Also updated: `docs/pryv-primitives.md` (`platform-administrators`: new
+bullet "Boot cache and values the boot requires"),
+`context/rate-limiting-and-dos-protection.md` (new bullet "In the
+platform store" under the field sizes and quotas).
+
+Walked without change:
+- **`soc2.CC8.1`, `iso-27001.A.8.32`** (change management): the 409 guard
+  and its `force` are a guard of a configuration change, stated on
+  `iso-27001.A.8.9` and A.8.15, which these rows point to for the
+  platform configuration.
+- **`iso-27001.A.5.30`, `soc2.A1.2`, `hipaa-security.164.308(a)(7)(ii)(B)`**:
+  they derive from `iso-27001.A.8.14`, which states the store-down boot;
+  backups are unchanged (A.8.13).
+- **`hipaa-security.164.312(c)(1)`**: the integrity switches as rows are on
+  164.312(c)(2), where the integrity checks are described.
+- **`iso-27001.A.8.2`, `soc2.CC6.3`** (privileged rights): no new
+  permission; `integrity.isActive.*` reuse owner only with a second factor,
+  the log levels `coreConfig:write` with a second factor, the account
+  limits `config:write` with a second factor; `force` needs the permission
+  of the removal itself.
+- **`iso-27001.A.5.17`, `hipaa-security.164.312(a)(2)(iv)`**: no new secret,
+  no new key in the inventory (the `mac` key derives from the admin key,
+  stated on A.8.24).
+- **`iso-27001.A.8.21`, `iso-27001.A.8.20`**: no network change.
+
+Section B:
+- **B.1** (API methods, `/system` administration): no new method or route.
+  `DELETE /system/admin/platform-config/:key` and `DELETE
+  /system/admin/core-config/:coreId/:key` take `?force=` (`true` or
+  `false`, 400 otherwise); new error id `core-config-boot-required` (409,
+  `data.key`) on the removal of the row of a key of `BOOT_REQUIRED_KEYS`
+  that has a row, not forced. `system.coreConfig.list` answers `bootCache:
+  { enabled, present, rev, writtenAt, problem, usedAtBoot, bootRev,
+  dropped }` (no value, no path); the entries of the platform and per-core
+  lists gain `early`. No new audit method id: the audit records of
+  `system.platformConfig.delete` / `system.coreConfig.delete` keep their
+  fields (`key`, `before`, `after`, `changed`, the core), with no `force`
+  field. CLI: `bin/platform-config.js cache show | clear` (no storage
+  started); `unset`, `core unset` and a `revert` that removes such a row
+  take `--force`; `unset` / `core unset` also remove the key from this
+  core's cache. No new CLI act in the platform trail.
+- **B.11** (config keys, platform DB, files at rest): new key
+  `platform.configStore.cacheFile` (per core, files only: an absolute path
+  or `false`; default `platform-config-cache.json` beside
+  `storages.engines.sqlite.path`'s folder; anything else stops the boot).
+  New file at rest: the boot cache (JSON `{ v: 1, coreId, release, rev,
+  writtenAt, platform, core, mac }`, mode 600, owner and symbolic-link
+  checks, at most 4 MB, HMAC-SHA-256 keyed by HKDF of
+  `auth.adminAccessKey` and the core id; never a `sensitive` key nor a
+  files-only secret; removed under `platform.configStore.ignore` and after
+  a store restored to no row nor revision). New store keys: platform
+  `integrity.isActive.events`, `.attachments`, `.accesses` (`true` only,
+  owner only, second factor, `early`), `limits.account.maxEvents`,
+  `.maxAttachmentBytes`, `.maxAccesses`, `limits.fields.maxClientDataBytes`,
+  `.maxDescriptionBytes`, `limits.accesses.maxPermissions`,
+  `limits.events.maxAttachments`, `.maxContentBytes` (second factor, field
+  limits with minimums, quotas only where countable); per core
+  `logs.console.level`, `logs.file.level` (second factor, `early`).
+  `storages.contentIndexes` stays out of the store. The `gitops` lockdown
+  profile lists the new platform keys (a lockdown block naming them stops
+  a core earlier than this release). Platform DB: no new row kind; the
+  restart flags of a core may be raised once more after an early key
+  changed while it was down. Backups: unchanged; the cache file is
+  derived. No response header.
+- **B.4**: no new primitive (`platform-administrators` extended). **B.2,
+  B.3, B.5 to B.10**: none.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **Duplicate test codes** in open-pryv.io (`PCB1` to `PCB9`, `PCDR1`,
+   `PCDR2`, see above): the validator cannot tell which test a row cites.
+2. **A forced removal leaves no "forced" trace on its own record.** The
+   API record carries the key and the values; whether the record's
+   generic `query` field shows `force` was not confirmed (no test asserts
+   it). From the shell, `core unset --force` is recorded without a marker
+   and a forced platform `unset` is not in the platform trail at all
+   (as every platform `unset` from the shell), unlike `bin/dns-records.js`,
+   which records `force`. The rows say so as it is.
+3. **Per-core log levels**: a row at `error` (holder of `coreConfig:write`
+   with a second factor, not owner only) leaves that core's warnings out
+   of its logs from its next start, including the boot cache's own
+   warnings. The audit is not affected. Stated on `iso-27001.A.8.15`.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.108. If the work ships in
+   another release, replace "2.0.0-rc.108" in the rows, the primitive,
+   the context note and this heading. Remove "not yet released at this
+   walk" / "not yet released at this note's update" (the words may be
+   split by line breaks) from `iso-27001.A.8.9` (twice: the new paragraph
+   and the data policy paragraph), `A.8.24`, `A.8.15`, `A.8.13`, `A.8.6`,
+   `A.8.14`, `hipaa-security.164.312(c)(2)`, `164.312(b)`,
+   `164.308(a)(7)(ii)(C)`, `gdpr.Art.32`, the `platform-administrators`
+   primitive bullet and `context/rate-limiting-and-dos-protection.md`;
+   keep the version, check the tag contains `8455afaa`, check every code
+   of the table is in the tag's test files, run `npm run validate` against
+   the tag's tree and rename this heading with the tag and its date.
+2. **Developer site.** When dev-site2 publishes the boot cache page, the
+   platform configuration guide (early keys, account limits as rows,
+   boot-required values) and the `bootCache` / `early` fields of the
+   system reference, name the pages in "Where the work lives" and in
+   `iso-27001.A.8.9`.
+3. **Renamed test codes.** When open-pryv.io renames the duplicate codes,
+   add the new ones as listed above.
+4. **Key root.** If the `mac` key moves to `auth.keyRoot` (an open choice
+   at this walk), rewrite the A.8.24 paragraph ("even when `auth.keyRoot`
+   is set") and the B.11 line.
+5. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the primitive bullet, the context note bullet
+   and this block; restore the data policy sentence of `iso-27001.A.8.9`.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

@@ -1477,6 +1477,13 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `readonly`) `[PCR6]`; writes in the core's platform trail
   (`system.coreConfig.set` / `.delete` / `.seed`, `admin.cli.coreConfig.set`
   / `.unset` / `.prune`) `[PCR7]`, `[PCK16]`.
+- **Boot cache and values the boot requires** (open-pryv.io 2.0.0-rc.108, not yet released at this note's
+  update): each core's master keeps a signed copy of the store values the core applied
+  (`platform.configStore.cacheFile`, mode 600, never a sensitive key nor a secret) `[PCB18]`, `[PCBW6]`, read
+  by every process at its start before the store answers, so a core restarted while the store is down runs
+  on its last applied configuration `[PCB16]`, and keys read that early can be rows (`integrity.isActive.*`,
+  `true` only; per-core log levels) `[PCK19]`; removing the row of a value the boot requires answers `409
+  core-config-boot-required` unless forced `[SYPC29]`; `bin/platform-config.js cache show | clear`.
 - **Mail templates that carry a one-time secret** (rc.100): written or removed with `config:security` (owner) and a
   recent second factor, `mail:write` alone keeping the other notices
   `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),
