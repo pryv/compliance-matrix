@@ -394,7 +394,13 @@ invalid-parameters-format`, `data.reason` `hosting-unknown` or
 `[MCHR1]`, `[MC05E]`; earlier releases created it on the core that
 received the request. A registration without a hosting goes to any
 available core `[MC05F]`: send the hosting whenever the subject's
-data must stay in Switzerland.
+data must stay in Switzerland. From open-pryv.io 2.0.0-rc.108 (not
+yet released at this walk), on a platform without `dns.domain`, a
+registration for the hosting of a core that joined moments ago,
+whose address the receiving core does not know yet, answers `503
+cross-core-registration-failed` and is retried by the client;
+before, for up to 30 s after the join, it could be created on the
+receiving core, under its hosting `[DLRF1]` (see `gdpr.Art.3`).
 
 **Residency guarantee level**: core-level, enforced by
 architecture (see `context/core-affinity-architecture.md`).
@@ -409,7 +415,7 @@ records the Art.34 legal basis on the access.
 
 **Evidence**
 
-- tests: BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F
+- tests: BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F, DLRF1
 - config keys: auth.hostings
 - derives from: gdpr.Art.44, gdpr.Art.46
 - primitives: data-residency, CMC

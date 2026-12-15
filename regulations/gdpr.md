@@ -158,6 +158,21 @@ available core `[MC05F]`, and a core without a hosting label is
 the hosting `default` `[MC05G]`: when your policy binds subjects
 to a jurisdiction, always send the `hosting` at registration.
 
+**A core whose address is not known yet (open-pryv.io
+2.0.0-rc.108, master `72d26498`, `fb732a96`, not yet released at
+this walk).** On a platform without `dns.domain` (each core on its
+own `core.url`), for up to 30 s after a core joined, the other
+cores answered their own URL for it: a registration naming the new
+core's hosting was "forwarded" to the core that received it and
+created there for good, under that core's hosting. A core URL not
+known yet is now read from the platform store; still unknown, or
+the receiving core's own URL, the registration answers `503
+cross-core-registration-failed` and nothing is created `[DLRF1]`,
+`[DLCU1]`, `[DLCU2]`; `auth.hostings` lists a hosting none of
+whose cores has a known URL as unavailable. What stays yours: retry
+such a registration rather than send it without a `hosting`.
+Platforms with `dns.domain` were not affected.
+
 **The hierarchy in the platform store; cores closed to new
 accounts (open-pryv.io 2.0.0-rc.106).**
 The regions > zones > hostings hierarchy can be held once for the
@@ -196,7 +211,7 @@ GDPR.
 
 **Evidence**
 
-- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1, PCR5, PCR7, PCR11, PCK6
+- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1, PCR5, PCR7, PCR11, PCK6, DLRF1, DLCU1, DLCU2
 - primitives: data-residency
 
 ## GDPR Art.4: Definitions
@@ -4921,10 +4936,14 @@ DPF, Switzerland, UK, etc.) is operator-side regulatory tracking.
 From open-pryv.io 2.0.0-rc.90 a registration
 for a hosting that no available core serves is refused rather
 than created on another core (see Art.3) `[MCHR1]`, `[MC05E]`.
+From open-pryv.io 2.0.0-rc.108 (not yet released at this walk) the
+same holds right after a core joined a platform without
+`dns.domain`: the registration answers `503` instead of being
+created on the core that received it `[DLRF1]`.
 
 **Evidence**
 
-- tests: REGC, RC01, RC03, MCHR1, MC05E
+- tests: REGC, RC01, RC03, MCHR1, MC05E, DLRF1
 - config keys: auth.hostings
 - primitives: data-residency, CMC
 

@@ -1475,6 +1475,21 @@ available core `[MC05F]`, and a core without a hosting label is
 the hosting `default` `[MC05G]`: when your policy binds subjects
 to a jurisdiction, always send the `hosting` at registration.
 
+**A core whose address is not known yet (open-pryv.io
+2.0.0-rc.108, master `72d26498`, `fb732a96`, not yet released at
+this walk).** On a platform without `dns.domain` (each core on its
+own `core.url`), for up to 30 s after a core joined, the other
+cores answered their own URL for it: a registration naming the new
+core's hosting was "forwarded" to the core that received it and
+created there for good, under that core's hosting. A core URL not
+known yet is now read from the platform store; still unknown, or
+the receiving core's own URL, the registration answers `503
+cross-core-registration-failed` and nothing is created `[DLRF1]`,
+`[DLCU1]`, `[DLCU2]`; `auth.hostings` lists a hosting none of
+whose cores has a known URL as unavailable. What stays yours: retry
+such a registration rather than send it without a `hosting`.
+Platforms with `dns.domain` were not affected.
+
 **The hierarchy in the platform store; cores closed to new
 accounts (open-pryv.io 2.0.0-rc.106).**
 The regions > zones > hostings hierarchy can be held once for the
@@ -1513,7 +1528,7 @@ GDPR.
 
 **Evidence**
 
-- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1, PCR5, PCR7, PCR11, PCK6
+- tests: MCHR1, MC05E, MC05F, MC05G, PCHA1, PCR5, PCR7, PCR11, PCK6, DLRF1, DLCU1, DLCU2
 - primitives: data-residency
 
 ### GDPR Art.4: Definitions
@@ -6238,10 +6253,14 @@ DPF, Switzerland, UK, etc.) is operator-side regulatory tracking.
 From open-pryv.io 2.0.0-rc.90 a registration
 for a hosting that no available core serves is refused rather
 than created on another core (see Art.3) `[MCHR1]`, `[MC05E]`.
+From open-pryv.io 2.0.0-rc.108 (not yet released at this walk) the
+same holds right after a core joined a platform without
+`dns.domain`: the registration answers `503` instead of being
+created on the core that received it `[DLRF1]`.
 
 **Evidence**
 
-- tests: REGC, RC01, RC03, MCHR1, MC05E
+- tests: REGC, RC01, RC03, MCHR1, MC05E, DLRF1
 - config keys: auth.hostings
 - primitives: data-residency, CMC
 
@@ -8922,12 +8941,21 @@ directory than the server's configuration directory is refused
 before the bundle is read; such a join used the token and started
 without the bundle's settings `[BQMA1]`. In both refusals the join
 token stays unused, so the same command runs again once fixed.
+From open-pryv.io 2.0.0-rc.108 (master `2b293656`, `f82c5c9a`, not
+yet released at this walk), rebuilding a core of a platform without
+`dns.domain` works the same way: the bundle carries the issuing
+core's Raft address, a bundle that gives no way to join is refused
+before the ack with the token unused `[DLJN6]`, `[DLJNA]`, and a
+first join that fails is joined again at the next start instead of
+leaving the core unable to start (or, for a voter, on a cluster of
+its own) `[DLJN4]`, `[DLJNB]`. Up to 2.0.0-rc.107 such a core could
+not join at all. See `iso-27001.A.8.14`.
 
 **Evidence**
 
-- tests: BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2
+- tests: BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB
 - docs: customer-resources/backup.md
-- config keys: cluster.discoveryEnabled, letsEncrypt.certRenewer
+- config keys: cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses
 - primitives: backup-restore, multi-core-mTLS, letsEncrypt-integration
 
 ### HIPAA-Security 164.310: Physical Safeguards, standard (framing)
@@ -14192,7 +14220,13 @@ renewing and replicating certificates across the cluster when
 core serves plain HTTP behind it (default `http.ip` 127.0.0.1).
 Between cores, Raft runs over mutual TLS on a private cluster CA
 once `bin/bootstrap.js` has written `storages.engines.rqlite.tls`
-(default `tls: null`, plain TCP). The core sets no TLS version of
+(default `tls: null`, plain TCP). From open-pryv.io 2.0.0-rc.108
+(not yet released at this walk) a core without `dns.domain` joins
+through the issuing core's Raft address over the same mutual TLS
+and cluster credentials as a DNS join `[DLJN3]`, and a join list
+on a core without `core.ip` (its Raft port then loopback, without
+TLS) refuses to start `[DLJND]`; that Raft port must be reachable
+between the cores. The core sets no TLS version of
 its own: Node.js defaults apply (TLS 1.2 floor on the Node 24 the
 image runs). Operator-side network controls (firewalls, network
 segmentation) sit on top.
@@ -14315,7 +14349,7 @@ credentials". Key handling: A.5.17.
 
 **Evidence**
 
-- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, BUNDLEENC, HSHT, PFR1, PFR2, PFR3, PFR4, CO22, CLCX1, CLCX2, CLCX3, CLCX4, WHSG2, WHSG6, WHSR1, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, CAPH3, CAPH5, CAPH6, CAPH9, CAPHA, CAPHD, CAPHP, OFRR1, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, PSV6, PSV8, PSV10, PSV11, PSV12
+- tests: ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, BUNDLEENC, HSHT, PFR1, PFR2, PFR3, PFR4, CO22, CLCX1, CLCX2, CLCX3, CLCX4, WHSG2, WHSG6, WHSR1, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, CAPH3, CAPH5, CAPH6, CAPH9, CAPHA, CAPHD, CAPHP, OFRR1, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, PSV6, PSV8, PSV10, PSV11, PSV12, DLJN3, DLJND
 - config keys: http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, hostedSites.<name>.hsts, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays
 - primitives: letsEncrypt-integration, multi-core-mTLS
 - context notes: webhooks-signal-only
@@ -15218,9 +15252,26 @@ their first write: a file or revision that would shorten it is
 refused whole; before, the keys ahead of it were written and the
 run stopped part way `[BQPC1]`.
 
+**Service URLs of a core without `dns.domain`** (open-pryv.io
+2.0.0-rc.108, master `57ad03a8`, `6973a1b5`, `b704f3aa`, not yet
+released at this walk). A DNSless multi-core member (`core.url`, no
+`dns.domain`) derives `service.api`, `service.register` and
+`service.access` path-style from its `core.url`; a value set under
+`service:` is kept, and `serviceInfoUrl` provides them as before
+`[DLSU1]`. Up to 2.0.0-rc.107 such a member advertised none and an
+account creation answered `500` after creating the account. A
+core with no public URL to derive them from and none of the three
+set now refuses to boot `[DLSV1]`, `[DLSV2]`, as does a core whose
+`storages.engines.rqlite.joinAddresses` is malformed or set without
+`core.ip` (see A.8.14). `bin/check-config.js` does not run these two
+checks yet at this walk: the boot is where they show. In the Docker
+image, a core whose configuration folder the server cannot write
+reports the unwritten setup-code file at info level, the code being
+in the printed block only `[DLSC1]`.
+
 **Evidence**
 
-- tests: CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1
+- tests: CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1
 - docs: customer-resources/platform-configuration.md
 - config keys: service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, caching.isActive, caching.accessMaxAgeSeconds, limits.batch.maxTotalItems, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, limits.routing.unknownNamesPerClientPerMinute, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, socketIO.maxMessageBytes, access.maxLiveRequestsPerIp, access.unopenedRequestTtl, access.openedOnlyByAuthPage, access.requesterDisplay, accesses.maxAliasesPerAccount, accesses.deletionRecords.retentionDays, dns.defaultTTL, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, cluster.apiWorkers, cluster.hfsWorkers, cluster.previewsWorker, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, http.trustedProxies, http.responseIdleTimeoutMs, storages.platform.integrityCheckIntervalMs, auth.passwordCheckConcurrency, auth.passwordCheckQueue, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, oauth.audienceBoundSessions, platform.configStore.cacheFile, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, logs.console.level, logs.file.level, limits.account.maxEvents, limits.account.maxAttachmentBytes, limits.account.maxAccesses, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments, limits.events.maxContentBytes
 - primitives: audit, platform-administrators
@@ -16466,10 +16517,42 @@ stays yours: keeping the file on the core's data volume, and
 cache show` in your outage runbook to see which revision a core
 started on.
 
+**DNSless multi-core: the join, and no wrong core address
+(open-pryv.io 2.0.0-rc.108, master `2b293656`, `f82c5c9a`,
+`04e9ca04`, `72d26498`, `fb732a96`, `6973a1b5`, not yet released
+at this walk).** A core without `dns.domain` (its own `core.url`)
+has no DNS discovery: up to 2.0.0-rc.107 a joining DNSless core's
+platform DB node exited at its first start, after the join had
+been acknowledged, so the platform listed a core that could not
+run. The join bundle now carries the issuing core's Raft address
+(`core.ip:<raft port>`), written on the new core as
+`storages.engines.rqlite.joinAddresses` (per core, default `[]`);
+with an empty Raft data dir the core joins through it over the same
+Raft mTLS and credentials as a DNS join `[DLJN1]`..`[DLJN3]`,
+`[DLJN6]`..`[DLJNA]`. A first join that fails leaves a
+`join-pending` marker; the next start removes only what that
+attempt left in the data dir and joins again, never bootstrapping a
+second cluster, which also closes that case for the DNS join
+`[DLJN4]`, `[DLJNB]`, `[DLJNC]`, `[DLJNE]`. Refused before
+anything runs: a bundle that gives no way to join (before the ack,
+join token unused), an issuing core without `core.ip`, a non-voter
+with nothing to join, a join list on a core without `core.ip`
+`[DLJN5]`, `[DLJN6]`, `[DLJNA]`, `[DLJND]`. And for up to 30 s
+after a join, the other cores answered their own URL for the new
+core; a core URL not known yet is now read from the platform store,
+still unknown it answers `503` (registration
+`cross-core-registration-failed`, `/reg/cores` and the external-id
+core lookup `api-unavailable`), and the cores listing shows the new
+core's URL at once `[DLCU1]`, `[DLCU2]`, `[DLRF1]`, `[DLRC1]`,
+`[DLXC1]`, `[DLAC1]`. What stays yours: the issuing core running
+and its `core.ip` reachable on the Raft port from the new core at
+its first start (only that core's address is carried; add more in
+`override-config.yml` after the join), and retry on these `503`.
+
 **Evidence**
 
-- tests: PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2, DN78, DN79, RQJN1, RQJN2, RQJN3, RQJN4, RQJN5, OTX30, PCB15, PCB16, PCB17
-- config keys: storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs, storages.engines.rqlite.bootstrapCluster, platform.configStore.cacheFile
+- tests: PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2, DN78, DN79, RQJN1, RQJN2, RQJN3, RQJN4, RQJN5, OTX30, PCB15, PCB16, PCB17, DLJN1, DLJN2, DLJN3, DLJN4, DLJN5, DLJN6, DLJN7, DLJN8, DLJN9, DLJNA, DLJNB, DLJNC, DLJND, DLJNE, DLCU1, DLCU2, DLRF1, DLRC1, DLXC1, DLAC1
+- config keys: storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs, storages.engines.rqlite.bootstrapCluster, platform.configStore.cacheFile, storages.engines.rqlite.joinAddresses
 - derives from: iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)
 - primitives: multi-core-mTLS, backup-restore, letsEncrypt-integration
 
@@ -21737,7 +21820,13 @@ invalid-parameters-format`, `data.reason` `hosting-unknown` or
 `[MCHR1]`, `[MC05E]`; earlier releases created it on the core that
 received the request. A registration without a hosting goes to any
 available core `[MC05F]`: send the hosting whenever the subject's
-data must stay in Switzerland.
+data must stay in Switzerland. From open-pryv.io 2.0.0-rc.108 (not
+yet released at this walk), on a platform without `dns.domain`, a
+registration for the hosting of a core that joined moments ago,
+whose address the receiving core does not know yet, answers `503
+cross-core-registration-failed` and is retried by the client;
+before, for up to 30 s after the join, it could be created on the
+receiving core, under its hosting `[DLRF1]` (see `gdpr.Art.3`).
 
 **Residency guarantee level**: core-level, enforced by
 architecture (see `context/core-affinity-architecture.md`).
@@ -21752,7 +21841,7 @@ records the Art.34 legal basis on the access.
 
 **Evidence**
 
-- tests: BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F
+- tests: BUNDLEENC, ACMEINT, MCHR1, MC05E, MC05F, DLRF1
 - config keys: auth.hostings
 - derives from: gdpr.Art.44, gdpr.Art.46
 - primitives: data-residency, CMC
