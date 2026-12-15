@@ -296,6 +296,18 @@ categorization). The decision itself + reporting + notification
 content + delivery are the operator's; record-keeping rides on
 Pryv.
 
+**Integrity of the audit evidence behind the RROSH assessment**
+(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`, not yet
+released at this walk; `audit-chain` primitive, guide open-pryv.io
+`docs/audit-chain.md`). The audit records the scoping rests on are
+hash-chained, on by default, and `node bin/audit-chain.js verify`
+shows offline whether any was altered, removed or inserted since
+`[ACV01]`, `[ACCL1]`. Hash-only (the default) does not stop someone
+who can write the store and recomputes the chain; a checkpoint key
+you configure and an anchor copy kept out of that person's reach do
+`[ACKP1]`. The chain covers the audit records, not the
+`compliance/breaches/*` events you keep for 24 months.
+
 **Notification delivery** (s.10.1 "notify affected individuals"),
 voluntarily missing + operator-owned at the platform layer.
 Pryv ships the identification primitive (audit log + the
@@ -310,13 +322,10 @@ event chain. Full pattern in
 
 **Evidence**
 
+- tests: ACV01, ACCL1, ACKP1
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.402, hipaa-breach.164.404, swiss-nlpd.Art.24
-- primitives: audit, encryption-at-rest-secrets, access, event
+- primitives: audit, audit-chain, encryption-at-rest-secrets, access, event
 - context notes: breach-notification-delivery-operator-owned
-
-**Planned changes**
-
-- feature: Chained audit log improves RROSH evidence chain (scoping + non-repudiation)
 
 ## PIPEDA s.11: Right to file a complaint with the Privacy Commissioner
 

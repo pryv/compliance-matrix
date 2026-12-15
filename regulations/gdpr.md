@@ -3415,6 +3415,21 @@ ends with `account.deleted` (who, the erasure ledger's trigger)
 `[AADL1]`, `[AADL2]`, and an account restored from a backup gets
 `account.restored` (the backup's date) `[AARS1]`, `[AARS5]`.
 
+**Robustness of the audit part of the register (open-pryv.io
+2.0.0-rc.108, merged on master `1d18837d`, not yet released at
+this walk; `audit-chain` primitive).** The audit records behind
+the register are hash-chained, on by default `[ACH01]`, and
+`node bin/audit-chain.js verify` shows offline whether any was
+edited, deleted, inserted or reordered since it was written
+`[ACV01]`, `[ACCL1]`. Hash-only (the default) does not stop someone
+who can write the store and recomputes the chain; a checkpoint key
+you configure, and an anchor copy kept out of that person's reach,
+do `[ACKP1]`. Records restored from a backup are linked as history
+the chain did not witness `[ACRS1]`, and records from before the
+upgrade are counted, not protected. The register's other sources
+(accesses, their versions, `clientData`) are not under this chain.
+Guide: open-pryv.io `docs/audit-chain.md`.
+
 **§1(g) general description of technical security measures**
 (open-pryv.io 2.0.0-rc.90, `21fd8085`):
 the description of technical security measures can be emitted
@@ -3518,15 +3533,11 @@ not the subject's data. See
 
 **Evidence**
 
-- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1, PTRT3, PTRE1, PTRE6
+- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1, PTRT3, PTRE1, PTRE6, ACH01, ACV01, ACCL1, ACKP1, ACRS1
 - docs: customer-resources/audit-setup.md, guides/audit-logs.md, customer-resources/admin-audit.md
-- config keys: managedStorage.onUserDelete, managedStorage.retentionDays, audit.platformTrail.retentionDays
-- primitives: access, clientData, audit, CMC, data-residency, platform-administrators, managed-storage
+- config keys: managedStorage.onUserDelete, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: access, clientData, audit, audit-chain, CMC, data-residency, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics
-
-**Planned changes**
-
-- feature: Chained / signed audit log makes the Article 30 register tamper-evident
 
 ## GDPR Art.32: Security of processing
 

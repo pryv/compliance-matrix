@@ -193,7 +193,7 @@ across the delay period (which happens by default).
 
 ## HIPAA-Breach 164.414: Administrative requirements and burden of proof
 
-Coverage: facilitated · effort saved: medium · mode: evidence · draft
+Coverage: facilitated · effort saved: high · mode: evidence · draft
 
 Requirement: Covered entity / business associate must maintain documentation
 sufficient to demonstrate that all notifications were made or
@@ -207,18 +207,53 @@ with evidence; Pryv's audit + access-version chain is the
 technical evidence layer ("we know exactly what was accessed by
 which credential at what time"), and the shipped
 `bin/breach-scope.js` bundles the audit walk + integrity hashes
-for the affected window into one artefact. The organizational
+for the affected window into one artefact. From open-pryv.io
+2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
+this walk) the audit records that evidence rests on are
+hash-chained and verifiable offline, so you can show they were not
+altered afterwards, to the degree your checkpoint key and anchor
+copy allow (detail). The organizational
 documentation (incident response records, notification records,
 decisions to not notify with rationale) sits on top of that
 data.
 
+**Detail**
+
+**Showing the audit evidence was not altered (`audit-chain`
+primitive; guide open-pryv.io `docs/audit-chain.md`).** Every
+stored audit record is linked to the one before it by a SHA-256
+hash, on by default `[ACH01]`. `node bin/audit-chain.js verify`
+run on a read-only copy of the store reports, by class and
+position, any record edited, deleted, inserted, reordered or
+hidden, and every record outside the chain; its exit code and
+`--json` report can be kept with the breach file `[ACV01]`,
+`[ACVU1]`, `[ACCL1]`, `[ACCL5]`. What it lets you claim depends on
+your configuration:
+- hash-only (the default): that no record was changed without also
+  rewriting every later one; not against someone who can write the
+  store and recomputes the chain;
+- with a checkpoint key (`audit.chain.checkpoint.privateKeyFile`):
+  that the records up to the last signed checkpoint were not
+  rewritten by anyone without the key (`verify --pubkey`)
+  `[ACKP1]`, `[ACKP4]`;
+- with an anchor copy kept out of the writer's reach (`anchorFile`
+  on another host, `anchorCommand` to a write-once store): also
+  that the checkpoints were not replaced and the most recent
+  records not removed (`verify --anchors`).
+It cannot vouch for the records since the last signed checkpoint
+beyond the hash chain, for records written before the chain
+started (counted only), for records a patched server never wrote,
+or against someone holding both the store and the key without an
+anchor copy out of their reach. Keep with your documentation: the
+public keys the core signed with, the anchor copy, and the written
+explanation of any permanent finding (a `restart`, records of an
+older image).
+
 **Evidence**
 
-- primitives: audit, access
-
-**Planned changes**
-
-- feature: Chained audit log IS the burden-of-proof artefact (row could shift F:Evidence|Med → F:Evidence|High)
+- tests: ACH01, ACV01, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4
+- config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: audit, audit-chain, access
 
 ## HIPAA-Breach 164.404(b): Implementation specification, timeliness of notification
 

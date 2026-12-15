@@ -1096,13 +1096,22 @@ PostgreSQL connection pool of its own), so the log is decoupled
 from the data path. The
 audit-event-stream optional channel additionally emits audit
 records into the subject's own streams when surface-side
-visibility is required.
+visibility is required. Protection against tampering: up to
+open-pryv.io 2.0.0-rc.107 it rests on your host hardening alone;
+from 2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
+this walk) every stored record is hash-chained, on by default, and
+checked offline with `bin/audit-chain.js verify` `[ACH01]`,
+`[ACV01]`, `[ACCL1]`. Hash-only by default, it does not stop someone
+who can write the store and recomputes the chain; the checkpoint
+key `[ACKP1]` and the anchor copy out of their reach that make it
+do are yours to configure (`iso-27001.A.8.15`, `audit-chain`
+primitive).
 
 **Evidence**
 
-- tests: AT01, AT02, AT51, AT61, AT65
+- tests: AT01, AT02, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1
 - derives from: iso-27001.A.8.15, hipaa-security.164.312(b)
-- primitives: audit, audit-event-stream
+- primitives: audit, audit-chain, audit-event-stream
 
 ### DiGA A1.3.6: Annex 1.3, Use of established healthcare data standards
 
@@ -4732,6 +4741,21 @@ ends with `account.deleted` (who, the erasure ledger's trigger)
 `[AADL1]`, `[AADL2]`, and an account restored from a backup gets
 `account.restored` (the backup's date) `[AARS1]`, `[AARS5]`.
 
+**Robustness of the audit part of the register (open-pryv.io
+2.0.0-rc.108, merged on master `1d18837d`, not yet released at
+this walk; `audit-chain` primitive).** The audit records behind
+the register are hash-chained, on by default `[ACH01]`, and
+`node bin/audit-chain.js verify` shows offline whether any was
+edited, deleted, inserted or reordered since it was written
+`[ACV01]`, `[ACCL1]`. Hash-only (the default) does not stop someone
+who can write the store and recomputes the chain; a checkpoint key
+you configure, and an anchor copy kept out of that person's reach,
+do `[ACKP1]`. Records restored from a backup are linked as history
+the chain did not witness `[ACRS1]`, and records from before the
+upgrade are counted, not protected. The register's other sources
+(accesses, their versions, `clientData`) are not under this chain.
+Guide: open-pryv.io `docs/audit-chain.md`.
+
 **§1(g) general description of technical security measures**
 (open-pryv.io 2.0.0-rc.90, `21fd8085`):
 the description of technical security measures can be emitted
@@ -4835,15 +4859,11 @@ not the subject's data. See
 
 **Evidence**
 
-- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1, PTRT3, PTRE1, PTRE6
+- tests: UZEV, TJ8S, AA01, ERLG4, ERLT4, CFE1, CFE5, CFE6, CFC3, AACR1, AACR3, AACR4, AADL1, AADL2, AARS1, AARS5, SYAU3, SYAU9, SYAU20, ADMR9, MGS5, MGN6, MGW3, MGA1, PTRT3, PTRE1, PTRE6, ACH01, ACV01, ACCL1, ACKP1, ACRS1
 - docs: customer-resources/audit-setup.md, guides/audit-logs.md, customer-resources/admin-audit.md
-- config keys: managedStorage.onUserDelete, managedStorage.retentionDays, audit.platformTrail.retentionDays
-- primitives: access, clientData, audit, CMC, data-residency, platform-administrators, managed-storage
+- config keys: managedStorage.onUserDelete, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: access, clientData, audit, audit-chain, CMC, data-residency, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics
-
-**Planned changes**
-
-- feature: Chained / signed audit log makes the Article 30 register tamper-evident
 
 ### GDPR Art.32: Security of processing
 
@@ -6980,7 +7000,7 @@ across the delay period (which happens by default).
 
 ### HIPAA-Breach 164.414: Administrative requirements and burden of proof
 
-Coverage: facilitated · effort saved: medium · mode: evidence · draft
+Coverage: facilitated · effort saved: high · mode: evidence · draft
 
 Requirement: Covered entity / business associate must maintain documentation
 sufficient to demonstrate that all notifications were made or
@@ -6994,18 +7014,53 @@ with evidence; Pryv's audit + access-version chain is the
 technical evidence layer ("we know exactly what was accessed by
 which credential at what time"), and the shipped
 `bin/breach-scope.js` bundles the audit walk + integrity hashes
-for the affected window into one artefact. The organizational
+for the affected window into one artefact. From open-pryv.io
+2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
+this walk) the audit records that evidence rests on are
+hash-chained and verifiable offline, so you can show they were not
+altered afterwards, to the degree your checkpoint key and anchor
+copy allow (detail). The organizational
 documentation (incident response records, notification records,
 decisions to not notify with rationale) sits on top of that
 data.
 
+**Detail**
+
+**Showing the audit evidence was not altered (`audit-chain`
+primitive; guide open-pryv.io `docs/audit-chain.md`).** Every
+stored audit record is linked to the one before it by a SHA-256
+hash, on by default `[ACH01]`. `node bin/audit-chain.js verify`
+run on a read-only copy of the store reports, by class and
+position, any record edited, deleted, inserted, reordered or
+hidden, and every record outside the chain; its exit code and
+`--json` report can be kept with the breach file `[ACV01]`,
+`[ACVU1]`, `[ACCL1]`, `[ACCL5]`. What it lets you claim depends on
+your configuration:
+- hash-only (the default): that no record was changed without also
+  rewriting every later one; not against someone who can write the
+  store and recomputes the chain;
+- with a checkpoint key (`audit.chain.checkpoint.privateKeyFile`):
+  that the records up to the last signed checkpoint were not
+  rewritten by anyone without the key (`verify --pubkey`)
+  `[ACKP1]`, `[ACKP4]`;
+- with an anchor copy kept out of the writer's reach (`anchorFile`
+  on another host, `anchorCommand` to a write-once store): also
+  that the checkpoints were not replaced and the most recent
+  records not removed (`verify --anchors`).
+It cannot vouch for the records since the last signed checkpoint
+beyond the hash chain, for records written before the chain
+started (counted only), for records a patched server never wrote,
+or against someone holding both the store and the key without an
+anchor copy out of their reach. Keep with your documentation: the
+public keys the core signed with, the anchor copy, and the written
+explanation of any permanent finding (a `restart`, records of an
+older image).
+
 **Evidence**
 
-- primitives: audit, access
-
-**Planned changes**
-
-- feature: Chained audit log IS the burden-of-proof artefact (row could shift F:Evidence|Med → F:Evidence|High)
+- tests: ACH01, ACV01, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4
+- config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: audit, audit-chain, access
 
 ### HIPAA-Breach 164.404(b): Implementation specification, timeliness of notification
 
@@ -9785,9 +9840,50 @@ timestamp, user, access reference, method, success / error. The
 `audit.get` API method surfaces it for examination. The optional
 audit-event-stream channel additionally emits audit records into
 the subject's own streams, so the subject (and any access they
-authorise) can examine the history.
+authorise) can examine the history. From open-pryv.io 2.0.0-rc.108
+(merged on master `1d18837d`, not yet released at this walk) each
+stored record is linked into a hash chain, on by default, that
+`bin/audit-chain.js verify` examines offline; signed checkpoints and
+an anchor copy are yours to configure (detail).
 
 **Detail**
+
+**Audit chain: tamper evidence for the stored records (open-pryv.io
+2.0.0-rc.108, merged on master `1d18837d`, not yet released at this
+walk; `audit-chain` primitive; guide open-pryv.io
+`docs/audit-chain.md`).** Pryv links every stored audit record, in
+each account's trail and in the core's platform trail, to the record
+before it with a SHA-256 hash over all its stored fields, in the
+same transaction (`audit.chain.active`, platform-wide, on by
+default) `[ACH01]`, `[ACH02]`, `[ACHV1]`, `[PGCL1]`. Examining the
+log for alteration is an offline command: `node bin/audit-chain.js
+verify` opens a copy of the store read-only and reports an edit,
+deletion, insertion, reordering or hiding of records, and every
+record outside the chain, by class and position `[ACV01]`,
+`[ACV05]`, `[ACVU1]`, `[ACCL1]`, `[ACCL5]`. A failure of the chain
+never loses a record nor fails a call: the record is written outside
+the chain and reported `[ACH07]`, `[ACH10]`. By default the chain is
+hash-only: whoever can write the store can recompute it, cut its
+tail or drop its tables, so it only proves that no change was made
+that did not also rewrite everything after it. With a key you
+configure (`audit.chain.checkpoint.privateKeyFile`, per core), Pryv
+signs each trail's head every 1000 records or hour, and
+`verify --pubkey` fails a rewrite below a signed checkpoint by anyone
+without the key `[ACKP1]`, `[ACKP4]`; `bin/audit-chain.js checkpoint`
+signs idle trails from cron `[ACCK1]`. A rewrite that also deleted or
+re-signed the checkpoints, and a removed tail, are found only against
+the optional anchor copy (`anchorFile` / `anchorCommand`,
+`verify --anchors`), and only when that copy is out of the writer's
+reach. Not covered: someone holding both the store and the key, the
+records since the last signed checkpoint (hash chain only), records
+written before the chain started (counted, not protected), records
+suppressed before they are written. The platform trail's retention
+leaves a verified prune anchor at each cut `[ACPA1]`; a restore links
+the records it imports as `restore` (history the chain did not
+witness) `[ACRS1]`. Still yours: the key and its custody, the anchor's
+location, the `verify` run in your audit review with every public key
+the core signed with, and upgrading every process of a platform
+together.
 
 Audit storage has its own storage interface (not the
 engine-agnostic mall layer), to keep the audit path independent of
@@ -10121,8 +10217,10 @@ with its SHA-256 `[PTRE6]`; `bin/admin.js audit prune` for a
 removal by hand, recorded first with the operating-system user,
 never a record younger than the retention, or than 30 days with
 none `[PTRP2]`, `[PTRP4]`; see `iso-27001.A.8.15` and
-`164.316(b)(2)(i)`), is not part of an account backup, and is not
-chained (see the planned chip). From 2.0.0-rc.98
+`164.316(b)(2)(i)`), is not part of an account backup, and is
+chained like every trail from 2.0.0-rc.108 (not yet released at this
+walk; each retention removal then leaves a prune anchor, see the
+audit chain paragraph above). From 2.0.0-rc.98
 a DNS write keeps the bare domain's values before and after
 (public DNS data; other names keep the record kinds), and
 `bin/dns-records.js` records its own writes and removals with the
@@ -10231,19 +10329,15 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1
 - docs: customer-resources/admin-audit.md
-- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays
-- primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
+- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics, delegation-model, workforce-access-patterns
-
-**Planned changes**
-
-- feature: Chained / signed audit log strengthens tamper-resistance evidence
 
 ### HIPAA-Security 164.312(c)(1): Integrity, standard
 
-Coverage: facilitated · effort saved: medium · mode: primitive · draft
+Coverage: facilitated · effort saved: high · mode: primitive · draft
 
 Requirement: Implement policies and procedures to protect ePHI from improper
 alteration or destruction.
@@ -10257,10 +10351,39 @@ deployment with `versioning.forceKeepHistory: true`; the default
 keeps no event history), audit
 pins the (who, when, via which access) attribution, and
 `bin/backup.js` provides the recovery path if a destruction
-event needs to be reversed. The standard's overall programmatic
+event needs to be reversed. From open-pryv.io 2.0.0-rc.108
+(merged on master `1d18837d`, not yet released at this walk) the
+audit log itself is protected against improper alteration or
+destruction going unnoticed: every stored record is hash-chained
+(on by default), and with a checkpoint key and an anchor copy you
+configure, a rewrite of the chain is found too (`audit-chain`
+primitive). The standard's overall programmatic
 obligation is yours; the technical substrate is Pryv's.
 
 **Detail**
+
+**Audit chain (open-pryv.io 2.0.0-rc.108, merged on master
+`1d18837d`, not yet released at this walk; guide open-pryv.io
+`docs/audit-chain.md`).** Pryv links each stored audit record to the
+one before it with a SHA-256 hash over every stored field, so an
+alteration, a deletion, an insertion or a reordering of audit
+records made through the store is found offline by
+`node bin/audit-chain.js verify`, which names the position
+`[ACH01]`, `[ACH03]`, `[ACV01]`, `[ACV05]`, `[ACCL1]`. It detects,
+it does not prevent, and it covers the audit records, not the
+events (an event's own checksum is unkeyed; see 164.312(c)(2) for
+how the chain covers the checksum the audit record holds). Its
+strength depends on your configuration: hash-only by default (no
+secret enters a hash, so whoever can write the store can recompute
+the chain, cut its tail or drop its tables); with a checkpoint key
+(`audit.chain.checkpoint.privateKeyFile`) a rewrite below a signed
+checkpoint fails for anyone without the key `[ACKP1]`; only with an
+anchor copy kept out of the writer's reach (`anchorFile` /
+`anchorCommand`) is a rewrite that also replaced the checkpoints,
+or a removed tail, found. Records written before the chain started
+are counted, not protected; the records since the last signed
+checkpoint are protected by the hash chain only. Your policy names
+the key custody, the anchor's location and how often `verify` runs.
 
 Concurrent writes (open-pryv.io 2.0.0-rc.38, merge `461f3c4c`):
 an `events.update`, a trash (`events.delete`; a shared-secret event
@@ -10281,16 +10404,13 @@ resolves if it matters.
 
 **Evidence**
 
-- tests: ESR1, ESR2, ESR3, ESR4, ESR6A
-- primitives: event, audit, permissions, backup-restore
-
-**Planned changes**
-
-- feature: Chained / signed audit log enforces log integrity at the primitive layer
+- tests: ESR1, ESR2, ESR3, ESR4, ESR6A, ACH01, ACH03, ACV01, ACV05, ACCL1, ACKP1
+- config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: event, audit, audit-chain, permissions, backup-restore
 
 ### HIPAA-Security 164.312(c)(2): Mechanism to authenticate ePHI, Addressable
 
-Coverage: facilitated · effort saved: low · mode: evidence · draft
+Coverage: facilitated · effort saved: medium · mode: evidence · draft
 
 Requirement: Implement electronic mechanisms to corroborate that ePHI has not
 been altered or destroyed in an unauthorized manner.
@@ -10310,9 +10430,17 @@ a server-internal stamp, or an alteration at the storage layer.
 "What was
 the original?" needs the prior versions, which Pryv keeps only
 when you set `versioning.forceKeepHistory: true` (off by
-default; see `context/event-history.md`). Tamper
-detection beyond this (e.g., end-to-end content hashing under
-a customer-held key) is on the implementer or an extension.
+default; see `context/event-history.md`). From open-pryv.io
+2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
+this walk) the audit records that hold those hashes are themselves
+hash-chained (on by default, `audit-chain` primitive): changing an
+event and the hash its audit record holds now also means rewriting
+the audit chain, which a signed checkpoint (with a key you
+configure) or an anchor copy kept out of the writer's reach shows.
+Hash-only, the default, does not stop a writer who recomputes the
+chain. Tamper detection of event content beyond this (e.g., end-to-end
+content hashing under a customer-held key) is on the implementer or
+an extension.
 
 **Detail**
 
@@ -10410,29 +10538,51 @@ cache lists the row as not applied `[PCK19]`, `[PCK22]`.
 which cores run with a check off in their files, which the
 effective configuration shows.
 
-Audit-log tamper resistance itself is **voluntarily missing
-today**: rows are append-only by convention in the audit-write
-code path, but there is no software-side hash chain or
-signature. Integrity rests on the operator's filesystem
-posture (immutable mounts, append-only flags, file-integrity
-monitoring, out-of-band SIEM forwarding).
-
-Future direction: chained / signed audit log (per-row prev_hash
-+ periodic operator-signed checkpoints). Tracked under internal
-backlog slug `AUDIT-LOG-CHAINING` and
-`proposals/audit-log-chaining.md`. When shipped, this row
-moves from `F: Evidence | Low` to `F: Evidence | Med`.
+**Audit chain: corroborating the audit records (open-pryv.io
+2.0.0-rc.108, merged on master `1d18837d`, not yet released at
+this walk; guide open-pryv.io `docs/audit-chain.md`).** Up to
+2.0.0-rc.107 the audit log had no software-side tamper signal: its
+integrity rested on the host (immutable mounts, append-only flags,
+file-integrity monitoring, forwarding off the host). From this
+release every stored audit record is linked to the one before it by
+a SHA-256 hash over all its stored fields (the integrity checksum it
+records included), on by default (`audit.chain.active`) `[ACH01]`,
+`[ACHV1]`. `node bin/audit-chain.js verify` corroborates offline,
+on a read-only copy, that no audit record was edited, deleted,
+inserted, reordered or hidden, and lists the records outside the
+chain `[ACV01]`, `[ACV05]`, `[ACVU1]`, `[ACCL1]`. What that proves
+depends on what you configure:
+- **Hash-only (the default):** no secret enters a hash. It proves
+  that no change was made that did not also rewrite everything
+  after it; whoever can write the store can recompute the chain,
+  cut its tail or drop its tables (`no-chain`, a warning).
+- **With a checkpoint key** (`audit.chain.checkpoint.privateKeyFile`,
+  Ed25519, per core; `keyId` pins it): Pryv signs each trail's head
+  every 1000 records or hour, `bin/audit-chain.js checkpoint` signs
+  idle trails, and `verify --pubkey` fails a rewrite below a signed
+  checkpoint by anyone without the key `[ACKP1]`, `[ACKP4]`,
+  `[ACCK1]`. Without an anchor copy, someone who deletes or replaces
+  the stored checkpoints gets warnings at most.
+- **With an anchor copy out of the writer's reach**
+  (`anchorFile` on another host, or `anchorCommand` to a write-once
+  store): `verify --anchors` also finds a rewrite that removed or
+  re-signed the checkpoints, and a removed tail.
+Not covered in any mode: someone holding both the store and the key
+(unless the anchor copy is out of their reach); the records since
+the last signed checkpoint (hash chain only); records written before
+the chain started (counted, not protected); records suppressed
+before they are written. This corroborates the audit records and
+the event checksums they hold; the events' own checksum stays
+unkeyed (above). Still yours: the key custody, the anchor's
+location, keeping every public key for the auditor, and running
+`verify` in your review.
 
 **Evidence**
 
-- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16, PCK19, PCK22
-- config keys: integrity.algorithm, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses
-- primitives: event, audit
+- tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16, PCK19, PCK22, ACH01, ACHV1, ACV01, ACV05, ACVU1, ACCL1, ACKP1, ACKP4, ACCK1
+- config keys: integrity.algorithm, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: event, audit, audit-chain
 - context notes: event-history
-
-**Planned changes**
-
-- feature: Chained / signed audit log authenticates audit data (row moves F:Evidence|Low → F:Evidence|Med)
 
 ### HIPAA-Security 164.312(d): Person or entity authentication, standard
 
@@ -12009,7 +12159,11 @@ shall be maintained.
 
 Same Pryv contribution as
 7.3.7, validation records stored as events with attachments;
-audit chain proves authenticity over time. Clinical validation
+the audit trail records each change with the event's checksum,
+and from open-pryv.io 2.0.0-rc.108 (not yet released at this walk)
+that trail is hash-chained (`audit-chain` primitive: hash-only by
+default, stronger with the checkpoint key and anchor copy you
+configure). Clinical validation
 (the typical method for medical-device design validation)
 cross-references the MDR Art. 61 clinical-evaluation row.
 
@@ -12053,8 +12207,10 @@ of the QMS; corrective + preventive action shall be documented.
 **What Pryv does for you**
 
 CAPA records stored as Pryv
-events with attachments; audit chain provides the tamper-
-evidence layer. The corrective + preventive action workflow
+events with attachments; the audit trail, hash-chained from
+open-pryv.io 2.0.0-rc.108 (not yet released at this walk;
+`audit-chain` primitive, within its stated limits), provides the
+tamper-evidence layer. The corrective + preventive action workflow
 itself (root-cause analysis, effectiveness check, verification)
 is the manufacturer's process. Pryv carries the records.
 
@@ -13881,6 +14037,10 @@ hipaa-security 164.312(b)); it is not recovered. The
 "analysed" element (review cadence, alerting thresholds) is the
 operator's procedure. From open-pryv.io 2.0.0-rc.92 each core
 also stores its administration acts (the platform trail, below).
+From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`, not
+yet released at this walk) the stored logs are protected by a hash
+chain, on by default, verifiable offline; signed checkpoints and an
+anchor copy are yours to configure ("Stored, protected", below).
 
 **Detail**
 
@@ -13904,7 +14064,9 @@ administrator's act is also recorded in the administrator's own
 trail, and an act on an account in that account's. There is no
 central copy (each core answers for itself), no retention period
 by default (as for every audit trail; a setting since 2.0.0-rc.99,
-next paragraphs) and no chaining yet. Guide:
+next paragraphs), and it is chained like every trail from
+2.0.0-rc.108 (not yet released at this walk; "Stored, protected",
+below). Guide:
 "Administration audit trail" on the developer site.
 
 **Platform trail retention and export** (open-pryv.io
@@ -13938,10 +14100,15 @@ started with, so shell access as the server's user is what bounds
 it, down to that 30-day floor: restrict it, and forward the audit
 syslog channel off the host. Still yours: the period itself, the archive
 (where, how long, protected how: sign the manifest, keep it on
-write-once storage), and tamper evidence of the online trail until
-the chained audit log ships (planned chip above); the removal is a
-contiguous oldest prefix, so a future chain stays verifiable across
-it.
+write-once storage), and, up to 2.0.0-rc.107, tamper evidence of the
+online trail. From 2.0.0-rc.108 (not yet released at this walk) the
+trail is chained and each removal first checks the range it removes
+against its hashes and links, then leaves a prune anchor at its cut
+(signed when the core has a checkpoint key) from which
+`bin/audit-chain.js verify` starts the trail; a failed check removes
+nothing `[ACPA1]`, `[ACPA2]`. A rollback to a release without the
+chain while a retention is set leaves permanent `row-missing`
+findings: set `retentionDays` to `null` before such a rollback.
 
 **DNS acts in the platform trail** (open-pryv.io 2.0.0-rc.98). A write or removal of the bare domain's
 records (`@`) keeps the values before and after (public DNS data);
@@ -14072,21 +14239,48 @@ users review their own activity; the operator-side analysis
 (review cadence, alerting) stays yours. Detail on
 `hipaa-security.164.312(b)`.
 
-"Stored, protected" caveat, the audit log is append-only by
-convention in the write path, but there is **no software-side
-tamper-resistance signal** (no hash chain, no per-row
-signature, no operator-signed checkpoint). Protection of the
-log rests on the operator's filesystem hardening: immutable
-mounts, append-only flags (`chattr +a`), file-integrity
-monitoring (AIDE / Tripwire), out-of-band SIEM forwarding to
-a WORM store.
-
-Future direction: chained / signed audit log (per-row prev_hash
-+ periodic operator-signed checkpoints). Tracked under internal
-backlog slug `AUDIT-LOG-CHAINING` and
-`proposals/audit-log-chaining.md`. When shipped this row's
-coverage stays Implemented but the cited primitives will
-include `audit-chain`.
+**"Stored, protected": the audit chain (open-pryv.io 2.0.0-rc.108,
+merged on master `1d18837d`, not yet released at this walk;
+`audit-chain` primitive; guide open-pryv.io `docs/audit-chain.md`).**
+Up to 2.0.0-rc.107 the audit log had no software-side
+tamper-resistance signal; its protection rested on your host
+hardening alone. From this release every stored record of every
+trail (accounts and the platform trail, both audit engines) is
+linked to the one before it by a SHA-256 hash over all its stored
+fields, in the same transaction, on by default
+(`audit.chain.active`) `[ACH01]`. A chain failure never loses a
+record: it is written outside the chain, logged and reported
+`[ACH07]`. `node bin/audit-chain.js verify` analyses a read-only
+copy offline and reports edited, deleted, inserted, reordered or
+hidden records and the records outside the chain, by class and
+position, as text or JSON `[ACV01]`, `[ACV05]`, `[ACVU1]`,
+`[ACCL1]`, `[ACCL5]`. The protection is layered and the upper
+layers are your configuration:
+- hash-only (default): proves that no change was made that did not
+  also rewrite everything after it; whoever can write the store can
+  recompute the chain, cut its tail or drop its tables;
+- signed checkpoints (`audit.chain.checkpoint.privateKeyFile`, every
+  1000 records or hour; `bin/audit-chain.js checkpoint` from cron for
+  idle trails): a rewrite below a signed checkpoint fails
+  `verify --pubkey` for anyone without the key `[ACKP1]`, `[ACKP4]`,
+  `[ACCK1]`;
+- an anchor copy of the signed checkpoints out of the writer's
+  reach (`anchorFile` on another volume or host, `anchorCommand` to
+  a write-once store such as S3 Object Lock): `verify --anchors`
+  also finds a rewrite that deleted or re-signed the checkpoints,
+  and a removed tail. A copy the same administrator can write
+  protects nothing against that administrator.
+Not covered: someone holding both the store and the key; the
+records since the last signed checkpoint (hash chain only);
+records written before the chain started (counted, not protected);
+records suppressed before they are written (a patched server). A
+restore links the records it imports as `restore`, history the
+chain did not witness, and `bin/backup.js --restore` waits for the
+anchor copy of its checkpoints before it exits `[ACRS1]`, `[ACRS7]`.
+Host hardening (immutable mounts, `chattr +a`, AIDE / Tripwire,
+forwarding to a WORM store) remains your layer under it; the key
+custody, the anchor's location and the `verify` cadence in your log
+review are yours.
 
 Separate audit property worth flagging to the A.8.15 auditor:
 Pryv's audit log is data-minimal by construction, it captures
@@ -14172,15 +14366,11 @@ Full pattern at
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7
 - docs: customer-resources/admin-audit.md
-- config keys: logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level
-- primitives: audit, audit-event-stream, external-id-index, platform-administrators, managed-storage
+- config keys: logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics, audit-archival-via-custom-datastore
-
-**Planned changes**
-
-- feature: Chained / signed audit log adds the software-side tamper-resistance signal A.8.15 expects
 
 ### ISO 27001 A.8.16: A.8.16 Monitoring activities
 
@@ -17263,7 +17453,9 @@ if necessary.
 
 CAPA records can ride on
 Pryv events on a `compliance/capa/*` stream with attachments;
-the audit chain provides tamper evidence. The CAPA workflow
+the audit trail, hash-chained from open-pryv.io 2.0.0-rc.108 (not
+yet released at this walk; `audit-chain` primitive, within its
+stated limits), provides tamper evidence. The CAPA workflow
 itself (root-cause analysis, effectiveness verification,
 ISMS-change decisions) is operator-side.
 
@@ -17434,7 +17626,7 @@ service-management process.
 
 ### ISO 27001 A.5.24: A.5.24 Information security incident management planning and preparation
 
-Coverage: facilitated · effort saved: medium · mode: evidence · draft
+Coverage: facilitated · effort saved: high · mode: evidence · draft
 
 Requirement: The organization shall plan and prepare for managing information
 security incidents by defining, establishing and communicating
@@ -17452,14 +17644,33 @@ private vulnerability reporting is enabled on the published
 repositories). The incident-management plan itself (roles,
 escalation, communications, lessons-learned) is operator-side.
 
+**Detail**
+
+**Forensic integrity of the audit evidence (open-pryv.io
+2.0.0-rc.108, merged on master `1d18837d`, not yet released at
+this walk; `audit-chain` primitive).** The audit records an
+incident analysis relies on are hash-chained, on by default, and
+`node bin/audit-chain.js verify` checks a read-only copy offline
+before you rely on it: it names any edited, deleted, inserted or
+reordered record and the records outside the chain, with an exit
+code and a JSON report you can file with the incident record
+`[ACV01]`, `[ACVU1]`, `[ACCL1]`. How far that evidence goes is set
+by your preparation, which belongs in this plan: hash-only (the
+default) does not stop someone who can write the store and
+recomputes the chain; a checkpoint key makes a rewrite below a
+signed checkpoint fail for anyone without it `[ACKP1]`; only an
+anchor copy kept out of the attacker's reach finds a rewrite that
+also replaced the checkpoints, and a removed tail. Prepare in
+advance: the key and its custody, the anchor's location, the public
+keys and the `verify` command your responders run, and who explains
+permanent findings (a `restart`, an older image's `unchained-row`)
+to the auditor. Guide: open-pryv.io `docs/audit-chain.md`.
+
 **Evidence**
 
+- tests: ACV01, ACVU1, ACCL1, ACKP1
 - derives from: hipaa-security.164.308(a)(6)(i), diga.A1.2.6
-- primitives: audit, observability-provider, access
-
-**Planned changes**
-
-- feature: Chained audit log strengthens forensic evidence (row could shift F:Evidence|Med → F:Evidence|High)
+- primitives: audit, audit-chain, observability-provider, access
 
 ### ISO 27001 A.5.25: A.5.25 Assessment and decision on information security events
 
@@ -18930,6 +19141,18 @@ categorization). The decision itself + reporting + notification
 content + delivery are the operator's; record-keeping rides on
 Pryv.
 
+**Integrity of the audit evidence behind the RROSH assessment**
+(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`, not yet
+released at this walk; `audit-chain` primitive, guide open-pryv.io
+`docs/audit-chain.md`). The audit records the scoping rests on are
+hash-chained, on by default, and `node bin/audit-chain.js verify`
+shows offline whether any was altered, removed or inserted since
+`[ACV01]`, `[ACCL1]`. Hash-only (the default) does not stop someone
+who can write the store and recomputes the chain; a checkpoint key
+you configure and an anchor copy kept out of that person's reach do
+`[ACKP1]`. The chain covers the audit records, not the
+`compliance/breaches/*` events you keep for 24 months.
+
 **Notification delivery** (s.10.1 "notify affected individuals"),
 voluntarily missing + operator-owned at the platform layer.
 Pryv ships the identification primitive (audit log + the
@@ -18944,13 +19167,10 @@ event chain. Full pattern in
 
 **Evidence**
 
+- tests: ACV01, ACCL1, ACKP1
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.402, hipaa-breach.164.404, swiss-nlpd.Art.24
-- primitives: audit, encryption-at-rest-secrets, access, event
+- primitives: audit, audit-chain, encryption-at-rest-secrets, access, event
 - context notes: breach-notification-delivery-operator-owned
-
-**Planned changes**
-
-- feature: Chained audit log improves RROSH evidence chain (scoping + non-repudiation)
 
 ### PIPEDA s.11: Right to file a complaint with the Privacy Commissioner
 
@@ -20473,7 +20693,7 @@ are your policy.
 
 ### SOC 2 CC7.4: CC7.4 Incident response program
 
-Coverage: facilitated · effort saved: medium · mode: evidence · draft
+Coverage: facilitated · effort saved: high · mode: evidence · draft
 
 Requirement: The entity responds to identified security incidents by executing
 a defined incident response program to understand, contain,
@@ -20484,6 +20704,14 @@ remediate, and communicate security incidents, as appropriate.
 Pryv contributes the technical halves of incident response:
 detection + scoping (audit + observability) and containment
 (accesses.delete revokes a compromised credential immediately).
+From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`, not
+yet released at this walk) the audit records the analysis relies
+on are hash-chained and checked offline with
+`bin/audit-chain.js verify` before you rely on them `[ACV01]`,
+`[ACVU1]`, `[ACCL1]`; hash-only by default (not proof against
+someone who can write the store and recomputes the chain), stronger
+with the checkpoint key `[ACKP1]` and anchor copy you configure
+(see `iso-27001.A.5.24`).
 The external intake channel for substrate-vulnerability reports
 is published in `SECURITY.md` (coordinated disclosure policy:
 private GHSA flow + `security-dev@` mailbox + SLA + scope +
@@ -20494,12 +20722,9 @@ to define and rehearse.
 
 **Evidence**
 
+- tests: ACV01, ACVU1, ACCL1, ACKP1
 - derives from: iso-27001.A.5.24, hipaa-security.164.308(a)(6)(i)
-- primitives: audit, observability-provider, access
-
-**Planned changes**
-
-- feature: Chained / signed audit log strengthens forensic evidence during incident analysis (F:Evidence Med → High)
+- primitives: audit, audit-chain, observability-provider, access
 
 ### SOC 2 CC7.5: CC7.5 Recovery from identified security incidents
 
@@ -20828,8 +21053,10 @@ entity's objectives.
 **What Pryv does for you**
 
 Pryv's processing model is deterministic + attributable: the
-audit log is append-only by convention of its write path (no
-hash chain, see `proposals/audit-log-chaining.md`), an access keeps
+audit log is append-only by convention of its write path, and from
+open-pryv.io 2.0.0-rc.108 (not yet released at this walk)
+hash-chained (`audit-chain` primitive: hash-only by default,
+checkpoints and anchor yours to configure), an access keeps
 every previous version, events.update snapshots the prior state
 of an event into version history only with
 `versioning.forceKeepHistory: true` (the default keeps no event
@@ -20848,7 +21075,7 @@ control responsibility.
 **Evidence**
 
 - tests: ESR1, ESR4, ESR5, ESR6A
-- primitives: event, audit, permissions
+- primitives: event, audit, audit-chain, permissions
 - context notes: event-history
 
 ### SOC 2 PI1.4: PI1.4 Completeness, accuracy, and timeliness of outputs
@@ -20895,8 +21122,10 @@ default), the audit log carries the integrity hash of each event
 as created or updated (integrity is on by default), and
 backup-restore provides a recoverable copy. Together these give an
 accuracy + completeness signal for stored data. Tamper-evidence on
-the audit log itself (hash chaining) is a future primitive, see
-the CC7.4 chain proposal. The recoverable copy is complete for
+the audit log itself comes with open-pryv.io 2.0.0-rc.108 (not yet
+released at this walk): the `audit-chain` primitive (hash-only by
+default; signed checkpoints and an anchor copy are yours to
+configure; see `hipaa-security.164.312(c)(2)`). The recoverable copy is complete for
 high-frequency series only from open-pryv.io 2.0.0-rc.34 (earlier
 operator backups held no series data); the backup and restore
 round trip is tested (`[BKSR]`, `[BKEV]`). Incremental backups are
@@ -20915,7 +21144,7 @@ copy is checked for completeness and accuracy before it is used;
 
 - tests: BKSR, BKEV, BKC1, BKC2, BKC3, BKSM1, BKSM2, BKIS3
 - derives from: hipaa-security.164.312(c)(1)
-- primitives: event, audit, backup-restore
+- primitives: event, audit, audit-chain, backup-restore
 
 ### SOC 2 P1.1: P1.1, Notice of privacy practices
 
@@ -21331,17 +21560,20 @@ audit log ties a compromised access to the user + data it
 touched. The shipped `bin/breach-scope.js` (accessId → user
 reverse-index + audit `recordCount` + `scopedStreamIds` query
 scope) automates "who was affected, how many records, which
-streams in scope" in one command. Drafting and sending the
-notifications within the regulatory deadline is your process.
+streams in scope" in one command. From open-pryv.io 2.0.0-rc.108
+(merged on master `1d18837d`, not yet released at this walk) the
+audit records that scope rests on are hash-chained and checked
+offline with `bin/audit-chain.js verify` `[ACV01]`, `[ACCL1]`:
+hash-only by default, stronger with the checkpoint key `[ACKP1]` and
+anchor copy you configure (see `hipaa-breach.164.414`). Drafting
+and sending the notifications within the regulatory deadline is
+your process.
 
 **Evidence**
 
+- tests: ACV01, ACCL1, ACKP1
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.404
-- primitives: audit, access
-
-**Planned changes**
-
-- feature: Chained audit log raises forensic confidence in the breach-scope determination
+- primitives: audit, audit-chain, access
 
 ### SOC 2 P6.7: P6.7, Accounting of disclosures to data subjects
 
