@@ -159,8 +159,7 @@ requirements:
       to a jurisdiction, always send the `hosting` at registration.
 
       **A core whose address is not known yet (open-pryv.io
-      2.0.0-rc.108, master `72d26498`, `fb732a96`, not yet released at
-      this walk).** On a platform without `dns.domain` (each core on its
+      2.0.0-rc.108, master `72d26498`, `fb732a96`).** On a platform without `dns.domain` (each core on its
       own `core.url`), for up to 30 s after a core joined, the other
       cores answered their own URL for it: a registration naming the new
       core's hosting was "forwarded" to the core that received it and
@@ -2509,7 +2508,7 @@ requirements:
       `accountErasure.ledger.hmacKey` set, or cores with different
       keys) disarms the lookup, the restore check and the replay for
       the records written before it, unless the old key is kept. From
-      open-pryv.io 2.0.0-rc.108 (not yet released at this walk), the
+      open-pryv.io 2.0.0-rc.108, the
       derived ledger key comes from `auth.keyRoot` when it is set:
       with the root set to the current admin key value, an admin-key
       rotation no longer changes the ledger key, and a core whose root
@@ -3603,8 +3602,7 @@ requirements:
           reverses by running candidate addresses or a mailing list
           through it. The keyed hash holds against whoever reads the
           rows without the admin key; a holder of that key can still
-          test candidates. From open-pryv.io 2.0.0-rc.108 (not yet
-          released at this walk) the key derives from `auth.keyRoot`
+          test candidates. From open-pryv.io 2.0.0-rc.108 the key derives from `auth.keyRoot`
           when it is set, so after an admin-key rotation the holder to
           consider is whoever knows the key root; the per-number SMS
           send counters are keyed the same way from that release (before,
@@ -3954,7 +3952,7 @@ requirements:
           their own (key `account.autoDeletion.transfer.identitySecretsKey`,
           or derived from the admin key; rotating the admin key without
           a dedicated key makes stored values unreadable; from
-          open-pryv.io 2.0.0-rc.108, not yet released at this walk,
+          open-pryv.io 2.0.0-rc.108,
           derived from `auth.keyRoot` when it is set, which keeps them
           readable across admin-key rotations `[KRAC1]`, `[KRAC4]`), unreadable by
           any API before the transfer starts, and erased with every
@@ -4048,7 +4046,7 @@ requirements:
           lookup key) plus an AES-256-GCM encrypted copy bound to its
           account, under keys derived from `auth.accessTokensKey` when
           set, else from `auth.adminAccessKey` (from open-pryv.io
-          2.0.0-rc.108, not yet released at this walk, from
+          2.0.0-rc.108, from
           `auth.keyRoot` when it is set: the admin key then rotates
           without touching the stored tokens `[KRAC1]`; a core whose
           key root is not the platform's refuses to start `[KRG2]`;
@@ -4858,7 +4856,7 @@ requirements:
       From open-pryv.io 2.0.0-rc.90 a registration
       for a hosting that no available core serves is refused rather
       than created on another core (see Art.3) `[MCHR1]`, `[MC05E]`.
-      From open-pryv.io 2.0.0-rc.108 (not yet released at this walk) the
+      From open-pryv.io 2.0.0-rc.108 the
       same holds right after a core joined a platform without
       `dns.domain`: the registration answers `503` instead of being
       created on the core that received it `[DLRF1]`.

@@ -378,8 +378,7 @@ requirements:
       with the account, role and scope used. The shared
       `auth.adminAccessKey` remains, as a break-glass credential and,
       while `auth.keyRoot` is not set, as the derivation root of several
-      keys (from open-pryv.io 2.0.0-rc.108, not yet released at this
-      walk, `auth.keyRoot` takes that role apart from the admin key, so
+      keys (from open-pryv.io 2.0.0-rc.108, `auth.keyRoot` takes that role apart from the admin key, so
       the admin key rotates without touching stored data; see A.8.24): `auth.adminAccessKeyScope:
       break-glass` restricts it to a short list of routes; the default
       `full` keeps every power it had on upgrade, so set `break-glass`
@@ -591,8 +590,7 @@ requirements:
       administrators" and "Roles, scopes and local policy" on the
       developer site.
 
-      **Rotating the admin key** (open-pryv.io 2.0.0-rc.108, not yet
-      released at this walk). Up to 2.0.0-rc.107 the admin key was also
+      **Rotating the admin key** (open-pryv.io 2.0.0-rc.108). Up to 2.0.0-rc.107 the admin key was also
       the root of the keys protecting stored tokens, TOTP secrets, the
       erasure ledger and other data, so rotating it (after a person with
       the key leaves, or after a bundle is exposed) broke those unless a
@@ -898,8 +896,7 @@ requirements:
       derive from the optional secret `auth.accessTokensKey` (base64, 32
       bytes, YAML only; a placeholder value refuses the boot) or, when it
       is not set, from the key root (`auth.keyRoot` from open-pryv.io
-      2.0.0-rc.108, not yet released at this walk, else
-      `auth.adminAccessKey`); they never enter the database. What you
+      2.0.0-rc.108, else `auth.adminAccessKey`); they never enter the database. What you
       operate:
       - The first start converts every stored token in place (live,
         deleted and history accesses, sessions) before the workers
@@ -2164,7 +2161,7 @@ requirements:
       Between cores, Raft runs over mutual TLS on a private cluster CA
       once `bin/bootstrap.js` has written `storages.engines.rqlite.tls`
       (default `tls: null`, plain TCP). From open-pryv.io 2.0.0-rc.108
-      (not yet released at this walk) a core without `dns.domain` joins
+      a core without `dns.domain` joins
       through the issuing core's Raft address over the same mutual TLS
       and cluster credentials as a DNS join `[DLJN3]`, and a join list
       on a core without `core.ip` (its Raft port then loopback, without
@@ -2334,7 +2331,7 @@ requirements:
       yours.
 
       **The key root apart from the admin key (open-pryv.io
-      2.0.0-rc.108, not yet released at this walk).** Every key Pryv
+      2.0.0-rc.108).** Every key Pryv
       derives without a dedicated setting (HKDF-SHA256, one label per
       purpose) comes from one root: those of stored access tokens and
       session ids, TOTP secrets, the erasure ledger, account-transfer
@@ -2759,7 +2756,7 @@ requirements:
     draft: true
     pryv_primitives: [audit, platform-administrators]
     config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, caching.isActive, caching.accessMaxAgeSeconds, limits.batch.maxTotalItems, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, limits.routing.unknownNamesPerClientPerMinute, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, socketIO.maxMessageBytes, access.maxLiveRequestsPerIp, access.unopenedRequestTtl, access.openedOnlyByAuthPage, access.requesterDisplay, accesses.maxAliasesPerAccount, accesses.deletionRecords.retentionDays, dns.defaultTTL, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, cluster.apiWorkers, cluster.hfsWorkers, cluster.previewsWorker, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, http.trustedProxies, http.responseIdleTimeoutMs, storages.platform.integrityCheckIntervalMs, auth.passwordCheckConcurrency, auth.passwordCheckQueue, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, oauth.audienceBoundSessions, platform.configStore.cacheFile, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, logs.console.level, logs.file.level, limits.account.maxEvents, limits.account.maxAttachmentBytes, limits.account.maxAccesses, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments, limits.events.maxContentBytes, hostedSites, adapterRoutes]
-    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1, PCBC1, PCBC2, PCBC3, PCBC4, PCBC5, PCBC6, PCBC7, PCBC8, PCBC9, PCDF1, PCDF2, PCB20, PCK24, PCR13, PSR1, PSR2, PSR3, PSR4, PSR5, PSR6, PSR8, PSR9, PSR10, PSRA1, PSRA2, PSRA3, PSRA4, PSRA5, PSRA6, PSRA8, PSRA9, PSRA10, HSB4, PCBW7]
+    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1, CKDS1, CKJA1, PCBC1, PCBC2, PCBC3, PCBC4, PCBC5, PCBC6, PCBC7, PCBC8, PCBC9, PCDF1, PCDF2, PCB20, PCK24, PCR13, PSR1, PSR2, PSR3, PSR4, PSR5, PSR6, PSR8, PSR9, PSR10, PSRA1, PSRA2, PSRA3, PSRA4, PSRA5, PSRA6, PSRA8, PSRA9, PSRA10, HSB4, PCBW7]
     docs: [customer-resources/platform-configuration.md]
     overview: |
       Pryv configuration lives in
@@ -3228,8 +3225,7 @@ requirements:
       run stopped part way `[BQPC1]`.
 
       **Service URLs of a core without `dns.domain`** (open-pryv.io
-      2.0.0-rc.108, master `57ad03a8`, `6973a1b5`, `b704f3aa`, not yet
-      released at this walk). A DNSless multi-core member (`core.url`, no
+      2.0.0-rc.108, master `57ad03a8`, `6973a1b5`, `b704f3aa`). A DNSless multi-core member (`core.url`, no
       `dns.domain`) derives `service.api`, `service.register` and
       `service.access` path-style from its `core.url`; a value set under
       `service:` is kept, and `serviceInfoUrl` provides them as before
@@ -3238,8 +3234,11 @@ requirements:
       core with no public URL to derive them from and none of the three
       set now refuses to boot `[DLSV1]`, `[DLSV2]`, as does a core whose
       `storages.engines.rqlite.joinAddresses` is malformed or set without
-      `core.ip` (see A.8.14). `bin/check-config.js` does not run these two
-      checks yet at this walk: the boot is where they show. In the Docker
+      `core.ip` (see A.8.14). `bin/check-config.js` reports both as
+      problems, with the boot's wording, so run it before restarting: no
+      service URL to derive (not judged when `serviceInfoUrl` is set)
+      `[CKDS1]`, and a join list on a core without `core.ip` `[CKJA1]`;
+      a malformed join list still shows at the start only. In the Docker
       image, a core whose configuration folder the server cannot write
       reports the unwritten setup-code file at info level, the code being
       in the printed block only `[DLSC1]`.
@@ -3304,8 +3303,7 @@ requirements:
           plain SHA-256, which a listing of the platform database
           reverses by enumerating addresses or running a mailing list
           through it; the keyed hash leaves that to holders of the
-          admin key (from open-pryv.io 2.0.0-rc.108, not yet released
-          at this walk, of the key root `auth.keyRoot` when it is set,
+          admin key (from open-pryv.io 2.0.0-rc.108, of the key root `auth.keyRoot` when it is set,
           see A.8.24; the derived key is unchanged when the root is set
           to the former admin key value `[KRT6]`).
           From open-pryv.io 2.0.0-rc.99 the rows of the short verification codes of
@@ -3789,8 +3787,7 @@ requirements:
       notify endpoint and the invite capability URL): same key, same
       `rekey` step (the retry records excepted), see A.8.5 and A.8.24.
 
-      **The key root `auth.keyRoot` (open-pryv.io 2.0.0-rc.108, not yet
-      released at this walk).** One more secret for your key inventory:
+      **The key root `auth.keyRoot` (open-pryv.io 2.0.0-rc.108).** One more secret for your key inventory:
       the root of every key Pryv derives without a dedicated setting
       (stored tokens when `auth.accessTokensKey` is empty, TOTP secrets,
       the erasure ledger, transfer identities, store-key hashes,
@@ -4438,8 +4435,7 @@ requirements:
 
       **DNSless multi-core: the join, and no wrong core address
       (open-pryv.io 2.0.0-rc.108, master `2b293656`, `f82c5c9a`,
-      `04e9ca04`, `72d26498`, `fb732a96`, `6973a1b5`, not yet released
-      at this walk).** A core without `dns.domain` (its own `core.url`)
+      `04e9ca04`, `72d26498`, `fb732a96`, `6973a1b5`).** A core without `dns.domain` (its own `core.url`)
       has no DNS discovery: up to 2.0.0-rc.107 a joining DNSless core's
       platform DB node exited at its first start, after the join had
       been acknowledged, so the platform listed a core that could not

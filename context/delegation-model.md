@@ -433,7 +433,7 @@ themselves from clients.
 
 From open-pryv.io 2.0.0-rc.94 the three are also stored sealed in the record, under the
 access-token key (`auth.accessTokensKey`, else the key root: `auth.keyRoot` from
-open-pryv.io 2.0.0-rc.108, not yet released at this note's update, else
+open-pryv.io 2.0.0-rc.108, else
 `auth.adminAccessKey`), bound to
 the account, the record and the field: a value copied to another record, field
 or account does not open. A record of an earlier release is sealed at its

@@ -6747,13 +6747,13 @@ developer site pages (step 3). Every code of the table is in the tag's
 test files. Developer site published with the release (pryv.github.io
 `641d64c2`).
 
-### The key root `auth.keyRoot`, apart from the admin key (open-pryv.io 2.0.0-rc.108, merged on master `886acf4d`, not yet released at this walk; rows walked 2026-12-14)
+### The key root `auth.keyRoot`, apart from the admin key (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-14)
 
 **Where the work lives.** open-pryv.io master `886acf4d` (commits
 `37497492` key root, `afd78cbb` bootstrap bundle version 6, `a50b1c9c`
 docs, `5af70eb9` `bin/init.js` and `bin/check-config.js`, `13dfbadd`
-review fixes), merged, not released at this walk, to ship in
-2.0.0-rc.108 (version name unconfirmed).
+review fixes), shipped in 2.0.0-rc.108 (tag on `2c3078a7`, released
+2026-12-16).
 Code: `components/business/src/keys/keyRoot.ts` (`readKeyRoot`,
 `purposeKey`, `keyRootCheck`, `describeKeyRoot`),
 `components/business/src/keys/keyRootGuard.ts` (platform store row
@@ -6764,13 +6764,13 @@ read the root instead of the admin key (`accesses/tokenProtection.ts`,
 for the telemetry credentials), `bootstrap/{Bundle,resolveContext,cliOps,applyBundle}.ts`,
 `effectiveConfig/{classification,snapshot}.ts`, `platformConfig/schema.ts`,
 `admin/setupChecks.ts`, `bin/init.js`, `bin/check-config.js`. Public
-evidence once merged: CHANGELOG-v2 `## Unreleased` "Operator notice: the
+evidence: CHANGELOG-v2 `## 2.0.0-rc.108` "Operator notice: the
 key root `auth.keyRoot`, apart from the admin key", CHANGELOG-v2-back,
 `INSTALL.md` "The key root", `SINGLE-TO-MULTIPLE.md` "Rotating the admin
 key" and "Taking the stored data off an exposed root",
-`config/default-config.yml` (all on master); developer site
-`customer-resources/administrators.md` "The key root and rotating the
-admin key" (edited at this walk, not published).
+`config/default-config.yml`; developer site (published with
+2.0.0-rc.108): `customer-resources/administrators.md` "The key root and
+rotating the admin key".
 
 What changed: a new optional SECRET, platform-wide key `auth.keyRoot`
 (YAML only, a string used as is) becomes the root of every key derived
@@ -6894,6 +6894,19 @@ joined the rows' `tests:`: `iso-27001.A.8.24` (all 22), `A.8.2`,
 `164.312(a)(2)(iv)`, `164.308(a)(3)(ii)(C)`, `164.316(b)(2)(i)`,
 `gdpr.Art.17`, `gdpr.Art.32`; `npm run validate` clean. Merged, not
 released: steps 2 and 3 are left.
+
+**Applied 2026-12-16** (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`):
+step 2 done: the tag contains `886acf4d`, released as 2.0.0-rc.108, so
+no version replaced; "not yet released at this walk" / "not yet released
+at this note's update" removed from the 15 row places of step 2
+(`iso-27001.A.8.24`, `A.8.2` twice, `A.8.5`, `A.8.11`, `A.5.17`,
+`hipaa-security.164.312(a)(2)(ii)`, `164.312(a)(2)(iv)` twice,
+`164.308(a)(3)(ii)(C)`, `164.316(b)(2)(i)`, `gdpr.Art.17`, `gdpr.Art.32`
+three times), the five primitive places and the four context notes (24
+places); heading renamed. Step 3 done: the administrators page was
+published with 2.0.0-rc.108 under the same heading, "The key root and
+rotating the admin key" (anchor unchanged), named in "Where the work
+lives".
 
 ### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
@@ -7098,7 +7111,7 @@ done: the developer site pages named in "Where the work lives" and in
 needed, the `mac` key of the tag is still keyed from `auth.adminAccessKey`
 and the core id (`bootCache.ts`), as A.8.24 says.
 
-### DNSless multi-core: the Raft join of a new core, service URLs, registration placement (open-pryv.io 2.0.0-rc.108, merged on master `b704f3aa`, not yet released at this walk; rows walked 2026-12-15)
+### DNSless multi-core: the Raft join of a new core, service URLs, registration placement (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
 **Where the work lives.** open-pryv.io master `b704f3aa` (fast-forward,
 commits `2b293656` Raft join of a DNSless member, `57ad03a8` service URLs,
@@ -7107,8 +7120,8 @@ file in Docker, `3fa9bff7` docs, `f82c5c9a` join retried after a failed
 first join, `fb732a96` external-id lookup and hostings, `5734c947` docs
 and tests, `6973a1b5` boot refusal without service URLs and the cores
 listing, `04e9ca04` the cleared Raft files, `b704f3aa` the service URL
-check), merged, not released at this walk, to ship in 2.0.0-rc.108
-(version name unconfirmed). Code:
+check), shipped in 2.0.0-rc.108 (tag on `2c3078a7`, released
+2026-12-16). Code:
 `storages/engines/rqlite/src/rqliteProcess.ts` (start mode
 `join-configured`, `joinAddressesProblem`, `clearIncompleteJoin`, the
 `join-pending` marker), `components/business/src/bootstrap/{Bundle,resolveContext,cliOps,applyBundle}.ts`
@@ -7121,17 +7134,17 @@ check), merged, not released at this walk, to ship in 2.0.0-rc.108
 `components/business/src/external-ids/service.ts`,
 `components/api-server/src/methods/system.ts` (`system.listCores`),
 `components/business/src/admin/setupBoot.ts`. Public evidence: CHANGELOG-v2
-`## Unreleased` "DNSless multi-core: a joining core joins the Raft
+`## 2.0.0-rc.108` "DNSless multi-core: a joining core joins the Raft
 cluster; service URLs; registration placement", CHANGELOG-v2-back,
 `SINGLE-TO-MULTIPLE.md` "DNSless multi-core" ("How a DNSless core joins
 the Raft cluster", "Known limits"), `INSTALL.md` (cluster bullet, "First
-boot"), `config/default-config.yml` (all on master); developer site
-`customer-resources/single-node-to-cluster.md` "How a DNSless core joins
-the Raft cluster" and the edits to `pryv.io-setup.md`,
+boot"), `config/default-config.yml`; developer site (published with
+2.0.0-rc.108): `customer-resources/single-node-to-cluster.md` "How a
+DNSless core joins the Raft cluster" and the edits to `pryv.io-setup.md`,
 `infrastructure-procurement.md`, `platform-validation.md`,
 `administrators.md`, `quickstart-docker.md` and the system / admin API
 reference (Create user, Get hostings, Get core, Get core holding an
-external id, List cores), edited at this walk, not published.
+external id, List cores).
 
 What changed: (1) a core without `dns.domain` (its own `core.url`) now
 joins the platform's Raft cluster through the issuing core's Raft address
@@ -7224,6 +7237,31 @@ At release:
 3. **Withdrawn before release.** Remove the sentences, the
    `storages.engines.rqlite.joinAddresses` config keys, the `DL*` test
    codes, the primitive additions and this block.
+
+**Applied 2026-12-16** (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`):
+step 1 done: the tag contains `b704f3aa`, released as 2.0.0-rc.108, so
+no version replaced; "not yet released at this walk" / "not yet released
+at this note's update" removed from `gdpr.Art.3`, `gdpr.Art.45`,
+`swiss-nlpd.Art.34`, `iso-27001.A.8.14`, `A.8.9`, `A.8.20`,
+`hipaa-security.164.308(a)(7)(ii)(B)` and the two primitive places (9
+places); heading renamed. `A.8.9`, the "at this walk" after
+`bin/check-config.js`: the tag's `bin/check-config.js` mirrors the two
+checks (master `5a8ba31c`, in the tag): no service URL to derive (not
+judged when `serviceInfoUrl` is set) `[CKDS1]` and a join list on a core
+without `core.ip` `[CKJA1]`, both reported as problems with the boot's
+wording; a malformed join list is still refused at the start only. The
+sentence is reworded so, and `CKDS1`, `CKJA1` joined A.8.9's `tests:`.
+The other follow-ups merged before the tag (`5a8ba31c`, `a02d15c4`,
+`c88c085a`: a start that finds `join-pending` while an rqlited still
+listens refuses and removes nothing, `new-core` runs on the CA holder
+only and never creates a CA, the join ack no longer opens the core,
+whose own start does after its join, `--bootstrap` restarted after an
+applied bundle retries the join and says so) contradict no sentence of
+the rows walked here: they narrow the recovery and join steps these rows
+describe, so no row changed. Step 2 done: the developer site pages named
+in "Where the work lives" were published with 2.0.0-rc.108; "How a
+DNSless core joins the Raft cluster" kept its heading (anchor
+unchanged).
 
 ### Proxied sites and adapter routes as platform rows; boot cache follow-ups: forced removals recorded, log level floor (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-16)
 

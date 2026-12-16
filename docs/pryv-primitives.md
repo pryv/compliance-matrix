@@ -29,7 +29,7 @@ A grant of permission to act on a user's data.
   clear; from 2.0.0-rc.92, as a keyed hash (HMAC-SHA256, the lookup
   key) plus an AES-256-GCM encrypted copy, keys from
   `auth.accessTokensKey`, else derived from `auth.adminAccessKey` (from
-  open-pryv.io 2.0.0-rc.108, not yet released at this note's update, from
+  open-pryv.io 2.0.0-rc.108, from
   `auth.keyRoot` when it is set, see `encryption-at-rest-secrets`);
   `accesses.get` still returns the token. The `integrity` checksum
   covers the token; in the same release it is sealed
@@ -560,8 +560,8 @@ Shipped methods:
   enrolment, verifies RFC 6238 codes with a drift window and a
   per-user single-use replay guard. **Secrets are encrypted at rest**
   (AES-256-GCM) under an operator key (`methods.totp.secretsKey` or
-  derived from `auth.adminAccessKey`; from open-pryv.io 2.0.0-rc.108, not
-  yet released at this note's update, derived from `auth.keyRoot` when it
+  derived from `auth.adminAccessKey`; from open-pryv.io 2.0.0-rc.108,
+  derived from `auth.keyRoot` when it
   is set, so an admin-key rotation no longer voids enrolments `[KRT6]`,
   `[KRAC1]`); enrolment fails closed when no key is available.
 - **`ChallengeVerifyService`** / **`SingleService`** (SMS): the code is
@@ -921,8 +921,7 @@ platform DB (rqlite). HKDF-derived key from `auth.adminAccessKey`,
 per-key purpose label (TLS certificate and ACME account keys: from
 `letsEncrypt.atRestKey`).
 
-- **The key root** (open-pryv.io 2.0.0-rc.108, not yet released at this
-  note's update): every key derived without a dedicated setting (stored
+- **The key root** (open-pryv.io 2.0.0-rc.108): every key derived without a dedicated setting (stored
   tokens and session ids, TOTP secrets, the erasure ledger, transfer
   identities and links, store-key hashes, SMS destination counters,
   telemetry credentials) comes from `auth.keyRoot` when it is set, else
@@ -1022,8 +1021,7 @@ hostings (different countries / cloud regions / on-premise locations).
   `hosting-unavailable`) before anything is reserved, instead of being
   created on the core that received it; a core without a hosting label is
   the hosting `default`; a registration without a hosting goes to any
-  available core. From open-pryv.io 2.0.0-rc.108 (not yet released at
-  this note's update), on a platform without `dns.domain`, a registration
+  available core. From open-pryv.io 2.0.0-rc.108, on a platform without `dns.domain`, a registration
   for the hosting of a core whose address the receiving core does not know
   yet (a core that joined moments ago) answers `503
   cross-core-registration-failed` and is not created, where it could be
@@ -1133,15 +1131,13 @@ certificates are unchanged.
   forwarded registration, which is signed with the same key. Bootstrap
   bundle version 4 carries both secrets to a core added later (version 3
   still read).
-- **Bundle version 6** (open-pryv.io 2.0.0-rc.108, not yet released at
-  this note's update): carries `auth.keyRoot` (`platformSecrets.auth.keyRoot`)
+- **Bundle version 6** (open-pryv.io 2.0.0-rc.108): carries `auth.keyRoot` (`platformSecrets.auth.keyRoot`)
   when the issuing core has one; a joining core on an earlier release
   refuses it (upgrade the joiner first). A bundle plus its passphrase then
   holds the key root too, which cannot be changed in that release: after
   an exposed bundle, the stored data is moved to dedicated keys (see
   `encryption-at-rest-secrets`).
-- **DNSless join** (open-pryv.io 2.0.0-rc.108, not yet released at this
-  note's update): a core without `dns.domain` has no DNS discovery; the
+- **DNSless join** (open-pryv.io 2.0.0-rc.108): a core without `dns.domain` has no DNS discovery; the
   bundle (still version 6, optional field `rqlite.joinAddresses`) carries
   the issuing core's Raft address (`core.ip:<raft port>`), written on the
   new core as `storages.engines.rqlite.joinAddresses`, through which it
@@ -1642,8 +1638,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `[ADER8]`, `[ADER21]`.
 - **Not covered**: the admin key cannot be retired (it is the break-glass
   credential and, while `auth.keyRoot` is not set, the derivation root of
-  several keys; from open-pryv.io 2.0.0-rc.108, not yet released at this
-  note's update, setting `auth.keyRoot` lets it rotate freely, see
+  several keys; from open-pryv.io 2.0.0-rc.108, setting `auth.keyRoot` lets it rotate freely, see
   `encryption-at-rest-secrets`) and in scope `full` keeps every power it had; who receives a
   role, and the custody of the admin key and of claim codes, are the operator's.
 - **Compliance role**: privileged access attributed to a named, MFA-capable
