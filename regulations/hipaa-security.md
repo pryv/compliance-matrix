@@ -229,8 +229,8 @@ once. The last lasting `owner` cannot be revoked, so the platform
 is never left without one `[ADMR3]`. If staff also knew the
 shared admin key, rotate it, or run with
 `auth.adminAccessKeyScope: break-glass` so that it reaches few
-routes (see 164.312(a)(2)(ii)). From open-pryv.io 2.0.0-rc.108
-(not yet released at this walk), set `auth.keyRoot` to the
+routes (see 164.312(a)(2)(ii)). From open-pryv.io 2.0.0-rc.108,
+set `auth.keyRoot` to the
 current admin key value first: the rotation then touches no stored
 token or TOTP enrolment `[KRAC1]`. A person who knew the former
 admin key still knows that root value; when that matters, give
@@ -829,8 +829,8 @@ directory than the server's configuration directory is refused
 before the bundle is read; such a join used the token and started
 without the bundle's settings `[BQMA1]`. In both refusals the join
 token stays unused, so the same command runs again once fixed.
-From open-pryv.io 2.0.0-rc.108 (master `2b293656`, `f82c5c9a`, not
-yet released at this walk), rebuilding a core of a platform without
+From open-pryv.io 2.0.0-rc.108 (master `2b293656`, `f82c5c9a`),
+rebuilding a core of a platform without
 `dns.domain` works the same way: the bundle carries the issuing
 core's Raft address, a bundle that gives no way to join is refused
 before the ack with the token unused `[DLJN6]`, `[DLJNA]`, and a
@@ -1413,7 +1413,7 @@ be retired: it is the break-glass credential and, while
 `auth.keyRoot` is not set, the derivation root of other keys.
 
 **Rotating the key after an emergency use** (open-pryv.io
-2.0.0-rc.108, not yet released at this walk). Up to 2.0.0-rc.107,
+2.0.0-rc.108). Up to 2.0.0-rc.107,
 rotating the admin key after it was used or shared broke what is
 derived from it (enrolled TOTP secrets, stored tokens, the erasure
 ledger, transfer identities) unless a dedicated key was set for
@@ -1552,8 +1552,7 @@ The platform-secret at-rest encryption (Let's Encrypt account keys,
 observability tokens, cluster bootstrap bundles) remains on by
 default (`encryption-at-rest-secrets`).
 
-**The key root** (open-pryv.io 2.0.0-rc.108, not yet released at
-this walk). The keys that encrypt stored tokens, TOTP secrets,
+**The key root** (open-pryv.io 2.0.0-rc.108). The keys that encrypt stored tokens, TOTP secrets,
 transfer identities and the telemetry credentials, when no
 dedicated key is set, derive from one root. Up to 2.0.0-rc.107 it
 is `auth.adminAccessKey`; from 2.0.0-rc.108 the optional secret
@@ -1573,7 +1572,7 @@ Access tokens and personal session ids (from open-pryv.io
 AES-256-GCM encrypted copy, on by default with nothing to
 configure (keys from `auth.accessTokensKey`, else derived from the
 key root: `auth.adminAccessKey`, or from open-pryv.io 2.0.0-rc.108,
-not yet released at this walk, `auth.keyRoot` when it is set), so a database dump no longer hands out a
+`auth.keyRoot` when it is set), so a database dump no longer hands out a
 server-generated credential that reads ePHI. In the same release
 the stored
 `integrity` of each access, an unkeyed hash that covers its token,
@@ -3469,8 +3468,7 @@ still applies wherever it is at least the core's own value, so
 keep the six-year value in each core's files too. Keep `accountErasure.ledger.hmacKey` set across
 admin-key rotations: records under an older key stay listed but
 no longer match a lookup by id or name (the lookup counts them)
-`[ERLA6]`. From open-pryv.io 2.0.0-rc.108 (not yet released at
-this walk), with `hmacKey` empty the key derives from
+`[ERLA6]`. From open-pryv.io 2.0.0-rc.108, with `hmacKey` empty the key derives from
 `auth.keyRoot` when it is set: setting the root to the current
 admin key value keeps the ledger key across admin-key rotations,
 and a core whose root changed refuses to start instead of losing
