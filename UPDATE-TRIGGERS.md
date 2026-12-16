@@ -7604,6 +7604,200 @@ At release:
    `AATP`, `AAPR`, `AAPU`, `ACH36` codes, the primitive, FAQ, context
    and proposal additions, and this block.
 
+### Secrets in the platform store: a core's mail transport, the second factor by SMS, `core.secretsKey`; the boot cache `mac` from the key root (open-pryv.io, the release after 2.0.0-rc.108, not yet released at this walk; rows walked 2026-12-16)
+
+**Where the work lives.** open-pryv.io master `b8cf7ee0` (merge of the
+secrets branch, 2026-12-16, after the 2.0.0-rc.108 cut; branch commits
+`e7063a18` to `453cf05b`), and master `5286d0ed` (the boot cache `mac`
+keyed from the key root, merged just before), to ship in the release
+after 2.0.0-rc.108 (version name unconfirmed). Code:
+`components/business/src/platformConfig/secrets.ts` (`seal` / `open`,
+the sealed object `{ sealed: 'v1', at, enc, kc, fp, dest? }`, the two
+keys, the key check, the fingerprint, `describeCoreSecretsKey`,
+`sharedSecretsKeyCores`), `platformConfig/schema.ts` (`KeyDef.secret`,
+the mail keys of a core, the SMS keys, `NEVER_IN_STORE`),
+`platformConfig/index.ts` and `coreRows.ts` (seal at write, open at
+load, destination binding, `secret-*` not-applied reasons),
+`platformConfig/bootCache.ts` (sealed copies, `mac` from the key root),
+`platformConfig/localSwitch.ts` (`platform.configStore.secrets`),
+`platformConfig/filesReport.ts`,
+`components/api-server/src/methods/helpers/platformConfigShared.ts`
+(`secretEntryView`, `secretWriteRefusal`, `valueRefusal`),
+`methods/systemCoreConfig.ts` (`clearSecrets`), `methods/system.ts`
+(`listCores` `secretsKey`, `secretsKeySharedWith`),
+`methods/helpers/mailing.ts` (live mail transport), `business/src/mfa`
+(live SMS method), `components/platform/src/Platform.ts` (core-info
+`secretsKey`, `secretsKeyCheck`), `components/boiler/src` (log
+redaction, scope reload logged by key names), `bin/platform-config.js`
+(`set --secret`, `secrets status`, `seed --with-secrets`, `export
+--no-secrets`, import of sealed values), `bin/init.js` and
+`business/src/bootstrap/applyBundle.ts` (`core.secretsKey` generated),
+`config-validation.js`, `bin/check-config.js`,
+`config/lockdown-profiles/gitops.yml`. Public evidence: CHANGELOG-v2
+`## Unreleased` "Secrets in the platform store: mail transport per core,
+second factor by SMS" and "Boot cache: keyed from the key root, ignored
+once after the upgrade"; CHANGELOG-v2-back "Platform configuration:
+secrets sealed in the store" and "Platform configuration boot cache: the
+`mac` keyed from the key root"; `INSTALL.md` "Secrets in the platform
+store and `core.secretsKey`"; `AGENTS.md`. Developer site: dev-site2
+`main` `d50296d` (unpublished at this walk) `customer-resources/
+platform-configuration.md` "Secrets in the platform store" (with
+"`core.secretsKey`: the key of a core's own secrets", "Secrets from a
+core's shell") and "Second factor by SMS", `emails-setup.md` "SMTP
+credentials per core from the portal", `mfa.md` "SMS settings in the
+platform store", `administrators.md`, `admin-audit.md`, `backup.md`,
+`single-node-to-cluster.md`, `pryv.io-setup.md`, the administration
+reference (secret views, `clearSecrets`, refusals, List cores), the
+change log section "Release after 2.0.0-rc.108"; published with that
+release.
+
+What changes for the implementer: third-party credentials (a core's SMTP
+credential and mail service key, the SMS provider's endpoints) may leave
+each core's files for the platform configuration store, sealed
+(AES-256-GCM version 2 envelope, row-bound, padded): a platform secret
+under a key derived from `auth.keyRoot` (never written while it is
+unset), a secret of one core under the new per-core `core.secretsKey`,
+which the other cores do not hold. Write-only on the existing routes
+(owner only with a recent second factor), answered by fingerprint,
+recorded by fingerprint (API and shell), bound to their destination
+(`409 platform-config-secret-bound` unless `clearSecrets`), never copied
+out of a core's files by the API seed, cached sealed. The destination
+keys and the SMS settings become platform or per-core rows, owner only.
+A per-core file switch `platform.configStore.secrets: false` keeps a core
+off them. Nothing is written at upgrade.
+
+**No Section A slug, no `planned:` chip, no proposal**: no
+`COMPLIANCE-` backlog item was filed for secret storage (checked before
+this walk; `PLATFORMDB-AT-REST-ENCRYPTION` is superseded and carries no
+chip). No tier shift: the rows touched are `implemented`,
+`configurable` or `facilitated` already, and the choice to move a
+credential into the store stays the operator's. `reviewed_at` left
+unchanged. Every sentence added names "the release after 2.0.0-rc.108"
+and "not yet released at this walk". The test codes are on master
+`b8cf7ee0` (`components/business/test/unit/platformConfig-secrets.test.js`,
+`platformConfig-schema.test.js`, `platformConfig-bootCache.test.js`,
+`components/api-server/test/system-platform-config-secrets.test.js`,
+`reg-multicore.test.js`, `components/mail/test/facade.test.js`); checked
+unique as test titles (`[PSEC2]`, `[PSEC8]` also appear in comments of
+other test files) and joined the rows' `tests:` at this walk.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | boot cache `mac` paragraph: from the key root in the release after rc.108, a file of the former derivation ignored once, secrets cached sealed; new paragraph "Secrets sealed in the platform store" (envelope, labels, two keys, key check, fingerprint, not applied never fatal, repair, no re-key tool, shared platform key residual) | `PCB21`, `PSBK1`, `PSBK2`, `PSEC1`, `PSEC3`, `PSEC4`, `PSEC5`, `PSECA`, `PSECI`, `PSMG2` | `core.secretsKey`, `platform.configStore.secrets` |
+| iso-27001 | A.5.17 | new paragraph "Third-party credentials in the platform store; `core.secretsKey`" (handling, canaries, CLI input, destination binding, key inventory, copies shown by `secretsKeySharedWith`, what stays yours) | `PSRW1`, `PSRW3`, `PSRW6`, `PSRWA`, `PSCL1`, `PSCL4`, `PSCL5`, `PSEC4`, `PSEC7`, `PSEC8`, `PSBK3`, `PSECH`, `MC07D` | `core.secretsKey`, `platform.configStore.secrets`, `services.email.smtp.auth`, `services.email.key`, `services.mfa.methods.sms.endpoints` |
+| iso-27001 | A.8.9 | new paragraph "Secrets, the mail transport and the second factor by SMS in the platform store" (keys, views, binding, live readers, precedence and the switch, seed, history, files report, export / import, rollback, `gitops`, what stays yours) | `PSRW1`, `PSRW3`..`PSRW5`, `PSRW7`..`PSRW9`, `PSRWB`, `PSRWC`, `PSEC2`, `PSEC7`..`PSEC9`, `PSECB`, `PSECE`, `PSECF`, `PSCL2`, `PSCL3`, `PSMG1`, `PLCS5`, `PLCS7`, `MFCDA` | `core.secretsKey`, `platform.configStore.secrets`, the four mail destination keys, `services.email.smtp.auth`, `services.email.key`, the SMS keys |
+| iso-27001 | A.8.15 | new paragraph "Secrets in the platform store" (record shape `secret: true` and fingerprints, `clearSecrets` / `notClearedSecrets`, CLI secret writes now in the trail with new ids, logs by key names, redaction, the master / HFS log check still open) | `PSRW6`, `PSRW7`, `PSRWA`, `PSRWB`, `PSEC5`, `PSCL3` | none |
+| iso-27001 | A.8.2 | new paragraph "Third-party credentials in the platform store" (owner only with a second factor, `operator` refused, destination keys and SMS settings owner only, no new permission, the per-core switch) | `PSRW1`, `PSRW5`, `PSEC2`, `PSEC8` | `platform.configStore.secrets` |
+| hipaa-security | 164.312(a)(2)(iv) | new paragraph "Third-party credentials in the platform store" (encrypted, the two keys, copies hold the sealed value; they reach providers, not ePHI) | `PSEC1`, `PSEC3`, `PSEC4`, `PSBK1`, `PSCL2`, `PSRW6` | `core.secretsKey`, `platform.configStore.secrets` |
+| hipaa-security | 164.312(b) | platform trail paragraph: secret writes recorded by fingerprint, from the shell too | `PSRW7`, `PSCL3` | none |
+| gdpr | Art.32 | encryption-at-rest bullet: third-party credentials sealed, a core's own under its key (segregation between cores of different regulations) | `PSEC1`, `PSEC4`, `PSECA`, `PSRW1` | `core.secretsKey` |
+| soc2 | CC6.1 | "Credentials at rest": third-party credentials sealed, owner and second factor, bound to their destination | `PSRW1`, `PSEC3`, `PSEC7` | `core.secretsKey` |
+
+Also updated: `docs/pryv-primitives.md` (`encryption-at-rest-secrets`:
+new bullet "Secrets in the platform store"; `platform-administrators`:
+new bullet "Secrets, the mail transport and the second factor by SMS in
+the store").
+
+Walked without change:
+- **`soc2.CC6.7`, `hipaa-security.164.312(e)(1)`, `164.312(e)(2)(ii)`,
+  `iso-27001.A.8.20`** (transmission): the transport to the mail and SMS
+  providers is unchanged (the SMTP `secure` switch and the provider's
+  https endpoint, as in the files); a row's SMS endpoint or mail service
+  URL must be https (or http to the host itself), a rule of the row
+  stated on A.8.9; the destination binding, a restriction on where a
+  credential goes, is stated on A.5.17. CC6.7 derives from A.8.24.
+- **`iso-27001.A.8.5`, `hipaa-security.164.312(d)`** (authentication of
+  users and entities): no change to how users or cores authenticate; the
+  second factor by SMS keeps its checks, only where its settings live
+  changes (A.8.9).
+- **`soc2.CC6.3`, `iso-27001.A.5.15`** (role-based rights): no new role
+  or permission; the owner-only rule is stated on A.8.2.
+- **`iso-27001.A.8.13`, `hipaa-security.164.308(a)(7)(ii)(A)`** (backup):
+  `bin/backup.js` carries no platform configuration row (unchanged); the
+  export holds sealed values, and backing up `auth.keyRoot` and each
+  `core.secretsKey` with it is stated on A.5.17 and A.8.24.
+- **`iso-27001.A.8.14`, `soc2.A1.2`** (availability): a core restarted
+  while the store does not answer keeps its credentials through the
+  sealed boot cache, stated on A.8.24; a core that cannot open a row
+  keeps its files' value and never fails its boot.
+- **`hipaa-security.164.312(c)(1)`, `(c)(2)`** (integrity of ePHI): no
+  ePHI concerned.
+- **The boot-cache block above, at-release step 4** ("if the `mac` key
+  moves to `auth.keyRoot`"): it moved on master `5286d0ed`, for the
+  release after 2.0.0-rc.108, not in 2.0.0-rc.108; the A.8.24 paragraph
+  keeps the released wording and gains a sentence for this release (in
+  the table above).
+
+Section B:
+- **B.1** (API methods, `/system` administration): no new method or
+  route. On the existing `PUT` / `DELETE` of
+  `/system/admin/platform-config/:key` and
+  `/system/admin/core-config/:coreId/:key`, a secret key is answered
+  without its value (`secret`, `set`, `fingerprint`, `updatedAt`,
+  `updatedBy`); the list and get views of both families answer secret
+  keys as `secret`, `set`, `fingerprint`, `opensHere`, `notApplied` /
+  `notAppliedReason`, `effective` and `local` by fingerprint, `boundTo`;
+  `configStore` gains `secrets`. New body / query parameter
+  `clearSecrets` (core rows) and answer fields `clearedSecrets`,
+  `notClearedSecrets`, `wouldClearSecrets` (dry run); the answered `rev`
+  is the revision after the removals. New error ids:
+  `platform-config-key-root-unset` (409), `core-secrets-key-missing`
+  (409), `platform-config-secret-bound` (409, `data: { key, secrets }`),
+  `platform-config-secrets-off` (403); a 400 for a secret's value gives
+  `data: { key, secret: true, paths }`, never the validator's errors.
+  `GET /system/admin/cores` (`system.listCores`) gains `secretsKey`
+  (everyone) and `secretsKeySharedWith` (`config:security` holders, `[]`
+  otherwise). The API seed skips secret keys with a reason. No new audit
+  method id for the API: the records of `system.platformConfig.set` /
+  `.delete` and `system.coreConfig.set` / `.delete` gain `secret: true`,
+  `clearSecrets`, `notClearedSecrets`, with `before` / `after` as `{
+  set, fingerprint }`. New CLI audit ids `admin.cli.platformConfig.set`
+  and `.unset` (a secret written or removed from the shell; other
+  platform writes of the tool stay outside the trail); new CLI options
+  `set --secret`, `core set --secret`, `--value-file`, `secrets status`,
+  `seed --with-secrets`, `export --no-secrets`.
+- **B.4**: no new primitive (`encryption-at-rest-secrets` and
+  `platform-administrators` extended).
+- **B.11**: walked 2026-12-16, see the B.11 entry "secrets in the
+  platform store".
+- **B.2, B.3, B.5 to B.10**: none.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **Master and worker logs not observed.** The canary tests capture the
+   API process's logs; the master process and the HFS and previews
+   workers with a secret row loaded at `LOGS=debug` are not observed by a
+   test (a manual check on a sandbox is pending upstream). Stated on
+   A.8.15.
+2. **`services.email.from.*` live but listed `restart`.** The sender now
+   applies at the next mail without a restart, but the schema still marks
+   the two keys `appliesAt: restart`, so a core is listed in
+   `restartPending` after a change. No row cites `restartPending` for
+   them; recorded for the maintainers.
+3. **No re-key tool** for `core.secretsKey` or the key root in this
+   release: a changed `core.secretsKey` means entering the core's
+   secrets again. Stated on A.8.24.
+
+At release:
+1. **Release.** This block assumes the release after 2.0.0-rc.108.
+   Replace "the release after 2.0.0-rc.108" with the tagged version (the
+   words may be split by line breaks) and remove "not yet released at
+   this walk" from `iso-27001.A.8.24` (two places: the boot cache `mac`
+   sentence and the new paragraph), `A.5.17`, `A.8.9`, `A.8.15`,
+   `A.8.2`, `hipaa-security.164.312(a)(2)(iv)`, `164.312(b)`,
+   `gdpr.Art.32`, `soc2.CC6.1` and the two primitive bullets; check the
+   tag contains `b8cf7ee0` and `5286d0ed`, check every code of the table
+   is in the tag's test files, run `npm run validate` against the tag's
+   tree and rename this heading with the tag and its date.
+2. **Developer site.** When dev-site2 publishes the pages named above,
+   add `customer-resources/platform-configuration.md` (already there) and
+   `customer-resources/emails-setup.md`, `customer-resources/mfa.md` to
+   the `docs:` of `iso-27001.A.8.9` and A.5.17 where relevant.
+3. **Open point 1.** If the upstream manual check of the master and
+   worker logs is done (or a test added), replace the "not observed"
+   sentence of A.8.15.
+4. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the two primitive bullets and this block.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -11838,6 +12032,54 @@ Section A entry "Accounts' audit trails: opt-in retention":
 - **Backup:** unchanged; the retention does not reach backups, which keep
   what they held; a restored record waits for the records chained before
   it and may stay up to one period longer than its age.
+No response header changes.
+
+**Walked 2026-12-16 for the secrets in the platform store (open-pryv.io
+master `b8cf7ee0` and `5286d0ed`, to ship in the release after
+2.0.0-rc.108, not yet released at this walk)**, rows in the Section A
+entry "Secrets in the platform store":
+- **New key `core.secretsKey`** (per core, configuration files only,
+  classified secret; at least 32 characters used as is; generated by
+  `bin/init.js` and at the join into `bootstrap-config.yml`, never in a
+  bootstrap bundle; the boot and `bin/check-config.js` refuse a short or
+  placeholder value or one equal to `auth.keyRoot` or
+  `auth.adminAccessKey`) `[PSEC4]`. **Security-relevant**: it seals the
+  core's own secrets; a copy shared between cores lets each open the
+  other's (`secretsKeySharedWith`, `[PSECH]`, `[MC07D]`). In the
+  `config_keys:` of `iso-27001.A.8.24`, `A.5.17`, `A.8.9`,
+  `hipaa-security.164.312(a)(2)(iv)`, `gdpr.Art.32`, `soc2.CC6.1`.
+- **New key `platform.configStore.secrets`** (per core, files only,
+  default `true`; `false`: no secret row applied, cached or written
+  through the core, `403 platform-config-secrets-off`; any other value
+  reported and treated as `false`) `[PSEC9]`, `[PSRW5]`, `[PSBK2]`. In
+  the `config_keys:` of `iso-27001.A.8.24`, `A.5.17`, `A.8.9`, `A.8.2`,
+  `hipaa-security.164.312(a)(2)(iv)`.
+- **New store keys**: per core, `services.email.smtp.host`, `.port`,
+  `.secure`, `services.email.url` (owner only, second factor, live) and
+  the secrets `services.email.smtp.auth`, `services.email.key` (bound to
+  those); platform-wide with a per-core override, the secret
+  `services.mfa.methods.sms.endpoints`; platform-wide, the SMS settings
+  `services.mfa.defaultMethod`, `services.mfa.methods.sms.active`,
+  `.mode`, `.contentKeys`, `.codeLength`, `.codeTtlSeconds`,
+  `.sendLimits.*` (owner only, second factor, floors for those with an
+  order). `NEVER_IN_STORE`: the closed list of keys that never enter the
+  store (what opens it, database credentials, key roots, at-rest and
+  ledger keys, core-to-core and file-token keys, state keys, settings
+  that run code or name a path) `[PLCS5]`. The `gitops` lockdown profile
+  lists the new platform keys.
+- **Platform DB:** no new row kind: secret rows are platform
+  configuration rows whose value is a sealed object; each core's
+  core-info row gains `secretsKey` (boolean) and `secretsKeyCheck` (8 hex
+  characters, never the key).
+- **Files at rest:** the boot cache holds secrets as their sealed object
+  and is signed from the key root (`[PCB21]`, `[PSBK1]`);
+  `bin/platform-config.js export` writes sealed values (`--no-secrets`
+  leaves them out) `[PSCL2]`.
+- **Logs:** the boiler redaction adds `secretskey`, `keyroot`, `pass`; a
+  scope reload logs key names only `[PSRW6]`.
+- **Backup:** `bin/backup.js` unchanged (no configuration row); keep
+  `auth.keyRoot` and each `core.secretsKey` with the configuration
+  export.
 No response header changes.
 
 ## Section C: Maintenance reminders
