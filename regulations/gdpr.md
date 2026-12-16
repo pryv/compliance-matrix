@@ -3454,8 +3454,7 @@ ends with `account.deleted` (who, the erasure ledger's trigger)
 `account.restored` (the backup's date) `[AARS1]`, `[AARS5]`.
 
 **Robustness of the audit part of the register (open-pryv.io
-2.0.0-rc.108, merged on master `1d18837d`, not yet released at
-this walk; `audit-chain` primitive).** The audit records behind
+2.0.0-rc.108, merged on master `1d18837d`; `audit-chain` primitive).** The audit records behind
 the register are hash-chained, on by default `[ACH01]`, and
 `node bin/audit-chain.js verify` shows offline whether any was
 edited, deleted, inserted or reordered since it was written
@@ -4254,8 +4253,7 @@ Per-aspect:
     be a row of that core in the platform store (a minute to a
     day: a row cannot turn the check off, `0` stays a file line),
     recorded in that core's platform trail (see
-    `iso-27001.A.8.9`). From open-pryv.io 2.0.0-rc.108 (not yet
-    released at this walk) a core restarted while the platform
+    `iso-27001.A.8.9`). From open-pryv.io 2.0.0-rc.108 a core restarted while the platform
     store does not answer runs on the configuration it last
     applied, from a signed boot cache file on its own disk, instead
     of its files alone, so the settings held for it in the store

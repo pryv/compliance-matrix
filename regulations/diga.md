@@ -389,8 +389,7 @@ audit-event-stream optional channel additionally emits audit
 records into the subject's own streams when surface-side
 visibility is required. Protection against tampering: up to
 open-pryv.io 2.0.0-rc.107 it rests on your host hardening alone;
-from 2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
-this walk) every stored record is hash-chained, on by default, and
+from 2.0.0-rc.108 (merged on master `1d18837d`) every stored record is hash-chained, on by default, and
 checked offline with `bin/audit-chain.js verify` `[ACH01]`,
 `[ACV01]`, `[ACCL1]`. Hash-only by default, it does not stop someone
 who can write the store and recomputes the chain; the checkpoint

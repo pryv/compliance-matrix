@@ -410,8 +410,7 @@ storing them on a dedicated stream) is a useful operational
 pattern for fast response to requests.
 
 **Robustness of the trail the accounting is drawn from
-(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`, not yet
-released at this walk; `audit-chain` primitive, guide open-pryv.io
+(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`; `audit-chain` primitive, guide open-pryv.io
 `docs/audit-chain.md`).** Every stored audit record is linked to
 the one before it by a SHA-256 hash, on by default `[ACH01]`, and
 `node bin/audit-chain.js verify` shows offline, on a read-only

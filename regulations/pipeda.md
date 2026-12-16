@@ -297,8 +297,7 @@ content + delivery are the operator's; record-keeping rides on
 Pryv.
 
 **Integrity of the audit evidence behind the RROSH assessment**
-(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`, not yet
-released at this walk; `audit-chain` primitive, guide open-pryv.io
+(open-pryv.io 2.0.0-rc.108, merged on master `1d18837d`; `audit-chain` primitive, guide open-pryv.io
 `docs/audit-chain.md`). The audit records the scoping rests on are
 hash-chained, on by default, and `node bin/audit-chain.js verify`
 shows offline whether any was altered, removed or inserted since

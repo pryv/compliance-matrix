@@ -208,8 +208,7 @@ technical evidence layer ("we know exactly what was accessed by
 which credential at what time"), and the shipped
 `bin/breach-scope.js` bundles the audit walk + integrity hashes
 for the affected window into one artefact. From open-pryv.io
-2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
-this walk) the audit records that evidence rests on are
+2.0.0-rc.108 (merged on master `1d18837d`) the audit records that evidence rests on are
 hash-chained and verifiable offline, so you can show they were not
 altered afterwards, to the degree your checkpoint key and anchor
 copy allow (detail). The organizational

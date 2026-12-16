@@ -1491,8 +1491,7 @@ remediate, and communicate security incidents, as appropriate.
 Pryv contributes the technical halves of incident response:
 detection + scoping (audit + observability) and containment
 (accesses.delete revokes a compromised credential immediately).
-From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`, not
-yet released at this walk) the audit records the analysis relies
+From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`) the audit records the analysis relies
 on are hash-chained and checked offline with
 `bin/audit-chain.js verify` before you rely on them `[ACV01]`,
 `[ACVU1]`, `[ACCL1]`; hash-only by default (not proof against
@@ -1841,7 +1840,7 @@ entity's objectives.
 
 Pryv's processing model is deterministic + attributable: the
 audit log is append-only by convention of its write path, and from
-open-pryv.io 2.0.0-rc.108 (not yet released at this walk)
+open-pryv.io 2.0.0-rc.108
 hash-chained (`audit-chain` primitive: hash-only by default,
 checkpoints and anchor yours to configure), an access keeps
 every previous version, events.update snapshots the prior state
@@ -1909,8 +1908,7 @@ default), the audit log carries the integrity hash of each event
 as created or updated (integrity is on by default), and
 backup-restore provides a recoverable copy. Together these give an
 accuracy + completeness signal for stored data. Tamper-evidence on
-the audit log itself comes with open-pryv.io 2.0.0-rc.108 (not yet
-released at this walk): the `audit-chain` primitive (hash-only by
+the audit log itself comes with open-pryv.io 2.0.0-rc.108: the `audit-chain` primitive (hash-only by
 default; signed checkpoints and an anchor copy are yours to
 configure; see `hipaa-security.164.312(c)(2)`). The recoverable copy is complete for
 high-frequency series only from open-pryv.io 2.0.0-rc.34 (earlier
@@ -2348,7 +2346,7 @@ touched. The shipped `bin/breach-scope.js` (accessId → user
 reverse-index + audit `recordCount` + `scopedStreamIds` query
 scope) automates "who was affected, how many records, which
 streams in scope" in one command. From open-pryv.io 2.0.0-rc.108
-(merged on master `1d18837d`, not yet released at this walk) the
+(merged on master `1d18837d`) the
 audit records that scope rests on are hash-chained and checked
 offline with `bin/audit-chain.js verify` `[ACV01]`, `[ACCL1]`:
 hash-only by default, stronger with the checkpoint key `[ACKP1]` and

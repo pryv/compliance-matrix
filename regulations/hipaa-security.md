@@ -1674,7 +1674,7 @@ timestamp, user, access reference, method, success / error. The
 audit-event-stream channel additionally emits audit records into
 the subject's own streams, so the subject (and any access they
 authorise) can examine the history. From open-pryv.io 2.0.0-rc.108
-(merged on master `1d18837d`, not yet released at this walk) each
+(merged on master `1d18837d`) each
 stored record is linked into a hash chain, on by default, that
 `bin/audit-chain.js verify` examines offline; signed checkpoints and
 an anchor copy are yours to configure (detail). Each account's
@@ -1686,8 +1686,7 @@ trail (detail).
 **Detail**
 
 **Audit chain: tamper evidence for the stored records (open-pryv.io
-2.0.0-rc.108, merged on master `1d18837d`, not yet released at this
-walk; `audit-chain` primitive; guide open-pryv.io
+2.0.0-rc.108, merged on master `1d18837d`; `audit-chain` primitive; guide open-pryv.io
 `docs/audit-chain.md`).** Pryv links every stored audit record, in
 each account's trail and in the core's platform trail, to the record
 before it with a SHA-256 hash over all its stored fields, in the
@@ -2085,8 +2084,7 @@ removal by hand, recorded first with the operating-system user,
 never a record younger than the retention, or than 30 days with
 none `[PTRP2]`, `[PTRP4]`; see `iso-27001.A.8.15` and
 `164.316(b)(2)(i)`), is not part of an account backup, and is
-chained like every trail from 2.0.0-rc.108 (not yet released at this
-walk; each retention removal then leaves a prune anchor, see the
+chained like every trail from 2.0.0-rc.108 (each retention removal then leaves a prune anchor, see the
 audit chain paragraph above). From 2.0.0-rc.98
 a DNS write keeps the bare domain's values before and after
 (public DNS data; other names keep the record kinds), and
@@ -2113,8 +2111,7 @@ before and after) `[PCR7]`, and so are those of
 `bin/platform-config.js core` (`admin.cli.coreConfig.set` /
 `.unset` / `.prune`, with the OS user) `[PCK16]`; the tool writes
 the row first and ends with exit status 3 when it could not write
-the record `[PCK18]`. From 2.0.0-rc.108 (not yet released at this
-walk) removing the row of a value the boot requires is refused
+the record `[PCK18]`. From 2.0.0-rc.108 removing the row of a value the boot requires is refused
 (`409 core-config-boot-required`) unless forced `[SYPC29]`,
 `[SYPC30]`; a removal asked with `force=true` is recorded with
 `force: true` (`system.platformConfig.delete`,
@@ -2206,7 +2203,7 @@ stalled reader could hold.
 **Evidence**
 
 - tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4
-- docs: customer-resources/admin-audit.md
+- docs: customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics, delegation-model, workforce-access-patterns
@@ -2228,7 +2225,7 @@ keeps no event history), audit
 pins the (who, when, via which access) attribution, and
 `bin/backup.js` provides the recovery path if a destruction
 event needs to be reversed. From open-pryv.io 2.0.0-rc.108
-(merged on master `1d18837d`, not yet released at this walk) the
+(merged on master `1d18837d`) the
 audit log itself is protected against improper alteration or
 destruction going unnoticed: every stored record is hash-chained
 (on by default), and with a checkpoint key and an anchor copy you
@@ -2239,7 +2236,7 @@ obligation is yours; the technical substrate is Pryv's.
 **Detail**
 
 **Audit chain (open-pryv.io 2.0.0-rc.108, merged on master
-`1d18837d`, not yet released at this walk; guide open-pryv.io
+`1d18837d`; guide open-pryv.io
 `docs/audit-chain.md`).** Pryv links each stored audit record to the
 one before it with a SHA-256 hash over every stored field, so an
 alteration, a deletion, an insertion or a reordering of audit
@@ -2307,8 +2304,7 @@ a server-internal stamp, or an alteration at the storage layer.
 the original?" needs the prior versions, which Pryv keeps only
 when you set `versioning.forceKeepHistory: true` (off by
 default; see `context/event-history.md`). From open-pryv.io
-2.0.0-rc.108 (merged on master `1d18837d`, not yet released at
-this walk) the audit records that hold those hashes are themselves
+2.0.0-rc.108 (merged on master `1d18837d`) the audit records that hold those hashes are themselves
 hash-chained (on by default, `audit-chain` primitive): changing an
 event and the hash its audit record holds now also means rewriting
 the audit chain, which a signed checkpoint (with a key you
@@ -2400,7 +2396,7 @@ stale still read as a mismatch: after switching integrity back on,
 tell those apart from tampering by the period it was off.
 
 **Integrity switches as platform rows (open-pryv.io 2.0.0-rc.108,
-merged on master `8455afaa`, not yet released at this walk; see
+merged on master `8455afaa`; see
 `iso-27001.A.8.9`).** `integrity.isActive.events`, `.attachments`
 and `.accesses` may be held in the platform store, `true` only,
 owner only with a recent second factor: a row can turn a check on
@@ -2415,8 +2411,7 @@ which cores run with a check off in their files, which the
 effective configuration shows.
 
 **Audit chain: corroborating the audit records (open-pryv.io
-2.0.0-rc.108, merged on master `1d18837d`, not yet released at
-this walk; guide open-pryv.io `docs/audit-chain.md`).** Up to
+2.0.0-rc.108, merged on master `1d18837d`; guide open-pryv.io `docs/audit-chain.md`).** Up to
 2.0.0-rc.107 the audit log had no software-side tamper signal: its
 integrity rested on the host (immutable mounts, append-only flags,
 file-integrity monitoring, forwarding off the host). From this
@@ -3766,7 +3761,7 @@ Recovery row.
 
 **The configuration of a core restarted during an outage of the
 platform store (open-pryv.io 2.0.0-rc.108, merged on master
-`8455afaa`, not yet released at this walk).** Such a core runs on
+`8455afaa`).** Such a core runs on
 the configuration it last applied, from a signed file on its own
 disk, instead of its files alone, so the security settings held
 for it in the store (sign-in policy, allow-lists, integrity checks
