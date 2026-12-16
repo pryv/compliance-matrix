@@ -251,6 +251,7 @@ older image).
 **Evidence**
 
 - tests: ACH01, ACV01, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: audit, audit-chain, access
 

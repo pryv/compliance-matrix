@@ -1109,6 +1109,7 @@ primitive).
 **Evidence**
 
 - tests: AT01, AT02, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: iso-27001.A.8.15, hipaa-security.164.312(b)
 - primitives: audit, audit-chain, audit-event-stream
 
@@ -7114,6 +7115,7 @@ older image).
 **Evidence**
 
 - tests: ACH01, ACV01, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: audit, audit-chain, access
 
@@ -7718,6 +7720,7 @@ them.
 **Evidence**
 
 - tests: AT01, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1, ACRS1, ATRC2, ATRC8, ATRE1, AAPR15
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, access, clientData
 
@@ -10542,6 +10545,7 @@ resolves if it matters.
 **Evidence**
 
 - tests: ESR1, ESR2, ESR3, ESR4, ESR6A, ACH01, ACH03, ACV01, ACV05, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: event, audit, audit-chain, permissions, backup-restore
 
@@ -10715,6 +10719,7 @@ location, keeping every public key for the auditor, and running
 **Evidence**
 
 - tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16, PCK19, PCK22, ACH01, ACHV1, ACV01, ACV05, ACVU1, ACCL1, ACKP1, ACKP4, ACCK1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: integrity.algorithm, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: event, audit, audit-chain
 - context notes: event-history
@@ -12426,6 +12431,7 @@ editorial decision.
 
 **Evidence**
 
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: iso-13485.4.2.5, mdr.Art.10
 - primitives: event, stream, audit, audit-chain, backup-restore
 
@@ -18021,6 +18027,7 @@ to the auditor. Guide: open-pryv.io `docs/audit-chain.md`.
 **Evidence**
 
 - tests: ACV01, ACVU1, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: hipaa-security.164.308(a)(6)(i), diga.A1.2.6
 - primitives: audit, audit-chain, observability-provider, access
 
@@ -19519,6 +19526,7 @@ event chain. Full pattern in
 **Evidence**
 
 - tests: ACV01, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.402, hipaa-breach.164.404, swiss-nlpd.Art.24
 - primitives: audit, audit-chain, encryption-at-rest-secrets, access, event
 - context notes: breach-notification-delivery-operator-owned
@@ -21073,6 +21081,7 @@ to define and rehearse.
 **Evidence**
 
 - tests: ACV01, ACVU1, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: iso-27001.A.5.24, hipaa-security.164.308(a)(6)(i)
 - primitives: audit, audit-chain, observability-provider, access
 
@@ -21425,6 +21434,7 @@ control responsibility.
 **Evidence**
 
 - tests: ESR1, ESR4, ESR5, ESR6A
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - primitives: event, audit, audit-chain, permissions
 - context notes: event-history
 
@@ -21492,6 +21502,7 @@ copy is checked for completeness and accuracy before it is used;
 **Evidence**
 
 - tests: BKSR, BKEV, BKC1, BKC2, BKC3, BKSM1, BKSM2, BKIS3
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: hipaa-security.164.312(c)(1)
 - primitives: event, audit, audit-chain, backup-restore
 
@@ -21921,6 +21932,7 @@ your process.
 **Evidence**
 
 - tests: ACV01, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.404
 - primitives: audit, audit-chain, access
 

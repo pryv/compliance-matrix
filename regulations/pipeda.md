@@ -322,6 +322,7 @@ event chain. Full pattern in
 **Evidence**
 
 - tests: ACV01, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.402, hipaa-breach.164.404, swiss-nlpd.Art.24
 - primitives: audit, audit-chain, encryption-at-rest-secrets, access, event
 - context notes: breach-notification-delivery-operator-owned

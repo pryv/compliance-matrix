@@ -2278,6 +2278,7 @@ resolves if it matters.
 **Evidence**
 
 - tests: ESR1, ESR2, ESR3, ESR4, ESR6A, ACH01, ACH03, ACV01, ACV05, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: event, audit, audit-chain, permissions, backup-restore
 
@@ -2451,6 +2452,7 @@ location, keeping every public key for the auditor, and running
 **Evidence**
 
 - tests: WNWM, CVIA1, AIWF, AIWG, AIWK, AIWM, AIWN, AIWR, AIWS, AIWU, AIWW, AIWZ, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, IOFA, IOFB, IOFC, IOFD, IOFE, PCCD16, PCK19, PCK22, ACH01, ACHV1, ACV01, ACV05, ACVU1, ACCL1, ACKP1, ACKP4, ACCK1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: integrity.algorithm, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: event, audit, audit-chain
 - context notes: event-history

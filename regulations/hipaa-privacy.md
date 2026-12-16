@@ -450,6 +450,7 @@ them.
 **Evidence**
 
 - tests: AT01, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1, ACRS1, ATRC2, ATRC8, ATRE1, AAPR15
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, access, clientData
 

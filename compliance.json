@@ -2,7 +2,7 @@
  "name": "Pryv compliance matrix",
  "description": "Maps 15 regulations and standards (GDPR, HIPAA, Swiss nLPD, CCPA, PIPEDA, DiGA, MDR, HDS, ISO 27001, ISO 27701, ISO 13485, SOC 2 and more) requirement by requirement onto what Pryv, the platform built from open-pryv.io, implements, makes configurable, facilitates or documents, and what stays with the implementer. 439 requirements, each backed by evidence (tests, docs, configuration keys).",
  "disclaimer": "This matrix describes the software's contribution to compliance. It is not legal advice and not a certification: implementer organisations remain responsible for their own GDPR, HIPAA, ISO, MDR or HDS posture. Rows marked draft are authored but not yet reviewed.",
- "generated_at": "2026-12-16T14:55:19.554Z",
+ "generated_at": "2026-12-16T15:02:34.423Z",
  "site": "https://pryv.github.io/compliance-matrix/",
  "source": "https://github.com/pryv/compliance-matrix",
  "license": "BSD-3-Clause",
@@ -1527,6 +1527,10 @@
        "ACV01",
        "ACCL1",
        "ACKP1"
+      ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
       ],
       "derives_from": [
        "iso-27001.A.8.15",
@@ -4811,6 +4815,10 @@
        "ACKP1",
        "ACKP4"
       ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "config_keys": [
        "audit.chain.active",
        "audit.chain.checkpoint.privateKeyFile",
@@ -5303,6 +5311,10 @@
        "ATRC8",
        "ATRE1",
        "AAPR15"
+      ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
       ],
       "config_keys": [
        "audit.chain.active",
@@ -7265,6 +7277,10 @@
        "ACCL1",
        "ACKP1"
       ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "config_keys": [
        "audit.chain.active",
        "audit.chain.checkpoint.privateKeyFile",
@@ -7336,6 +7352,10 @@
        "ACKP1",
        "ACKP4",
        "ACCK1"
+      ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
       ],
       "config_keys": [
        "integrity.algorithm",
@@ -8655,6 +8675,10 @@
      "reviewed_at": null,
      "applies_to_versions": "*",
      "evidence": {
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "derives_from": [
        "iso-13485.4.2.5",
        "mdr.Art.10"
@@ -12802,6 +12826,10 @@
        "ACCL1",
        "ACKP1"
       ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "derives_from": [
        "hipaa-security.164.308(a)(6)(i)",
        "diga.A1.2.6"
@@ -14555,6 +14583,10 @@
        "ACCL1",
        "ACKP1"
       ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "derives_from": [
        "gdpr.Art.33",
        "gdpr.Art.34",
@@ -15838,6 +15870,10 @@
        "ACCL1",
        "ACKP1"
       ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "derives_from": [
        "iso-27001.A.5.24",
        "hipaa-security.164.308(a)(6)(i)"
@@ -16185,6 +16221,10 @@
        "ESR5",
        "ESR6A"
       ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
+      ],
       "primitives": [
        "event",
        "audit",
@@ -16247,6 +16287,10 @@
        "BKSM1",
        "BKSM2",
        "BKIS3"
+      ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
       ],
       "derives_from": [
        "hipaa-security.164.312(c)(1)"
@@ -16731,6 +16775,10 @@
        "ACV01",
        "ACCL1",
        "ACKP1"
+      ],
+      "docs": [
+       "customer-resources/audit-setup.md",
+       "guides/audit-logs.md"
       ],
       "derives_from": [
        "gdpr.Art.33",

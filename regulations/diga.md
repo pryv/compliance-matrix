@@ -400,6 +400,7 @@ primitive).
 **Evidence**
 
 - tests: AT01, AT02, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: iso-27001.A.8.15, hipaa-security.164.312(b)
 - primitives: audit, audit-chain, audit-event-stream
 

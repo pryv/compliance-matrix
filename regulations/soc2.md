@@ -1509,6 +1509,7 @@ to define and rehearse.
 **Evidence**
 
 - tests: ACV01, ACVU1, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: iso-27001.A.5.24, hipaa-security.164.308(a)(6)(i)
 - primitives: audit, audit-chain, observability-provider, access
 
@@ -1861,6 +1862,7 @@ control responsibility.
 **Evidence**
 
 - tests: ESR1, ESR4, ESR5, ESR6A
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - primitives: event, audit, audit-chain, permissions
 - context notes: event-history
 
@@ -1928,6 +1930,7 @@ copy is checked for completeness and accuracy before it is used;
 **Evidence**
 
 - tests: BKSR, BKEV, BKC1, BKC2, BKC3, BKSM1, BKSM2, BKIS3
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: hipaa-security.164.312(c)(1)
 - primitives: event, audit, audit-chain, backup-restore
 
@@ -2357,6 +2360,7 @@ your process.
 **Evidence**
 
 - tests: ACV01, ACCL1, ACKP1
+- docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - derives from: gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.404
 - primitives: audit, audit-chain, access
 
