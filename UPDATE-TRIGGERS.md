@@ -6939,6 +6939,13 @@ judged again as a row (`PCB5`); `ignore` (`PCB6`); written before any fork
 (`PCB7`); store down at boot (`PCB8`); early key changed while down
 (`PCB9`); required values deferred (`PCDR1`, `PCDR2`).
 
+**Applied 2026-12-16.** open-pryv.io master `bfc436a6` renamed them
+(`PCB1`..`PCB9` -> `PCBC1`..`PCBC9`, `PCDR1`, `PCDR2` -> `PCDF1`, `PCDF2`;
+`PCB10` and later kept), and the codes are now cited on `iso-27001.A.8.9`,
+in place of the sentence that named the file. See the block "Proxied sites
+and adapter routes as platform rows; boot cache follow-ups" below, which
+also resolves open points 2 and 3 of this block.
+
 | Scope | Ref | What changed | Tests added | Config keys added |
 |---|---|---|---|---|
 | iso-27001 | A.8.9 | new paragraph "The boot cache, keys read before the store answers, values the boot requires" (file, writer, readers, judged again, drop rule, store down, early keys, account limits, boot-required values and the 409 guard, reporting, CLI, container warning, rollback, what stays yours); data policy paragraph: `integrity.isActive.*` may be rows from rc.108 | `PCB10`..`PCB19`, `PCBW1`..`PCBW6`, `PCK19`, `PCK20`, `PCK22`, `SYPC29`, `SYPC30`, `CVBC1` | `platform.configStore.cacheFile`, `integrity.isActive.events`, `.attachments`, `.accesses`, `logs.console.level`, `logs.file.level`, the eight `limits.*` keys |
@@ -7053,8 +7060,9 @@ At release:
    boot-required values) and the `bootCache` / `early` fields of the
    system reference, name the pages in "Where the work lives" and in
    `iso-27001.A.8.9`.
-3. **Renamed test codes.** When open-pryv.io renames the duplicate codes,
-   add the new ones as listed above.
+3. **Renamed test codes.** Done 2026-12-16 (master `bfc436a6`, see the
+   "Applied" note above); at the release, check the renamed codes are in
+   the tag's test files too.
 4. **Key root.** If the `mac` key moves to `auth.keyRoot` (an open choice
    at this walk), rewrite the A.8.24 paragraph ("even when `auth.keyRoot`
    is set") and the B.11 line.
@@ -7188,6 +7196,180 @@ At release:
 3. **Withdrawn before release.** Remove the sentences, the
    `storages.engines.rqlite.joinAddresses` config keys, the `DL*` test
    codes, the primitive additions and this block.
+
+### Proxied sites and adapter routes as platform rows; boot cache follow-ups: forced removals recorded, log level floor (open-pryv.io 2.0.0-rc.108, merged on master `49b8b3b7` and `bfc436a6`, not yet released at this walk; rows walked 2026-12-16)
+
+**Where the work lives.** open-pryv.io master, two merges, to ship in
+2.0.0-rc.108 (version name unconfirmed):
+- `49b8b3b7`, merge of the hosted sites branch (`2b8fbc25` business,
+  `c935b04b` API and master, `d096ea02` docs, `76310594` test topology,
+  review fixes `0f9b2dc7`, `16fa52cb`, `23378d20`; head `cc54f3f9`). Code:
+  `components/business/src/platformConfig/siteRows.ts` (row schemas,
+  `publicHostProblem`, value, local and cross checks,
+  `rowNamedFilesSites`), `platformConfig/siteSources.ts`
+  (`hostedSitesBySource`, `followHostedSiteNames`), `platformConfig/index.ts`
+  (`withCandidate`, `CrossCheckCandidate`), `platformConfig/schema.ts`
+  (the two keys), `hostedSites.ts` (`withholdSiteNames`,
+  `DISTRIBUTION_NAMES`), `adapterRoutes.ts` (`notServedHere`),
+  `components/api-server/src/hostedSitesIngress.ts` (`guardedSites`,
+  `hostedSitesToServe`), `server.ts`, `bin/master.js`,
+  `methods/helpers/hostedSiteNames.ts` (`heldSiteNames`),
+  `methods/systemPlatformConfig.ts` (the 409), `bin/platform-config.js`
+  (the name check of `set` / `import`), `config-validation.js`
+  (`checkHostedSites` for the boot cache),
+  `config/lockdown-profiles/gitops.yml`.
+- `bfc436a6`, the boot cache follow-ups (`a0f623af` test codes renamed,
+  `e4b52854` forced removals recorded, log level floor, per-core
+  boot-required guard, `909dcc9d` docs). Code:
+  `api-server/src/methods/systemPlatformConfig.ts`,
+  `systemCoreConfig.ts` (`platformRowApplies`),
+  `helpers/platformConfigShared.ts` (`recordAct` `extra`, `valueRefusal`),
+  `business/src/platformConfig/schema.ts` (`logLevelFloorProblem`),
+  `filesReport.ts`, `bin/platform-config.js`.
+
+Public evidence: CHANGELOG-v2 `## Unreleased` "Platform configuration:
+hosted sites and adapter routes as platform rows" and the boot cache entry
+(forced removals, log levels, the renamed codes), CHANGELOG-v2-back (same
+two entries), `INSTALL.md` "Proxied sites for the whole platform (platform
+store)" and "Adapter routes", `docs/adapter-routes.md`, `AGENTS.md`.
+Developer site: the platform configuration guide (the two keys), the
+system reference (`hosted-site-name-in-use`) and the portal's editors are
+owed, not published at this walk.
+
+What changed: (1) `hostedSites` and `adapterRoutes` can be platform rows,
+owner only with a recent second factor, applied at a restart of the
+workers. A `hostedSites` row only adds proxied sites (no `static`, at most
+20, `https://` to a public host name, fetched through the guard of the
+outbound calls, seven headers, a narrow `frameAncestors`, `hsts` `auto` or
+`always`); a row naming a site of a core's files is refused at a write
+through that core and not applied on it; a site name held by an account,
+an alias, a core id, a name a core answers itself or a DNS record answers
+`409 hosted-site-name-in-use`; a row site a core's boot checks refuse is
+left out there and not advertised. An `adapterRoutes` row holds route names
+and paths only (at most 50); upstreams and limits stay in each core's
+files. (2) A removal asked with `force=true` (API, both families) has
+`force: true` in its audit record; `core unset --force` too; shell `unset` /
+`revert --force` name `--force` in the tool's log line. (3) The per-core
+log level rows hold `warn`, `info` or `debug` only. (4) The removal of a
+core's own row of a boot-required key is refused only when no platform row
+the core applies would give it a value. (5) Test codes of the boot cache
+file renamed (no behaviour change).
+
+No Section A slug, no `planned:` chip, no tier shift; `reviewed_at` left
+unchanged. Every sentence added names its release with "not yet released
+at this walk" / "not yet released at this note's update". Every code below
+was checked in a test file of master `49b8b3b7` (each used once:
+`components/business/test/unit/platformConfig-siteRows.test.js`,
+`platformConfig-bootCache.test.js`, `platformConfig-coreRows.test.js`,
+`components/api-server/test/system-platform-config-sites.test.js`,
+`hosted-sites-boot.test.js`, `system-platform-config.test.js`,
+`system-core-config.test.js`, `system-core-config-keys.test.js`) and
+joined the rows' `tests:` at the walk.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.9 | new paragraph "Proxied sites and adapter route names in the platform store"; boot cache paragraph: the renamed codes cited in place of the sentence naming the file, the log level floor, the per-core boot-required guard | `PSR1`..`PSR6`, `PSR8`..`PSR10`, `PSRA1`..`PSRA6`, `PSRA8`..`PSRA10`, `HSB4`, `PCBW7`, `PCBC1`..`PCBC9`, `PCDF1`, `PCDF2`, `PCB20`, `PCK24`, `PCR13` | `hostedSites`, `adapterRoutes` |
+| iso-27001 | A.8.26 | new paragraph "Proxied sites and adapter routes from the platform store": the upstream rule, the guard decided by value, the header / `frameAncestors` / `hsts` allow-lists, names a site may not take, adapter route paths, the residual (script under the platform's names, CSP reports) | `PSR2`, `PSR5`, `PSR7`, `PSRA5`, `PSRA6`, `PSRA7`, `PSRA11` | `hostedSites` |
+| iso-27001 | A.8.15 | forced removals paragraph rewritten: `force: true` on API records and `core unset --force`, `--force` in the shell log line of `unset` / `revert`, no marker on writes forced past a boot check; log levels: `warn` at the least (the "a row at `error` leaves warnings out" note resolved); new paragraph: writes of the two rows recorded as any platform row, a refused 409 recorded as a refused act, shell writes not in the trail, a forced held name on standard output only | `SYPC31`, `PCR12`, `PCK23`, `PCK24`, `PCK25`, `PCB20` | none |
+| iso-27001 | A.8.2 | `config:security` with a recent second factor gates the two rows | `PSR1`, `PSRA2` | `hostedSites`, `adapterRoutes` |
+| iso-27001 | A.8.20 | a row site takes `hsts` `auto` or `always` only | `PSR2` | none (`hostedSites.<name>.hsts` already there) |
+| hipaa-security | 164.312(b) | a forced removal recorded with `force: true` (API, `core unset`), the shell `unset` / `revert` log line; writes of the two rows recorded | `SYPC31`, `PCR12`, `PCK23` | none |
+
+Also updated: `docs/pryv-primitives.md` (`platform-administrators`: the
+boot cache bullet names the log level floor and the force marker; new
+bullet "Proxied sites and adapter routes as platform rows").
+
+Walked without change:
+- **`hipaa-security.164.312(e)(1)`, `164.312(e)(2)(ii)`, `soc2.CC6.7`**
+  (transmission security, HSTS): a row cannot turn HSTS off; stated on
+  `iso-27001.A.8.20`, which they follow for `hostedSites.<name>.hsts`.
+- **`soc2.CC6.6`, `hipaa-security.164.312(a)(1)`, `gdpr.Art.32`** (they
+  list `adapterRoutes`): the routes' upstream, limits and the core's
+  enforcement are unchanged; a row only names routes and paths, and a
+  route without an upstream in a core's files is not served there.
+- **`iso-27001.A.8.21`** (DNS): a row's site names reach the embedded DNS
+  through the cores' entries of the platform, as the files' sites do; no
+  new DNS behaviour.
+- **`iso-27001.A.8.14`** (hosted sites of unavailable cores): unchanged; a
+  row site is served by every core that applies the row.
+- **`soc2.CC6.3`, `soc2.CC8.1`, `iso-27001.A.8.32`**: no new permission
+  (owner only reuses `config:security`); the two rows are configuration
+  changes with history, revert and the platform trail, stated on
+  `iso-27001.A.8.9` and A.8.15.
+- **`hipaa-security.164.312(c)(2)`, `iso-27001.A.8.24`, `A.8.13`, `A.8.6`,
+  `gdpr.Art.32`** (boot cache rows of the earlier block): the follow-ups
+  change the records, the log levels and the codes only.
+
+Section B:
+- **B.1** (API methods, `/system` administration): no new method or route.
+  New error id `hosted-site-name-in-use` (409, `data.key`, `data.names`:
+  `[{ name, heldBy }]`, `heldBy` one of `account`, `core`, `dns-name`) on
+  `PUT /system/admin/platform-config/hostedSites` and its dry run. New
+  answers of existing methods: `400 platform-config-cross-check` for a row
+  naming a site of the core's files; `400` with the reason in the message
+  for a value a key's own check refuses (`The value of "<key>" is
+  refused: <reason>.`: the log levels, trusted proxies, trusted
+  applications, the hostings hierarchy). Audit: no new method id; the
+  records of `system.platformConfig.delete` and `system.coreConfig.delete`
+  gain `force: true` when asked with `force=true`, and
+  `admin.cli.coreConfig.unset` when run with `--force`. CLI:
+  `bin/platform-config.js set` / `import` of `hostedSites` refuse a held
+  site name unless `--force` (stdout only when forced); `unset` / `revert`
+  `--force` name it in the tool's log line.
+- **B.11** (config keys, response headers): new platform store keys
+  `hostedSites` (owner only, recent second factor, restart of the workers,
+  `crossCheck`) and `adapterRoutes` (same, with a `localCheck`); both
+  listed read-only in the `gitops` lockdown profile, both read by the
+  master to check, log and advertise. Response headers: a row site may
+  add `cache-control`, `content-security-policy`,
+  `cross-origin-embedder-policy`, `cross-origin-opener-policy`,
+  `cross-origin-resource-policy`, `permissions-policy`, `x-robots-tag`,
+  `frame-ancestors` through its own CSP, and HSTS (`always`); nothing a
+  row sets reaches API answers. Per-core `logs.console.level` /
+  `logs.file.level` rows: `warn`, `info`, `debug` only (a stored or cached
+  `error` row is not applied; the files report lists an `error` line as
+  `floor`). Platform DB: no new row kind (the cores' entries carry the
+  row's site names in their existing `sites` field). Backups: unchanged
+  (the rows go with the platform store's export). No new boot refusal: a
+  row site or route never stops a boot.
+- **B.4**: no new primitive (`platform-administrators` extended). **B.2,
+  B.3, B.5 to B.10**: none.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **Forced writes past a boot check** (`set --force`, `import --force`,
+   `core set --force`) and a `hostedSites` write forced past a held site
+   name record no force marker (the latter is on standard output only);
+   stated on `iso-27001.A.8.15`.
+2. **`bin/platform-config.js revert`** has no site name check (the API's
+   revert is a write and is checked); a site an account took since is
+   then left out at each core's boot and not advertised. Not stated on a
+   row (bounded by the boot drop).
+3. **The withheld site names are per process** (the master and the API
+   workers): on the core concerned the HFS and previews workers, and a
+   tool writing the core's entry of the platform, may still treat such a
+   name as a site until the next load of the store (series and previews
+   on the account's host answer 404 there). Availability of one account's
+   host only; not stated on a row.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.108. If the work ships in
+   another release, replace "2.0.0-rc.108" in the rows, the primitive and
+   this heading. Remove "not yet released at this walk" / "not yet
+   released at this note's update" (the words may be split by line
+   breaks) from `iso-27001.A.8.2`, `A.8.9` (the new paragraph), `A.8.15`
+   (the new paragraph; the forced removals paragraph is the earlier
+   block's), `A.8.20`, `A.8.26` and the new primitive bullet; check the
+   tag contains `49b8b3b7` and `bfc436a6`, check every code of the table is
+   in the tag's test files, run `npm run validate` against the tag's tree
+   and rename this heading with the tag and its date.
+2. **Developer site.** When dev-site2 publishes the platform configuration
+   guide's section on the two keys and the system reference's
+   `hosted-site-name-in-use`, name the pages in "Where the work lives" and
+   in `iso-27001.A.8.9`.
+3. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the primitive bullet and this block; restore
+   the A.8.15 forced removals paragraph and the A.8.9 boot cache sentences
+   from the earlier block's state.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

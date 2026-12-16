@@ -1591,8 +1591,16 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   (`platform.configStore.cacheFile`, mode 600, never a sensitive key nor a secret) `[PCB18]`, `[PCBW6]`, read
   by every process at its start before the store answers, so a core restarted while the store is down runs
   on its last applied configuration `[PCB16]`, and keys read that early can be rows (`integrity.isActive.*`,
-  `true` only; per-core log levels) `[PCK19]`; removing the row of a value the boot requires answers `409
-  core-config-boot-required` unless forced `[SYPC29]`; `bin/platform-config.js cache show | clear`.
+  `true` only; per-core log levels, `warn` at the least) `[PCK19]`, `[PCK24]`; removing the row of a value the
+  boot requires answers `409 core-config-boot-required` unless forced `[SYPC29]`, and a forced removal is
+  recorded with `force: true` `[SYPC31]`, `[PCR12]`; `bin/platform-config.js cache show | clear`.
+- **Proxied sites and adapter routes as platform rows** (open-pryv.io 2.0.0-rc.108, not yet released at this
+  note's update): `hostedSites` and `adapterRoutes` rows, owner only with a recent second factor, applied at a
+  restart of the workers `[PSR1]`, `[PSRA2]`; a row only adds proxied sites (`https://` to a public host name,
+  fetched through the outbound-call guard, a short header allow-list) `[PSR2]`, `[PSRA7]`; a site name an
+  account, a core id or a name of the platform holds answers `409 hosted-site-name-in-use` `[PSRA3]`; a row
+  site a core's boot checks refuse is left out there and not advertised `[HSB4]`; adapter route rows hold
+  names and paths only, the upstream stays in each core's files `[PSR5]`.
 - **Mail templates that carry a one-time secret** (rc.100): written or removed with `config:security` (owner) and a
   recent second factor, `mail:write` alone keeping the other notices
   `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),
