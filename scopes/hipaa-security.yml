@@ -956,7 +956,12 @@ requirements:
       marker; the marker is forge-guarded on create and update). The
       `:_delegation:*` namespace is plugin-owned and guarded end to
       end (no user create/write/delete, internal subtree read-guarded
-      and excluded from wildcard reads), and each delegate's actions
+      and excluded from wildcard reads; from the release after
+      open-pryv.io 2.0.0-rc.109, not yet released at this walk, the
+      internal subtree is hidden from every read and write of every
+      access, the personal one included, whether the plugin is active
+      or not, and a permission on it is refused, see the paragraph
+      "Writes on an event the access cannot read" below), and each delegate's actions
       are audited on the controlled account. From open-pryv.io
       2.0.0-rc.94 the credentials the plugin's records keep (the control endpoint with
       which delegate tokens are minted, the notify endpoint, the invite
@@ -1069,7 +1074,19 @@ requirements:
       subtrees of cross-account consent and account delegation answer
       `404 unknown-resource` to these writes for every access, as to
       reads, and `events.deleteAttachment` applies the refusals of
-      `events.delete`. Kept by design: high-frequency points appended
+      `events.delete`. From the release after open-pryv.io 2.0.0-rc.109
+      (not yet released at this walk) these subtrees are one table of
+      hidden regions: they are hidden from every read path for every
+      access, the personal one included, whether the plugin is active or
+      not (attachments, previews, series, and deletion records that keep
+      their streams, too; an
+      attachment, preview or series answers `404` as for a missing
+      event), a permission on them is refused at access creation, update
+      and `accesses.checkApp` for every access, and a stored one reads
+      nothing; and no API write reaches them (stream create, update and
+      delete answered as for a missing stream, event writes refused
+      before any existence check) `[HDN3]`..`[HDNI]`, `[HDNJ]`, `[HDNO]`,
+      `[HDNK]`, `[HDNP]`, `[HDNA]`, `[PVX3]`, `[HFX3]`, `[HDNE]`. Kept by design: high-frequency points appended
       by a producer with `create-only` or `contribute` on one stream of
       a series event (no content returned), and `streams.delete` within
       its `manage` scope. See `iso-27001.A.8.3`.

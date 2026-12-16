@@ -2417,7 +2417,11 @@ unknown-resource` to these writes for every access, personal included, as
 Code `components/business/src/accesses/canReadEvent.ts`
 (`isEventHiddenByGrants`), `components/api-server/src/methods/events.ts`;
 tests `[WRHD]`, `[WRFD]`, `[SRCU]` (`[SRC7]`, `[SRC8]`), `[SRDX]` (`[SRD7]`),
-`[DLIW]`, `[CRFS]`.
+`[DLIW]`, `[CRFS]`. From the release after 2.0.0-rc.109 the hidden regions
+are one table (`components/business/src/streams/hiddenRegions.ts`); their
+events answer `404 unknown-resource` to `events.getOne` and to the writes by
+id whatever `delegation.active` `[HDN9]`: see the block "Plugin-internal
+streams: one rule on every read and write path" below.
 
 **Change 3, follow-ups of the entry above**: start checks read indexes
 only (PostgreSQL migration `20261127_120300`, `ANALYZE` after a
@@ -7797,6 +7801,111 @@ At release:
    sentence of A.8.15.
 4. **Withdrawn before release.** Remove the sentences, the codes and the
    config keys added above, the two primitive bullets and this block.
+
+### Plugin-internal streams: one rule on every read and write path (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-16)
+
+**Where the work lives.** open-pryv.io branch `feat/hidden-regions` (head
+`c088744f` at this walk, master merged into it), held out of 2.0.0-rc.109,
+to ship in the release after 2.0.0-rc.109 (version name unconfirmed). Code:
+`components/business/src/streams/hiddenRegions.ts` (the table; each plugin
+declares its `HIDDEN_REGION` in its constants module), the read paths
+(`events.get` scrub and expansion, `events.getOne`, `streams.get`,
+attachments, previews, HF, deletion records, `NotificationEngine`), the
+write paths (`streams.create` / `update` / `delete`, `events.create` /
+`update`), the grant guard of `accesses.create` / `update` / `checkApp` and
+of the CMC offer and scope validators. Public evidence: CHANGELOG-v2
+`## Unreleased` "Plugin-internal streams: one rule on every read and write
+path"; `AGENTS.md` "Plugin-internal streams: one table of hidden regions".
+Developer site: dev-site2 branch `docs/hidden-regions` (unmerged and
+unpublished at this walk): `guides/cross-account-messaging.md` "Streams
+reserved by the plugin", `guides/account-delegation.md` "The internal
+streams of account delegation", the reference of `streams.*`,
+`accesses.create` / `update` / `checkApp`, attachments, previews and HF
+series, the change log section "Release after 2.0.0-rc.109".
+
+What changes for the implementer: the internal streams of cross-account
+messaging and account delegation (`:_cmc:_internal…`,
+`:_delegation:_internal…`) are kept out of every read and every write by
+one rule, for every access, the personal one included, whether account
+delegation is turned on or off. Reads: never listed nor returned
+(`events.get` in every query form, `events.getOne`, `streams.get` and its
+`parentId`, change notifications) `[HDN3]`..`[HDND]`, `[HDNF]`,
+`[HDNL]`; attachments, previews and series answer `404 unknown-resource`
+as for a missing event `[HDNA]`, `[PVX3]`, `[HFX3]`; deletion records are
+not listed where they keep their streams (`keep-everything`), still listed
+by id and time in the other modes `[HDND]`, `[HDNM]`. Grants: a permission
+on these streams is refused on `accesses.create` / `update` / `checkApp`
+(`cmc-protected-stream-grant`, new `delegation-protected-stream-grant`) and
+in consent offers and scope changes; a stored one reads nothing `[HDN5]`,
+`[HDN6]`, `[HDN8]`, `[HDNE]`, `[VC11]`. Writes: where a plugin's own
+refusal already applied it is unchanged (`cmc-reserved-stream`,
+`cmc-reserved-stream-undeletable`, `delegation-reserved-stream` while
+delegation is on); any other `streams.update` / `streams.delete` answers
+`unknown-resource`, a `streams.create` under one or a move into one
+`unknown-referenced-resource`, as for a missing stream; the namespace root
+holding a region is not moved, trashed nor deleted (`403`); event writes are
+refused with `cmc-protected-event-write` / `delegation-reserved-stream`
+before any existence check `[HDNJ]`, `[HDNO]`, `[HDNK]`, `[HDNP]`,
+`[CNRP2]`, `[CNRP3]`, `[CNRP6]`, `[CNRP7]`. The one exception: the consent
+link's own access reads its offer and writes its answer into its own
+responses stream. Up to 2.0.0-rc.109 a personal token could rename these
+streams and, with delegation turned off, read the delegation events by id,
+delete the streams or write events there; an app or shared access with a
+stored grant inside a region read through it.
+
+**No Section A slug, no `planned:` chip, no proposal**, no tier shift;
+`reviewed_at` left unchanged. Prose only at this walk: the test codes are
+on the branch, not on master, so they are cited in the prose and join the
+rows' `tests:` at the release (as for the rc.92 block above).
+
+| Scope | Ref | What changed |
+|---|---|---|
+| iso-27001 | A.8.3 | "Writes on an event the access cannot read": new sentences on the hidden regions (every read path, grants refused and stored ones void, no write, the consent link exception) |
+| iso-27001 | A.5.15 | delegation namespace sentence: the internal subtree hidden from every read and write, on or off, never grantable; pointer to A.8.3 |
+| hipaa-security | 164.312(a)(1) | "Writes on an event the access cannot read": same sentence as A.8.3, shorter; delegation namespace sentence |
+| gdpr | Art.32 | delegation namespace sentence |
+| soc2 | CC6.1 | delegation namespace sentence |
+
+Also updated: `context/delegation-model.md` (namespace guard posture: a
+hidden region, active or not; "no `delegation/*`-typed event may be written
+by any token" now holds whatever `delegation:active` for the internal
+subtree), `context/webhooks-signal-only.md` and `docs/pryv-primitives.md`
+(`webhooks`: the notification engine drops a scoped signal naming such a
+stream, `[HDNF]`), the rc.92 block above (Change 2 pointer).
+
+Walked without change:
+- **DSAR completeness rows** (`gdpr.Art.15`, `gdpr.Art.20`): the
+  plugin-internal records were never in an API export and still are not;
+  no row names the exclusion. Left to the matrix owner whether one line
+  should say so.
+- **`soc2.CC6.3`**: its role-based access prose does not name the plugin
+  namespaces; the change is stated on CC6.1.
+- **`context/cmc-consent-primitives.md`**: "`*` never reaches the inbox
+  nor the internal subtree" still holds.
+
+Section B:
+- **B.1**: no new or renamed method; one new error id,
+  `delegation-protected-stream-grant` (403, `accesses.create` / `update` /
+  `checkApp`), stated on the rows and here.
+- **B.2 to B.11**: none (no config key, no audit method, no engine).
+
+At release:
+1. **Merge.** Record the master merge SHA in "Where the work lives". If the
+   merge changes the contract, re-walk the sentences.
+2. **Release.** Replace "the release after 2.0.0-rc.109" with the tagged
+   version (the words may be split by line breaks) and remove "not yet
+   released at this walk" / "at this note's update" from
+   `iso-27001.A.8.3`, `A.5.15`, `hipaa-security.164.312(a)(1)` (two
+   places), `gdpr.Art.32`, `soc2.CC6.1`, the two context notes, the
+   `webhooks` primitive bullet and the rc.92 block pointer; add the codes
+   cited in the prose to the rows' `tests:` (`HDN3`..`HDNP`, `PVX3`,
+   `HFX3`, `VC11`); check every code is in the tag's test files, run
+   `npm run validate` against the tag's tree and rename this heading with
+   the tag and its date.
+3. **Developer site.** When dev-site2 publishes the pages named above, add
+   `guides/account-delegation.md` and `guides/cross-account-messaging.md`
+   to the `docs:` of `iso-27001.A.8.3` and A.5.15 where relevant.
+4. **Withdrawn before release.** Remove the sentences and this block.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

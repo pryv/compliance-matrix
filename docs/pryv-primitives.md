@@ -697,7 +697,10 @@ flow.
   `webhooks.rotateSecret`.
 - **Scopes and delegates** (open-pryv.io 2.0.0-rc.100): a webhook or socket.io scope cannot name the
   internal streams of CMC or account delegation (`400`; a stored one is
-  dropped at the next rescope) `[WHSI1]`, `[WHSI2]`; a delegate's
+  dropped at the next rescope) `[WHSI1]`, `[WHSI2]`, and from the
+  release after open-pryv.io 2.0.0-rc.109 (not yet released at this
+  walk) the notification engine also drops any scoped signal naming
+  such a stream, whatever the scope was prepared with `[HDNF]`; a delegate's
   personal access changes (update, delete, test, rotate) only the
   webhooks it created `[ADCR12]`, `[DPRN3]`.
 - **The core's own writes** (open-pryv.io 2.0.0-rc.104): the events Pryv writes outside an API call

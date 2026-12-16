@@ -381,11 +381,29 @@ code may neither create, delete, nor write anywhere under it via the generic
 routes, and no `delegation/*`-typed event may be written by any token
 (capability tokens included). The plugin-internal subtree
 (`:_delegation:_internal:*`) is additionally **read**-guarded on
-`events.get` / `events.getOne` / `streams.get` (all query forms — bare string,
+`events.get` / `events.getOne` / `streams.get` (all query forms: bare string,
 `{streamId}`, and logical `{any|all|not}`), because its mirror events carry a
 control-channel bearer that must never reach a client; and a wildcard `*`
 event read excludes the hidden plugin-internal namespaces so a broad read
-cannot exfiltrate them either. From open-pryv.io 2.0.0-rc.92
+cannot exfiltrate them either. From the release after open-pryv.io
+2.0.0-rc.109 (not yet released at this note's update) the subtree is a hidden
+region, declared in one table with the cross-account messaging one
+(`open-pryv.io/components/business/src/streams/hiddenRegions.ts`): no read path
+returns it to any access, the personal one included, whether the plugin is
+active or not (`events.get` in every query form, `events.getOne`,
+`streams.get`, attachments, previews, series, deletion records that keep their
+streams, change notifications); a permission on it is refused at access
+creation, update and `accesses.checkApp` (`delegation-protected-stream-grant`),
+for every access, and in cross-account consent offers and scope changes; and
+no API write reaches it, whether the plugin is active or not (stream create,
+update and delete answered as for a missing stream, `delegation-reserved-stream`
+unchanged while the plugin is active; event writes refused with
+`delegation-reserved-stream` before any existence check). Tests `[HDN3]`..`[HDNF]`,
+`[HDNJ]`, `[HDNO]`, `[HDNK]`, `[HDNP]`, `[HDNA]`, `[PVX3]`, `[HFX3]`, `[VC11]`.
+"No `delegation/*`-typed event may be written by any token" then holds for the
+internal subtree whatever `delegation:active`. Up to 2.0.0-rc.109 a personal
+token could rename these streams and, with the plugin off, read their events by
+id, delete them or write events there. From open-pryv.io 2.0.0-rc.92
 `events.update`,
 `events.delete` and `events.deleteAttachment` on an internal event answer
 `404 unknown-resource` for every access, personal included, as
