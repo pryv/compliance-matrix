@@ -553,8 +553,7 @@ requirements:
       `[PCR6]`, `[PCR9]`, `[PCK7]`. A core of an earlier release refuses
       a lockdown naming `coreConfig`: write it once every core runs the
       release.
-      From 2.0.0-rc.108 (merged on open-pryv.io master `49b8b3b7`, not yet
-      released at this walk) `config:security` with a recent second
+      From 2.0.0-rc.108 (merged on open-pryv.io master `49b8b3b7`) `config:security` with a recent second
       factor also gates the platform rows `hostedSites` (proxied sites
       every core serves under your platform's names) and `adapterRoutes`
       (the paths of the sidecar routes) `[PSR1]`, `[PSRA2]`; see A.8.9.
@@ -1561,7 +1560,7 @@ requirements:
       restores the platform rows, and `import --with-core-rows` the rows
       of the core it runs on, after the checks a write of each row makes
       (refused without `--force`), so run it on each core `[PCK17]`.
-      From 2.0.0-rc.108 (not yet released at this walk) each core also
+      From 2.0.0-rc.108 each core also
       keeps a boot cache file of the rows it applied (see A.8.9). It is
       no backup of the rows: derived, rewritten at the next load, refused
       on another core, and removed at the next load after the store is
@@ -1709,7 +1708,7 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
-    docs: [customer-resources/admin-audit.md]
+    docs: [customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md]
     config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays]
     tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7]
     overview: |
@@ -1730,8 +1729,7 @@ requirements:
       "analysed" element (review cadence, alerting thresholds) is the
       operator's procedure. From open-pryv.io 2.0.0-rc.92 each core
       also stores its administration acts (the platform trail, below).
-      From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`, not
-      yet released at this walk) the stored logs are protected by a hash
+      From open-pryv.io 2.0.0-rc.108 (merged on master `1d18837d`) the stored logs are protected by a hash
       chain, on by default, verifiable offline; signed checkpoints and an
       anchor copy are yours to configure ("Stored, protected", below).
     detail: |
@@ -1756,7 +1754,7 @@ requirements:
       central copy (each core answers for itself), no retention period
       by default (as for every audit trail; a setting since 2.0.0-rc.99,
       next paragraphs), and it is chained like every trail from
-      2.0.0-rc.108 (not yet released at this walk; "Stored, protected",
+      2.0.0-rc.108 ("Stored, protected",
       below). Guide:
       "Administration audit trail" on the developer site.
 
@@ -1793,7 +1791,7 @@ requirements:
       syslog channel off the host. Still yours: the period itself, the archive
       (where, how long, protected how: sign the manifest, keep it on
       write-once storage), and, up to 2.0.0-rc.107, tamper evidence of the
-      online trail. From 2.0.0-rc.108 (not yet released at this walk) the
+      online trail. From 2.0.0-rc.108 the
       trail is chained and each removal first checks the range it removes
       against its hashes and links, then leaves a prune anchor at its cut
       (signed when the core has a checkpoint key) from which
@@ -1903,7 +1901,7 @@ requirements:
 
       **Forced removals of a value the boot requires; log levels as rows
       of a core** (open-pryv.io 2.0.0-rc.108, merged on master
-      `8455afaa`, not yet released at this walk; see A.8.9). Removing
+      `8455afaa`; see A.8.9). Removing
       the row of a key the boot requires is refused (`409
       core-config-boot-required`) unless forced (`?force=true`; on a
       core's shell `--force`) `[SYPC29]`, `[SYPC30]`. A removal asked
@@ -1934,8 +1932,7 @@ requirements:
       changes.
 
       **Proxied sites and adapter routes as platform rows** (open-pryv.io
-      2.0.0-rc.108, merged on master `49b8b3b7`, not yet released at this
-      walk; see A.8.9). A write or removal of the `hostedSites` and
+      2.0.0-rc.108, merged on master `49b8b3b7`; see A.8.9). A write or removal of the `hostedSites` and
       `adapterRoutes` rows through the API is recorded as any platform
       row (`system.platformConfig.set` / `.delete`, with the values before
       and after); a write refused because a site name is held (`409
@@ -2003,7 +2000,7 @@ requirements:
       `hipaa-security.164.312(b)`.
 
       **"Stored, protected": the audit chain (open-pryv.io 2.0.0-rc.108,
-      merged on master `1d18837d`, not yet released at this walk;
+      merged on master `1d18837d`;
       `audit-chain` primitive; guide open-pryv.io `docs/audit-chain.md`).**
       Up to 2.0.0-rc.107 the audit log had no software-side
       tamper-resistance signal; its protection rested on your host
@@ -2182,7 +2179,7 @@ requirements:
       core hosts so its answers carry `Strict-Transport-Security`
       (open-pryv.io 2.0.0-rc.34). The default, `auto`, sends the header
       only when the core itself terminates TLS; `never` turns it off.
-      From 2.0.0-rc.108 (not yet released at this walk) a site the
+      From 2.0.0-rc.108 a site the
       platform store adds (`hostedSites` row, see A.8.9) takes `auto` or
       `always` only: `never` stays a line of a core's files `[PSR2]`.
       The core does not add HSTS to API answers on a separate API
@@ -2403,7 +2400,7 @@ requirements:
       on an upgraded platform are yours.
 
       **The `mac` of the boot cache (open-pryv.io 2.0.0-rc.108, merged on
-      master `8455afaa`, not yet released at this walk; see A.8.9).** The
+      master `8455afaa`; see A.8.9).** The
       file of platform configuration values each core keeps for its boot
       carries an HMAC-SHA-256 over its canonical JSON, under a key derived
       by HKDF-SHA-256 from `auth.adminAccessKey` with a label naming the
@@ -2900,8 +2897,7 @@ requirements:
       (it opens a core's private network), `integrity.*` and
       `storages.contentIndexes` (read before the store answers); a write
       of them answers `404` and a row of them is not loaded `[PCD5]`,
-      `[PCD6]`, `[PDX9]`, `[PDX9B]`. From 2.0.0-rc.108 (not yet released
-      at this walk) `integrity.isActive.*` may be rows that turn a check
+      `[PCD6]`, `[PDX9]`, `[PDX9B]`. From 2.0.0-rc.108 `integrity.isActive.*` may be rows that turn a check
       on, never off, through the boot cache (see "The boot cache" below);
       the rest of `integrity.*` and `storages.contentIndexes` stay in the
       files. Still yours: copying the `gitops`
@@ -3082,8 +3078,10 @@ requirements:
 
       **The boot cache, keys read before the store answers, values the
       boot requires** (open-pryv.io 2.0.0-rc.108, merged on master
-      `8455afaa`, not yet released at this walk; server `INSTALL.md`,
-      "Boot cache"). The master of each core keeps a copy of the platform
+      `8455afaa`; server `INSTALL.md`,
+      "Boot cache"; developer site, "Platform configuration", "The boot
+      cache", "Integrity switches and account limits" and "Removing the
+      row of a value the boot requires"). The master of each core keeps a copy of the platform
       store values the core applied (platform rows and its own rows) in
       `platform-config-cache.json` beside the user data root, or at the
       absolute path of the new key `platform.configStore.cacheFile`
@@ -3164,9 +3162,10 @@ requirements:
       (it lists the new keys).
 
       **Proxied sites and adapter route names in the platform store**
-      (open-pryv.io 2.0.0-rc.108, merged on master `49b8b3b7`, not yet
-      released at this walk; server `INSTALL.md`, "Proxied sites for the
-      whole platform" and "Adapter routes"). Two more keys can be held
+      (open-pryv.io 2.0.0-rc.108, merged on master `49b8b3b7`; server `INSTALL.md`, "Proxied sites for the
+      whole platform" and "Adapter routes"; developer site, "Platform
+      configuration", "Hosted sites and adapter routes", and the
+      administration reference, `hosted-site-name-in-use`). Two more keys can be held
       once for every core, owner only with a recent second factor (see
       A.8.2), applied at a restart of the workers: `hostedSites`, proxied
       sites added to each core's own sites, and `adapterRoutes`, the
@@ -4266,8 +4265,7 @@ requirements:
       `[CKLM1]`, `[CKLM2]`.
 
       **Account limits in the platform store** (open-pryv.io
-      2.0.0-rc.108, merged on master `8455afaa`, not yet released at this
-      walk; see A.8.9). `limits.account.maxEvents`,
+      2.0.0-rc.108, merged on master `8455afaa`; see A.8.9). `limits.account.maxEvents`,
       `.maxAttachmentBytes`, `.maxAccesses`, `limits.fields.*`,
       `limits.accesses.maxPermissions`, `limits.events.maxAttachments`
       and `.maxContentBytes` can be held once for every core, with a
@@ -4419,8 +4417,7 @@ requirements:
       `lsc.<domain>` before starting a promoted core.
 
       **A core restarted while the platform store does not answer
-      (open-pryv.io 2.0.0-rc.108, merged on master `8455afaa`, not yet
-      released at this walk; see A.8.9).** Up to 2.0.0-rc.107 such a core
+      (open-pryv.io 2.0.0-rc.108, merged on master `8455afaa`; see A.8.9).** Up to 2.0.0-rc.107 such a core
       started on its files alone, without the configuration values held
       for it in the store. From 2.0.0-rc.108 it runs on the configuration
       it last applied, read from its boot cache file (one warning with
@@ -4908,8 +4905,7 @@ requirements:
       `[ADRU2]` (see `hipaa-security.164.312(d)`).
 
       **Proxied sites and adapter routes from the platform store**
-      (open-pryv.io 2.0.0-rc.108, merged on master `49b8b3b7`, not yet
-      released at this walk; see A.8.9). An owner can add a proxied site
+      (open-pryv.io 2.0.0-rc.108, merged on master `49b8b3b7`; see A.8.9). An owner can add a proxied site
       to every core with a `hostedSites` row, so what a row may hold is
       narrower than a core's files. The upstream is `https://` to a public
       host name: no IP address, credentials, query or fragment, no
@@ -5182,8 +5178,7 @@ requirements:
     overview: |
       CAPA records can ride on
       Pryv events on a `compliance/capa/*` stream with attachments;
-      the audit trail, hash-chained from open-pryv.io 2.0.0-rc.108 (not
-      yet released at this walk; `audit-chain` primitive, within its
+      the audit trail, hash-chained from open-pryv.io 2.0.0-rc.108 (`audit-chain` primitive, within its
       stated limits), provides tamper evidence. The CAPA workflow
       itself (root-cause analysis, effectiveness verification,
       ISMS-change decisions) is operator-side.
@@ -5362,8 +5357,7 @@ requirements:
       escalation, communications, lessons-learned) is operator-side.
     detail: |
       **Forensic integrity of the audit evidence (open-pryv.io
-      2.0.0-rc.108, merged on master `1d18837d`, not yet released at
-      this walk; `audit-chain` primitive).** The audit records an
+      2.0.0-rc.108, merged on master `1d18837d`; `audit-chain` primitive).** The audit records an
       incident analysis relies on are hash-chained, on by default, and
       `node bin/audit-chain.js verify` checks a read-only copy offline
       before you rely on it: it names any edited, deleted, inserted or

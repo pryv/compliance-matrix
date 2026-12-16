@@ -187,7 +187,7 @@ In their DPIA / ISMS:
   the two halves of "operator-controlled audit retention").
 - `proposals/audit-log-chaining.md` (Q2) and the `audit-chain`
   primitive: the audit chain ships in open-pryv.io 2.0.0-rc.108
-  (merged on master `1d18837d`, not yet released at this update)
+  (merged on master `1d18837d`)
   for the built-in SQLite and PostgreSQL audit engines, its rows in
   tables beside the records. A tiered custom engine would have to
   carry those tables and keep the links across the hot/cold

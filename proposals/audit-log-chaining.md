@@ -1,7 +1,7 @@
 # Proposal: chained / hashed / signed audit log
 
-**Status: shipped in `1d18837d`** (open-pryv.io master, merged 2026-12-15;
-release 2.0.0-rc.108 pending, not yet tagged at this update). Delivered by
+**Status: shipped in `1d18837d`, released in open-pryv.io 2.0.0-rc.108**
+(master merge 2026-12-15; tag on `2c3078a7`, released 2026-12-16). Delivered by
 plan 117 (audit log chaining); the macroPryv backlog item
 `_plans/XXX-Backlog/COMPLIANCE-AUDIT-LOG-CHAINING.md` (filed 2026-05-19
 from the compliance-matrix implementer-perspective gap-probing session) is

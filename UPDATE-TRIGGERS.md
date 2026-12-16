@@ -109,10 +109,10 @@ not implemented). No tier change, no chips.
 
 Proposal: `proposals/aliases-as-pseudonymization-primitive.md`
 
-### `AUDIT-LOG-CHAINING` (SHIPPED: open-pryv.io master `1d18837d`, merged 2026-12-15, release 2.0.0-rc.108 not yet tagged at this walk; all chips discharged)
+### `AUDIT-LOG-CHAINING` (SHIPPED: open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; master merge `1d18837d` of 2026-12-15; all chips discharged)
 
-**Where the work lives.** open-pryv.io master, merge `1d18837d`, to ship
-in 2.0.0-rc.108 (version name unconfirmed until tagged). Public issue:
+**Where the work lives.** open-pryv.io master, merge `1d18837d`, shipped
+in 2.0.0-rc.108 (tag on `2c3078a7`, released 2026-12-16). Public issue:
 https://github.com/pryv/open-pryv.io/issues/74 (closed at release). Code:
 `storages/interfaces/auditStorage/auditChain.ts` (canonical form, hashes,
 genesis, checkpoint message), `storages/interfaces/auditStorage/AuditStorage.ts`
@@ -123,12 +123,15 @@ module under `components/audit/src/`, `components/audit/src/platformTrailRetenti
 (prune anchor), `bin/audit-chain.js` (`verify`, `keygen`, `checkpoint`),
 the backup and restore orchestrators (manifest summary, linking import),
 `config/default-config.yml` (`audit.chain.*`), `config-validation.js` and
-`bin/check-config.js`. Public evidence: CHANGELOG-v2 `## Unreleased`
+`bin/check-config.js`. Public evidence: CHANGELOG-v2 `## 2.0.0-rc.108`
 "Operator notice: the audit chain is on by default", "New command:
 `bin/audit-chain.js verify`", "Audit chain: signed checkpoints, `keygen`
 and `checkpoint` commands, prune anchors", "Audit chain: backup and
-restore"; the guide `docs/audit-chain.md`. Developer site: no page at this
-walk (owed with the release).
+restore"; the guide `docs/audit-chain.md`. Developer site: "Pryv.io audit
+configuration", "The audit chain: tamper evidence"; the "Audit logs"
+guide, "Tamper evidence: the audit chain"; "Administration audit trail",
+"Retention with the audit chain"; "Pryv.io Backup", "The audit chain on
+restore" (published with 2.0.0-rc.108).
 
 New primitive `audit-chain` in `docs/pryv-primitives.md` (B.4). Every
 sentence added names "open-pryv.io 2.0.0-rc.108, merged on master
@@ -229,7 +232,20 @@ At release:
    keys and the primitive, and put the chips back (proposal Status back
    to future).
 
-Proposal: `proposals/audit-log-chaining.md` (Status: shipped in `1d18837d`)
+**Applied 2026-12-16** (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`):
+step 1 done: the tag contains `1d18837d` and keeps the default on
+(`audit.chain.active: true`); "not yet released at this walk" / "at this
+update" removed from every place listed in step 1 (31 places: the rows,
+the `audit`, `audit-chain` and `platform-administrators` primitive
+entries, FAQ Q2, the two context notes); heading renamed; proposal Status
+set to the release; validated against the tag's tree. Step 2 done: the
+developer site pages are named above and in the `audit-chain` primitive,
+and `customer-resources/audit-setup.md` and `guides/audit-logs.md` added
+to the `docs:` of `iso-27001.A.8.15` and `hipaa-security.164.312(b)`.
+Public issue 74 is closed at release by the maintainers, not by this
+walk.
+
+Proposal: `proposals/audit-log-chaining.md` (Status: shipped in `1d18837d`, released in 2.0.0-rc.108)
 
 ### `CONTAINER-ENCRYPTED-VOLUME`: SHIPPED 2026-06-23
 
@@ -6879,12 +6895,12 @@ joined the rows' `tests:`: `iso-27001.A.8.24` (all 22), `A.8.2`,
 `gdpr.Art.17`, `gdpr.Art.32`; `npm run validate` clean. Merged, not
 released: steps 2 and 3 are left.
 
-### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, merged on master `8455afaa`, not yet released at this walk; rows walked 2026-12-15)
+### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
 **Where the work lives.** open-pryv.io master, merge `8455afaa` (branch
 merged with master `7a285859` as `2efb5dfc`; review fixes `df6a0aa3`,
-`86090f42`, `9ad52870`, `fb737b0a` in it), to ship in 2.0.0-rc.108
-(version name unconfirmed). Code:
+`86090f42`, `9ad52870`, `fb737b0a` in it), shipped in 2.0.0-rc.108 (tag on
+`2c3078a7`, released 2026-12-16). Code:
 `components/business/src/platformConfig/bootCache.ts` (read, judge,
 write, `mac`, sweep, rewrite, `removeCachedKey`, `describeCacheFile`),
 `platformConfig/cachePath.ts` (`cacheFilePath`,
@@ -6899,13 +6915,15 @@ and `methods/systemCoreConfig.ts` (DELETE `force`), `config-validation.js`
 (`validateWithStore`, `bootCachePersistenceWarnings`),
 `bin/platform-config.js` (`cache show | clear`, `unset` / `core unset` /
 `revert` `--force`), `bin/check-config.js` (boot-required note). Public
-evidence: CHANGELOG-v2 `## Unreleased` "Platform configuration: the boot
+evidence: CHANGELOG-v2 `## 2.0.0-rc.108` "Platform configuration: the boot
 cache, the keys read before the store answers", CHANGELOG-v2-back
 "Platform configuration: the boot cache", `INSTALL.md` "Boot cache" and
 "Values the boot requires" (platform configuration section) and "Data
-directories", `AGENTS.md`. Developer site: the boot cache page and the
-`bootCache` / `early` fields of the system reference are owed, not
-published at this walk.
+directories", `AGENTS.md`. Developer site (published with 2.0.0-rc.108):
+"Platform configuration", "The boot cache", "Integrity switches and
+account limits", "Removing the row of a value the boot requires"; the
+administration reference, "List a core's configuration rows" (`bootCache`,
+`early`).
 
 What changed: each core's master keeps a signed file of the platform store
 values the core applied (new key `platform.configStore.cacheFile`), read by
@@ -7070,6 +7088,16 @@ At release:
    config keys added above, the primitive bullet, the context note bullet
    and this block; restore the data policy sentence of `iso-27001.A.8.9`.
 
+**Applied 2026-12-16** (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`):
+step 1 done: the tag contains `8455afaa`; "not yet released at this
+walk" / "at this note's update" removed from the 13 places of step 1;
+every code of the table and the renamed codes of step 3 are in the tag's
+test files (validated against the tag's tree); heading renamed. Step 2
+done: the developer site pages named in "Where the work lives" and in
+`iso-27001.A.8.9`. Step 3 done (renamed codes in the tag). Step 4: not
+needed, the `mac` key of the tag is still keyed from `auth.adminAccessKey`
+and the core id (`bootCache.ts`), as A.8.24 says.
+
 ### DNSless multi-core: the Raft join of a new core, service URLs, registration placement (open-pryv.io 2.0.0-rc.108, merged on master `b704f3aa`, not yet released at this walk; rows walked 2026-12-15)
 
 **Where the work lives.** open-pryv.io master `b704f3aa` (fast-forward,
@@ -7197,10 +7225,10 @@ At release:
    `storages.engines.rqlite.joinAddresses` config keys, the `DL*` test
    codes, the primitive additions and this block.
 
-### Proxied sites and adapter routes as platform rows; boot cache follow-ups: forced removals recorded, log level floor (open-pryv.io 2.0.0-rc.108, merged on master `49b8b3b7` and `bfc436a6`, not yet released at this walk; rows walked 2026-12-16)
+### Proxied sites and adapter routes as platform rows; boot cache follow-ups: forced removals recorded, log level floor (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-16)
 
-**Where the work lives.** open-pryv.io master, two merges, to ship in
-2.0.0-rc.108 (version name unconfirmed):
+**Where the work lives.** open-pryv.io master, two merges, shipped in
+2.0.0-rc.108 (tag on `2c3078a7`, released 2026-12-16):
 - `49b8b3b7`, merge of the hosted sites branch (`2b8fbc25` business,
   `c935b04b` API and master, `d096ea02` docs, `76310594` test topology,
   review fixes `0f9b2dc7`, `16fa52cb`, `23378d20`; head `cc54f3f9`). Code:
@@ -7227,14 +7255,16 @@ At release:
   `business/src/platformConfig/schema.ts` (`logLevelFloorProblem`),
   `filesReport.ts`, `bin/platform-config.js`.
 
-Public evidence: CHANGELOG-v2 `## Unreleased` "Platform configuration:
+Public evidence: CHANGELOG-v2 `## 2.0.0-rc.108` "Platform configuration:
 hosted sites and adapter routes as platform rows" and the boot cache entry
 (forced removals, log levels, the renamed codes), CHANGELOG-v2-back (same
 two entries), `INSTALL.md` "Proxied sites for the whole platform (platform
 store)" and "Adapter routes", `docs/adapter-routes.md`, `AGENTS.md`.
-Developer site: the platform configuration guide (the two keys), the
-system reference (`hosted-site-name-in-use`) and the portal's editors are
-owed, not published at this walk.
+Developer site (published with 2.0.0-rc.108): "Platform configuration",
+"Hosted sites and adapter routes"; the administration reference
+(`hosted-site-name-in-use` on the platform configuration write); "Adapter
+routes", "Route names and paths from the platform store". The portal's
+editors: platform portal 0.13.0, served by default from 2.0.0-rc.108.
 
 What changed: (1) `hostedSites` and `adapterRoutes` can be platform rows,
 owner only with a recent second factor, applied at a restart of the
@@ -7370,6 +7400,14 @@ At release:
    config keys added above, the primitive bullet and this block; restore
    the A.8.15 forced removals paragraph and the A.8.9 boot cache sentences
    from the earlier block's state.
+
+**Applied 2026-12-16** (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`):
+step 1 done: the tag contains `49b8b3b7` and `bfc436a6`; "not yet
+released at this walk" / "at this note's update" removed from
+`iso-27001.A.8.2`, A.8.9, A.8.15, A.8.20, A.8.26 and the primitive bullet
+(6 places); every code of the table is in the tag's test files (validated
+against the tag's tree); heading renamed. Step 2 done: the developer site
+pages named in "Where the work lives" and in `iso-27001.A.8.9`.
 ### Accounts' audit trails: opt-in retention, `bin/admin.js audit prune-users`, `verify --no-account-cuts` (open-pryv.io, the release after 2.0.0-rc.108, not yet released at this walk; rows walked 2026-12-16)
 
 **Where the work lives.** open-pryv.io master `f2d1983d` (merged
@@ -9020,7 +9058,7 @@ Reverse-check: which rows should cite the new primitive in their
 `docs/pryv-primitives.md`.
 
 Most recent: `audit-chain` (walked 2026-12-15, open-pryv.io master
-`1d18837d`, to ship in 2.0.0-rc.108, not yet released at this walk),
+`1d18837d`, released in 2.0.0-rc.108 on 2026-12-16),
 cited on `hipaa-security.164.312(b)` / `(c)(1)` / `(c)(2)`,
 `iso-27001.A.8.15` / `A.5.24`, `gdpr.Art.30`, `hipaa-breach.164.414`,
 `pipeda.s.10.1`, `soc2.CC7.4` / `P6.6` / `PI1.3` / `PI1.5`,
@@ -11670,7 +11708,7 @@ the two B.1 walks of the same date):
 No response header changes.
 
 **Walked 2026-12-15 for the audit chain (open-pryv.io master
-`1d18837d`, to ship in 2.0.0-rc.108, not yet released at this walk)**,
+`1d18837d`, released in 2.0.0-rc.108, tag on `2c3078a7`, 2026-12-16)**,
 rows in the Section A entry `AUDIT-LOG-CHAINING`:
 - **New platform-wide keys** (files only; never in the platform store's
   schema, so `/system/admin/platform-config` cannot change them; the same

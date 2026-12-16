@@ -394,7 +394,7 @@ Records API method invocations per user.
   their own clock skew vs the server, the client-side primitive
   that pairs with the server-side skew checks.
 - **Tamper evidence**: from open-pryv.io 2.0.0-rc.108 (merged on master
-  `1d18837d`, not yet released at this walk) every stored record is
+  `1d18837d`) every stored record is
   linked into a hash chain, on by default; see `audit-chain` below for
   what it proves and what it does not. Before that release, the
   protection of stored records rests on the host alone.
@@ -412,8 +412,10 @@ Records API method invocations per user.
 ### `audit-chain`
 
 Tamper evidence for the audit log: open-pryv.io 2.0.0-rc.108, merged on
-master `1d18837d`, not yet released at this walk. Operator and auditor
-guide: open-pryv.io `docs/audit-chain.md`.
+master `1d18837d`. Operator and auditor
+guide: open-pryv.io `docs/audit-chain.md`; developer site, "Pryv.io audit
+configuration", "The audit chain: tamper evidence", and the "Audit logs"
+guide, "Tamper evidence: the audit chain".
 
 - **What it is**: every stored audit record, in each account's trail and
   in the core's platform trail, on both audit engines, is linked to the
@@ -1546,7 +1548,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `[SYAU5]`, `[ADMR7]`, `[ADMR9]`. Read per core with `GET /system/admin/audit`
   (`audit:read`) `[SYAU6]`; reads of the trail are themselves recorded since
   rc.96 `[SYAU20]`. No retention period by default (as every audit trail);
-  chained like every trail from rc.108 (not yet released at this walk, see
+  chained like every trail from rc.108 (see
   `audit-chain`). From rc.99: an opt-in retention per
   core, `audit.platformTrail.retentionDays` (`null` keeps; 30 to 36500 days;
   configuration files only), applied by a daily pass that records each removal
@@ -1614,16 +1616,14 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `readonly`) `[PCR6]`; writes in the core's platform trail
   (`system.coreConfig.set` / `.delete` / `.seed`, `admin.cli.coreConfig.set`
   / `.unset` / `.prune`) `[PCR7]`, `[PCK16]`.
-- **Boot cache and values the boot requires** (open-pryv.io 2.0.0-rc.108, not yet released at this note's
-  update): each core's master keeps a signed copy of the store values the core applied
+- **Boot cache and values the boot requires** (open-pryv.io 2.0.0-rc.108): each core's master keeps a signed copy of the store values the core applied
   (`platform.configStore.cacheFile`, mode 600, never a sensitive key nor a secret) `[PCB18]`, `[PCBW6]`, read
   by every process at its start before the store answers, so a core restarted while the store is down runs
   on its last applied configuration `[PCB16]`, and keys read that early can be rows (`integrity.isActive.*`,
   `true` only; per-core log levels, `warn` at the least) `[PCK19]`, `[PCK24]`; removing the row of a value the
   boot requires answers `409 core-config-boot-required` unless forced `[SYPC29]`, and a forced removal is
   recorded with `force: true` `[SYPC31]`, `[PCR12]`; `bin/platform-config.js cache show | clear`.
-- **Proxied sites and adapter routes as platform rows** (open-pryv.io 2.0.0-rc.108, not yet released at this
-  note's update): `hostedSites` and `adapterRoutes` rows, owner only with a recent second factor, applied at a
+- **Proxied sites and adapter routes as platform rows** (open-pryv.io 2.0.0-rc.108): `hostedSites` and `adapterRoutes` rows, owner only with a recent second factor, applied at a
   restart of the workers `[PSR1]`, `[PSRA2]`; a row only adds proxied sites (`https://` to a public host name,
   fetched through the outbound-call guard, a short header allow-list) `[PSR2]`, `[PSRA7]`; a site name an
   account, a core id or a name of the platform holds answers `409 hosted-site-name-in-use` `[PSRA3]`; a row

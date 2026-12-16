@@ -35,7 +35,7 @@ tracked under internal backlog slug `E2E-ENCRYPTION`.
 ### Q2: Is the audit log tamper-resistant against an admin with root on the Pryv host?
 
 **Update 2026-12-15: the audit chain (open-pryv.io 2.0.0-rc.108,
-merged on master `1d18837d`, not yet released at this update).** Every
+merged on master `1d18837d`).** Every
 stored audit record is linked to the one before it by a SHA-256 hash,
 on by default, and `bin/audit-chain.js verify` checks a read-only copy
 offline. Against an admin with root the answer depends on what you
