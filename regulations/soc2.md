@@ -479,7 +479,15 @@ for a sealed server-only property of the access, bound to that
 access, never returned, and webhook signing secrets, the
 credentials of the CMC retry queue and those of the
 account-delegation records are sealed too; what remains in clear
-is listed on the same row.
+is listed on the same row. From the release after 2.0.0-rc.108
+(merged on master `b8cf7ee0`, not yet released at this walk) the
+third-party credentials an operator moves into the platform store (a
+core's SMTP credential and mail service key, the SMS provider's
+endpoints) are sealed there, written only by an owner with a recent
+second factor, never answered, and applied only towards the
+destination they were entered for `[PSRW1]`, `[PSEC3]`, `[PSEC7]`;
+a core's own credentials under its `core.secretsKey`, which the other
+cores do not hold. Details on `iso-27001.A.8.24` and A.5.17.
 
 **Delegate-account access path.** Account delegation
 (`open-pryv.io/components/delegation/`) lets one account hold an
@@ -527,9 +535,9 @@ through the events API.
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16, PSRW1, PSEC3, PSEC7
 - docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
-- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint
+- config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, core.secretsKey
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
 - primitives: access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators
 - context notes: delegation-model
