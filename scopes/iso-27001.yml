@@ -5344,6 +5344,7 @@ requirements:
     facilitation_mode: evidence
     draft: true
     pryv_primitives: [audit, audit-chain, observability-provider, access]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [hipaa-security.164.308(a)(6)(i), diga.A1.2.6]
     tests: [ACV01, ACVU1, ACCL1, ACKP1]
     overview: |

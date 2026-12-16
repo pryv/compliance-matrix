@@ -1470,6 +1470,7 @@ requirements:
     facilitation_mode: evidence
     draft: true
     pryv_primitives: [audit, audit-chain, observability-provider, access]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [iso-27001.A.5.24, hipaa-security.164.308(a)(6)(i)]
     tests: [ACV01, ACVU1, ACCL1, ACKP1]
     overview: |
@@ -1810,6 +1811,7 @@ requirements:
     facilitation_mode: primitive
     draft: true
     pryv_primitives: [event, audit, audit-chain, permissions]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     tests: [ESR1, ESR4, ESR5, ESR6A]
     overview: |
       Pryv's processing model is deterministic + attributable: the
@@ -1868,6 +1870,7 @@ requirements:
     facilitation_mode: storage
     draft: true
     pryv_primitives: [event, audit, audit-chain, backup-restore]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [hipaa-security.164.312(c)(1)]
     tests: [BKSR, BKEV, BKC1, BKC2, BKC3, BKSM1, BKSM2, BKIS3]
     overview: |
@@ -2271,6 +2274,7 @@ requirements:
     facilitation_mode: evidence
     draft: true
     pryv_primitives: [audit, audit-chain, access]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [gdpr.Art.33, gdpr.Art.34, hipaa-breach.164.404]
     tests: [ACV01, ACCL1, ACKP1]
     overview: |

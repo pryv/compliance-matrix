@@ -226,6 +226,7 @@ requirements:
     facilitation_mode: storage
     draft: true
     pryv_primitives: [event, stream, audit, audit-chain, backup-restore]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [iso-13485.4.2.5, mdr.Art.10]
     overview: |
       The design history file

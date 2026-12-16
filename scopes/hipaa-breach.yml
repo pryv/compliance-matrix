@@ -195,6 +195,7 @@ requirements:
     facilitation_mode: evidence
     draft: true
     pryv_primitives: [audit, audit-chain, access]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     config_keys: [audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand]
     tests: [ACH01, ACV01, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4]
     overview: |

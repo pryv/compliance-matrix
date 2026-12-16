@@ -350,6 +350,7 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [audit, audit-chain, audit-event-stream]
+    docs: [customer-resources/audit-setup.md, guides/audit-logs.md]
     derives_from: [iso-27001.A.8.15, hipaa-security.164.312(b)]
     tests: [AT01, AT02, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1]
     overview: |
