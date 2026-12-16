@@ -1611,8 +1611,8 @@ requirements:
     draft: true
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md]
-    config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23]
+    config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4]
     overview: |
       Pryv's per-user audit log records the API calls made on an account
       (over HTTP, batch and socket.io; not high-frequency series or
@@ -1625,7 +1625,11 @@ requirements:
       (merged on master `1d18837d`, not yet released at this walk) each
       stored record is linked into a hash chain, on by default, that
       `bin/audit-chain.js verify` examines offline; signed checkpoints and
-      an anchor copy are yours to configure (detail).
+      an anchor copy are yours to configure (detail). Each account's
+      trail is kept by default; from the open-pryv.io release after
+      2.0.0-rc.108 (not yet released at this walk) an opt-in retention per
+      core removes its oldest records, each cut first recorded in that
+      trail (detail).
     detail: |
       **Audit chain: tamper evidence for the stored records (open-pryv.io
       2.0.0-rc.108, merged on master `1d18837d`, not yet released at this
@@ -1663,6 +1667,36 @@ requirements:
       location, the `verify` run in your audit review with every public key
       the core signed with, and upgrading every process of a platform
       together.
+
+      **Retention of the accounts' trails (open-pryv.io, the release
+      after 2.0.0-rc.108, not yet released at this walk; issue
+      https://github.com/pryv/open-pryv.io/issues/185; guide open-pryv.io
+      `docs/audit-chain.md`, "Retention with the chain").** The record of
+      activity on ePHI stays in each account's trail as long as you keep
+      it: `audit.accountTrails.retentionDays`, per core and in the
+      configuration files only, is `null` by default (kept, nothing
+      removed on an upgrade) `[ATRC8]`, else 30 to 36500 days; the boot
+      refuses anything else and warns under 365 days, when nothing could
+      be removed and when the kept trails of erased accounts would be cut
+      too `[ATRC1]`..`[ATRC4]`. With a period set, a daily pass
+      per core cuts each due trail down to it, an oldest prefix only:
+      the record of the cut, `account.auditPruned` (period, cut-off,
+      count, first and last record, trigger), is written in the account's
+      own trail first, readable by the account holder with the rest of
+      it, and nothing is removed when that record cannot be written
+      `[AAPR15]`, `[AATP8]`; with the audit chain on the cut leaves a prune
+      anchor from which `bin/audit-chain.js verify` reads the trail
+      `[AAPR1]`. A pass that removed something writes
+      `admin.accountTrails.pruned` in the platform trail, counts only
+      `[AATP10]`. `bin/admin.js audit prune-users` cuts by hand under the
+      same rules, never later than the retention allows (30 days ago
+      with none set), each cut recorded first (`trigger: 'cli'`)
+      `[AAPU2]`, `[AAPU4]`. For a core whose policy is to keep the
+      accounts' trails, `verify --no-account-cuts` fails any cut
+      (`unexpected-cut`) `[AAPR14]`; give `--pubkey` too, since without
+      keys a deletion behind a planted unsigned anchor reads as an
+      `unsigned-cut` warning. Examining activity reaches back as far as
+      the period you set: see `164.316(b)(2)(i)` for choosing it.
 
       Audit storage has its own storage interface (not the
       engine-agnostic mall layer), to keep the audit path independent of
@@ -3200,18 +3234,22 @@ requirements:
     facilitation_mode: storage
     draft: true
     pryv_primitives: [backup-restore, audit, account-auto-deletion]
-    config_keys: [audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported]
+    config_keys: [audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md]
-    tests: [DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2]
+    tests: [DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4]
     overview: |
       Six-year is a **minimum** retention period, not a maximum
       (the statute says "retain … for 6 years"; covered entities
       may retain indefinitely). Pryv's audit log persists by
       default; retention beyond the minimum + any operational
       pruning are operator-driven choices (operator schedules
-      archival to cold storage per their policy). `bin/backup.js`
-      produces the artefact the §164.316 retention rule attaches
-      to.
+      archival to cold storage per their policy). From the
+      open-pryv.io release after 2.0.0-rc.108 (not yet released at
+      this walk) the accounts' trails have an opt-in retention per
+      core, off by default, with a floor of 30 days: if you set one,
+      setting it to at least six years is yours (detail).
+      `bin/backup.js` produces the artefact the §164.316 retention
+      rule attaches to.
     detail: |
       **Minimum 6-year retention is the regulatory floor; there
       is no max.** Pryv never *requires* destruction at the 6-year
@@ -3379,6 +3417,44 @@ requirements:
       Whether these records
       are documentation under §164.316(b)(2)(i) is your covered entity's
       reading; the conservative one keeps them six years.
+
+      **Retention of the accounts' trails** (open-pryv.io, the release
+      after 2.0.0-rc.108, not yet released at this walk). Each account's
+      trail, the record of who accessed its data, is kept by default, as
+      before: `audit.accountTrails.retentionDays`, per core and in the
+      configuration files only, is `null` (nothing is removed on an
+      upgrade) `[ATRC8]`. A period removes, once a day per core, the
+      records older than it, a record leaving 0 to 7 days after it
+      reached the period `[AATP5]`. The boot refuses anything under 30
+      days (and `0`) and warns under 365, naming the obligations to check
+      `[ATRC1]`, `[ATRC2]`; the documentation recommends **2190 days (six
+      years) for a HIPAA-regulated core**, or when you do not know yet.
+      Each cut is first recorded in the account's own trail
+      (`account.auditPruned`, stating `retentionDays`) and is not done
+      when that record cannot be written `[AAPR15]`. Three points for the
+      six-year floor:
+        - **`audit.onUserDelete: keep` is bounded by the same period.**
+          The kept trails of erased accounts are cut too, and the boot
+          warns about it `[ATRC4]`, `[ATRE1]`: "keep" then means kept
+          `retentionDays` after each record.
+        - **No archive command for the accounts' trails** (unlike the
+          platform trail's `bin/admin.js audit export`). The retention does
+          not reach your backups: to keep six years with a shorter online
+          period, keep backups holding the trails for six years, under
+          your backup retention.
+        - **A removal by hand exists with no period set.** `bin/admin.js
+          audit prune-users` cuts accounts' trails up to 30 days ago at
+          the latest when no retention is set (never later than the
+          retention when one is), each cut recorded first in the account's
+          trail and the run in the platform trail `[AAPU2]`, `[AAPU4]`.
+          It is available to whoever has shell access as the server's
+          user: restrict that access, and forward the audit syslog channel
+          off the host.
+      Whether these records are documentation under §164.316(b)(2)(i) is
+      your covered entity's reading; six years is commonly applied to
+      audit records, and an accounting of disclosures (hipaa-privacy
+      164.528) reaches back six years: a core that has removed a period
+      cannot account for it.
 
   - ref: 164.316(b)(2)(iii)
     title: Documentation, updates, Required

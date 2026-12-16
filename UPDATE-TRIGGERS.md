@@ -7370,6 +7370,163 @@ At release:
    config keys added above, the primitive bullet and this block; restore
    the A.8.15 forced removals paragraph and the A.8.9 boot cache sentences
    from the earlier block's state.
+### Accounts' audit trails: opt-in retention, `bin/admin.js audit prune-users`, `verify --no-account-cuts` (open-pryv.io, the release after 2.0.0-rc.108, not yet released at this walk; rows walked 2026-12-16)
+
+**Where the work lives.** open-pryv.io master `f2d1983d` (merged
+2026-12-16, after the 2.0.0-rc.108 cut), to ship in the release after
+2.0.0-rc.108 (version name unconfirmed).
+Public issue: https://github.com/pryv/open-pryv.io/issues/185. Code:
+`config/default-config.yml` (`audit.accountTrails.retentionDays: null`),
+`config/plugins/config-validation.js` (`checkAccountTrailsRetention`) and
+`bin/check-config.js`, `components/audit/src/accountTrailsRetention.ts`
+(the setting, the pass, its platform store keys),
+`components/audit/src/trailRetention.ts` (the cut shared with the platform
+trail; method ids `account.auditPruned`, `admin.accountTrails.pruned`),
+`components/audit/src/accountTrailRecords.ts`,
+`components/api-server/src/methods/helpers/accountTrailsPrune.ts` (the
+pass, chained after the platform trail's, after each account auto-deletion
+sweep), `bin/admin.js` (`audit prune-users`), `bin/audit-chain.js`
+(`verify` from an account trail's prune anchor, `--no-account-cuts`), the
+audit storage conformance suites. Public evidence: CHANGELOG-v2
+`## Unreleased` "New, opt-in: retention of the accounts' audit trails",
+"`bin/audit-chain.js verify`: accounts' trails read from their prune
+anchor, `--no-account-cuts`", "New command: `bin/admin.js audit
+prune-users`"; `docs/audit-chain.md` "Retention with the chain" ("The
+accounts' trails", "Verifying a cut account trail"); `INSTALL.md`
+"Account trails: retention". Developer site: dev-site2 `main` (unpublished
+at this walk) `customer-resources/audit-setup.md` "Retention of the
+accounts' trails", `guides/audit-logs.md` "The retention of the trail",
+`customer-resources/admin-audit.md` and `backup.md` (bullets), the change
+log section "Release after 2.0.0-rc.108"; published with that release.
+
+What changes for the implementer: each account's trail, kept for the
+account's life (and after it under `audit.onUserDelete: keep`) with no
+period up to 2.0.0-rc.108, gets an opt-in retention,
+`audit.accountTrails.retentionDays` (per core, configuration files only,
+unknown to the platform configuration store; `null` keeps and nothing is
+removed on an upgrade, else 30 to 36500 days; the boot and
+`bin/check-config.js` refuse anything else and warn under 365 days, when
+nothing could be removed, when the chain is off and when
+`onUserDelete: keep` trails would be cut) `[ATRC1]`..`[ATRC10]`. A daily
+pass per core cuts each due trail (oldest record older than the period
+plus 7 days) down to the period, at most 20,000 records per trail and per
+pass and 5 minutes of work per sweep `[AATP1]`..`[AATP14]`; each cut is an
+oldest prefix, checked against the chain, recorded first in the account's
+own trail (`account.auditPruned`, type `audit-log/account`, readable by the
+holder) and anchored (prune anchor bound to the account)
+`[AAPR1]`..`[AAPR24]`, `[ACH36]`; a pass that removed something writes
+`admin.accountTrails.pruned` in the platform trail (counts only)
+`[AATP10]`. A trail whose chained records were removed by other means is
+never cut `[AAPR7]`, `[AATP9]`. Kept trails of erased accounts are cut
+too `[ATRE1]`. `bin/admin.js audit prune-users` cuts by hand
+`[AAPU1]`..`[AAPU10]`. `verify` reads an account trail from its latest
+prune anchor; `--no-account-cuts` fails any cut (`unexpected-cut`)
+`[AAPR14]`. Upgrade notice stated on the rows: without `--pubkey` a
+deletion behind a planted unsigned anchor now reads `unsigned-cut` (a
+warning) where earlier releases read `seq-gap`. There is no export
+command for the accounts' trails: the removed records stay only in
+backups. The docs recommend 2190 days for a HIPAA-regulated core or when
+unsure; no figure for GDPR alone.
+
+**No Section A slug, no `planned:` chip, no proposal**: no
+`COMPLIANCE-` backlog item was filed for this work, and no chip was
+queued on any row (the platform trail's proposal named the gap as its
+residual 5, updated at this walk). No tier shift: the period and the
+decision stay the operator's, as for the platform trail. `reviewed_at`
+left unchanged. Every sentence added names "the release after
+2.0.0-rc.108" and "not yet released at this walk" (or "at this note's
+update" / "at this update"). The test codes are on master `f2d1983d`
+(`components/api-server/test/account-trails-retention.test.js`,
+`components/api-server/test/check-config-cli.test.js`,
+`components/api-server/test/admin-cli-prune-users.test.js`,
+`components/audit/test/acceptance/audit-chain-account-prune.test.js`,
+`components/audit/test/acceptance/audit-account-trails-pass.test.js`,
+`storages/interfaces/auditStorage/conformance/AuditChain.test.js`); they
+joined the rows' `tests:` at this walk. The account pass's
+own tests in `account-trails-retention.test.js` are `[ATRS1]`, `[ATRS2]`
+(renamed before the merge: they first reused `ATRP1` / `ATRP2`, the
+platform trail's engine contract codes); not cited on the rows.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| hipaa-security | 164.312(b) | overview sentence; new detail paragraph "Retention of the accounts' trails" (default keep, record first in the account's trail, prune anchor, platform record, hand command, `--no-account-cuts` and `--pubkey`); config key | `ATRC1`..`ATRC4`, `ATRC8`, `AAPR1`, `AAPR14`, `AAPR15`, `AATP8`, `AATP10`, `AAPU2`, `AAPU4` |
+| hipaa-security | 164.316(b)(2)(i) | overview: opt-in, default keep, 30-day floor, six years yours; new paragraph (2190 recommended; `onUserDelete: keep` bounded by the period; no export, backups as the archive; hand command with no period set, 30-day floor, shell access); config key | `ATRC1`, `ATRC2`, `ATRC4`, `ATRC8`, `ATRE1`, `AATP5`, `AAPR15`, `AAPU2`, `AAPU4` |
+| hipaa-privacy | 164.528 | overview: the six-year retention is a setting; new paragraph "The six years the accounting reaches back"; config key | `ATRC2`, `ATRC8`, `ATRE1`, `AAPR15` |
+| iso-27001 | A.8.15 | "not touched" of the platform trail pass narrowed; new paragraph "Retention of the accounts' trails" (setting, checks, pass, cut, refusals, hand command, verify, what stays yours); config key | `ATRC1`..`ATRC8`, `ATRC10`, `AATP1`, `AATP2`, `AATP5`, `AATP8`..`AATP12`, `AAPR1`, `AAPR2`, `AAPR7`, `AAPR13`..`AAPR15`, `ACH36`, `AAPU1`, `AAPU2`, `AAPU4`, `AAPU6`, `AAPU7` |
+| gdpr | Art.5 | §1(e): "A fifth" built-in retention (the accounts' trails), default keep by choice, holder sees each cut, `keep` trails bounded, backups; config key | `ATRC1`, `ATRC2`, `ATRC8`, `ATRE1`, `AATP5`, `AAPR1`, `AAPR15` |
+| gdpr | Art.17 | `audit.onUserDelete: keep` bullet: kept trails of erased accounts cut by the period; `erase` unchanged; config key | `ATRE1`, `ATRE2`, `ATRC4` |
+| gdpr | Art.25 | by-default checklist: the accounts' trails' default is not a storage limit, by choice; advisories; config key | `ATRC2`, `ATRC4`, `ATRC8`, `AAPR15` |
+| gdpr | Art.30 | new paragraph "How far back the audit part of the register reaches": the cut record shows where each trail starts; write the period in the register; config key | `ATRC8`, `AAPR1`, `AAPR15` |
+| hds | Activity.3.audit | overview: the retention policy can be applied per core; `config_keys:` added | `ATRC8`, `AAPR15` |
+
+Also updated: `docs/pryv-primitives.md` (`audit`: `account.auditPruned`
+in the scope bullet, new "Retention" bullet; `audit-chain`: new "Account
+trails retention" bullet with the verifier change), `docs/implementer-faq.md`
+Q16 (update paragraph above the 2026-05 answer, which said no pruning
+primitive ships), `context/data-retention-operator-owned.md` ("Audit
+trails have no retention by default, with two opt-in settings"),
+`context/audit-archival-via-custom-datastore.md` (update block: the
+retentions ship, opt-in, recorded, not silent),
+`proposals/platform-trail-retention.md` (residual 5).
+
+Walked without change:
+- **`hipaa-security.164.312(c)(1)`, `164.312(c)(2)`, `iso-27001.A.5.24`,
+  `hipaa-breach.164.414`, `soc2.CC7.4`, `gdpr.Art.32`**: the chain's
+  stated limits already cover the new `unsigned-cut` reading (in
+  hash-only mode whoever can write the store can rebuild a trail; with
+  the keys a planted anchor still fails); the account cut is checked and
+  anchored like the platform trail's. The rows keep their wording; the
+  verifier change is stated on `164.312(b)`, `iso-27001.A.8.15` and the
+  `audit-chain` primitive.
+- **`soc2.P4.2`, `pipeda.Principle.4.5`, `swiss-nlpd` rows**: their
+  retention subject is the personal information the service holds, not
+  the security log; no row of these scopes names the accounts' trails'
+  retention.
+- **Backup rows** (`hipaa-security.164.308(a)(7)(ii)(A)`,
+  `iso-27001.A.8.13`): backups are unchanged and are not reached by the
+  retention; stated on the retention rows instead.
+- **`diga.A1.2.10`, `iso-13485` rows**: they cite the audit log as kept
+  evidence; the default keeps it, and the period is the operator's.
+
+Section B:
+- **B.1** (API methods): no API method or route, no new error id; the
+  audit read API is unchanged. Two new audit method ids: `account.auditPruned`
+  (written by the server in the account's trail, type `audit-log/account`,
+  next to `account.created`, `account.deleted`, `account.restored`) and
+  `admin.accountTrails.pruned` (platform trail, group `admin-acts`). New
+  CLI subcommand `bin/admin.js audit prune-users` and verifier flag
+  `bin/audit-chain.js verify --no-account-cuts`, recorded under B.11.
+- **B.4**: no new primitive (`audit`, `audit-chain` extended).
+- **B.11**: walked 2026-12-16, see the B.11 entry "accounts' trail
+  retention".
+- **B.2, B.3, B.5 to B.10**: none (the audit storage interface's prune
+  methods gain a seq-ceiling argument, both engines; no new engine).
+
+At release:
+1. **Merge.** Record the merge SHA in "Where the work lives" and in
+   the B.11 entry. If the merge changes the contract (range, default,
+   record-first rule, the hand command's floor, the verifier's
+   readings), re-walk the paragraphs. Run `npm run validate` against
+   master.
+2. **Release.** This block assumes the release after 2.0.0-rc.108.
+   Replace "the release after 2.0.0-rc.108" with the tagged version
+   (the words may be split by line breaks) and remove "not yet released
+   at this walk" / "at this note's update" / "at this update" from
+   `hipaa-security.164.312(b)` (overview, detail),
+   `164.316(b)(2)(i)` (overview, detail), `hipaa-privacy.164.528`
+   (overview, detail), `iso-27001.A.8.15` (two places),
+   `gdpr.Art.5`, `gdpr.Art.17`, `gdpr.Art.25`, `gdpr.Art.30`,
+   `hds.Activity.3.audit`, the `audit` primitive (two places) and the
+   `audit-chain` primitive, FAQ Q16, the two context notes, the
+   platform trail proposal's residual 5; check every code of the table
+   is in the tag's test files; rename this heading with the tag and its
+   date.
+3. **Developer site.** When dev-site2 publishes a page for the
+   accounts' trails' retention, add it to the rows' `docs:`.
+4. **Withdrawn before release.** Remove the sentences, the
+   `audit.accountTrails.retentionDays` config keys, the `ATRC`, `ATRE`,
+   `AATP`, `AAPR`, `AAPU`, `ACH36` codes, the primitive, FAQ, context
+   and proposal additions, and this block.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -11557,6 +11714,54 @@ rows in the Section A entry `AUDIT-LOG-CHAINING`:
   the records it imports (origin `restore`), records it in
   `account.restored` (`record.auditChain`) and checkpoints the head; the
   platform trail refuses an import. Older backups restore as before.
+No response header changes.
+
+**Walked 2026-12-16 for the accounts' trail retention (open-pryv.io
+master `f2d1983d`, to ship in the
+release after 2.0.0-rc.108, not yet released at this walk)**, rows in the
+Section A entry "Accounts' audit trails: opt-in retention":
+- **New key `audit.accountTrails.retentionDays`** (per core, configuration
+  files only; classified core; unknown to the platform configuration
+  store `[ATRC6]`). `null` (default) keeps every account trail; 30 to
+  36500 days cuts each trail daily down to the period, each cut recorded
+  in the account's trail before anything goes `[ATRC1]`, `[ATRC8]`,
+  `[AAPR15]`. Boot and `bin/check-config.js` warnings: under 365 days,
+  nothing removable (audit off, or `audit.storage.filter` dropping
+  `account.auditPruned`), `audit.chain.active: false`,
+  `audit.onUserDelete: keep` `[ATRC2]`..`[ATRC5]`, `[ATRC10]`; boot log
+  line `Audit retention: account trails cut at N days` `[ATRC7]`.
+  **Security-relevant**: it deletes audit evidence, and keeping it out of
+  the administration API is what stops an administrator session from
+  shortening the record of its own acts. In the `config_keys:` of
+  `hipaa-security.164.312(b)`, `164.316(b)(2)(i)`,
+  `hipaa-privacy.164.528`, `iso-27001.A.8.15`, `gdpr.Art.5`, `Art.17`,
+  `Art.25`, `Art.30`, `hds.Activity.3.audit`. Config comments:
+  `config/default-config.yml`, `bin/init.js` appendix.
+- **Shell tools, not config:** `bin/admin.js audit prune-users (--before
+  <when> | --days <n>) [--user <id>]... --dry-run | --yes` (never later
+  than the retention, 30 days ago with none set; never while the pass
+  runs; each cut recorded first, `trigger: 'cli'`; the run recorded as
+  `admin.accountTrails.pruned`; with SQLite never opens another OS
+  user's audit file) `[AAPU1]`..`[AAPU10]`. `bin/audit-chain.js verify`
+  reads account trails from their prune anchor; new flag
+  `--no-account-cuts` (finding `unexpected-cut`) `[AAPR14]`; without
+  `--pubkey` a planted unsigned cut reads `unsigned-cut` (warning) where
+  earlier releases read `seq-gap`.
+- **Platform DB:** three expiring keys per core
+  (`account-trails-prune/<coreId>`, the daily window;
+  `account-trails-prune-run/<coreId>`, one run at a time, shared by the
+  pass and the hand command; `account-trails-prune-cursor/<coreId>`,
+  where a pass stopped: an account id and the cut-off, kept 7 days). No
+  account data beyond that id.
+- **Storage at rest:** the audit storage interface's `pruneRange` /
+  `pruneThrough` take a seq ceiling (third argument): an operator script
+  calling them on accounts' trails without it breaks those trails' chain
+  for good (operator notice in the CHANGELOG); with SQLite audit storage
+  the files keep their size after a removal (`VACUUM` with the core
+  stopped).
+- **Backup:** unchanged; the retention does not reach backups, which keep
+  what they held; a restored record waits for the records chained before
+  it and may stay up to one period longer than its age.
 No response header changes.
 
 ## Section C: Maintenance reminders

@@ -925,6 +925,24 @@ release from 2.0.0-rc.5 on.
 
 ### Q16: Audit log archival + pruning: what's the operator's story for a deployment running 5–10 years?
 
+**Update 2026-12-16: built-in retentions, opt-in (the platform trail's
+since open-pryv.io 2.0.0-rc.99; the accounts' trails' from the release
+after 2.0.0-rc.108, not yet released at this update).** Both are per
+core, in the configuration files only, `null` (kept) by default, else 30
+to 36500 days: `audit.platformTrail.retentionDays` and
+`audit.accountTrails.retentionDays`. Each cut removes an oldest prefix
+after recording itself in the trail it cuts (an account's cut in that
+account's trail, readable by its holder), with the audit chain a prune
+anchor; `bin/admin.js audit prune` and `audit prune-users` cut by hand.
+The minimum-not-maximum framing below stands: a period under six years
+on a HIPAA core is yours to justify (the boot warns under 365 days; the
+docs recommend 2190 days for a HIPAA-regulated core or when unsure), and
+the removed records stay only in your backups (the platform trail also
+has `bin/admin.js audit export`). Rows: `hipaa-security.164.312(b)`,
+`164.316(b)(2)(i)`, `hipaa-privacy.164.528`, `iso-27001.A.8.15`,
+`gdpr.Art.5`, `Art.17`, `Art.25`, `Art.30`. The answer below is the one
+given before those releases.
+
 **Short answer:** **no Pryv-shipped pruning primitive** (consistent
 with Pryv-as-end-user-will-enforcement, operators can't reach
 into a user's own audit data freely). Audit growth is the

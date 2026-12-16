@@ -334,7 +334,9 @@ Records API method invocations per user.
   (`account.created`, from open-pryv.io 2.0.0-rc.90) and, from
   2.0.0-rc.91, its deletion where the trail is kept after it
   (`account.deleted`, `audit.onUserDelete: keep` only) and its restore
-  from a backup (`account.restored`). Corrected
+  from a backup (`account.restored`), and, from the release after
+  2.0.0-rc.108 (not yet released at this note's update), each cut of the
+  trail by its retention (`account.auditPruned`). Corrected
   2026-11-24: several places of this matrix said "every API call" and
   "invariant, no opt-out".
 
@@ -396,6 +398,16 @@ Records API method invocations per user.
   linked into a hash chain, on by default; see `audit-chain` below for
   what it proves and what it does not. Before that release, the
   protection of stored records rests on the host alone.
+- **Retention**: an account's trail is kept for the account's life (and
+  after it under `audit.onUserDelete: keep`) unless the operator sets
+  `audit.accountTrails.retentionDays` (per core, configuration files only,
+  `null` by default, else 30 to 36500 days; from the open-pryv.io release
+  after 2.0.0-rc.108, not yet released at this note's update). A daily
+  pass then cuts each trail down to the period, an oldest prefix, after
+  writing `account.auditPruned` in that trail (no record, no removal);
+  `bin/admin.js audit prune-users` does the same by hand. The removed
+  records stay only in backups. See `audit-chain` for what a cut proves,
+  and open-pryv.io INSTALL.md "Account trails: retention".
 
 ### `audit-chain`
 
@@ -464,6 +476,22 @@ guide: open-pryv.io `docs/audit-chain.md`.
   and links, then leaves a prune anchor at its cut (signed when the core
   has a key), from which `verify` starts the platform trail; a failed check
   removes nothing `[ACPA1]`..`[ACPA21]`.
+- **Account trails retention** (open-pryv.io, the release after
+  2.0.0-rc.108, not yet released at this note's update): with
+  `audit.accountTrails.retentionDays` set, each cut of an account's trail
+  checks its range the same way, writes `account.auditPruned` in that
+  trail with a prune anchor bound to the account, then removes
+  `[AAPR1]`, `[AAPR2]`, `[AAPR15]`; a trail whose chained records were
+  removed by other means is never cut `[AAPR7]`. `verify` reads a cut
+  account trail from its latest prune anchor (with keys given, the
+  latest one they signed). Without `--pubkey` a deletion of an account's
+  oldest records behind a planted unsigned anchor reads as
+  `unsigned-cut`, a warning (earlier releases read it as `seq-gap`, a
+  failure); with the keys it still fails. `--no-account-cuts`, for a core
+  whose policy is to keep the accounts' trails, makes any cut a failure
+  (`unexpected-cut`) `[AAPR14]`. A verifier of an earlier release reads
+  a cut account trail as `seq-gap`. Stored checkpoints are never removed,
+  so their times outlive the records.
 - **Backup and restore**: the chain tables are not in backups; a backup
   run records each account's chain head in its manifest. A restore links
   the records it imports with origin `restore` (history the chain did not
