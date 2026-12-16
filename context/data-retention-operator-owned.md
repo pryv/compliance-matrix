@@ -55,8 +55,8 @@ streams.** (Whole accounts: account auto-deletion, since
   secrets nobody retrieved before their expiry, dropping their payload;
   the item event itself stays, payload-free, until the account or the
   event is deleted.
-- **Audit trails have no retention**, with one exception: from
-  open-pryv.io 2.0.0-rc.99, the
+- **Audit trails have no retention by default**, with two opt-in
+  settings: from open-pryv.io 2.0.0-rc.99, the
   **platform trail** (each core's record of its administration acts,
   under the reserved audit id `platform-trail`) has an opt-in period,
   `audit.platformTrail.retentionDays`, per core and in the configuration
@@ -77,10 +77,25 @@ streams.** (Whole accounts: account auto-deletion, since
   a written reason under 365; GDPR itself sets no figure, only that
   the period be necessary and stated), the
   archive and its own retention (it holds the same personal data), and
-  stating both in your records of processing. Accounts' own audit
-  trails keep no period: they go with the account (`audit.onUserDelete:
-  erase`) or stay after it (`keep`) until you remove them. Matrix:
+  stating both in your records of processing. Matrix:
   `proposals/platform-trail-retention.md`.
+  From the open-pryv.io release after 2.0.0-rc.108 (not yet released at
+  this note's update), the **accounts' own audit trails** too:
+  `audit.accountTrails.retentionDays`, per core and in the configuration
+  files only, `null` by default (kept for the account's life, and after it
+  under `audit.onUserDelete: keep`; nothing removed on an upgrade), else
+  30 to 36500 days (the boot refuses anything else and warns under 365
+  days and when the kept trails of erased accounts would be cut too). A
+  daily pass per core cuts each due trail down to the period (a record
+  leaves 0 to 7 days after it reaches it), after writing the record of the
+  cut, `account.auditPruned`, in the account's own trail (no record, no
+  removal; the holder reads it), with the audit chain a prune anchor at
+  the cut; `bin/admin.js audit prune-users` cuts by hand (30 days ago at
+  the latest with no period set). There is no export command for these
+  trails: the removed records stay only in backups. **Still yours:** the
+  period, written in your retention policy and records of processing,
+  and the backup retention that matches it. Matrix: `UPDATE-TRIGGERS.md`,
+  Section A, "Accounts' audit trails: opt-in retention".
 - Account inactivity is measured for account auto-deletion only
   (since 2.0.0-rc.66): the latest `lastUsed` of the account's
   personal accesses (app accesses too only with

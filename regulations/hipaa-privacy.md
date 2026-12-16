@@ -373,7 +373,10 @@ those disclosures by other means if you use them). Filtering by
 access category, TPO accesses, §164.512 disclosures, etc., lets
 you derive the §164.528-eligible subset (which excludes TPO).
 Six-year retention of the audit log is your operator-side
-configuration.
+configuration: the accounts' trails are kept by default, and from
+the open-pryv.io release after 2.0.0-rc.108 (not yet released at
+this walk) `audit.accountTrails.retentionDays` can remove their
+oldest records (detail).
 
 **Detail**
 
@@ -431,10 +434,24 @@ chain does not make the accounting more complete: what is not
 audited (above) or a record that could not be written stays
 outside it.
 
+**The six years the accounting reaches back (open-pryv.io, the
+release after 2.0.0-rc.108, not yet released at this walk).** The
+accounts' trails are kept by default (`audit.accountTrails.retentionDays:
+null`) `[ATRC8]`. If you set a period, an accounting can only cover
+what the trail still holds: set it to 2190 days (six years) or more
+for a core whose accountings are drawn from the trail (the boot
+warns under 365 days, naming the obligations to check `[ATRC2]`),
+and remember that the kept trails of erased accounts are cut too
+`[ATRE1]`. Each cut leaves `account.auditPruned` in the account's
+own trail (when, how many, under which period) `[AAPR15]`, so an
+accounting you produce can state where the trail starts. The
+records removed from the core stay only in the backups that hold
+them.
+
 **Evidence**
 
-- tests: AT01, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1, ACRS1
-- config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
+- tests: AT01, AT51, AT61, AT65, ACH01, ACV01, ACCL1, ACKP1, ACRS1, ATRC2, ATRC8, ATRE1, AAPR15
+- config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, access, clientData
 
 ## HIPAA-Privacy 164.530(a): Privacy officer / contact person

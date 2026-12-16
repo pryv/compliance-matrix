@@ -6,6 +6,24 @@ primitive; the answer is "use the `@pryv/datastore` extension
 hook + write a custom audit storage tier". Recorded from the
 gap-probing session (Q16, 2026-05-20).
 
+**Update 2026-12-16: retentions now ship, opt-in.** The "no pruning
+primitive" below held when this note was written. Since open-pryv.io
+2.0.0-rc.99 the platform trail has an opt-in retention
+(`audit.platformTrail.retentionDays`), and from the open-pryv.io release
+after 2.0.0-rc.108 (not yet released at this update) the accounts' own
+trails have one too (`audit.accountTrails.retentionDays`, per core,
+configuration files only, `null` by default, 30 to 36500 days), with the
+hand command `bin/admin.js audit prune-users`. Neither is silent, the
+first reason below: each cut of an account's trail is first recorded in
+that trail (`account.auditPruned`, readable by the holder: when, how many,
+under which period) and, with the audit chain, anchored so that
+`bin/audit-chain.js verify` reads the trail from the cut. Both remove an
+oldest prefix only, never a selected record. The tiering pattern below
+remains the answer for keeping the records online longer than the
+operator wants them in the hot store; the built-in retentions are for
+removing them. See `data-retention-operator-owned.md` and the
+`audit` / `audit-chain` primitives.
+
 ## TL;DR
 
 Pryv ships **no `bin/audit-prune.js` primitive**. Audit growth is

@@ -342,10 +342,17 @@ HDS Activity 3 audit sub-control inherits the Pryv audit
 primitive (per-user SQLite files by default, or PostgreSQL; API
 calls on an account captured with access reference + timestamp). The retention period + log-
 review cadence are operator policy per the HDS audit pack.
+The accounts' trails are kept by default; from the open-pryv.io
+release after 2.0.0-rc.108 (not yet released at this walk) your
+retention period can be applied by each core,
+`audit.accountTrails.retentionDays` (30 to 36500 days, `null` by
+default), each cut recorded first in the account's trail `[ATRC8]`,
+`[AAPR15]`. The period is yours to set; see `iso-27001.A.8.15`.
 
 **Evidence**
 
-- tests: AT01, AT02, AT51, AT61
+- tests: AT01, AT02, AT51, AT61, ATRC8, AAPR15
+- config keys: audit.accountTrails.retentionDays
 - derives from: iso-27001.A.8.15, hipaa-security.164.312(b)
 - primitives: audit, audit-event-stream
 
