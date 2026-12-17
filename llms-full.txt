@@ -1700,8 +1700,7 @@ Per-principle breakdown, what Pryv does for you, what you do:
   export`) under the same period, since they hold the same
   personal data.
 
-  A fifth, from the open-pryv.io release after 2.0.0-rc.108 (not
-  yet released at this walk): the accounts' own audit trails, the
+  A fifth, from open-pryv.io 2.0.0-rc.109: the accounts' own audit trails, the
   record of who accessed each account's data (access ids, methods,
   times, source addresses), kept for the account's life, and after
   it under `audit.onUserDelete: keep`, with no period before that
@@ -1854,7 +1853,7 @@ Per-principle breakdown, what Pryv does for you, what you do:
 
 - tests: GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6, PTRT2, PTRT3, PTRC2, ASUC1, ASUS1, ASUL1, ASUR1, ASUL14, ASUL15, ATRC1, ATRC2, ATRC8, ATRE1, AATP5, AAPR1, AAPR15
 - specs: EVENT.BASE, STREAM.BASE
-- docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md
+- docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
 - config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays
 - primitives: access, permissions, clientData, stream, audit, account-auto-deletion, managed-storage
 - samples: scheduled-retention-job
@@ -3606,9 +3605,7 @@ gates the behaviour:
     §164.316(b)(2)(i) (6-year audit retention), MDR Art.10(8)
     (10-year device-history retention), or any regime keeping the
     audit under a separate lawful basis (GDPR Art.17(3)(b)). The
-    operator documents the retention in their DPIA. From the
-    open-pryv.io release after 2.0.0-rc.108 (not yet released at
-    this walk) that retention can be a setting: with
+    operator documents the retention in their DPIA. From open-pryv.io 2.0.0-rc.109 that retention can be a setting: with
     `audit.accountTrails.retentionDays` set, the kept trails of
     erased accounts are cut like the others, so `keep` means kept
     that many days after each record, and the boot warns about it
@@ -3961,7 +3958,7 @@ auth/delete.ts` (middleware registration).
 **Evidence**
 
 - tests: MGM11, MGD1, MGD2, MGD3, MGD4, MGD5, MGD6, MGD7, MGD8, MGD9, MGD10, MGD11, MGN1, MGN2, MGN3, MGN4, MGN5, MGN6, MGN7, MGW1, MGW2, MGW3, MGB10, MGB11, MGO1, MGO2, MGO5, MGO8, MGO9, USAD, DKP1, DLN1, DLN4, DLLW1, DADL02, CN82, DLWH1, RPLC13, DADL08, BKCU1, BKIC4, GA40, MR28, XIDD2, XIDBK1, XIDBK2, ACST3, ACST4, ACST5, ACST10, ACST15A, ADSW8, ADSW12, ADSW16, ADSW17, ADSW19, ADSW27, BKDU1, RCRG1, RCRG3, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, ERMK5, PGUG1, PGUG3, PGUG6, PGUG9, CMCER6, ERLG3, ERLG4, ERLG5, ERLG6, ERLG7, ERLG8, ERLG9, ERLGA, ERLGB, ERLA1, ERLA2, ERLA3, ERLA4, ERLA5, ERLA6, ERLR1, ERLR2, ERLR3, ERLR4, ERLR5, ERLR6, ERLR7, ERLR8, ERLR9, ERLRA, ERLT1, ERLT2, ERLT3, ERLT4, ADCL3, ADCL5, ADCL6, ADCLH, ADCLI, ADCLR, ADCLS, ADCLQ, AADL1, AADL2, AADL3, AADL5, AADL6, AADL7, AADL9, AADLF, AARS5, AARSC, AARSD, PGAL1, PGAL2, PGAL3, PGAL4, PGAL5, PGAL6, PGAL7, PGAL8, PGAL9, DCEP13, ADSW14E, ADSW14F, ADSW14G, PCD3, PCD5, PCD8, PDX8, PDX13, PDX14, ERAF1, ERAF2, ERAF3, ERAF4, ERAF5, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ERUR5, ASUS1, ASUS2, ASUS3, ASUS6, ASUS7, ASUS8, ASUS9, ASUS10, ASUS14, ASUL1, ASUL5, ASUL7, ASUL11, ASUO1, ASUO2, ASUH1, ASUB1, ASUB2, ASUB3, ASUR1, ASUR2, ASUR4, ASUR5, DRO01, DRO03, DVF01, DV2C1, DRET1, CRN01, KRAC1, KRAC4, KRG2, ATRE1, ATRE2, ATRC4
-- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
+- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/audit-setup.md
 - config keys: storages.userAccountStorage.engine, user-account.delete, audit.onUserDelete, account.autoDeletion.enabled, account.autoDeletion.maxDeletionsPerPass, account.autoDeletion.suspension.graceDays, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, managedStorage.active, managedStorage.onUserDelete, managedStorage.retentionDays, cmc.retryLoop.enabled, audit.accountTrails.retentionDays
 - primitives: event, stream, backup-restore, external-id-index, account-auto-deletion, managed-storage, delegation
 - samples: scheduled-retention-job
@@ -4495,8 +4492,7 @@ by-default settings)**:
     by choice (the trail is security evidence); the boot and
     `bin/check-config.js` warn when the trail keeps public calls
     (IP addresses) with no period, and under 365 days `[PTRC2]`.
-    Set the period your policy states. From the open-pryv.io
-    release after 2.0.0-rc.108 (not yet released at this walk) the
+    Set the period your policy states. From open-pryv.io 2.0.0-rc.109 the
     accounts' own trails have the same kind of setting,
     `audit.accountTrails.retentionDays` (per core; default `null`,
     keep, nothing removed on an upgrade) `[ATRC8]`: again not a
@@ -4570,7 +4566,7 @@ path).
 **Evidence**
 
 - tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15
-- docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, guides/group-accounts.md
+- docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, guides/group-accounts.md, customer-resources/audit-setup.md
 - config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays
 - primitives: access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage, CMC
 - context notes: privacy-by-design-and-default
@@ -4792,8 +4788,7 @@ upgrade are counted, not protected. The register's other sources
 (accesses, their versions, `clientData`) are not under this chain.
 Guide: open-pryv.io `docs/audit-chain.md`.
 
-**How far back the audit part of the register reaches (open-pryv.io,
-the release after 2.0.0-rc.108, not yet released at this walk).**
+**How far back the audit part of the register reaches (open-pryv.io 2.0.0-rc.109).**
 The accounts' trails are kept by default (`audit.accountTrails.retentionDays:
 null`) `[ATRC8]`. With a period set (30 to 36500 days, per core),
 the per-subject history reaches back that far only: each cut leaves
@@ -4965,9 +4960,7 @@ Per-aspect:
     with a pluggable LUKS/gocryptfs backend and
     env/file/exec/clevis/aws-kms key provider; operator secrets in
     PlatformDB are additionally AES-256-GCM encrypted at the
-    application layer. From the release after open-pryv.io
-    2.0.0-rc.108 (merged on master `b8cf7ee0`, not yet released at
-    this walk) that includes the third-party credentials an operator
+    application layer. From open-pryv.io 2.0.0-rc.109 (merged on master `b8cf7ee0`) that includes the third-party credentials an operator
     moves into the platform configuration store (a core's SMTP
     credential and mail service key, the SMS provider's endpoints):
     sealed, never answered, written by an owner with a recent second
@@ -6835,8 +6828,7 @@ HDS Activity 3 audit sub-control inherits the Pryv audit
 primitive (per-user SQLite files by default, or PostgreSQL; API
 calls on an account captured with access reference + timestamp). The retention period + log-
 review cadence are operator policy per the HDS audit pack.
-The accounts' trails are kept by default; from the open-pryv.io
-release after 2.0.0-rc.108 (not yet released at this walk) your
+The accounts' trails are kept by default; from open-pryv.io 2.0.0-rc.109 your
 retention period can be applied by each core,
 `audit.accountTrails.retentionDays` (30 to 36500 days, `null` by
 default), each cut recorded first in the account's trail `[ATRC8]`,
@@ -6845,6 +6837,7 @@ default), each cut recorded first in the account's trail `[ATRC8]`,
 **Evidence**
 
 - tests: AT01, AT02, AT51, AT61, ATRC8, AAPR15
+- docs: customer-resources/audit-setup.md
 - config keys: audit.accountTrails.retentionDays
 - derives from: iso-27001.A.8.15, hipaa-security.164.312(b)
 - primitives: audit, audit-event-stream
@@ -7658,8 +7651,7 @@ access category, TPO accesses, §164.512 disclosures, etc., lets
 you derive the §164.528-eligible subset (which excludes TPO).
 Six-year retention of the audit log is your operator-side
 configuration: the accounts' trails are kept by default, and from
-the open-pryv.io release after 2.0.0-rc.108 (not yet released at
-this walk) `audit.accountTrails.retentionDays` can remove their
+open-pryv.io 2.0.0-rc.109 `audit.accountTrails.retentionDays` can remove their
 oldest records (detail).
 
 **Detail**
@@ -7717,8 +7709,7 @@ chain does not make the accounting more complete: what is not
 audited (above) or a record that could not be written stays
 outside it.
 
-**The six years the accounting reaches back (open-pryv.io, the
-release after 2.0.0-rc.108, not yet released at this walk).** The
+**The six years the accounting reaches back (open-pryv.io 2.0.0-rc.109).** The
 accounts' trails are kept by default (`audit.accountTrails.retentionDays:
 null`) `[ATRC8]`. If you set a period, an accounting can only cover
 what the trail still holds: set it to 2190 days (six years) or more
@@ -9904,9 +9895,7 @@ upgrade (on a core with `versioning.forceKeepHistory` or
 backups (peer endpoints and webhook secrets in clear; delegation
 records travel sealed). Details: `iso-27001.A.8.5`.
 
-**Third-party credentials in the platform store** (open-pryv.io,
-the release after 2.0.0-rc.108, merged on master `b8cf7ee0`, not yet
-released at this walk). A core's SMTP credential and mail service
+**Third-party credentials in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`). A core's SMTP credential and mail service
 key, and the SMS provider's endpoints, which an operator may now
 hold in the platform store instead of each core's files, are stored
 encrypted (AES-256-GCM, bound to their row, padded), never in
@@ -9992,8 +9981,7 @@ authorise) can examine the history. From open-pryv.io 2.0.0-rc.108
 stored record is linked into a hash chain, on by default, that
 `bin/audit-chain.js verify` examines offline; signed checkpoints and
 an anchor copy are yours to configure (detail). Each account's
-trail is kept by default; from the open-pryv.io release after
-2.0.0-rc.108 (not yet released at this walk) an opt-in retention per
+trail is kept by default; from open-pryv.io 2.0.0-rc.109 an opt-in retention per
 core removes its oldest records, each cut first recorded in that
 trail (detail).
 
@@ -10035,8 +10023,7 @@ location, the `verify` run in your audit review with every public key
 the core signed with, and upgrading every process of a platform
 together.
 
-**Retention of the accounts' trails (open-pryv.io, the release
-after 2.0.0-rc.108, not yet released at this walk; issue
+**Retention of the accounts' trails (open-pryv.io 2.0.0-rc.109; issue
 https://github.com/pryv/open-pryv.io/issues/185; guide open-pryv.io
 `docs/audit-chain.md`, "Retention with the chain").** The record of
 activity on ePHI stays in each account's trail as long as you keep
@@ -10437,8 +10424,7 @@ record, names `--force` in the tool's log line only (see
 `iso-27001.A.8.15`). In the same release the writes of the
 `hostedSites` and `adapterRoutes` platform rows are recorded as any
 platform row, with the values before and after (see
-`iso-27001.A.8.15`). From the release after 2.0.0-rc.108 (merged on
-master `b8cf7ee0`, not yet released at this walk) a write or removal
+`iso-27001.A.8.15`). From open-pryv.io 2.0.0-rc.109 (merged on master `b8cf7ee0`) a write or removal
 of a secret row (a core's mail credential, the SMS provider's
 endpoints) is recorded with `secret: true` and the values as
 fingerprints only (`{ set, fingerprint }`), never in clear
@@ -11649,9 +11635,7 @@ Six-year is a **minimum** retention period, not a maximum
 may retain indefinitely). Pryv's audit log persists by
 default; retention beyond the minimum + any operational
 pruning are operator-driven choices (operator schedules
-archival to cold storage per their policy). From the
-open-pryv.io release after 2.0.0-rc.108 (not yet released at
-this walk) the accounts' trails have an opt-in retention per
+archival to cold storage per their policy). From open-pryv.io 2.0.0-rc.109 the accounts' trails have an opt-in retention per
 core, off by default, with a floor of 30 days: if you set one,
 setting it to at least six years is yours (detail).
 `bin/backup.js` produces the artefact the §164.316 retention
@@ -11825,8 +11809,7 @@ Whether these records
 are documentation under §164.316(b)(2)(i) is your covered entity's
 reading; the conservative one keeps them six years.
 
-**Retention of the accounts' trails** (open-pryv.io, the release
-after 2.0.0-rc.108, not yet released at this walk). Each account's
+**Retention of the accounts' trails** (open-pryv.io 2.0.0-rc.109). Each account's
 trail, the record of who accessed its data, is kept by default, as
 before: `audit.accountTrails.retentionDays`, per core and in the
 configuration files only, is `null` (nothing is removed on an
@@ -11866,7 +11849,7 @@ cannot account for it.
 **Evidence**
 
 - tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
-- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md
+- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
 - config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
 - primitives: backup-restore, audit, account-auto-deletion
 - context notes: audit-archival-via-custom-datastore
@@ -13145,9 +13128,7 @@ start and the setup checks show `key-root` as `warn` `[KRT7]`.
 Who holds the key root and when you rotate the admin key are
 yours; details on A.8.24.
 
-**Third-party credentials in the platform store** (open-pryv.io,
-the release after 2.0.0-rc.108, merged on master `b8cf7ee0`, not yet
-released at this walk; see A.8.9, A.5.17). Writing or removing a
+**Third-party credentials in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`; see A.8.9, A.5.17). Writing or removing a
 secret row (a core's mail credential, the SMS provider's endpoints)
 needs the owner permission (`config:security` for a platform row,
 `coreConfig:security` for a row of one core, which an `owner` grant
@@ -14371,7 +14352,7 @@ trail itself (`admin.platformTrail.pruned`: period, cut-off, count,
 first and last record removed; also to syslog when on); no record
 written, nothing removed `[PTRT1]`..`[PTRT9]`. Accounts' own trails
 are not touched by that pass `[PTRT9]` (they have a retention of
-their own from the release after 2.0.0-rc.108, below). `bin/admin.js audit export` writes the
+their own from 2.0.0-rc.109, below). `bin/admin.js audit export` writes the
 trail, or a time range of it, as JSON Lines with a manifest holding
 its SHA-256, and records the export with that digest in the trail
 (`admin.cli.trail.exported`, never the file path)
@@ -14399,8 +14380,7 @@ nothing `[ACPA1]`, `[ACPA2]`. A rollback to a release without the
 chain while a retention is set leaves permanent `row-missing`
 findings: set `retentionDays` to `null` before such a rollback.
 
-**Retention of the accounts' trails** (open-pryv.io, the release
-after 2.0.0-rc.108, not yet released at this walk; issue
+**Retention of the accounts' trails** (open-pryv.io 2.0.0-rc.109; issue
 https://github.com/pryv/open-pryv.io/issues/185; guide open-pryv.io
 `docs/audit-chain.md`, "Retention with the chain", and INSTALL.md,
 "Account trails: retention"). Your retention policy for the
@@ -14543,9 +14523,7 @@ no platform trail record; a write forced past a held site name
 served by a row's proxied site are not audited by the core, as for
 the sites of the files.
 
-**Secrets in the platform store** (open-pryv.io, the release after
-2.0.0-rc.108, merged on master `b8cf7ee0`, not yet released at this
-walk; see A.8.9). A write or removal of a secret row (a core's mail
+**Secrets in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`; see A.8.9). A write or removal of a secret row (a core's mail
 credential, the SMS provider's endpoints) through the API is
 recorded with the same method ids as any row
 (`system.platformConfig.set` / `.delete`, `system.coreConfig.set` /
@@ -15049,8 +15027,7 @@ key derives from `auth.adminAccessKey` even when `auth.keyRoot` is
 set: after a change of the admin key the file is ignored until the
 next load of the store rewrites it, so a core started then while
 the store does not answer runs on its files. Nothing to add to your
-key inventory beyond the admin key. From the release after
-2.0.0-rc.108 (master `5286d0ed`, not yet released at this walk) the
+key inventory beyond the admin key. From 2.0.0-rc.109 (master `5286d0ed`) the
 key derives from the key root instead (`auth.keyRoot`, else
 `auth.adminAccessKey`, label `platform-config-cache-v1:<coreId>`):
 with `auth.keyRoot` set, a rotation of the admin key keeps the file
@@ -15061,9 +15038,7 @@ same release the file may hold secrets, as the store holds them:
 sealed, each opened with the core's own key at its start (next
 paragraph) `[PSBK1]`.
 
-**Secrets sealed in the platform store** (open-pryv.io, the release
-after 2.0.0-rc.108, merged on master `b8cf7ee0`, not yet released at
-this walk; see A.8.9, A.5.17). A secret key of the platform
+**Secrets sealed in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`; see A.8.9, A.5.17). A secret key of the platform
 configuration store is written sealed in the version 2 envelope
 (AES-256-GCM, 12-byte nonce, 16-byte tag), the key, the core id and
 the time of the row in its authenticated data, the plaintext padded
@@ -15909,8 +15884,7 @@ keep its own sites (`platform.configStore.localOnly`), and copying
 the `gitops` profile again.
 
 **Secrets, the mail transport and the second factor by SMS in the
-platform store** (open-pryv.io, the release after 2.0.0-rc.108,
-merged on master `b8cf7ee0`, not yet released at this walk). A key
+platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`). A key
 of the store may be a secret (`secret: true`): its row is sealed
 (see A.8.24) and never answered; the views give `set`, a
 fingerprint, `opensHere`, why the core does not apply it
@@ -15994,7 +15968,7 @@ in the printed block only `[DLSC1]`.
 **Evidence**
 
 - tests: CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1, CKDS1, CKJA1, PCBC1, PCBC2, PCBC3, PCBC4, PCBC5, PCBC6, PCBC7, PCBC8, PCBC9, PCDF1, PCDF2, PCB20, PCK24, PCR13, PSR1, PSR2, PSR3, PSR4, PSR5, PSR6, PSR8, PSR9, PSR10, PSRA1, PSRA2, PSRA3, PSRA4, PSRA5, PSRA6, PSRA8, PSRA9, PSRA10, HSB4, PCBW7, PSRW1, PSRW8, PSEC2, PLCS5, PSEC8, PLCS7, PSEC7, PSRW3, PSRWB, PSRW9, PSRWC, PSECE, MFCDA, PSEC9, PSRW5, PSECB, PSRW4, PSCL3, PSRW7, PSECF, PSCL2, PSMG1
-- docs: customer-resources/platform-configuration.md
+- docs: customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md
 - config keys: service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, caching.isActive, caching.accessMaxAgeSeconds, limits.batch.maxTotalItems, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, limits.routing.unknownNamesPerClientPerMinute, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, socketIO.maxMessageBytes, access.maxLiveRequestsPerIp, access.unopenedRequestTtl, access.openedOnlyByAuthPage, access.requesterDisplay, accesses.maxAliasesPerAccount, accesses.deletionRecords.retentionDays, dns.defaultTTL, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, cluster.apiWorkers, cluster.hfsWorkers, cluster.previewsWorker, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, http.trustedProxies, http.responseIdleTimeoutMs, storages.platform.integrityCheckIntervalMs, auth.passwordCheckConcurrency, auth.passwordCheckQueue, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, oauth.audienceBoundSessions, platform.configStore.cacheFile, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, logs.console.level, logs.file.level, limits.account.maxEvents, limits.account.maxAttachmentBytes, limits.account.maxAccesses, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments, limits.events.maxContentBytes, hostedSites, adapterRoutes, core.secretsKey, platform.configStore.secrets, services.email.smtp.host, services.email.smtp.port, services.email.smtp.secure, services.email.url, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints, services.mfa.defaultMethod, services.mfa.methods.sms.active, services.mfa.methods.sms.mode, services.mfa.methods.sms.contentKeys, services.mfa.methods.sms.codeLength, services.mfa.methods.sms.codeTtlSeconds, services.mfa.methods.sms.sendLimits
 - primitives: audit, platform-administrators
 
@@ -16621,8 +16595,8 @@ rotate that credential at the backend if other cores should not
 have held it.
 
 **Third-party credentials in the platform store; `core.secretsKey`
-(open-pryv.io, the release after 2.0.0-rc.108, merged on master
-`b8cf7ee0`, not yet released at this walk).** A core's SMTP
+(open-pryv.io 2.0.0-rc.109, merged on master
+`b8cf7ee0`).** A core's SMTP
 credential and mail service key, and the SMS provider's endpoints
 (URLs and headers), may leave the configuration files for the
 platform store, sealed (A.8.24). The handling of that authentication
@@ -16658,6 +16632,7 @@ or `export --no-secrets`).
 **Evidence**
 
 - tests: ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9, KRT4, CKKR1, KRAC1, KRG2, PLKR1, PSRW1, PSRW6, PSRWA, PSCL1, PSCL4, PSCL5, PSEC7, PSEC8, PSRW3, PSBK3, PSEC4, PSECH, MC07D
+- docs: customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md
 - config keys: oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, auth.keyRoot, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof, core.secretsKey, platform.configStore.secrets, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints
 - primitives: system-streams, MFA, encryption-at-rest-secrets, shared-secrets
 
@@ -20293,8 +20268,7 @@ for a sealed server-only property of the access, bound to that
 access, never returned, and webhook signing secrets, the
 credentials of the CMC retry queue and those of the
 account-delegation records are sealed too; what remains in clear
-is listed on the same row. From the release after 2.0.0-rc.108
-(merged on master `b8cf7ee0`, not yet released at this walk) the
+is listed on the same row. From open-pryv.io 2.0.0-rc.109 (merged on master `b8cf7ee0`) the
 third-party credentials an operator moves into the platform store (a
 core's SMTP credential and mail service key, the SMS provider's
 endpoints) are sealed there, written only by an owner with a recent

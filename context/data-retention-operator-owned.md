@@ -79,8 +79,7 @@ streams.** (Whole accounts: account auto-deletion, since
   archive and its own retention (it holds the same personal data), and
   stating both in your records of processing. Matrix:
   `proposals/platform-trail-retention.md`.
-  From the open-pryv.io release after 2.0.0-rc.108 (not yet released at
-  this note's update), the **accounts' own audit trails** too:
+  From open-pryv.io 2.0.0-rc.109, the **accounts' own audit trails** too:
   `audit.accountTrails.retentionDays`, per core and in the configuration
   files only, `null` by default (kept for the account's life, and after it
   under `audit.onUserDelete: keep`; nothing removed on an upgrade), else

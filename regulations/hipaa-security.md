@@ -1623,9 +1623,7 @@ upgrade (on a core with `versioning.forceKeepHistory` or
 backups (peer endpoints and webhook secrets in clear; delegation
 records travel sealed). Details: `iso-27001.A.8.5`.
 
-**Third-party credentials in the platform store** (open-pryv.io,
-the release after 2.0.0-rc.108, merged on master `b8cf7ee0`, not yet
-released at this walk). A core's SMTP credential and mail service
+**Third-party credentials in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`). A core's SMTP credential and mail service
 key, and the SMS provider's endpoints, which an operator may now
 hold in the platform store instead of each core's files, are stored
 encrypted (AES-256-GCM, bound to their row, padded), never in
@@ -1711,8 +1709,7 @@ authorise) can examine the history. From open-pryv.io 2.0.0-rc.108
 stored record is linked into a hash chain, on by default, that
 `bin/audit-chain.js verify` examines offline; signed checkpoints and
 an anchor copy are yours to configure (detail). Each account's
-trail is kept by default; from the open-pryv.io release after
-2.0.0-rc.108 (not yet released at this walk) an opt-in retention per
+trail is kept by default; from open-pryv.io 2.0.0-rc.109 an opt-in retention per
 core removes its oldest records, each cut first recorded in that
 trail (detail).
 
@@ -1754,8 +1751,7 @@ location, the `verify` run in your audit review with every public key
 the core signed with, and upgrading every process of a platform
 together.
 
-**Retention of the accounts' trails (open-pryv.io, the release
-after 2.0.0-rc.108, not yet released at this walk; issue
+**Retention of the accounts' trails (open-pryv.io 2.0.0-rc.109; issue
 https://github.com/pryv/open-pryv.io/issues/185; guide open-pryv.io
 `docs/audit-chain.md`, "Retention with the chain").** The record of
 activity on ePHI stays in each account's trail as long as you keep
@@ -2156,8 +2152,7 @@ record, names `--force` in the tool's log line only (see
 `iso-27001.A.8.15`). In the same release the writes of the
 `hostedSites` and `adapterRoutes` platform rows are recorded as any
 platform row, with the values before and after (see
-`iso-27001.A.8.15`). From the release after 2.0.0-rc.108 (merged on
-master `b8cf7ee0`, not yet released at this walk) a write or removal
+`iso-27001.A.8.15`). From open-pryv.io 2.0.0-rc.109 (merged on master `b8cf7ee0`) a write or removal
 of a secret row (a core's mail credential, the SMS provider's
 endpoints) is recorded with `secret: true` and the values as
 fingerprints only (`{ set, fingerprint }`), never in clear
@@ -3368,9 +3363,7 @@ Six-year is a **minimum** retention period, not a maximum
 may retain indefinitely). Pryv's audit log persists by
 default; retention beyond the minimum + any operational
 pruning are operator-driven choices (operator schedules
-archival to cold storage per their policy). From the
-open-pryv.io release after 2.0.0-rc.108 (not yet released at
-this walk) the accounts' trails have an opt-in retention per
+archival to cold storage per their policy). From open-pryv.io 2.0.0-rc.109 the accounts' trails have an opt-in retention per
 core, off by default, with a floor of 30 days: if you set one,
 setting it to at least six years is yours (detail).
 `bin/backup.js` produces the artefact the §164.316 retention
@@ -3544,8 +3537,7 @@ Whether these records
 are documentation under §164.316(b)(2)(i) is your covered entity's
 reading; the conservative one keeps them six years.
 
-**Retention of the accounts' trails** (open-pryv.io, the release
-after 2.0.0-rc.108, not yet released at this walk). Each account's
+**Retention of the accounts' trails** (open-pryv.io 2.0.0-rc.109). Each account's
 trail, the record of who accessed its data, is kept by default, as
 before: `audit.accountTrails.retentionDays`, per core and in the
 configuration files only, is `null` (nothing is removed on an
@@ -3585,7 +3577,7 @@ cannot account for it.
 **Evidence**
 
 - tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
-- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md
+- docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
 - config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
 - primitives: backup-restore, audit, account-auto-deletion
 - context notes: audit-archival-via-custom-datastore

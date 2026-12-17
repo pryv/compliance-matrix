@@ -479,8 +479,7 @@ for a sealed server-only property of the access, bound to that
 access, never returned, and webhook signing secrets, the
 credentials of the CMC retry queue and those of the
 account-delegation records are sealed too; what remains in clear
-is listed on the same row. From the release after 2.0.0-rc.108
-(merged on master `b8cf7ee0`, not yet released at this walk) the
+is listed on the same row. From open-pryv.io 2.0.0-rc.109 (merged on master `b8cf7ee0`) the
 third-party credentials an operator moves into the platform store (a
 core's SMTP credential and mail service key, the SMS provider's
 endpoints) are sealed there, written only by an owner with a recent
