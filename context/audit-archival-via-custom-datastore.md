@@ -9,8 +9,7 @@ gap-probing session (Q16, 2026-05-20).
 **Update 2026-12-16: retentions now ship, opt-in.** The "no pruning
 primitive" below held when this note was written. Since open-pryv.io
 2.0.0-rc.99 the platform trail has an opt-in retention
-(`audit.platformTrail.retentionDays`), and from the open-pryv.io release
-after 2.0.0-rc.108 (not yet released at this update) the accounts' own
+(`audit.platformTrail.retentionDays`), and from open-pryv.io 2.0.0-rc.109 the accounts' own
 trails have one too (`audit.accountTrails.retentionDays`, per core,
 configuration files only, `null` by default, 30 to 36500 days), with the
 hand command `bin/admin.js audit prune-users`. Neither is silent, the

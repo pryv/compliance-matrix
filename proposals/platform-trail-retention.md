@@ -117,8 +117,7 @@ No tier shift: the period, the archive and the decision stay the operator's.
    removal (`VACUUM` with the core stopped).
 5. Accounts' own audit trails still have no retention. Update
    2026-12-16: they get their own opt-in retention,
-   `audit.accountTrails.retentionDays`, in the open-pryv.io release after
-   2.0.0-rc.108 (issue https://github.com/pryv/open-pryv.io/issues/185;
+   `audit.accountTrails.retentionDays`, in open-pryv.io 2.0.0-rc.109 (issue https://github.com/pryv/open-pryv.io/issues/185;
    no chip was queued; walked in `UPDATE-TRIGGERS.md`, Section A,
    "Accounts' audit trails: opt-in retention").
 6. `audit prune` is a deletion path that exists with no key set, for whoever

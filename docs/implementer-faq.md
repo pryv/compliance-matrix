@@ -926,8 +926,7 @@ release from 2.0.0-rc.5 on.
 ### Q16: Audit log archival + pruning: what's the operator's story for a deployment running 5–10 years?
 
 **Update 2026-12-16: built-in retentions, opt-in (the platform trail's
-since open-pryv.io 2.0.0-rc.99; the accounts' trails' from the release
-after 2.0.0-rc.108, not yet released at this update).** Both are per
+since open-pryv.io 2.0.0-rc.99; the accounts' trails' from open-pryv.io 2.0.0-rc.109).** Both are per
 core, in the configuration files only, `null` (kept) by default, else 30
 to 36500 days: `audit.platformTrail.retentionDays` and
 `audit.accountTrails.retentionDays`. Each cut removes an oldest prefix

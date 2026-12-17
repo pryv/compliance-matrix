@@ -384,8 +384,7 @@ requirements:
       you derive the §164.528-eligible subset (which excludes TPO).
       Six-year retention of the audit log is your operator-side
       configuration: the accounts' trails are kept by default, and from
-      the open-pryv.io release after 2.0.0-rc.108 (not yet released at
-      this walk) `audit.accountTrails.retentionDays` can remove their
+      open-pryv.io 2.0.0-rc.109 `audit.accountTrails.retentionDays` can remove their
       oldest records (detail).
     detail: |
       The accounting must include: date, recipient, brief description
@@ -441,8 +440,7 @@ requirements:
       audited (above) or a record that could not be written stays
       outside it.
 
-      **The six years the accounting reaches back (open-pryv.io, the
-      release after 2.0.0-rc.108, not yet released at this walk).** The
+      **The six years the accounting reaches back (open-pryv.io 2.0.0-rc.109).** The
       accounts' trails are kept by default (`audit.accountTrails.retentionDays:
       null`) `[ATRC8]`. If you set a period, an accounting can only cover
       what the trail still holds: set it to 2190 days (six years) or more

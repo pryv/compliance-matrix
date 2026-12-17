@@ -611,9 +611,7 @@ requirements:
       Who holds the key root and when you rotate the admin key are
       yours; details on A.8.24.
 
-      **Third-party credentials in the platform store** (open-pryv.io,
-      the release after 2.0.0-rc.108, merged on master `b8cf7ee0`, not yet
-      released at this walk; see A.8.9, A.5.17). Writing or removing a
+      **Third-party credentials in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`; see A.8.9, A.5.17). Writing or removing a
       secret row (a core's mail credential, the SMS provider's endpoints)
       needs the owner permission (`config:security` for a platform row,
       `coreConfig:security` for a row of one core, which an `owner` grant
@@ -1814,7 +1812,7 @@ requirements:
       first and last record removed; also to syslog when on); no record
       written, nothing removed `[PTRT1]`..`[PTRT9]`. Accounts' own trails
       are not touched by that pass `[PTRT9]` (they have a retention of
-      their own from the release after 2.0.0-rc.108, below). `bin/admin.js audit export` writes the
+      their own from 2.0.0-rc.109, below). `bin/admin.js audit export` writes the
       trail, or a time range of it, as JSON Lines with a manifest holding
       its SHA-256, and records the export with that digest in the trail
       (`admin.cli.trail.exported`, never the file path)
@@ -1842,8 +1840,7 @@ requirements:
       chain while a retention is set leaves permanent `row-missing`
       findings: set `retentionDays` to `null` before such a rollback.
 
-      **Retention of the accounts' trails** (open-pryv.io, the release
-      after 2.0.0-rc.108, not yet released at this walk; issue
+      **Retention of the accounts' trails** (open-pryv.io 2.0.0-rc.109; issue
       https://github.com/pryv/open-pryv.io/issues/185; guide open-pryv.io
       `docs/audit-chain.md`, "Retention with the chain", and INSTALL.md,
       "Account trails: retention"). Your retention policy for the
@@ -1986,9 +1983,7 @@ requirements:
       served by a row's proxied site are not audited by the core, as for
       the sites of the files.
 
-      **Secrets in the platform store** (open-pryv.io, the release after
-      2.0.0-rc.108, merged on master `b8cf7ee0`, not yet released at this
-      walk; see A.8.9). A write or removal of a secret row (a core's mail
+      **Secrets in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`; see A.8.9). A write or removal of a secret row (a core's mail
       credential, the SMS provider's endpoints) through the API is
       recorded with the same method ids as any row
       (`system.platformConfig.set` / `.delete`, `system.coreConfig.set` /
@@ -2484,8 +2479,7 @@ requirements:
       set: after a change of the admin key the file is ignored until the
       next load of the store rewrites it, so a core started then while
       the store does not answer runs on its files. Nothing to add to your
-      key inventory beyond the admin key. From the release after
-      2.0.0-rc.108 (master `5286d0ed`, not yet released at this walk) the
+      key inventory beyond the admin key. From 2.0.0-rc.109 (master `5286d0ed`) the
       key derives from the key root instead (`auth.keyRoot`, else
       `auth.adminAccessKey`, label `platform-config-cache-v1:<coreId>`):
       with `auth.keyRoot` set, a rotation of the admin key keeps the file
@@ -2496,9 +2490,7 @@ requirements:
       sealed, each opened with the core's own key at its start (next
       paragraph) `[PSBK1]`.
 
-      **Secrets sealed in the platform store** (open-pryv.io, the release
-      after 2.0.0-rc.108, merged on master `b8cf7ee0`, not yet released at
-      this walk; see A.8.9, A.5.17). A secret key of the platform
+      **Secrets sealed in the platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`; see A.8.9, A.5.17). A secret key of the platform
       configuration store is written sealed in the version 2 envelope
       (AES-256-GCM, 12-byte nonce, 16-byte tag), the key, the core id and
       the time of the row in its authenticated data, the plaintext padded
@@ -2868,7 +2860,7 @@ requirements:
     pryv_primitives: [audit, platform-administrators]
     config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, caching.isActive, caching.accessMaxAgeSeconds, limits.batch.maxTotalItems, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, limits.routing.unknownNamesPerClientPerMinute, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, socketIO.maxMessageBytes, access.maxLiveRequestsPerIp, access.unopenedRequestTtl, access.openedOnlyByAuthPage, access.requesterDisplay, accesses.maxAliasesPerAccount, accesses.deletionRecords.retentionDays, dns.defaultTTL, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, cluster.apiWorkers, cluster.hfsWorkers, cluster.previewsWorker, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, http.trustedProxies, http.responseIdleTimeoutMs, storages.platform.integrityCheckIntervalMs, auth.passwordCheckConcurrency, auth.passwordCheckQueue, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, oauth.audienceBoundSessions, platform.configStore.cacheFile, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, logs.console.level, logs.file.level, limits.account.maxEvents, limits.account.maxAttachmentBytes, limits.account.maxAccesses, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments, limits.events.maxContentBytes, hostedSites, adapterRoutes, core.secretsKey, platform.configStore.secrets, services.email.smtp.host, services.email.smtp.port, services.email.smtp.secure, services.email.url, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints, services.mfa.defaultMethod, services.mfa.methods.sms.active, services.mfa.methods.sms.mode, services.mfa.methods.sms.contentKeys, services.mfa.methods.sms.codeLength, services.mfa.methods.sms.codeTtlSeconds, services.mfa.methods.sms.sendLimits]
     tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1, CKDS1, CKJA1, PCBC1, PCBC2, PCBC3, PCBC4, PCBC5, PCBC6, PCBC7, PCBC8, PCBC9, PCDF1, PCDF2, PCB20, PCK24, PCR13, PSR1, PSR2, PSR3, PSR4, PSR5, PSR6, PSR8, PSR9, PSR10, PSRA1, PSRA2, PSRA3, PSRA4, PSRA5, PSRA6, PSRA8, PSRA9, PSRA10, HSB4, PCBW7, PSRW1, PSRW8, PSEC2, PLCS5, PSEC8, PLCS7, PSEC7, PSRW3, PSRWB, PSRW9, PSRWC, PSECE, MFCDA, PSEC9, PSRW5, PSECB, PSRW4, PSCL3, PSRW7, PSECF, PSCL2, PSMG1]
-    docs: [customer-resources/platform-configuration.md]
+    docs: [customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md]
     overview: |
       Pryv configuration lives in
       `default-config.yml` + `override-config.yml` + `host-config.yml`
@@ -3318,8 +3310,7 @@ requirements:
       the `gitops` profile again.
 
       **Secrets, the mail transport and the second factor by SMS in the
-      platform store** (open-pryv.io, the release after 2.0.0-rc.108,
-      merged on master `b8cf7ee0`, not yet released at this walk). A key
+      platform store** (open-pryv.io 2.0.0-rc.109, merged on master `b8cf7ee0`). A key
       of the store may be a secret (`secret: true`): its row is sealed
       (see A.8.24) and never answered; the views give `set`, a
       fingerprint, `opensHere`, why the core does not apply it
@@ -3785,6 +3776,7 @@ requirements:
     draft: true
     pryv_primitives: [system-streams, MFA, encryption-at-rest-secrets, shared-secrets]
     config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, auth.keyRoot, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof, core.secretsKey, platform.configStore.secrets, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints]
+    docs: [customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md]
     tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9, KRT4, CKKR1, KRAC1, KRG2, PLKR1, PSRW1, PSRW6, PSRWA, PSCL1, PSCL4, PSCL5, PSEC7, PSEC8, PSRW3, PSBK3, PSEC4, PSECH, MC07D]
     planned:
       - kind: enhancement
@@ -4006,8 +3998,8 @@ requirements:
       have held it.
 
       **Third-party credentials in the platform store; `core.secretsKey`
-      (open-pryv.io, the release after 2.0.0-rc.108, merged on master
-      `b8cf7ee0`, not yet released at this walk).** A core's SMTP
+      (open-pryv.io 2.0.0-rc.109, merged on master
+      `b8cf7ee0`).** A core's SMTP
       credential and mail service key, and the SMS provider's endpoints
       (URLs and headers), may leave the configuration files for the
       platform store, sealed (A.8.24). The handling of that authentication

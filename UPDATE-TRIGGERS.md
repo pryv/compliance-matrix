@@ -7450,11 +7450,13 @@ released at this walk" / "at this note's update" removed from
 (6 places); every code of the table is in the tag's test files (validated
 against the tag's tree); heading renamed. Step 2 done: the developer site
 pages named in "Where the work lives" and in `iso-27001.A.8.9`.
-### Accounts' audit trails: opt-in retention, `bin/admin.js audit prune-users`, `verify --no-account-cuts` (open-pryv.io, the release after 2.0.0-rc.108, not yet released at this walk; rows walked 2026-12-16)
+### Accounts' audit trails: opt-in retention, `bin/admin.js audit prune-users`, `verify --no-account-cuts` (open-pryv.io 2.0.0-rc.109, tag on `987a3194`, released 2026-12-17; rows walked 2026-12-16)
 
 **Where the work lives.** open-pryv.io master `f2d1983d` (merged
-2026-12-16, after the 2.0.0-rc.108 cut), to ship in the release after
-2.0.0-rc.108 (version name unconfirmed).
+2026-12-16, after the 2.0.0-rc.108 cut), shipped in 2.0.0-rc.109 (tag on
+`987a3194`, released 2026-12-17), with the audit restore hardening
+`fd6e02aa` (a WARN when the backup's claimed chain head is not in the kept
+trail, an ERROR when `account.restored` is outside the chain).
 Public issue: https://github.com/pryv/open-pryv.io/issues/185. Code:
 `config/default-config.yml` (`audit.accountTrails.retentionDays: null`),
 `config/plugins/config-validation.js` (`checkAccountTrailsRetention`) and
@@ -7468,16 +7470,17 @@ pass, chained after the platform trail's, after each account auto-deletion
 sweep), `bin/admin.js` (`audit prune-users`), `bin/audit-chain.js`
 (`verify` from an account trail's prune anchor, `--no-account-cuts`), the
 audit storage conformance suites. Public evidence: CHANGELOG-v2
-`## Unreleased` "New, opt-in: retention of the accounts' audit trails",
+`## 2.0.0-rc.109` "New, opt-in: retention of the accounts' audit trails",
 "`bin/audit-chain.js verify`: accounts' trails read from their prune
 anchor, `--no-account-cuts`", "New command: `bin/admin.js audit
 prune-users`"; `docs/audit-chain.md` "Retention with the chain" ("The
 accounts' trails", "Verifying a cut account trail"); `INSTALL.md`
-"Account trails: retention". Developer site: dev-site2 `main` (unpublished
-at this walk) `customer-resources/audit-setup.md` "Retention of the
-accounts' trails", `guides/audit-logs.md` "The retention of the trail",
-`customer-resources/admin-audit.md` and `backup.md` (bullets), the change
-log section "Release after 2.0.0-rc.108"; published with that release.
+"Account trails: retention". Developer site (published 2026-12-17 with
+2.0.0-rc.109): `customer-resources/audit-setup.md` "Retention of the
+accounts' trails", `guides/audit-logs.md` "The retention of the trail"
+and "Checking a trail offline", `customer-resources/admin-audit.md` and
+`backup.md` (bullets), `/reference-admin/` (`audit prune-users`,
+`--no-account-cuts`), the change log section "2.0.0-rc.109".
 
 What changes for the implementer: each account's trail, kept for the
 account's life (and after it under `audit.onUserDelete: keep`) with no
@@ -7608,13 +7611,35 @@ At release:
    `AATP`, `AAPR`, `AAPU`, `ACH36` codes, the primitive, FAQ, context
    and proposal additions, and this block.
 
-### Secrets in the platform store: a core's mail transport, the second factor by SMS, `core.secretsKey`; the boot cache `mac` from the key root (open-pryv.io, the release after 2.0.0-rc.108, not yet released at this walk; rows walked 2026-12-16)
+**Applied 2026-12-17** (open-pryv.io 2.0.0-rc.109, tag on `987a3194`):
+step 1: merge `f2d1983d` already recorded here and in the B.11 entry; the
+tag contains it and `fd6e02aa` (restore hardening), and the contract is
+the one walked (range 30 to 36500, default `null`, record first, the hand
+command's floor, the verifier's readings): no re-walk. Step 2 done: "the
+release after 2.0.0-rc.108" replaced by 2.0.0-rc.109 and "not yet
+released at this walk" / "at this note's update" / "at this update"
+removed from every place listed (`hipaa-security.164.312(b)` overview and
+detail, `164.316(b)(2)(i)` overview and detail, `hipaa-privacy.164.528`
+overview and detail, `iso-27001.A.8.15` two places, `gdpr.Art.5`,
+`Art.17`, `Art.25`, `Art.30`, `hds.Activity.3.audit`, the `audit`
+primitive two places, the `audit-chain` primitive, FAQ Q16, the two
+context notes, the platform trail proposal's residual 5); every code of
+the table is in the tag's test files (validated against the tag's tree);
+heading renamed. Step 3 done: `customer-resources/audit-setup.md` added
+to the `docs:` of `hipaa-security.164.316(b)(2)(i)`, `gdpr.Art.5`,
+`Art.17`, `Art.25` and `hds.Activity.3.audit` (`164.312(b)`, `164.528`,
+`iso-27001.A.8.15` and `gdpr.Art.30` held it already).
+
+### Secrets in the platform store: a core's mail transport, the second factor by SMS, `core.secretsKey`; the boot cache `mac` from the key root (open-pryv.io 2.0.0-rc.109, tag on `987a3194`, released 2026-12-17; rows walked 2026-12-16)
 
 **Where the work lives.** open-pryv.io master `b8cf7ee0` (merge of the
 secrets branch, 2026-12-16, after the 2.0.0-rc.108 cut; branch commits
 `e7063a18` to `453cf05b`), and master `5286d0ed` (the boot cache `mac`
-keyed from the key root, merged just before), to ship in the release
-after 2.0.0-rc.108 (version name unconfirmed). Code:
+keyed from the key root, merged just before), shipped in 2.0.0-rc.109
+(tag on `987a3194`, released 2026-12-17) with their follow-ups (an SMS
+endpoint header value with a line break refused, `import` judged as a
+load reads, the sender `appliesAt: 'live'`, `cache show` naming the
+API's release). Code:
 `components/business/src/platformConfig/secrets.ts` (`seal` / `open`,
 the sealed object `{ sealed: 'v1', at, enc, kc, fp, dest? }`, the two
 keys, the key check, the fingerprint, `describeCoreSecretsKey`,
@@ -7638,13 +7663,13 @@ redaction, scope reload logged by key names), `bin/platform-config.js`
 `business/src/bootstrap/applyBundle.ts` (`core.secretsKey` generated),
 `config-validation.js`, `bin/check-config.js`,
 `config/lockdown-profiles/gitops.yml`. Public evidence: CHANGELOG-v2
-`## Unreleased` "Secrets in the platform store: mail transport per core,
+`## 2.0.0-rc.109` "Secrets in the platform store: mail transport per core,
 second factor by SMS" and "Boot cache: keyed from the key root, ignored
 once after the upgrade"; CHANGELOG-v2-back "Platform configuration:
 secrets sealed in the store" and "Platform configuration boot cache: the
 `mac` keyed from the key root"; `INSTALL.md` "Secrets in the platform
-store and `core.secretsKey`"; `AGENTS.md`. Developer site: dev-site2
-`main` `d50296d` (unpublished at this walk) `customer-resources/
+store and `core.secretsKey`"; `AGENTS.md`. Developer site (dev-site2
+`d50296d`, published 2026-12-17 with 2.0.0-rc.109): `customer-resources/
 platform-configuration.md` "Secrets in the platform store" (with
 "`core.secretsKey`: the key of a core's own secrets", "Secrets from a
 core's shell") and "Second factor by SMS", `emails-setup.md` "SMTP
@@ -7652,8 +7677,7 @@ credentials per core from the portal", `mfa.md` "SMS settings in the
 platform store", `administrators.md`, `admin-audit.md`, `backup.md`,
 `single-node-to-cluster.md`, `pryv.io-setup.md`, the administration
 reference (secret views, `clearSecrets`, refusals, List cores), the
-change log section "Release after 2.0.0-rc.108"; published with that
-release.
+change log section "2.0.0-rc.109".
 
 What changes for the implementer: third-party credentials (a core's SMTP
 credential and mail service key, the SMS provider's endpoints) may leave
@@ -7727,8 +7751,8 @@ Walked without change:
 - **`hipaa-security.164.312(c)(1)`, `(c)(2)`** (integrity of ePHI): no
   ePHI concerned.
 - **The boot-cache block above, at-release step 4** ("if the `mac` key
-  moves to `auth.keyRoot`"): it moved on master `5286d0ed`, for the
-  release after 2.0.0-rc.108, not in 2.0.0-rc.108; the A.8.24 paragraph
+  moves to `auth.keyRoot`"): it moved on master `5286d0ed`, released in
+  2.0.0-rc.109, not in 2.0.0-rc.108; the A.8.24 paragraph
   keeps the released wording and gains a sentence for this release (in
   the table above).
 
@@ -7801,6 +7825,22 @@ At release:
    sentence of A.8.15.
 4. **Withdrawn before release.** Remove the sentences, the codes and the
    config keys added above, the two primitive bullets and this block.
+
+**Applied 2026-12-17** (open-pryv.io 2.0.0-rc.109, tag on `987a3194`):
+step 1 done: the tag contains `b8cf7ee0` and `5286d0ed`; "the release
+after 2.0.0-rc.108" replaced by 2.0.0-rc.109 and "not yet released at
+this walk" removed from `iso-27001.A.8.24` (two places), `A.5.17`,
+`A.8.9`, `A.8.15`, `A.8.2`, `hipaa-security.164.312(a)(2)(iv)`,
+`164.312(b)`, `gdpr.Art.32`, `soc2.CC6.1` and the two primitive bullets
+(12 places); every code of the table is in the tag's test files
+(validated against the tag's tree); heading renamed. Step 2 done:
+`customer-resources/emails-setup.md` and `customer-resources/mfa.md`
+added to the `docs:` of `iso-27001.A.8.9` (beside
+`platform-configuration.md`), and the three pages to `A.5.17` (no
+`docs:` before). Step 3 not done: no upstream check of the master and
+worker logs is recorded in the tag; the A.8.15 sentence stays. Open
+point 2 is closed by the tag: `services.email.from.name` / `.address`
+are `appliesAt: 'live'` there (no row cited it).
 
 ### Plugin-internal streams: one rule on every read and write path (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-16)
 
@@ -12098,8 +12138,8 @@ rows in the Section A entry `AUDIT-LOG-CHAINING`:
 No response header changes.
 
 **Walked 2026-12-16 for the accounts' trail retention (open-pryv.io
-master `f2d1983d`, to ship in the
-release after 2.0.0-rc.108, not yet released at this walk)**, rows in the
+master `f2d1983d`, released in 2.0.0-rc.109, tag on `987a3194`,
+2026-12-17)**, rows in the
 Section A entry "Accounts' audit trails: opt-in retention":
 - **New key `audit.accountTrails.retentionDays`** (per core, configuration
   files only; classified core; unknown to the platform configuration
@@ -12146,8 +12186,8 @@ Section A entry "Accounts' audit trails: opt-in retention":
 No response header changes.
 
 **Walked 2026-12-16 for the secrets in the platform store (open-pryv.io
-master `b8cf7ee0` and `5286d0ed`, to ship in the release after
-2.0.0-rc.108, not yet released at this walk)**, rows in the Section A
+master `b8cf7ee0` and `5286d0ed`, released in 2.0.0-rc.109, tag on
+`987a3194`, 2026-12-17)**, rows in the Section A
 entry "Secrets in the platform store":
 - **New key `core.secretsKey`** (per core, configuration files only,
   classified secret; at least 32 characters used as is; generated by
