@@ -7894,6 +7894,25 @@ streams and, with delegation turned off, read the delegation events by id,
 delete the streams or write events there; an app or shared access with a
 stored grant inside a region read through it.
 
+**Named-only regions (shared secrets, emails), open-pryv.io master merge
+`3711779a` (2026-12-17), same release.** The shared-secrets namespace and
+the emails container are folded into the same table as named-only regions
+(CHANGELOG-v2 `## Unreleased` "Shared secrets and the emails container: one
+rule on every read path"): never in a wildcard read; an app or shared access
+reaches only its own shared-secret substream and nothing of the emails
+container, on every read path. New: the emails container is no longer listed
+to such an access and its `parentId` answers `403`; a stream id of another
+access's shared secrets is refused whether it exists or not; a local-prefixed
+spelling answers as the plain one; anything below the emails container is
+withheld whatever the permissions. An app naming `:_emails:` in `events.get`
+still gets an empty list. Rows extended: `iso-27001.A.8.3`,
+`hipaa-security.164.312(a)(1)` (one sentence each), the `shared-secrets`
+primitive ("Per-access isolation"). Tests `[NMR1]`..`[NMRG]`, in the prose
+only, as above. Code pointer unchanged. Developer site: dev-site2 `main`
+(unpublished at this walk): `guides/email-verification.md` "Reading the
+status back", the reference of `streams.get` `parentId` and `events.get`
+`streams`, the change log bullet.
+
 **No Section A slug, no `planned:` chip, no proposal**, no tier shift;
 `reviewed_at` left unchanged. Prose only at this walk: the test codes are
 on the branch, not on master, so they are cited in the prose and join the
@@ -7939,9 +7958,10 @@ At release:
    released at this walk" / "at this note's update" from
    `iso-27001.A.8.3`, `A.5.15`, `hipaa-security.164.312(a)(1)` (two
    places), `gdpr.Art.32`, `soc2.CC6.1`, the two context notes, the
-   `webhooks` primitive bullet and the rc.92 block pointer; add the codes
-   cited in the prose to the rows' `tests:` (`HDN3`..`HDNP`, `PVX3`,
-   `HFX3`, `VC11`); check every code is in the tag's test files, run
+   `webhooks` primitive bullet, the `shared-secrets` primitive bullet and
+   the rc.92 block pointer; add the codes cited in the prose to the rows'
+   `tests:` (`HDN3`..`HDNP`, `PVX3`, `HFX3`, `VC11`, and `NMR1`..`NMRG` on
+   `iso-27001.A.8.3` and `hipaa-security.164.312(a)(1)`); check every code is in the tag's test files, run
    `npm run validate` against the tag's tree and rename this heading with
    the tag and its date.
 3. **Developer site.** When dev-site2 publishes the pages named above, add

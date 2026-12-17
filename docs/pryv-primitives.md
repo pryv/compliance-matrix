@@ -633,7 +633,14 @@ key instead of embedding the credential in a URL
   never reaches the server).
 - **Per-access isolation + opt-out**: items live under the reserved
   `:_shared-secrets:<accessId>` namespace, an access only sees its
-  own, items stay out of wildcard `events.get`, and the events API
+  own, the namespace being a named-only region of the platform's
+  table of stream regions
+  (`open-pryv.io/components/business/src/streams/hiddenRegions.ts`,
+  the same rule on every read path, listing and deletion records
+  included, whatever the stream id's `:local:` spelling; from the
+  release after open-pryv.io 2.0.0-rc.109, not yet released at this
+  walk, another access's substream is refused whether it exists or
+  not) `[NMR3]`, `[NMR6]`, `[NMR7]`, `[NMRE]`, items stay out of wildcard `events.get`, and the events API
   refuses to create, modify, or move `shared-secret/item` events (no
   forged redeemables). A `{ feature: "secretSharing", setting:
   "forbidden" }` permission opts an access out; it is inherited by

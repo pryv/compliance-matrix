@@ -712,6 +712,17 @@ requirements:
       check `[HDNJ]`, `[HDNO]`, `[HDNK]`, `[HDNP]`. The one exception is
       the cross-account consent link's own access, which reads its offer
       and writes its answer into its own responses stream.
+      The same table holds the shared-secrets namespace and the emails
+      container as named-only regions: never in a wildcard read; an app
+      or shared access reaches only its own shared-secret substream and
+      nothing of the emails container, on every read path (events,
+      single reads, stream listing, `parentId`, deletion records); from
+      the release after open-pryv.io 2.0.0-rc.109 (not yet released at
+      this walk) the emails container is no longer listed to such an
+      access, a stream id of another access's shared secrets is refused
+      whether it exists or not, and anything below the emails container
+      is withheld whatever the access's permissions `[NMR1]`..`[NMR6]`,
+      `[NMR7]`..`[NMRC]`, `[NMRD]`..`[NMRG]`.
       Kept by design: a producer holding `create-only` or `contribute`
       on one stream of a series event may still append high-frequency
       points to it without reading it (no content is returned), and
