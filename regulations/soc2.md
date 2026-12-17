@@ -499,7 +499,11 @@ login on the controlled account (a personal token with no
 forge-protected delegation marker). The `:_delegation:*`
 namespace is plugin-owned and guarded (no user create/write/
 delete; internal subtree read-guarded and excluded from wildcard
-reads); each delegate's actions are audited on the controlled
+reads; from the release after open-pryv.io 2.0.0-rc.109, not yet
+released at this walk, hidden from every read and write of every
+access, the personal one included, whether the plugin is active or
+not, and never grantable `[HDN5]`, `[HDN9]`, `[HDNE]`, `[HDNP]`;
+see `iso-27001.A.8.3`); each delegate's actions are audited on the controlled
 account. From open-pryv.io 2.0.0-rc.94 the credentials the plugin's
 records keep (the control endpoint with which delegate tokens are
 minted, the notify endpoint, the invite capability URL) are stored

@@ -3970,7 +3970,14 @@ Per-aspect:
     carrying no forge-protected delegation marker). The whole
     `:_delegation:*` namespace is plugin-owned and guarded (no
     user create/write/delete; internal subtree read-guarded and
-    excluded from wildcard reads). Since open-pryv.io 2.0.0-rc.56
+    excluded from wildcard reads; from the release after
+    open-pryv.io 2.0.0-rc.109, not yet released at this walk,
+    hidden from every read and write of every access, the
+    personal one included, whether the plugin is active or not,
+    and never grantable: a permission on it is refused at access
+    creation and update for every access, and a stored one reads
+    nothing `[HDN5]`, `[HDN9]`, `[HDNE]`, `[HDNP]`; see
+    `iso-27001.A.8.3`). Since open-pryv.io 2.0.0-rc.56
     that holds for every token, the owner's included, whatever
     spelling of the stream id a request uses, and also refuses
     creating a stream under, or moving one into, the namespace
