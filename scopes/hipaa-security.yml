@@ -1086,7 +1086,17 @@ requirements:
       nothing; and no API write reaches them (stream create, update and
       delete answered as for a missing stream, event writes refused
       before any existence check) `[HDN3]`..`[HDNI]`, `[HDNJ]`, `[HDNO]`,
-      `[HDNK]`, `[HDNP]`, `[HDNA]`, `[PVX3]`, `[HFX3]`, `[HDNE]`. Kept by design: high-frequency points appended
+      `[HDNK]`, `[HDNP]`, `[HDNA]`, `[PVX3]`, `[HFX3]`, `[HDNE]`. The
+      same table holds the shared-secrets namespace and the emails
+      container as named-only regions: never in a wildcard read; an app
+      or shared access reaches only its own shared-secret substream and
+      nothing of the emails container, on every read path (events,
+      single reads, stream listing, `parentId`, deletion records); from
+      the same release the emails container is no longer listed to such
+      an access, a stream id of another access's shared secrets is
+      refused whether it exists or not, and anything below the emails
+      container is withheld whatever the access's permissions
+      `[NMR1]`..`[NMR6]`, `[NMR7]`..`[NMRC]`, `[NMRD]`..`[NMRG]`. Kept by design: high-frequency points appended
       by a producer with `create-only` or `contribute` on one stream of
       a series event (no content returned), and `streams.delete` within
       its `manage` scope. See `iso-27001.A.8.3`.
