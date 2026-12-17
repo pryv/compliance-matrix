@@ -7804,9 +7804,10 @@ At release:
 
 ### Plugin-internal streams: one rule on every read and write path (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-16)
 
-**Where the work lives.** open-pryv.io branch `feat/hidden-regions` (head
-`c088744f` at this walk, master merged into it), held out of 2.0.0-rc.109,
-to ship in the release after 2.0.0-rc.109 (version name unconfirmed). Code:
+**Where the work lives.** open-pryv.io master, merge `ad7a32e7` (2026-12-17,
+branch `feat/hidden-regions` head `c1581f40`, deleted), held out of
+2.0.0-rc.109, to ship in the release after 2.0.0-rc.109 (version name
+unconfirmed). Code:
 `components/business/src/streams/hiddenRegions.ts` (the table; each plugin
 declares its `HIDDEN_REGION` in its constants module), the read paths
 (`events.get` scrub and expansion, `events.getOne`, `streams.get`,
@@ -7890,8 +7891,9 @@ Section B:
 - **B.2 to B.11**: none (no config key, no audit method, no engine).
 
 At release:
-1. **Merge.** Record the master merge SHA in "Where the work lives". If the
-   merge changes the contract, re-walk the sentences.
+1. **Merge.** Done 2026-12-17: master merge `ad7a32e7` recorded above; the
+   merge brought only the rc.109 release notes, the platform-store secrets
+   follow-ups and an rqlited start fix, none of which changes this contract.
 2. **Release.** Replace "the release after 2.0.0-rc.109" with the tagged
    version (the words may be split by line breaks) and remove "not yet
    released at this walk" / "at this note's update" from
