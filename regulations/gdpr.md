@@ -2561,7 +2561,14 @@ derived ledger key comes from `auth.keyRoot` when it is set:
 with the root set to the current admin key value, an admin-key
 rotation no longer changes the ledger key, and a core whose root
 changed refuses to start rather than disarming the ledger
-silently `[KRAC1]`, `[KRAC4]`, `[KRG2]`.
+silently `[KRAC1]`, `[KRAC4]`, `[KRG2]`. From the release after
+open-pryv.io 2.0.0-rc.109 (not yet released at this walk)
+`bin/keys.js pin` writes the derived ledger key as
+`accountErasure.ledger.hmacKey`, so every ledger record stays
+matchable across a later change of the root `[KYP1]`, `[KYA2]`, and
+an erasure tool (`erasures`, `reconcile-user-cores`) refuses to run
+on a root that is not the platform's rather than recording an
+erasure under another key `[KYA3]`.
 Operator notes: developer site
 `customer-resources/backup`, "Proof of erasure: the erasure
 ledger".

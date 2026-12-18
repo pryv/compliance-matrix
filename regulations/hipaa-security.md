@@ -1592,7 +1592,18 @@ recorded refuses to start instead of failing to decrypt `[KRG2]`.
 The root cannot be changed in that release; when it may be
 exposed, set a dedicated key per purpose (details on
 `iso-27001.A.8.24`). Its custody and backup are yours: losing it
-loses the keys of stored tokens and TOTP secrets.
+loses the keys of stored tokens and TOTP secrets. From the release
+after open-pryv.io 2.0.0-rc.109 (not yet released at this walk) the
+command-line tools that read or write data under keys derived from
+the root refuse to run on a root that is not the platform's (or with
+none while the platform recorded one) instead of reading or writing
+under the wrong keys `[KYA3]`, and `bin/keys.js pin` freezes the TOTP
+key (the transfer-identity key on request) as a dedicated setting
+equal to the key the root derives, from a root the platform
+recorded, so a later change of the root keeps every stored TOTP
+secret readable `[KYP1]`, `[KYA2]`; the pinned keys go in the
+configuration of every core and are backed up with the other
+secrets.
 
 Access tokens and personal session ids (from open-pryv.io
 2.0.0-rc.92): the core no longer stores them in clear but as a keyed hash plus an
