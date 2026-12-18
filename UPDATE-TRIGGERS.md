@@ -6912,6 +6912,78 @@ published with 2.0.0-rc.108 under the same heading, "The key root and
 rotating the admin key" (anchor unchanged), named in "Where the work
 lives".
 
+### Key root: `bin/keys.js`, the root check of the tools, the row in the setup check (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-18)
+
+**Where the work lives.** open-pryv.io master, merge `a671d5f0` (branch
+`feat/key-root-phase2`), to ship in the release after 2.0.0-rc.109
+(version name unconfirmed). Code:
+`components/business/src/keys/keyStatus.ts` (`describeKeys`,
+`pinSettings`, `DEFAULT_PIN_IDS`, `pinFragment`, `pinFileCheckLine`,
+`pinFileReport`), `bin/keys.js` (`status [--json] [--pin-file]`, `pin
+[--include-identity] [--unverified-root]`),
+`components/business/src/keys/keyRootGuard.ts` (`keyRootBeforeTool`,
+`recordedKeyRootChecks`), the sixteen command-line tools that call it
+after opening the storages, plus `bin/keys.js pin` (every other tool
+that opens them is exempt with a stated reason, enforced by a test),
+`components/business/src/admin/setupChecks.ts` (`keyRootRow`),
+`components/api-server/src/methods/systemAdmin.ts`
+(`system.setup.getChecks`). Public evidence: CHANGELOG-v2 `##
+Unreleased` "Key root: `bin/keys.js`, the command-line tools check the
+root", CHANGELOG-v2-back, `INSTALL.md` "The key root",
+`SINGLE-TO-MULTIPLE.md` (bundle join step 4, manual join A.4, "Taking
+the stored data off an exposed root"). Developer site: dev-site2 `main`
+(unpublished at this walk): `customer-resources/administrators.md` "The
+key root and rotating the admin key" (the tools' check, the setup check
+row states, `bin/keys.js`, pin no remedy for an exposed root),
+`customer-resources/single-node-to-cluster.md` step 4 (the bundle does
+not carry the pinned keys), the change log bullet.
+
+What changed: an operator tool reports, per purpose, where each derived
+key comes from (no key printed) and pins the TOTP and erasure-ledger keys
+(the transfer-identity key only with `--include-identity`, which warns
+that claim and decline links mailed before stop working until the next
+reminder) as dedicated settings equal to the keys the root derives, only
+from a root the platform row records; the pin file names that root by its
+check value and can be checked against any core (`status --pin-file`; a
+damaged pin file is refused by its position only, never quoted). No
+stored data changes; a later root change no longer moves the pinned keys;
+the pins live in each core's configuration file, a core joined later
+included, and are backed up with the other secrets. The tools that use
+keys derived from the root refuse to run on a root that is not the
+platform's, or with no root while the platform recorded one (read-only
+commands included; read-only check, the row is never written by a tool).
+The `key-root` setup check reports the platform row.
+
+**No Section A slug, no `planned:` chip, no proposal**, no tier shift;
+`reviewed_at` left unchanged. Test codes cited in the prose only at this
+walk; they join the rows' `tests:` at the release.
+
+| Scope | Ref | What changed | Codes cited |
+|---|---|---|---|
+| iso-27001 | A.8.24 | new bullet "Tools and pins" in "The key root apart from the admin key": `bin/keys.js status` and `pin` (verified root, check value in the file, identity on request, joined cores), tools refuse a mismatched or missing root, setup check reports the row, a pin is no remedy for an exposed root | `KYS1`, `KYP1`..`KYP4`, `KYT1`, `KYT2`, `KYC1`, `KYA1`..`KYA4` |
+| iso-27001 | A.5.17 | key inventory: `bin/keys.js status` lists each derived key's source; pinned keys are secrets of the configuration files, on every core, backed up with them | `KYS1`, `KYA1`, `KYA2` |
+| iso-27001 | A.8.9 | new paragraph: the `key-root` setup check reads the platform row (blocking on a mismatch) | `KYC1`, `KYA4` |
+| hipaa-security | 164.312(a)(2)(iv) | "The key root": tools check the root, pin of the TOTP key (identity on request) | `KYP1`, `KYA2`, `KYA3` |
+| gdpr | Art.17 | erasure ledger: a pinned ledger key keeps every row matchable across a change of root; an erasure tool refuses a wrong root | `KYP1`, `KYA2`, `KYA3` |
+
+Section B: new command-line tool `bin/keys.js` (no API method, no config
+key, no audit action, no platform row written); stricter behaviour of
+sixteen existing tools (refusal, exit code 1); the setup check `key-root`
+gains row states. No B entry added.
+
+At release:
+1. **Release.** Replace "the release after 2.0.0-rc.109" with the tagged
+   version (the words may be split by line breaks) and remove "not yet
+   released at this walk" from `iso-27001.A.8.24`, `A.5.17`, `A.8.9`,
+   `hipaa-security.164.312(a)(2)(iv)` and `gdpr.Art.17`; add the codes of
+   the table to the rows' `tests:`; check the tag contains `a671d5f0` and
+   every code is in the tag's test files, run `npm run validate` against
+   the tag's tree and rename this heading with the tag and its date.
+2. **Developer site.** When dev-site2 publishes the pages named above,
+   check `customer-resources/administrators.md` is in the `docs:` of
+   `iso-27001.A.8.24` and A.5.17.
+3. **Withdrawn before release.** Remove the sentences and this block.
+
 ### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
 **Where the work lives.** open-pryv.io master, merge `8455afaa` (branch
