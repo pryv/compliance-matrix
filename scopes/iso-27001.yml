@@ -2467,6 +2467,39 @@ requirements:
         admin key", "Taking the stored data off an exposed root") and the
         developer site ("The key root and rotating the admin key") give
         the steps.
+      - **Tools and pins (open-pryv.io, the release after 2.0.0-rc.109,
+        merged on master `a671d5f0`, not yet released at this walk).**
+        The command-line tools that read or write data under keys
+        derived from the root (`access-tokens`, `admin`, `backup`,
+        `erasures`, `migrate`, `observability`, `platform-config`,
+        `integrity-check`, `breach-scope`, `access-scope-audit`,
+        `backfill-access-index`, `hfs-author-scrub`,
+        `cmc-scrub-credentials`, `reconcile-user-cores`, `oauth-client`,
+        `mail`, `keys pin`) check the root against the platform row first
+        and refuse to run (exit code 1, the setting to fix named) on a
+        root that is not the platform's, read-only commands included, or
+        with no root while the platform recorded one; they never write the
+        row, and before any core of that release has started they run and
+        say the root was not checked `[KYT1]`, `[KYT2]`, `[KYA3]`. Before,
+        such a tool read or wrote data under the wrong keys. The
+        `key-root` setup check reports the row: matching, not matching
+        (`blocking`), absent or not readable (`warn`) `[KYC1]`, `[KYA4]`.
+        `bin/keys.js status` lists, per purpose, where the key comes from
+        (its dedicated setting, `auth.keyRoot` or `auth.adminAccessKey`),
+        whether a dedicated key is pinned, the key ids stored with the
+        token and ledger rows and the row state, and never prints a key
+        `[KYS1]`, `[KYA1]`. `bin/keys.js pin` writes to a new file (mode
+        0600, never printed) the TOTP and erasure-ledger keys the root
+        derives today as dedicated settings (the transfer-identity key
+        only with `--include-identity`, which warns that the claim and
+        decline links mailed before stop working until the next
+        reminder), only from a root the platform row records, and names
+        that root by its check value; `status --pin-file` tells whether a
+        pin file was made from the platform's root, and refuses a damaged
+        one by its position only, never quoting it `[KYP1]`..`[KYP4]`,
+        `[KYA2]`. Nothing stored changes, and a later change of the root
+        no longer moves the pinned keys. A pin is not a remedy for an
+        exposed root: it keeps the keys of the root it was made from.
       Add `auth.keyRoot` to your key inventory (A.5.17): its custody,
       its backup with the other platform secrets (losing it loses the
       keys of stored tokens and TOTP secrets) and the decision to set it
@@ -3402,6 +3435,16 @@ requirements:
       reports the unwritten setup-code file at info level, the code being
       in the printed block only `[DLSC1]`.
 
+      **The `key-root` setup check reads the platform row** (open-pryv.io,
+      the release after 2.0.0-rc.109, merged on master `a671d5f0`, not
+      yet released at this walk). Up to 2.0.0-rc.109 the check judged the
+      configuration only. It now also reports the platform row
+      `key-root/check` (`GET /system/setup/checks`): matching, not
+      matching (`blocking`), absent (`warn`: the next core start writes
+      it) or not readable (`warn`), so a mismatch shows in the setup
+      checks, not only as a refused start `[KYC1]`, `[KYA4]`. The command-line tools check the same row before they act
+      (see A.8.24).
+
   - ref: A.8.11
     title: A.8.11 Data masking
     text: |
@@ -3963,6 +4006,17 @@ requirements:
       generates it; bootstrap bundles (version 6) carry it; the
       `[platform-config-snapshot]` boot line shows its fingerprint when it
       is set `[PLKR1]`. Back it up with the other platform secrets.
+      From the release after open-pryv.io 2.0.0-rc.109 (not yet released
+      at this walk) `bin/keys.js status` is the inventory of the derived
+      keys: for each purpose, whether its key comes from its dedicated
+      setting, from `auth.keyRoot` or from `auth.adminAccessKey`, and
+      whether a dedicated key is pinned, without printing any key
+      `[KYS1]`, `[KYA1]`. Keys pinned with `bin/keys.js pin` (the TOTP and
+      erasure-ledger keys, the transfer-identity key on request) are
+      secrets of the configuration files: put them on every core, a core
+      joined later included (its bootstrap bundle does not carry the
+      TOTP and identity keys), and back them up with the other platform
+      secrets; once the root changes they are the only copy `[KYA2]`.
 
       **Cluster credentials (open-pryv.io 2.0.0-rc.93; opt-in on
       existing platforms).** Two more secrets for your key inventory
