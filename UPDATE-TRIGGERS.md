@@ -6996,9 +6996,10 @@ pin sentence was brought in line with the tag at the same time: in
 2.0.0-rc.110 `bin/keys.js pin` pins the TOTP, transfer-identity and
 erasure-ledger keys by default (`DEFAULT_PIN_IDS`, the tool's help), so
 the "identity on request, links mailed before stop working" wording of
-this walk is gone (see the next block). Step 2 open: dev-site2 had not
-published the release at this update (the published change log still
-ends at 2.0.0-rc.109).
+this walk is gone (see the next block). Step 2 done 2026-12-21
+(dev-site2 published, pages checked on `origin/main`):
+`customer-resources/administrators.md` added to the `docs:` of
+`iso-27001.A.8.24` (which had none) and A.5.17.
 
 ### Key root: the previous root, pins in the bootstrap bundle, per-core progress rows, the mandatory release named (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`, released 2026-12-21; rows walked 2026-12-21)
 
@@ -7074,10 +7075,10 @@ Section B:
 At release (DONE 2026-12-21, the walk being made after it):
 1. **Release.** Done: 2.0.0-rc.110 named in every sentence; the tag
    contains `cb0be19a`; every code above is in the tag's test files.
-2. **Developer site.** When dev-site2 publishes the pages named above,
-   check `customer-resources/administrators.md` is in the `docs:` of
-   `iso-27001.A.8.24` and A.5.17, and add
-   `customer-resources/single-node-to-cluster.md` to A.5.17.
+2. **Developer site.** Done 2026-12-21 (dev-site2 published, pages
+   checked on `origin/main`): `customer-resources/administrators.md` is in
+   the `docs:` of `iso-27001.A.8.24` and A.5.17, and
+   `customer-resources/single-node-to-cluster.md` was added to A.5.17.
 3. **Account transfer.** When the account transfer ships, walk its
    transfer-link part (`[KRC8]`, `[KRCL]`) with it.
 
@@ -8204,8 +8205,10 @@ walk" removed from `iso-27001.A.8.24`, `A.5.17`, `A.8.9`, `A.8.15`,
 `A.8.2`, `hipaa-security.164.312(a)(2)(iv)`, `164.312(b)`,
 `gdpr.Art.32`, `soc2.CC6.1`, the two primitive bullets and the B.11
 entry; every code of the table is in the tag's test files; heading
-renamed. Step 2 open: dev-site2 had not published the release at this
-update (the published change log still ends at 2.0.0-rc.109).
+renamed. Step 2 done 2026-12-21 (dev-site2 published, pages checked on
+`origin/main`): `customer-resources/auth-sso.md` and
+`customer-resources/observability.md` added to the `docs:` of
+`iso-27001.A.8.9` and A.5.17; `admin-audit.md` confirmed already on A.8.15.
 
 ### Plugin-internal streams: one rule on every read and write path (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`, released 2026-12-21; rows walked 2026-12-16)
 
@@ -8348,9 +8351,11 @@ prose joined the rows' `tests:` (`iso-27001.A.8.3`: `HDN3`..`HDNK`,
 does not cite; `gdpr.Art.32` and `soc2.CC6.1`: `HDN5`, `HDN9`, `HDNE`,
 `HDNP`; `A.5.15` cites none), each found in the tag's test files
 (`components/api-server/test/hidden-regions.test.js` among others);
-heading renamed. Step 3 open:
-dev-site2 had not published the release at this update (the published
-change log still ends at 2.0.0-rc.109).
+heading renamed. Step 3 done 2026-12-21 (dev-site2 published, pages
+checked on `origin/main`): `guides/account-delegation.md` and
+`guides/cross-account-messaging.md` added to the `docs:` of
+`iso-27001.A.8.3`; `guides/account-delegation.md` alone on A.5.15, the
+delegation row (the messaging guide does not concern it).
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
