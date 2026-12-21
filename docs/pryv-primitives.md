@@ -958,6 +958,17 @@ per-key purpose label (TLS certificate and ACME account keys: from
   log or the boot cache in clear: a fingerprint instead `[PSRW6]`,
   `[PSRWA]`, `[PSBK1]`.
 
+- **Sign-in client secrets, telemetry headers, re-key** (open-pryv.io, the
+  release after 2.0.0-rc.109; master `784cb817`, not yet released at this
+  walk): a core's third-party sign-in providers are a secret of that core,
+  each issuer sealed with its client secret `[PSSO2]`, `[PSSO4]`; the
+  telemetry headers row is sealed with the endpoint it was entered for and
+  sent to no other `[PSOH1]`, `[PSOH3]`. Every change of a secret row goes
+  through one function that never overwrites a row it could not open
+  `[PSECL1]`..`[PSECL4]`; shell commands seal the rows again from a former
+  key root or `core.secretsKey`, read from a private file, never printed
+  `[PSRK1]`..`[PSRK4]`.
+
 - **Compliance role**: protects secrets (Let's Encrypt account keys,
   observability provider licence keys, future CMC keys) at rest.
 - **Envelope versions** (read since open-pryv.io 2.0.0-rc.86, written
@@ -1658,6 +1669,14 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `[MC07D]`; `bin/platform-config.js set --secret` (stdin or a private file, never an argument), `secrets
   status`, `seed --with-secrets`, `export --no-secrets`, recorded in the platform trail by fingerprint
   (`admin.cli.platformConfig.set` / `.unset`) `[PSCL1]`, `[PSCL3]`.
+- **Sign-in providers, telemetry headers, the guard on platform rows, re-key** (open-pryv.io, the release
+  after 2.0.0-rc.109, not yet released at this walk): a core's `sso.*` rows and its provider routes, owner only
+  (`coreConfig:security`) with a recent second factor, recorded as `system.ssoProviders.set` / `.delete`
+  `[PSSO3]`, `[PSSO5]`; the telemetry headers route, owner only (`config:security` at scope platform), recorded
+  as `system.observability.setHeaders` / `.clearHeaders` by count and fingerprint `[PSOH2]`; a platform write of
+  a destination guarded as a core's (`leftSecrets` for other cores' rows, never removed) `[PSDG1]`..`[PSDG6]`;
+  `secrets rekey` / `core secrets rekey` recorded as `admin.cli.platformConfig.rekey` /
+  `admin.cli.coreConfig.rekey` `[PSRK4]`.
 - **Mail templates that carry a one-time secret** (rc.100): written or removed with `config:security` (owner) and a
   recent second factor, `mail:write` alone keeping the other notices
   `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),

@@ -7914,6 +7914,192 @@ worker logs is recorded in the tag; the A.8.15 sentence stays. Open
 point 2 is closed by the tag: `services.email.from.name` / `.address`
 are `appliesAt: 'live'` there (no row cited it).
 
+### Secrets in the platform store, second part: a core's third-party sign-in providers, telemetry headers bound to their endpoint, the destination guard on platform rows, re-key tools (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-21)
+
+**Where the work lives.** open-pryv.io master, branch
+`feat/platform-config-secrets-b` merged with its review fixes (head
+`784cb817`, on master before `a8abed87`), to ship in the release after
+2.0.0-rc.109 (2.0.0-rc.110 expected, version name unconfirmed at this
+walk). Code: `components/business/src/platformConfig/sealedUpdate.ts`
+(`updateSealedEntry`: the one change path of a secret row, never
+overwriting a row it could not open), `platformConfig/rekey.ts`
+(`rekeyPlatformSecretRows`, `rekeyCoreSecretRows`),
+`platformConfig/secrets.ts` (`keyMaterial`, `openingKeys`,
+`openWithAny`), `platformConfig/schema.ts` (`sso.*` per-core keys,
+`earlyLocalCheck`; `observability.otlp.headers` moved to the own-row
+group of `NOT_IN_STORE`), `platformConfig/index.ts` (`rowNotApplied` of
+an early secret, `boundSecretKeys`, `platformSecretsBoundTo`, the
+`judgeRows` re-judgement of bound platform secrets),
+`components/sso/src/configCheck.ts` (`ssoConfigProblems`,
+`describeSsoConfig`: one check for the boot, `bin/check-config.js` and
+the rows), `components/api-server/src/methods/systemSsoProviders.ts`
+(routes `GET` / `PUT` / `DELETE /system/admin/sso/:coreId/providers[/:id]`),
+`methods/systemAdminOps.ts` (`system.observability.setHeaders` /
+`.clearHeaders`, route `/system/admin/observability/headers`),
+`methods/helpers/platformConfigShared.ts` (`destinationGuard`,
+`clearBoundSecrets`, `clearedFields`, `guardDryRun`),
+`methods/systemPlatformConfig.ts` (`clearSecrets`),
+`components/business/src/observability/otlpHeaders.ts` (v2 envelope
+bound to the endpoint, `resealOtlpHeadersRow`),
+`components/platform/src/Platform.ts` (headers resolution judged
+against the endpoint in effect), `bin/observability.js` (`set-header`
+bound, `show` counts only), `bin/platform-config.js` (`secrets rekey`,
+`core secrets rekey`), `components/api-server/src/methods/helpers/mailing.ts`
+(a sender never sent on a transport being started),
+`components/audit/src/apiMethods/{platformConfig,adminOps}.ts`.
+Public evidence: CHANGELOG-v2 `## Unreleased` "Secrets in the platform
+store: third-party sign-in, telemetry headers, re-key tools"
+(operator notice: telemetry headers bound to their endpoint),
+CHANGELOG-v2-back, `INSTALL.md` "Secrets in the platform store and
+`core.secretsKey`" and the observability paragraph, `AGENTS.md`,
+`config/lockdown-profiles/gitops.yml` comments. Developer site:
+dev-site2 `main` `176ffa1` (unpublished at this walk):
+`customer-resources/platform-configuration.md` ("Third-party sign-in
+providers of a core", "Telemetry headers bound to their endpoint",
+"Sealing the secrets again after a change of key", the platform-row
+guard bullet in "A credential is bound to where it is sent", the per-core
+keys table), `auth-sso.md` ("From the platform store, per core"),
+`observability.md`, `admin-audit.md`, `administrators.md`, `portal.md`,
+the administration reference ("Third-party sign-in providers", "Set the
+OTLP headers", "Remove the OTLP headers", `clearSecrets` on the platform
+set and delete, `wouldNotApplySecrets`, the CLI list), the change log
+bullet.
+
+What changes for the implementer: a core's third-party sign-in settings
+(`sso.enabled`, `sso.landingPageURL`, `sso.callbackBaseURL`, and the
+providers `sso.providers`, a secret under that core's `core.secretsKey`)
+may leave its files for rows of that core, owner only with a recent
+second factor, applied at the next start of its workers through the boot
+cache, refused where the boot would refuse them; `sso.stateKey` stays in
+the files. Providers are edited one at a time; a new provider or issuer
+needs its client secret; a row the core cannot open is never changed
+partly. The telemetry backend's headers get a write-only API route
+(owner, second factor) and are sealed with the endpoint they were entered
+for (a core whose endpoint in effect is another one sends none); `show`
+no longer prints header names. The platform write guards a destination
+of a stored credential as the rows of a core do (no platform key bound in
+that release). Two shell commands seal the secret rows again after a
+change of `core.secretsKey` or of the key root. Nothing is written at
+upgrade.
+
+**No Section A slug, no `planned:` chip, no proposal**: no
+`COMPLIANCE-` backlog item covers this work (checked before this walk).
+No tier shift; `reviewed_at` left unchanged. Every sentence added names
+"the release after 2.0.0-rc.109" and "not yet released at this walk".
+The test codes are on open-pryv.io master (since `784cb817`), each once
+as a test title (`[PSSO1]` and `[PSOH1]` also in their `describe` and
+file header): `components/api-server/test/system-sso-providers.test.js`,
+`system-observability-headers.test.js`,
+`system-platform-config-secrets.test.js`,
+`components/business/test/unit/platformConfig-sso.test.js`,
+`platformConfig-sealedUpdate.test.js`, `platformConfig-secrets.test.js`,
+`components/platform/test/unit/Platform-otlp-headers.test.js`; they
+joined the rows' `tests:` at this walk (as the first part did), since
+the validator resolves codes against open-pryv.io master.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | new paragraph "Sealing again after a change of key; telemetry headers bound to their endpoint" (re-key commands, key file, exit codes, one change path, old ciphertext in snapshots, v2 headers envelope, early secrets from the sealed cache) | `PSECL1`..`PSECL5`, `PSRK1`..`PSRK4`, `PSOH1`, `PSOH3`, `PSECM`, `PSBK4` | none |
+| iso-27001 | A.5.17 | new paragraph "Sign-in provider secrets and telemetry headers in the store; re-key tools" (handling, issuer bound to its secret, unreadable row, headers bound, platform guard, re-key, what stays yours) | `PSSO2`..`PSSO5`, `PSOH2`, `PSOH4`, `PSOH5`, `PSDG1`..`PSDG6`, `PSRK1`..`PSRK4` | `sso.providers`, `observability.otlp.headers` |
+| iso-27001 | A.8.9 | new paragraph "A core's third-party sign-in, the telemetry headers, the guard on platform rows, re-key tools" (keys, early through the boot cache, the shared boot check, provider routes, headers route and refusals, platform guard, import repair, URL printing, rollback, what stays yours) | `PSSO1`..`PSSO5`, `PSECM`, `PSBK4`, `PSOH2`, `PSOH4`, `PSDG1`..`PSDG6`, `PSCL7`, `PSCL8`, `PSRK1`..`PSRK4` | `sso.enabled`, `sso.landingPageURL`, `sso.callbackBaseURL`, `sso.providers`, `observability.otlp.headers` |
+| iso-27001 | A.8.15 | new paragraph "Sign-in providers, telemetry headers, re-key tools" (new audit ids `system.ssoProviders.set` / `.delete`, `system.observability.setHeaders` / `.clearHeaders`, `admin.cli.platformConfig.rekey`, `admin.cli.coreConfig.rekey`; guard fields `leftSecrets`, `notAppliedSecrets`; administrator trail; canaries) | `PSSO3`, `PSSO4`, `PSOH2`, `PSOH4`, `PSDG1`, `PSDG2`, `PSDG5`, `PSRK4`, `PSECL5` | none |
+| iso-27001 | A.8.2 | new paragraph "Sign-in providers and telemetry headers" (owner permissions, lockdown of `coreConfig` and `observability`, `gitops`) | `PSSO1`, `PSSO3`, `PSSO5`, `PSOH2` | `sso.providers` |
+| hipaa-security | 164.312(a)(2)(iv) | new paragraph "Sign-in client secrets, telemetry headers, re-key tools" | `PSSO2`, `PSSO4`, `PSOH1`, `PSRK1`..`PSRK4`, `PSECL5` | `sso.providers`, `observability.otlp.headers` |
+| hipaa-security | 164.312(b) | platform trail paragraph: the new records by fingerprint or count | `PSSO4`, `PSOH4`, `PSRK4`, `PSECL5` | none |
+| gdpr | Art.32 | encryption-at-rest bullet: sign-in client secrets and telemetry headers, re-key | `PSSO4`, `PSOH1`, `PSRK2` | none |
+| soc2 | CC6.1 | "Credentials at rest": sign-in client secrets bound to their issuer, headers to their endpoint | `PSSO2`, `PSOH1` | none |
+
+Also updated: `docs/pryv-primitives.md` (`encryption-at-rest-secrets`:
+new bullet "Sign-in client secrets, telemetry headers, re-key";
+`platform-administrators`: new bullet "Sign-in providers, telemetry
+headers, the guard on platform rows, re-key").
+
+Walked without change:
+- **`iso-27001.A.8.5`, `hipaa-security.164.312(d)`, `soc2.CC6.1`
+  sign-in paragraph** (third-party sign-in as an authentication path):
+  the sign-in flow, the account linking and the `sso.*` audit records are
+  unchanged; only where the settings live changes (A.8.9), and the row is
+  refused where the boot would refuse it (still single-core only).
+- **`iso-27001.A.8.16`, B.10** (monitoring, emitted surface): the
+  telemetry payload is unchanged; only where its credential is sent
+  (A.5.17, A.8.24).
+- **`soc2.CC6.7`, `hipaa-security.164.312(e)(1)`, `iso-27001.A.8.20`**
+  (transmission): the transport to the identity providers and the
+  telemetry backend is unchanged; the binding of a credential to its
+  issuer or endpoint is stated on A.5.17.
+- **`iso-27001.A.8.13`, `hipaa-security.164.308(a)(7)(ii)(A)`** (backup):
+  `bin/backup.js` still carries no configuration row; a restore onto
+  other keys can now be sealed again from the former key (A.8.24).
+- **`soc2.CC6.3`, `iso-27001.A.5.15`**: no new role or permission.
+
+Section B:
+- **B.1** (API methods, `/system` administration): new routes `GET
+  /system/admin/sso/:coreId/providers` (`config:read`, method
+  `system.ssoProviders.get`, not audited), `PUT` / `DELETE
+  /system/admin/sso/:coreId/providers/:id` (`coreConfig:write`, the
+  methods also ask `coreConfig:security` and a recent second factor;
+  `system.ssoProviders.set` / `.delete`), `PUT` / `DELETE
+  /system/admin/observability/headers` (`observability:write`, also
+  `config:security` at scope platform and a recent second factor;
+  `system.observability.setHeaders` / `.clearHeaders`). New error ids:
+  `sso-provider-secret-bound` (409), `platform-config-secret-unreadable`
+  (409, `data.reason`), `observability-endpoint-unset` (409); the headers
+  route also answers `platform-config-key-root-unset` and
+  `observability-headers-local` (409). `GET /system/admin/observability`
+  gains `headers: { set, count, fingerprint, bound, endpointMatches,
+  opensHere, origin }` (`headersSet` kept). `PUT` / `DELETE
+  /system/admin/platform-config/:key` gain `clearSecrets` (body, or the
+  query on a removal) and the answer fields `clearedSecrets`,
+  `notClearedSecrets`, `leftSecrets`, `wouldClearSecrets` /
+  `wouldNotApplySecrets` (dry run), with `409
+  platform-config-secret-bound` (`data.leftSecrets`); a core-row write
+  may answer `wouldNotApplySecrets`. New CLI audit ids
+  `admin.cli.platformConfig.rekey` and `admin.cli.coreConfig.rekey`; new
+  CLI commands `secrets rekey --old-root-file`, `core secrets rekey
+  --old-key-file`, `--dry-run`; `bin/observability.js set-header` bound,
+  `show` counts only. The classifier keeps the three new ids
+  `admin.cli.*.rekey`, `system.observability.clearHeaders` as `other`.
+- **B.4**: no new primitive (`encryption-at-rest-secrets` and
+  `platform-administrators` extended).
+- **B.10**: emitted surface unchanged.
+- **B.11**: walked 2026-12-21, see the B.11 entry "secrets in the
+  platform store, second part".
+- **B.2, B.3, B.5 to B.9**: none.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **Master and worker logs with a client secret or a header at debug
+   level** not observed by a test (as for the first part); a manual canary
+   on a deployment is planned upstream before the tag. Stated on A.8.15
+   (the paragraph of the first part).
+2. **A master process with a cached `sso.enabled` row its boot check
+   refuses** is not observed by a test (the boot drops it without
+   stopping, by design); recorded upstream as unconfirmed.
+3. **A former-form telemetry headers row** put back by a writer of the
+   store is unbound until its reading is removed (two releases later,
+   upstream). Stated on A.8.24 ("headers stored by an earlier release stay
+   unbound until set again").
+
+At release:
+1. **Release.** Replace "the release after 2.0.0-rc.109" with the tagged
+   version (the words may be split by line breaks) and remove "not yet
+   released at this walk" from `iso-27001.A.8.24`, `A.5.17`, `A.8.9`,
+   `A.8.15`, `A.8.2`, `hipaa-security.164.312(a)(2)(iv)`, `164.312(b)`,
+   `gdpr.Art.32`, `soc2.CC6.1` and the two primitive bullets; check the
+   tag contains `784cb817` and every code of the table is in the tag's
+   test files, run `npm run validate` against the tag's tree and rename
+   this heading with the tag and its date.
+2. **Developer site.** When dev-site2 publishes the pages named above,
+   add `customer-resources/auth-sso.md` and
+   `customer-resources/observability.md` to the `docs:` of
+   `iso-27001.A.8.9` and A.5.17, and `customer-resources/admin-audit.md`
+   is already on A.8.15.
+3. **Signing keys and extension options** (the next release, 2.0.0-rc.111
+   expected): a later walk of this area adds `oauth.signingKeys` as a
+   platform secret and `oauth.extensionOptions`; nothing of them is
+   stated here.
+4. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the two primitive bullets and this block.
+
 ### Plugin-internal streams: one rule on every read and write path (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-16)
 
 **Where the work lives.** open-pryv.io master, merge `ad7a32e7` (2026-12-17,
@@ -12323,6 +12509,37 @@ entry "Secrets in the platform store":
 - **Backup:** `bin/backup.js` unchanged (no configuration row); keep
   `auth.keyRoot` and each `core.secretsKey` with the configuration
   export.
+No response header changes.
+
+**Walked 2026-12-21 for the secrets in the platform store, second part
+(open-pryv.io master `784cb817`, the release after 2.0.0-rc.109, not yet
+released at this walk)**, rows in the Section A entry "Secrets in the
+platform store, second part":
+- **New per-core store keys** `sso.enabled`, `sso.landingPageURL`,
+  `sso.callbackBaseURL` and the secret `sso.providers` (owner only,
+  second factor, `appliesAt: restart`, `early`: applied through the boot
+  cache, `notApplied` without one; at most 10 providers, issuer an https
+  URL without user information, the row replacing the files' providers
+  whole) `[PSSO1]`. `sso.stateKey` stays files only. **Security-relevant**:
+  a client secret is sealed with its issuer and never sent to another
+  `[PSSO2]`. In the `config_keys:` of `iso-27001.A.8.9` (all four),
+  `A.5.17`, `A.8.2`, `hipaa-security.164.312(a)(2)(iv)` (`sso.providers`).
+- **`observability.otlp.headers`** leaves the secret group of
+  `NOT_IN_STORE` for the own-row group: the headers keep their own
+  platform row, now sealed with the endpoint they were entered for (v2
+  envelope, context `observability:otlp-headers:v2`) `[PSOH1]`. In the
+  `config_keys:` of `iso-27001.A.8.9`, `A.5.17`,
+  `hipaa-security.164.312(a)(2)(iv)`.
+- **Platform DB:** no new row kind; the headers row changes form (an
+  earlier release cannot open the new one and sends no header).
+- **Files at rest:** the boot cache holds the sealed sign-in providers
+  as it holds the other secrets `[PSBK4]`.
+- **Shell tools:** `bin/platform-config.js secrets rekey
+  --old-root-file`, `core secrets rekey --old-key-file` (key file mode
+  checked, never printed, exit codes 0 / 1 / 2) `[PSRK3]`;
+  `bin/observability.js show` prints no header name `[PSOH4]`.
+- **Backup:** unchanged; a restore onto other keys can be sealed again
+  from the former key.
 No response header changes.
 
 ## Section C: Maintenance reminders
