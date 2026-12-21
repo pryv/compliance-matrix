@@ -139,8 +139,12 @@ external retention job:
    retention ("`audit-trace/*` purge older than 18 months").
 
 4. **`auth.delete` (`system.users.delete`)**: full account
-   deletion (with the engine-dependent audit-survival gap noted
-   in Q8 / `proposals/audit-on-user-delete.md`). Use for the
+   deletion. The account's audit trail follows the core setting
+   `audit.onUserDelete`: `erase` (the default) removes it, `keep`
+   (an opt-in for an operator who must retain audit after the
+   deletion) keeps it; both behave the same on the SQLite and
+   PostgreSQL audit engines since 2.0.0-rc.46 (Q8 /
+   `proposals/audit-on-user-delete.md`, shipped). Use for the
    "inactive user, full erasure" path.
 
 5. **Audit log as inactivity oracle**: `events.get` over the
@@ -630,15 +634,16 @@ counsel reviews them for the jurisdictions you serve):
 
 ## Caveats for the operator
 
-- **Audit-survival gap on PG (Q8 / GH
-  [`#75`](https://github.com/pryv/open-pryv.io/issues/75))**,
-  `auth.delete` does not currently call
-  `auditStorage.deleteUser(userId)` on PostgreSQL deployments,
-  so account-level deletions leave the audit history of the
-  deleted subject in `audit_events`. For most retention regimes
-  this is fine (audit is a separate retention concern under
-  HIPAA §164.316(b)(2)(i) minimum-6-year + similar regs, see
-  Q16) but the operator should know.
+- **Audit after an account deletion is a setting (Q8 / GH
+  [`#75`](https://github.com/pryv/open-pryv.io/issues/75),
+  closed)**: with `audit.onUserDelete: erase` (the default) an
+  account deletion removes the deleted subject's audit trail on
+  both audit engines; with `keep` it stays (on SQLite, the audit
+  file stays in the account's directory; same behaviour on
+  PostgreSQL and SQLite since 2.0.0-rc.46). Choose `keep` only
+  where audit is a separate retention obligation (HIPAA
+  §164.316(b)(2)(i) minimum-6-year and similar regs, see Q16),
+  and bound it with `audit.accountTrails.retentionDays`.
 
 - **Stream-level retention does not delete attached metadata
   on parent streams**, if metadata about the deleted events
@@ -697,8 +702,9 @@ the `:_audit:action-events.delete` action under the retention job's
 - `context/client-data-conventions.md`,
   `clientData.retention` advisory-metadata convention (the
   policy-claim side of the same primitive set).
-- `proposals/audit-on-user-delete.md`: Q8 / Art.17 audit-
-  survival gap on PG; relevant when retention triggers
+- `proposals/audit-on-user-delete.md`: Q8 / Art.17 audit
+  after an account deletion (shipped: `audit.onUserDelete`,
+  `erase` by default); relevant when retention triggers
   account-level deletion.
 - `proposals/aliases-as-pseudonymization-primitive.md`, the
   access alias (`randomAlias`) and why it is not an account-level
