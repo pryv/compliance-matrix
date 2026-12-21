@@ -8357,6 +8357,213 @@ checked on `origin/main`): `guides/account-delegation.md` and
 `iso-27001.A.8.3`; `guides/account-delegation.md` alone on A.5.15, the
 delegation row (the messaging guide does not concern it).
 
+### OAuth launch context; group-account member accesses bounded by the patient's grant as it stands (open-pryv.io 2.0.0-rc.110, released 2026-12-21; rows walked 2026-12-21)
+
+**Where the work lives.** open-pryv.io 2.0.0-rc.110. Code:
+`components/oauth2/src/launchState.ts` (the sealed launch block, the
+burn), `components/oauth2/src/extension.ts` (the optional `verifyLaunch`
+hook), `components/oauth2/src/routes/authorize.ts`, `routes/offer.ts`,
+`routes/accept.ts` (verification, subject binding, one consent per launch),
+`components/cmc/src/grantBound.ts` and `handleMemberAccess.ts` (the bound
+of a member access read on the patient's core through the grant),
+`components/cmc/src/validators.ts` (an offer holding a `none` mask refused
+at write). Public evidence: CHANGELOG-v2 2.0.0-rc.110 "OAuth: launch context
+on an authorization (registry clients)" and "Group accounts: a member access
+follows the patient's consent as it stands", the operator notice of that
+release; `docs/oauth2.md` § 1c "Launch context", § 1d (`reason` values), § 5
+and § 7; `components/oauth2/IMPLEMENTERS-GUIDE.md`; `components/cmc/README.md`
+"Group accounts". Developer site: `customer-resources/auth-oauth2.md` (launch
+context) and `guides/group-accounts.md` on dev-site2 `main`.
+
+What changes for the implementer: a registry client may carry a `launch`
+value at `/oauth2/authorize` that your OAuth extension verifies
+(`verifyLaunch`); the extension may bind it to one account (salted digest of
+the account id, or a name of the account's address), the launch serves one
+consent, its context is recorded on the sessions by the server and answered
+to the personal access only, and the consent audit rows carry a launch id.
+Without the hook nothing changes. A member access of a group account is
+bounded by the patient's consent grant as it stands (read live on the
+patient's core), not by the offer as first accepted: a stream the patient
+added later may be asked, an ask beyond the grant fails the trigger instead
+of a `400` at write; an offer holding a `none` mask is refused at write.
+
+**No Section A slug, no `planned:` chip, no proposal**: no backlog item
+covers this work. No tier shift; `reviewed_at` left unchanged. Released at
+the walk: every code below is in the 2.0.0-rc.110 tag's test files
+(`components/api-server/test/oauth2-launch.test.js`,
+`components/oauth2/test/launch.test.js`,
+`components/api-server/test/cmc-group-accounts.test.js`,
+`components/cmc/test/grantBound.test.js`, `validators.test.js`).
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| gdpr | Art.7 | new paragraph "A consent tied to the context an app was started from"; group accounts: the member access within the grant as it stands, the `none` mask refused at write | `OLNC6`, `OLNC7`, `OLNC8`, `OLNC15`, `OLNC16`, `OLNC23`, `GAB1`, `GAB2`, `VRNM1` | none |
+| gdpr | Art.32 | delegated-app bullet: the launch context sealed in the signed state, bound to one account | `OLNC5`, `OLNC7` | none |
+| hipaa-security | 164.312(a)(1) | new paragraph "Launch context of an authorization" (binding, one consent, server-owned record, what stays yours); member accesses: the bound read on the patient's core at each ask, the `none` mask | `OLNC5`, `OLNC7`, `OLNC8`, `OLNC9`, `OLNC15`, `OLNC16`, `OLNC20`, `OLNC23`, `OLNC25`, `OLNC27`, `GAB1`, `GAB2`, `GAB3`, `GAB6`, `HMA05`, `VRNM1` | none |
+| hipaa-security | 164.312(b) | new paragraph "Launch contexts" (fields and refusal reasons) | `OLNC18` | none |
+| iso-27001 | A.5.15 | new paragraph "Launch context of an authorization"; member accesses: the bound | `OLNC7`, `OLNC8`, `OLNC15`, `GAB1`, `GAB2`, `GAB3` | none |
+| iso-27001 | A.8.15 | the launch fields and reasons in the OAuth2 events paragraph | `OLNC18` | none |
+
+Also updated: `docs/pryv-primitives.md` (`clientData`: `oauth.launch`
+server-owned; `CMC`: new bullet "Member accesses bounded by the grant as it
+stands"), `context/cmc-consent-primitives.md` (OAuth2 section: the launch
+context; group accounts gate: the bound), `context/workforce-access-patterns.md`
+(Pattern 3, the bound of the asked permissions).
+
+Walked without change:
+- **`soc2.CC6.1`, `soc2.CC6.2`**: no registration flag and no
+  configuration key; the hook is the extension's (already trusted code,
+  stated on `hipaa-security.164.312(a)(1)` since the registry clients).
+- **`iso-27001.A.5.16`, `hipaa-security.164.312(a)(2)(i)`**: no new
+  identity; the core recomputes the binding from the signed-in account, the
+  extension never learns who signed in; the member stamp is unchanged.
+- **`gdpr.Art.5`, `gdpr.Art.25`**: the context is stored in the account and
+  in refresh rows of the replicated platform store; what it holds is the
+  extension's choice, the advice (no direct identifier beyond what is needed
+  back) is on `hipaa-security.164.312(a)(1)` and `gdpr.Art.7`.
+- **`hipaa-privacy.164.502(b)`** (minimum necessary): a member access stays
+  within the patient's grant; the determination stays yours.
+
+Section B: B.1 (a new request parameter, new `reason` values, the member
+mint answering a failed trigger) and B.9 (OAuth2) carry pointers to this
+entry; B.2 to B.8, B.10, B.11: none (no method, no event type, no
+configuration key).
+
+### Shared-access exchange, `client_credentials` for a client bound to one account, relationship reach (open-pryv.io master, the release after 2.0.0-rc.110, not yet released; rows walked 2026-12-21)
+
+**Where the work lives.** open-pryv.io master after 2.0.0-rc.110 (merged
+2026-12-21), to ship in the next release (version name unconfirmed at this
+walk). Code: `components/oauth2/src/grants/access_exchange.ts` (the token
+exchange of a shared access), `grants/bound_client_credentials.ts` and the
+binding keyspace (`oauth-client-binding/<clientId>` in the platform store,
+`components/oauth2/src/storage.ts`), `components/oauth2/src/clientAssertion.ts`
+(the `jku` check), `components/oauth2/src/scopeGrammar.ts` (offers on app
+scope streams with `relationshipReach`),
+`components/business/src/accesses/AccessLogic.ts`, `permissionSet.ts` and
+`components/business/src/streams/hiddenRegions.ts` (the `relationshipReach`
+feature permission, the anchor region), `components/cmc/src/anchorStreams.ts`,
+`features.ts`, `reachIds.ts`, `reachLedger.ts`, `reachRoster.ts`,
+`handleReachAccess.ts`, `reachStamp.ts`, `reachSweep.ts`, `reachOff.ts`,
+`bin/oauth-client.js` (`--can-exchange-access`, `--access-exchange-ttl`,
+`--account-binding`, `bind`, `unbind`, `--allow-feature relationshipReach`).
+Public evidence: CHANGELOG-v2 `## Unreleased` "OAuth: client credentials for
+a registry client bound to one account", "Relationships: the `reach` feature
+(off by default)", "OAuth: registry clients and relationship reach", "OAuth:
+exchanging a shared access for a session bound to a resource server";
+`docs/oauth2.md` § 1c ("Scope rules the core enforces", "Client credentials
+for a client bound to one account"), § 1e ("Exchanging a shared access"),
+§ 3b, § 3c, § 5, § 7; `components/oauth2/IMPLEMENTERS-GUIDE.md`;
+`components/cmc/README.md` ("Namespace", "Relationship reach") and
+`IMPLEMENTERS-GUIDE.md` ("Reference: Relationship reach"). Developer site:
+none at this walk.
+
+What changes for the implementer: three access paths, each opened by a flag
+on a registry client's registration (vetted fields): a confidential client
+with `--can-exchange-access` trades a plain shared access for a read-only
+session of one of its resource servers, no wider than the access, lasting at
+most its `accessExchangeTTL` (up to 90 days) and ended with the access; a
+client with `--account-binding` serves one account (named by `bind`, else the
+first that consents) and obtains, by `private_key_jwt` only, five-minute
+`client_credentials` sessions holding what that account's grant holds,
+usable only through its resource server's token exchange; with
+`cmc.reach.enabled` (off by default) on every core concerned and a
+relationship whose offer and accept both set `reach`, an access holding
+`relationshipReach: allowed` (and, for a registry client, registered with
+`--allow-feature relationshipReach`) lists the relationships it anchors and
+obtains two-hour read-only accesses on the counterparties within each grant as
+it stands (`cmc.reachRoster`, `cmc.reachAccess`). For every client an
+assertion naming another key set in `jku` is refused. A registry client's
+accesses, and any OAuth session holding the feature, read nothing under
+`:_cmc:`. Nothing is written at upgrade; every core of a platform must run the
+release before `cmc.reach.enabled` is set on any of them.
+
+**No Section A slug, no `planned:` chip, no proposal**: no backlog item
+covers this work (checked before this walk: no chip in the matrix concerns
+OAuth or cross-account reach). No tier shift; `reviewed_at` left unchanged.
+Every sentence added names "the release after 2.0.0-rc.110" and "not yet
+released at this walk". The test codes are on open-pryv.io master, each
+once as a test title: `components/api-server/test/oauth2-access-exchange.test.js`,
+`oauth2-bound-client-credentials.test.js`, `oauth2-registry-reach.test.js`,
+`oauth2-cmc-reach.test.js`, `cmc-reach.test.js`,
+`components/oauth2/test/accessExchange.test.js`,
+`boundClientCredentials.test.js`, `oauthClientCli.test.js`,
+`scopeGrammarReach.test.js`, `components/business/test/unit/accessLogic-reach.test.js`,
+`components/cmc/test/features.test.js`, `handleReachAccess.test.js`,
+`reachOff.test.js`, `reachRoster.test.js`, `reachStamp.test.js`,
+`reachSweep.test.js`; they joined the rows' `tests:` at this walk, since the
+validator resolves codes against open-pryv.io master.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| hipaa-security | 164.312(a)(1) | new paragraph "Shared-access exchange, a client bound to one account, relationship reach" (three bullets: who, what the session holds, what ends it, the residual of a moved stream, the anchor rule, the rollout rule) | `OAXE4`, `OAXE5`, `OAXE7`, `OAXE11`, `OAXE12`, `OAXE13`, `OAXE17`, `OAXE18`, `OAXE19`, `OAXE25`, `CCG1`, `CCG2`, `CCG4`, `CCG6`, `CCG8`, `CCG12`, `CCB8`, `RFO5`, `RFO8`, `RFO13`, `RFO13B`, `RRO5`, `RRM5`, `RAS1`, `RAS3`, `RAS6A`, `RST1`, `RST3`, `RST4`, `RST5`, `RST7`, `RSW1A`, `RSW3A`, `RSW4A`, `RSW4B` | `cmc.reach.enabled`, `cmc.reach.sameCoreOnly`, `cmc.reach.maxTtl` |
+| hipaa-security | 164.312(a)(2)(i) | new paragraph "Relationship reach": the reach access names the requesting account and the application | `RAS2`, `RST4`, `RAS10` | none |
+| hipaa-security | 164.312(b) | new paragraph: the new audit events, where each is written, what they never hold | `OAXE21`, `CCG11`, `CCG1`, `RAS10`, `RRM13` | none |
+| hipaa-security | 164.312(d) | new paragraph "A client bound to one account; the `jku` of an assertion" | `CCB1`, `CCB3`, `CCB4`, `CCB5`, `CCG10` | none |
+| iso-27001 | A.5.15 | new paragraph: the three paths, pointer to `hipaa-security.164.312(a)(1)` | `OAXE4`, `OAXE11`, `CCG1`, `CCG4`, `RAS1`, `RAS3`, `RST1` | `cmc.reach.enabled` |
+| iso-27001 | A.8.15 | the new events in the OAuth2 events paragraph | `OAXE21`, `CCG11`, `RAS10`, `RRM13` | none |
+| soc2 | CC6.2 | new paragraph "Three new registration flags, each a vetted field" (bind first or check `show`) | `OAXC1`, `OAXU7`, `CCB1`, `CCB8`, `CCB13`, `RFO4` | none |
+| soc2 | CC6.3 | new paragraph "Removal reaches the new access paths" | `OAXE11`, `OAXE12`, `OAXE17`, `OAXE21`, `OAXE24`, `CCG6`, `CCG7`, `CCG8`, `CCB8`, `RSW1A`, `RSW3A`, `RAS6A`, `RSW4A`..`RSW4D`, `RSW6`, `RSW8` | none |
+| soc2 | P6.2 | three more disclosure paths recorded | `OAXE21`, `CCG11`, `RAS10` | none |
+| gdpr | Art.7 | new paragraph "A consent term for the applications of the requester" (both sides, withdrawn alone, stamped-only children, not handed to the requester) | `RCH1`, `RCH3`, `RCH4`, `RAS2`, `RAS3`, `RAS6A`, `RAS6B`, `RST5`, `RSW1A`, `RFO12`, `RFO12C` | `cmc.reach.enabled` |
+| gdpr | Art.25 | by-default item 10: relationship reach off at every level | `RCH1`, `RFO5`, `RAS8A`, `RAS9`, `RAS2` | `cmc.reach.enabled`, `cmc.reach.sameCoreOnly` |
+| gdpr | Art.32 | delegated-app bullet: the three paths and the `jku` check | `OAXE4`, `OAXE11`, `CCG4`, `CCB4`, `RAS1`, `RFO8` | none |
+
+Also updated: `docs/pryv-primitives.md` (`CMC`: new bullet "Relationship
+reach"; `clientData`: `oauth.lineage` and the `reach-child` stamp),
+`context/cmc-consent-primitives.md` (new section "The `reach` term", with
+where the authority sits and what Pryv does not promise; OAuth2 section:
+lineage and the cross-account namespace).
+
+Walked without change:
+- **`soc2.CC6.1`, `iso-27001.A.5.17`**: no new credential kind (a bound
+  client has no secret; its key is the registered key set); the `jku` check
+  is stated on `hipaa-security.164.312(d)` and `gdpr.Art.32`.
+- **`iso-27001.A.5.16`**: the roster ids carry no identity; no new identity
+  type.
+- **`gdpr.Art.15`, `Art.17`, `Art.20`**: exchanged sessions, bound sessions
+  and reach accesses are accesses, deleted with the account; already
+  covered.
+- **`gdpr.Art.28`, `Art.30`**: the application is named on the reach access
+  and in the audit rows listed on the audit rows; the register derivation
+  from the audit trail holds.
+- **`hipaa-security.164.308(a)(4)(ii)(B)` / `(C)`, `hipaa-privacy.164.502(b)`**:
+  authorization stays the person's consent plus the operator's per-client
+  flags (stated on `164.312(a)(1)` and `soc2.CC6.2`); the minimum-necessary
+  determination stays yours.
+- **`iso-27001.A.8.26`, `soc2.CC6.6`**: the counterparty call of a reach
+  mint goes through the existing peer-host policy and destination guard; no
+  new outbound surface.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **Roster ids** are not confidential towards an application that also
+   holds the requesting account's personal token, and not stable across an
+   erasure and re-creation or an API export restore; stated in
+   `context/cmc-consent-primitives.md`, not on rows.
+2. **The first consent binds a bound client** (its id is public): stated on
+   `soc2.CC6.2` and `hipaa-security.164.312(a)(1)` as yours to handle (bind
+   first, or check `show`).
+3. **A moved stream** stays in an exchanged session until its next
+   exchange, an update of the access or its expiry: stated on
+   `hipaa-security.164.312(a)(1)`.
+
+At release:
+1. **Release.** Replace "the release after 2.0.0-rc.110" with the tagged
+   version (the words may be split by line breaks) and remove "not yet
+   released at this walk" from `hipaa-security.164.312(a)(1)`,
+   `164.312(a)(2)(i)`, `164.312(b)`, `164.312(d)`, `iso-27001.A.5.15`,
+   `A.8.15`, `soc2.CC6.2`, `CC6.3`, `P6.2`, `gdpr.Art.7`, `Art.25`,
+   `Art.32`, the two primitive bullets (`CMC`, `clientData`) and the two
+   places of `context/cmc-consent-primitives.md`; check every code of the
+   table is in the tag's test files, run `npm run validate` against the
+   tag's tree and rename this heading with the tag and its date.
+2. **Developer site.** When dev-site2 publishes pages for these features,
+   add them to the `docs:` of `hipaa-security.164.312(a)(1)`,
+   `gdpr.Art.7` (already `customer-resources/auth-oauth2.md`) and
+   `soc2.CC6.2`.
+3. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the primitive bullets, the context section and
+   this block.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -9706,6 +9913,59 @@ Walked without change:
   exactly-once webhooks (see `context/webhooks-signal-only.md`).
 B.2 to B.10: none. B.11: below.
 
+**Walked 2026-12-21 for the OAuth launch context and the group-account
+member bound (open-pryv.io 2.0.0-rc.110)**, rows in the Section A entry of
+the same name:
+- **New request parameter** `launch` on `GET /oauth2/authorize` (registry
+  clients, with the extension's `verifyLaunch` hook); the signed-in `POST
+  /oauth2/authorize/offer` answers `launch: { display? }` to the bound
+  account. New `reason` values on `/oauth2/authorize/*`:
+  `launch-wrong-account` (403), `launch-expired`, `launch-used` (400).
+- **Server-owned field** `clientData.oauth.launch` on sessions and the
+  accesses they create, refused on `accesses.create` / `update`, answered on
+  `access-info`, `accesses.get`, the create, update and `checkApp` answers
+  to the personal access only.
+- **`consent/member-access-cmc`**: an ask beyond the patient's grant as it
+  stands now fails the trigger (`failure.reason:
+  cmc-member-access-permissions-not-subset`) instead of `400` at write; a
+  grant the patient deleted answers `cmc-member-access-peer-rejected`.
+  **`consent/request-cmc`** with a `none` entry: refused at write (`400`;
+  before, accepted and then refused by every accept,
+  `cmc-offer-invalid-permissions`).
+
+**Walked 2026-12-21 for the shared-access exchange, bound client
+credentials and relationship reach (open-pryv.io master, the release after
+2.0.0-rc.110, not yet released)**, rows in the Section A entry of the same
+name:
+- **New methods** `cmc.reachRoster` (`GET /{username}/cmc/reach/roster`)
+  and `cmc.reachAccess` (`POST /{username}/cmc/reach/access`), both also in
+  a batch call, on the requesting account; audited (`cmc.reach.minted`,
+  `cmc.reach.reused`; `cmc.reach.refused` in syslog). New error ids
+  `cmc-reach-disabled`, `cmc-reach-forbidden`, `cmc-reach-rate-limited`,
+  `cmc-reach-unavailable`, `cmc-reach-scope-required`,
+  `cmc-reach-permissions-not-subset`, `cmc-reach-expiry-out-of-range`,
+  `cmc-reach-in-flight`, `cmc-reach-peer-unreachable`,
+  `cmc-reach-peer-rejected` (requesting core); `cmc-stamp-required`,
+  `cmc-reach-stamp-refused`, `cmc-reach-stamp-invalid`,
+  `cmc-reach-child-update-refused` (accepting core);
+  `cmc-scope-update-feature-refused` (a scope update's `features` other than
+  `reach: false`).
+- **New content fields**: `request.features.reach` on an offer,
+  `features.reach` on an accept, `features: { reach: false }` on a scope
+  update; the relationship record gains `reach` and `delegable`.
+- **OAuth token endpoint**: subject token type
+  `urn:pryv:params:oauth:token-type:access` (with `subject_account`,
+  `resource`, `scope`); `grant_type=client_credentials` for a bound registry
+  client; `invalid_client` for an assertion whose `jku` is not the
+  registered `jwks_uri` (every client). New consent refusal reason
+  `client-bound-elsewhere` (403).
+- **Server-owned field** `clientData.oauth.lineage` (`registry`, `cmc`,
+  `access`), refused on `accesses.create` / `update`; feature permission
+  `relationshipReach` (default deny).
+- **New CLI**: `bin/oauth-client.js` `--can-exchange-access`,
+  `--access-exchange-ttl`, `--account-binding`, `bind`, `unbind`
+  (`--force`), `--allow-feature relationshipReach`.
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -9848,6 +10108,16 @@ Reverse-check: which rows should cite the new primitive in their
 `pryv_primitives: [...]` array? Greppable from
 `docs/pryv-primitives.md`.
 
+Walked 2026-12-21 for relationship reach, the launch context and the
+lineage stamp (Section A entries of that date): no new primitive.
+Relationship reach is a consent term of the cross-account relationship, so it
+is a bullet of `CMC`, and the server-owned `oauth.launch`, `oauth.lineage` and
+`reach-child` stamps are in `clientData`; the rows that cite them already
+cite `CMC` (`gdpr.Art.7`, `Art.25`, `hipaa-security.164.312(a)(1)`,
+`164.312(a)(2)(i)`, `iso-27001.A.5.15`, `soc2.CC6.2`, `CC6.3`). Should the
+feature grow beyond one consent term (reach across platforms, a public
+roster), reconsider a primitive of its own.
+
 Most recent: `audit-chain` (walked 2026-12-15, open-pryv.io master
 `1d18837d`, released in 2.0.0-rc.108 on 2026-12-16),
 cited on `hipaa-security.164.312(b)` / `(c)(1)` / `(c)(2)`,
@@ -9901,6 +10171,15 @@ benefit from pointing at the new scope.
 ### B.7: Major Pryv-side architectural change
 
 Touches `context/*.md` notes. Recent examples:
+- Relationship reach (open-pryv.io master, the release after 2.0.0-rc.110,
+  walked 2026-12-21): applications a requesting account authorized reach
+  that account's counterparties, within each consent grant as it stands;
+  the authority split (the person's grant is the bound, the requesting
+  account chooses its applications, the operator turns the feature on) and
+  what is not promised are in `context/cmc-consent-primitives.md` ("The
+  `reach` term"). The anchor rule (registry clients read nothing under
+  `:_cmc:`) is in the same note's OAuth2 section. See the Section A entry of
+  that date.
 - Account auto-deletion (open-pryv.io 2.0.0-rc.66, walked 2026-10-29 and
   at the release 2026-10-30): a new per-core background loop in the
   designated API worker that erases accounts on a schedule; recorded in
@@ -10287,6 +10566,25 @@ Released: rc.96 (tag on `3db9d23b`, 2026-12-01) and rc.97 (tag on
 app holding `*` at `contribute` or `manage` covers every scope stream
 `[HRAP7]`.
 
+**Walked 2026-12-21 for relationship reach (open-pryv.io master, the
+release after 2.0.0-rc.110, not yet released)**. Token-class rules added:
+- `cmc.reachRoster` / `cmc.reachAccess` take the personal access, or an
+  access holding `relationshipReach: allowed` (the one feature permission
+  never held by default, given to a child only by an access that holds it)
+  that anchors the relationship's scope stream; for an OAuth session or an
+  access it created, the consent grant is judged too, live at each call
+  `[RFO5]`, `[RRO1]`, `[RRM3]`, `[RAS12]`.
+- On a relationship with reach, the accepting core refuses an access
+  created through the consent grant without a stamp naming who it is for
+  (`cmc-stamp-required`); a reach access's permissions and expiry change
+  through the personal access only `[RST5]`, `[RST7]`.
+- A consent offer, a scope request and a scope update cannot hold
+  `relationshipReach: allowed` `[RFO12]`, `[RFO12B]`, `[RFO12C]`.
+- Registry-lineage accesses (and any OAuth session holding the feature)
+  read, list and write nothing under `:_cmc:` `[RFO8]`, `[RFO13]`.
+The CMC consent triggers' personal-token gates are unchanged. Rows: the
+Section A entry of that date (`gdpr.Art.7`, `hipaa-security.164.312(a)(1)`).
+
 ### B.9: OAuth2 authorization server (`open-pryv.io/components/oauth2/`)
 
 New in `open-pryv.io 2.0.0-rc.8` (squash `8abb86a4`): a standards-based
@@ -10590,6 +10888,53 @@ your policy". Rows and the full table: the B.1 walk of the same date.
 `context/cmc-consent-primitives.md` (the OAuth2 consent section) is
 unchanged: the consent record is the same access; the level is a new
 stamp field, cited on `gdpr.Art.7`.
+
+**Walked 2026-12-21 for the launch context (open-pryv.io 2.0.0-rc.110)**:
+`launch` on `/oauth2/authorize` with the optional extension hook
+`verifyLaunch` (fail closed, bounded by `oauth.extensionHookTimeoutMs`);
+the verified context sealed (AES-256-GCM under a key derived from
+`oauth.stateKey`) in the signed state; subject binding by salted digest or
+by account name; one consent per launch (the burn kept 24 hours at least);
+`clientData.oauth.launch` server-owned, kept through refresh and token
+exchange, answered to the personal access only; the hooks get
+`ctx.launch`; audit `launch: true`, `launchId`, four refusal reasons. No
+configuration key. Rows and codes: the Section A entry "OAuth launch
+context; group-account member accesses bounded by the patient's grant as
+it stands".
+
+**Walked 2026-12-21 for the shared-access exchange, bound client
+credentials, registry offers with relationship reach and the `jku` check
+(open-pryv.io master, the release after 2.0.0-rc.110, not yet
+released)**:
+- **Token exchange of a shared access**: subject type
+  `urn:pryv:params:oauth:token-type:access`, registry flags
+  `canExchangeAccess` and `accessExchangeTTL` (at most 90 days, not capped
+  by `oauth.accessTokenTTL`), a read-only session bound to the shared access
+  through `dataGrantId`, one per access, caller, resource and scope (16 live
+  at most), `grantType: 'access-exchange'` in the hooks; audit
+  `oauth.token.access_exchanged` / `oauth.token.access_exchange_refused`.
+  App review version 3 covers the vetted fields added since version 2;
+  reviews stored under versions 1 and 2 keep their digest, so adding the new
+  flags takes no client's App Validated level away `[OCVL6]`.
+- **`client_credentials` for a registry client bound to one account**:
+  registry flag `accountBinding` (vetted), binding row
+  `oauth-client-binding/<clientId>` in the platform store (user id and
+  core, never a username), `bind` / `unbind` / `show`, five-minute
+  sessions of the grant usable through the resource server's token
+  exchange only (requires `oauth.audienceBoundSessions` on the core), 16
+  scopes per grant; audit `oauth.client.account_bound`,
+  `oauth.client.account_unbound`, `oauth.token.client_credentials_refused`,
+  `bound: true` on the issuance row; consent refusal
+  `client-bound-elsewhere`.
+- **Client assertions**: a `jku` other than the registered `jwks_uri` is
+  refused for every client; with an inline key set any `jku` is refused.
+- **Registry offers and relationship reach**: `--allow-feature
+  relationshipReach`, `read` entries on `:_cmc:apps:` streams as anchors
+  only, the anchor rule, `clientData.oauth.lineage`.
+Rows and codes: the Section A entry "Shared-access exchange,
+`client_credentials` for a client bound to one account, relationship
+reach". B.1 (methods, fields, error ids), B.8 (token classes) and B.11
+(configuration keys, platform store row) carry their parts.
 
 ### B.10 Observability emitted-surface changes
 
@@ -12669,6 +13014,32 @@ platform store, second part":
   `bin/observability.js show` prints no header name `[PSOH4]`.
 - **Backup:** unchanged; a restore onto other keys can be sealed again
   from the former key.
+No response header changes.
+
+**Walked 2026-12-21 for the shared-access exchange, bound client
+credentials and relationship reach (open-pryv.io master, the release after
+2.0.0-rc.110, not yet released)**, rows in the Section A entry of the same
+name:
+- **New configuration keys** `cmc.reach.*`: `enabled` (`false`),
+  `sameCoreOnly` (`true`), `minTtl` / `defaultTtl` / `maxTtl` (60 / 300 /
+  7200 s), `ratePerMinute`, `mintBurst`, `askRatePerMinute`, `askBurst` (per
+  principal), `inFlightWaitMs` (5000); YAML only in that release (not in the
+  platform store), all listed in `default-config.yml`. **Security-relevant**:
+  `enabled` opens a cross-account read path, `sameCoreOnly` off opens it
+  across cores, and every core of a platform must run the release before
+  `enabled` is set on any. In the `config_keys:` of
+  `hipaa-security.164.312(a)(1)` (`enabled`, `sameCoreOnly`, `maxTtl`),
+  `iso-27001.A.5.15`, `gdpr.Art.7` (`enabled`), `gdpr.Art.25` (`enabled`,
+  `sameCoreOnly`).
+- **Platform DB:** a new row kind `oauth-client-binding/<clientId>` (the
+  bound account's user id and core); the revoke tombstone of a bound client
+  is kept while the binding lives. The launch burns of 2.0.0-rc.110 live in
+  their own keyspace too (no new configuration key).
+- **Registry rows:** new fields `canExchangeAccess`, `accessExchangeTTL`,
+  `accountBinding`, `relationshipReach` in `allowFeatures`, all vetted.
+- **Account storage:** the reach key and ledger records live in the hidden
+  members stream (`:_cmc:_internal:members`), carried by a core's backup and
+  not by an API export.
 No response header changes.
 
 ## Section C: Maintenance reminders

@@ -677,8 +677,8 @@ requirements:
     reviewed_at: "2026-07-18"
     pryv_primitives: [access, permissions, clientData, CMC, event, delegation, oauth-control-levels]
     docs: [guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md]
-    tests: [OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3, CSER1, CSER2, CSER3, CSER4, CSER6, CSER8, CSER10, CSERG1, CSERG4, CSERG6, CSERD1, CSERD2, DDK11, DDK12, CSA48, CD40, CD41, CD42, CD43, CAR1, CAR2, CAR3, CAR4, CAR5, CAR6, CAR7, IA36, IA37, IA38, IA39, IA40, IA41, IA42, IA43, IA44, IA45, IA46, IA47, IA48, IA49, IA50, IA51, IA52, IA53, IA54, IA55, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVM2, ZRVS1, ZRVS2, RKLC1, ZFRF1, ZFRF2, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, COSI1, COSI2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, ZRVS3, DDG05, DUPG4, DUPG5]
-    config_keys: [cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels, cmc.trustedPeers]
+    tests: [OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3, CSER1, CSER2, CSER3, CSER4, CSER6, CSER8, CSER10, CSERG1, CSERG4, CSERG6, CSERD1, CSERD2, DDK11, DDK12, CSA48, CD40, CD41, CD42, CD43, CAR1, CAR2, CAR3, CAR4, CAR5, CAR6, CAR7, IA36, IA37, IA38, IA39, IA40, IA41, IA42, IA43, IA44, IA45, IA46, IA47, IA48, IA49, IA50, IA51, IA52, IA53, IA54, IA55, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVM2, ZRVS1, ZRVS2, RKLC1, ZFRF1, ZFRF2, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, COSI1, COSI2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, ZRVS3, DDG05, DUPG4, DUPG5, OLNC6, OLNC7, OLNC8, OLNC15, OLNC16, OLNC23, GAB1, GAB2, VRNM1, RCH1, RCH3, RCH4, RAS2, RAS3, RAS6A, RAS6B, RST5, RSW1A, RFO12, RFO12C]
+    config_keys: [cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels, cmc.trustedPeers, cmc.reach.enabled]
     overview: |
       The access Pryv mints when your user grants permission IS your
       durable consent record, versioned permissions + clientData
@@ -1125,6 +1125,23 @@ requirements:
       rests on that data-grant + the signed offer material (the access
       + its version history), not on a separate event log.
 
+      A consent tied to the context an app was started from (§1, §2,
+      open-pryv.io 2.0.0-rc.110; registry clients, when your OAuth
+      extension implements `verifyLaunch`). The app names that context
+      (`launch`, a record opened in a host application for instance), the
+      extension verifies it, and the consent made with it records it on
+      the sessions of that authorization (`clientData.oauth.launch`,
+      written by the server only: the account holder's own `accesses.*`
+      calls cannot set, change or remove it) `[OLNC8]`, `[OLNC15]`. A
+      launch serves one consent; one bound to an account cannot be used
+      by another, which is refused before anything is written
+      `[OLNC7]`, `[OLNC23]`. Texts naming the person go in the launch's
+      `display`, shown to the bound account only once signed in
+      `[OLNC6]`; the permissions the screen offers are the extension's,
+      never widened by the launch. On the wire only the account's
+      personal access reads the context `[OLNC16]`. What it records is
+      the extension's: keep it to what the app needs back.
+
       Who vouches for the app (§2 intelligible request, open-pryv.io
       2.0.0-rc.91 to 2.0.0-rc.96). The consent offer
       (`POST /oauth2/authorize/offer`) answers, for every registry
@@ -1268,7 +1285,14 @@ requirements:
       person's account as a child of the grant, named by the server,
       with the member and the group in its `clientData.cmc`, stamped by
       the person's core from the authenticated grant, within the
-      offer's stream permissions `[GA10]`, `[MB10]`; and withdrawing
+      person's consent grant as it stands when the member asks (from
+      open-pryv.io 2.0.0-rc.110, read on the person's core: the offer as
+      accepted plus the person's later scope changes, so a narrowing
+      binds the next member access at once and a widening the person
+      made can be used; up to 2.0.0-rc.109 the offer as first accepted)
+      `[GA10]`, `[MB10]`, `[GAB1]`, `[GAB2]`; an offer whose permissions
+      hold a `none` mask, which no accept could honour, is refused when
+      written `[VRNM1]`; and withdrawing
       the consent, on any path, removes the grant and every access
       derived from it (2.0.0-rc.52 or later on the person's core)
       `[GA24]`. The reference account app's consent page tells the
@@ -1279,6 +1303,27 @@ requirements:
       its own consent UI writes that notice itself. Whether your consent
       text names the members' access is yours to write. See
       `context/cmc-consent-primitives.md`, "Group accounts".
+
+      A consent term for the applications of the requester (§1, §3,
+      relationship reach; the release after open-pryv.io 2.0.0-rc.110,
+      not yet released at this walk, and off unless your operator sets
+      `cmc.reach.enabled`). A cross-account consent carries `reach` only
+      when the offer and the person's accept both say so, on a delegable
+      offer; absent on either side it is false `[RCH1]`, `[RCH3]`. With
+      it, an application the requester authorized may obtain short-lived
+      read-only accesses on the person's account within the grant as it
+      stands, each named after the requester and the application on the
+      person's access list `[RAS2]`, `[RAS3]`, and every access created
+      through that grant must name who it is for `[RST5]`. The person
+      withdraws the term alone, keeping the relationship, with a scope
+      update carrying `features: { reach: false }`: the reach accesses
+      are deleted first, then the requester's side follows, and only a
+      new accept turns it on again `[RCH4]`, `[RAS6A]`, `[RAS6B]`;
+      withdrawing the consent ends them with it `[RSW1A]`. A consent
+      offer, a scope request or a scope update cannot hand the feature
+      permission itself to the requester `[RFO12]`, `[RFO12C]`. What
+      stays yours: the consent text naming this term, and a control in
+      your account UI that turns it off.
     technical: |
       - Snapshot semantics: `context/access-versioning.md` (full head
         clone into history row per update).
@@ -2965,8 +3010,8 @@ requirements:
     facilitation_mode: infrastructure
     draft: true
     pryv_primitives: [access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage, CMC]
-    config_keys: [accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays]
-    tests: [ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15]
+    config_keys: [accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays, cmc.reach.enabled, cmc.reach.sameCoreOnly]
+    tests: [ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15, RCH1, RFO5, RAS8A, RAS9, RAS2]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, guides/group-accounts.md, customer-resources/audit-setup.md]
     overview: |
       Pryv's whole
@@ -3045,7 +3090,16 @@ requirements:
           `[SBPS2]`, `[SBPS3]`, `[SBPS6]`, `[SBPSB]`. The default
           names the member, so choosing less is your setting; the
           access a member opens on a patient's data still names the
-          member.
+          member. Relationship reach (the release after open-pryv.io
+          2.0.0-rc.110, not yet released at this walk) is off at every
+          level by default: the core switch `cmc.reach.enabled` is
+          `false` and `cmc.reach.sameCoreOnly` `true`, the consent term
+          is false unless both the offer and the person's accept set it,
+          the feature permission `relationshipReach` is the one never
+          held unless an access is given it explicitly, and an access
+          obtained by it reads only, within the grant as it stands, for
+          two hours at most `[RCH1]`, `[RFO5]`, `[RAS8A]`, `[RAS9]`,
+          `[RAS2]`.
       11. **PlatformDB encrypted secrets** (LE + observability
           patterns).
       12. **Withdrawal API exists by default** (Q19,
@@ -3494,7 +3548,7 @@ requirements:
     pryv_primitives: [permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels]
     docs: [customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md]
     config_keys: [auth.adminAccessKeyScope, auth.keyRoot, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, platform.configStore.cacheFile, core.secretsKey]
-    tests: [OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3, ADRO22, PCR6, KRT6, KRAC1, KRAC4, KRG2, PCB16, PCB17, PSEC1, PSRW1, PSEC4, PSECA, PSSO4, PSOH1, PSRK2, HDN5, HDN9, HDNE, HDNP]
+    tests: [OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3, ADRO22, PCR6, KRT6, KRAC1, KRAC4, KRG2, PCB16, PCB17, PSEC1, PSRW1, PSEC4, PSECA, PSSO4, PSOH1, PSRK2, HDN5, HDN9, HDNE, HDNP, OLNC5, OLNC7, OAXE4, OAXE11, CCG4, CCB4, RAS1, RFO8]
     planned:
       - kind: feature
         summary: "End-to-end encryption shifts encryption from Configurable infrastructure to a Pryv-managed primitive"
@@ -3843,7 +3897,25 @@ requirements:
           by you" holds while the mode is `curated` and
           `oauth.clientMetadataDocuments.mode` is `off` (both defaults):
           with metadata documents on, a client may identify itself by a
-          URL whose reach your template sets (see `soc2.CC6.2`).
+          URL whose reach your template sets (see `soc2.CC6.2`). From
+          open-pryv.io 2.0.0-rc.110 a launch context (verified by your
+          OAuth extension) travels encrypted in the signed state and
+          may be bound to one account `[OLNC5]`, `[OLNC7]`. In the
+          release after 2.0.0-rc.110 (not yet released at this walk):
+          a service holding a shared access may exchange it for a
+          read-only session of its resource server, no wider than the
+          access and ended with it `[OAXE4]`, `[OAXE11]`; a client bound
+          to one account reads it without the user present through
+          five-minute sessions usable only through its resource server,
+          authenticated by `private_key_jwt` alone, and an assertion
+          naming a key set (`jku`) other than the registered one is
+          refused for every client `[CCG4]`, `[CCB4]`; and relationship
+          reach gives an application of a requesting account read-only
+          two-hour accesses on its counterparties within each consent as
+          it stands, off by default, while registry clients read nothing
+          of the cross-account namespace `[RAS1]`, `[RFO8]`. Each path is
+          opened by a flag you set per client (see
+          `hipaa-security.164.312(a)(1)`).
         - Administrator access: IMPLEMENTED from open-pryv.io
           2.0.0-rc.91 (roles from 2.0.0-rc.92). Administration acts are
           done by named Pryv accounts holding a role at a scope, through

@@ -265,7 +265,16 @@ events.
   `clientData.cmc`
   carries no credential: the token-bearing peer endpoints are a sealed
   server-only property of the access (see `access`); `clientData` an
-  app wrote itself is stored and returned as given.
+  app wrote itself is stored and returned as given. From open-pryv.io
+  2.0.0-rc.110 `clientData.oauth.launch`, the launch context of an
+  authorization, is server-owned too, and is answered on the wire to the
+  account's personal access only `[OLNC15]`, `[OLNC16]`. In the release
+  after 2.0.0-rc.110 (not yet released at this walk) sessions and the
+  accesses they create record their lineage, `clientData.oauth.lineage`
+  (`registry`, `cmc` or `access`), refused on `accesses.create` and
+  `accesses.update` `[RFO16]`, `[RFO18]`; a relationship-reach access
+  carries `clientData.cmc.role: 'reach-child'`, rebuilt by the accepting
+  core from the grant `[RST4]`.
 - **Versioned**: on accesses, included in every version snapshot (see
   `access`). On events, included in event version history.
 - **Compliance role**: the carrier for legally-binding metadata that the
@@ -1238,6 +1247,25 @@ shared accesses, scope-update via composite-id `accesses.update`.
 
 - **Compliance role**: cross-account / cross-organization consent +
   data sharing primitive. Critical for any data-governance scope.
+- **Member accesses bounded by the grant as it stands** (open-pryv.io
+  2.0.0-rc.110): a group account's member access is bounded by the
+  patient's consent grant read on the patient's core when the member asks,
+  not by the offer as first accepted `[GAB1]`, `[GAB2]`; an offer holding a
+  `none` mask is refused when written `[VRNM1]`.
+- **Relationship reach** (the release after open-pryv.io 2.0.0-rc.110, not
+  yet released at this walk; off unless `cmc.reach.enabled`): a consent
+  term, `reach`, set only when the offer and the accept both say so on a
+  delegable offer, and withdrawn alone by the accepting account's scope
+  update `[RCH1]`, `[RCH4]`. With it, an access of the requesting account
+  holding the feature permission `relationshipReach: allowed` (never held
+  by default) lists its relationships by ids carrying no identity
+  (`cmc.reachRoster`) and obtains read-only accesses of two hours at most on
+  the accepting account within the grant as it stands (`cmc.reachAccess`),
+  named after the requesting account and its application `[RRO5]`,
+  `[RAS1]`, `[RAS2]`; on such a relationship every access created through
+  the grant must name who it is for `[RST5]`. Registry OAuth clients'
+  accesses read nothing under `:_cmc:`; their entries on app scope streams
+  only designate the relationships they may reach `[RFO8]`, `[RFO13]`.
 - **Details**: [`../context/cmc-consent-primitives.md`](../context/cmc-consent-primitives.md).
 
 ### `data-types`

@@ -217,8 +217,7 @@ anything.
    delegate tokens are refused too: `cmc-member-access-not-member`),
    that a patient relationship with a completed handshake sits under
    the member's team streams, that the requested stream permissions
-   name data streams within what the patient's offer granted (never
-   `*`, never a `:_cmc:` stream), the lifetime bounds
+   name data streams (never `*`, never a `:_cmc:` stream), the lifetime bounds
    (`cmc.memberAccess.minTtl` / `maxTtl`, default 60 s and 7 d; the
    default lifetime `defaultTtl` is 24 h), two budgets per membership
    counted for the whole core (new member accesses: `mintBurst` 5000
@@ -230,7 +229,17 @@ anything.
    one mint in flight per membership
    and patient (`maxInFlightPerMembership`, per worker process)
    `[GA12]`, `[GA15]`, `[GA16]`, `[GA17]`, `[CMCMA]`. The budgets pace
-   a membership; what ends its reach is its expiry and its revocation. Then, through the patient's grant,
+   a membership; what ends its reach is its expiry and its revocation.
+   From open-pryv.io 2.0.0-rc.110 the bound of the asked permissions is
+   the patient's consent grant as it stands, read on the patient's core
+   through the grant before anything else is done: the offer as accepted
+   plus the patient's later scope changes; a stream the grant masks with
+   `none` cannot be asked, an ask beyond the bound fails the trigger
+   (`cmc-member-access-permissions-not-subset`), and a grant the patient
+   deleted fails it before anything is minted `[GAB1]`..`[GAB3]`,
+   `[GAB6]`, `[MABA]`. Up to 2.0.0-rc.109 the bound was the patient's
+   offer as first accepted, checked at write, so a stream the patient
+   added by a later scope update was refused. Then, through the patient's grant,
    it creates on the patient's core a `shared` child access with a
    server-derived name (`cmc-member--<member>--<hash>`) that never
    outlives the membership's own expiry `[GA14]`. The patient's core
