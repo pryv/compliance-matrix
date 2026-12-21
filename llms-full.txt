@@ -2462,6 +2462,23 @@ consent `[OCMP22]`, `[OREG12]`, `[OCMDE15]`. Demonstrability
 rests on that data-grant + the signed offer material (the access
 + its version history), not on a separate event log.
 
+A consent tied to the context an app was started from (§1, §2,
+open-pryv.io 2.0.0-rc.110; registry clients, when your OAuth
+extension implements `verifyLaunch`). The app names that context
+(`launch`, a record opened in a host application for instance), the
+extension verifies it, and the consent made with it records it on
+the sessions of that authorization (`clientData.oauth.launch`,
+written by the server only: the account holder's own `accesses.*`
+calls cannot set, change or remove it) `[OLNC8]`, `[OLNC15]`. A
+launch serves one consent; one bound to an account cannot be used
+by another, which is refused before anything is written
+`[OLNC7]`, `[OLNC23]`. Texts naming the person go in the launch's
+`display`, shown to the bound account only once signed in
+`[OLNC6]`; the permissions the screen offers are the extension's,
+never widened by the launch. On the wire only the account's
+personal access reads the context `[OLNC16]`. What it records is
+the extension's: keep it to what the app needs back.
+
 Who vouches for the app (§2 intelligible request, open-pryv.io
 2.0.0-rc.91 to 2.0.0-rc.96). The consent offer
 (`POST /oauth2/authorize/offer`) answers, for every registry
@@ -2605,7 +2622,14 @@ access per member from that grant: each member access sits on the
 person's account as a child of the grant, named by the server,
 with the member and the group in its `clientData.cmc`, stamped by
 the person's core from the authenticated grant, within the
-offer's stream permissions `[GA10]`, `[MB10]`; and withdrawing
+person's consent grant as it stands when the member asks (from
+open-pryv.io 2.0.0-rc.110, read on the person's core: the offer as
+accepted plus the person's later scope changes, so a narrowing
+binds the next member access at once and a widening the person
+made can be used; up to 2.0.0-rc.109 the offer as first accepted)
+`[GA10]`, `[MB10]`, `[GAB1]`, `[GAB2]`; an offer whose permissions
+hold a `none` mask, which no accept could honour, is refused when
+written `[VRNM1]`; and withdrawing
 the consent, on any path, removes the grant and every access
 derived from it (2.0.0-rc.52 or later on the person's core)
 `[GA24]`. The reference account app's consent page tells the
@@ -2616,6 +2640,27 @@ release after 0.21.0 (app-web-user-account); a deployment using
 its own consent UI writes that notice itself. Whether your consent
 text names the members' access is yours to write. See
 `context/cmc-consent-primitives.md`, "Group accounts".
+
+A consent term for the applications of the requester (§1, §3,
+relationship reach; the release after open-pryv.io 2.0.0-rc.110,
+not yet released at this walk, and off unless your operator sets
+`cmc.reach.enabled`). A cross-account consent carries `reach` only
+when the offer and the person's accept both say so, on a delegable
+offer; absent on either side it is false `[RCH1]`, `[RCH3]`. With
+it, an application the requester authorized may obtain short-lived
+read-only accesses on the person's account within the grant as it
+stands, each named after the requester and the application on the
+person's access list `[RAS2]`, `[RAS3]`, and every access created
+through that grant must name who it is for `[RST5]`. The person
+withdraws the term alone, keeping the relationship, with a scope
+update carrying `features: { reach: false }`: the reach accesses
+are deleted first, then the requester's side follows, and only a
+new accept turns it on again `[RCH4]`, `[RAS6A]`, `[RAS6B]`;
+withdrawing the consent ends them with it `[RSW1A]`. A consent
+offer, a scope request or a scope update cannot hand the feature
+permission itself to the requester `[RFO12]`, `[RFO12C]`. What
+stays yours: the consent text naming this term, and a control in
+your account UI that turns it off.
 
 **Technical**
 
@@ -2629,9 +2674,9 @@ text names the members' access is yours to write. See
 
 **Evidence**
 
-- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3, CSER1, CSER2, CSER3, CSER4, CSER6, CSER8, CSER10, CSERG1, CSERG4, CSERG6, CSERD1, CSERD2, DDK11, DDK12, CSA48, CD40, CD41, CD42, CD43, CAR1, CAR2, CAR3, CAR4, CAR5, CAR6, CAR7, IA36, IA37, IA38, IA39, IA40, IA41, IA42, IA43, IA44, IA45, IA46, IA47, IA48, IA49, IA50, IA51, IA52, IA53, IA54, IA55, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVM2, ZRVS1, ZRVS2, RKLC1, ZFRF1, ZFRF2, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, COSI1, COSI2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, ZRVS3, DDG05, DUPG4, DUPG5
+- tests: OCVL5, OCVL6, OCVL9, OCVL11, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, ASEP1, ASEP2, ASEP7, ASEP10, AA01, ACCP, USAD, RA71, RA72, PS11, PS13, DCH12, DCH13, DCH15, DCH16, DCH17, DCH18, DCH21, DCH22, DCH23, DCH24, DCH25, DDK07, APB08, APB09, APB10, APB11, APB12, RCI1, RCI2, RCI3, RCI4, RCI5, RCI6, RCI7, RCI8, RCI9, RCI10, RCI11, CN58, CN59, CN60, DH16, HR32, HR34, CD26, OE27, HA43, HA44, IA18, IA22, CD28, APB16, HA46, HA48, CN67, CN69, DH23, ESR1, ESR4, ESR5, APB13, SIB01, SIB11, MAAC, GA10, GA24, GA30, MB10, HR25, DH25, RQ20, RQ21, RQ22, RQ23, CIR26, CIR27, HR41, RQ33, RQ32, OE31, OSUB1, OSUB3, OCMP7, OCMP11, RQAS1, OCMP22, OREG12, OCMDE15, CMCSA, CSA05, CSA06, CSA30, CSA33, CSA40, CSA41, CSA47, RQDA, RQDB, RQDF, RQDG, RQDH, RQDI, RQDJ, RQDK, RVGT1, RVGT2, RVGT4, HRRP4, HRRP5, HRRP8, RQRF1, HRAP1, HRAP5, HRAP7, RLRC1, RLRC4, RLRC5, RLRC9, SLGCG, SLGCH, SLGCC, CSPF1, CSPF3, CSPF4, CSPF9, CSPFG, CSPFH, CHID1, CIAV3, CSER1, CSER2, CSER3, CSER4, CSER6, CSER8, CSER10, CSERG1, CSERG4, CSERG6, CSERD1, CSERD2, DDK11, DDK12, CSA48, CD40, CD41, CD42, CD43, CAR1, CAR2, CAR3, CAR4, CAR5, CAR6, CAR7, IA36, IA37, IA38, IA39, IA40, IA41, IA42, IA43, IA44, IA45, IA46, IA47, IA48, IA49, IA50, IA51, IA52, IA53, IA54, IA55, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVM2, ZRVS1, ZRVS2, RKLC1, ZFRF1, ZFRF2, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, COSI1, COSI2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, ZRVS3, DDG05, DUPG4, DUPG5, OLNC6, OLNC7, OLNC8, OLNC15, OLNC16, OLNC23, GAB1, GAB2, VRNM1, RCH1, RCH3, RCH4, RAS2, RAS3, RAS6A, RAS6B, RST5, RSW1A, RFO12, RFO12C
 - docs: guides/consent.md, customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md
-- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels, cmc.trustedPeers
+- config keys: cmc.retryLoop.enabled, cmc.allowedPrivateHosts, access.requesterDisplay, access.logoHosts, oauth.clientRegistration.mode, oauth.clientRegistration.levels, cmc.trustedPeers, cmc.reach.enabled
 - primitives: access, permissions, clientData, CMC, event, delegation, oauth-control-levels
 - samples: who-has-access-to-my-data, cross-account-share
 - context notes: cmc-consent-primitives, delegation-model, access-versioning
@@ -4463,7 +4508,16 @@ specific purpose are processed":
     `[SBPS2]`, `[SBPS3]`, `[SBPS6]`, `[SBPSB]`. The default
     names the member, so choosing less is your setting; the
     access a member opens on a patient's data still names the
-    member.
+    member. Relationship reach (the release after open-pryv.io
+    2.0.0-rc.110, not yet released at this walk) is off at every
+    level by default: the core switch `cmc.reach.enabled` is
+    `false` and `cmc.reach.sameCoreOnly` `true`, the consent term
+    is false unless both the offer and the person's accept set it,
+    the feature permission `relationshipReach` is the one never
+    held unless an access is given it explicitly, and an access
+    obtained by it reads only, within the grant as it stands, for
+    two hours at most `[RCH1]`, `[RFO5]`, `[RAS8A]`, `[RAS9]`,
+    `[RAS2]`.
 11. **PlatformDB encrypted secrets** (LE + observability
     patterns).
 12. **Withdrawal API exists by default** (Q19,
@@ -4573,9 +4627,9 @@ path).
 
 **Evidence**
 
-- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15
+- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15, RCH1, RFO5, RAS8A, RAS9, RAS2
 - docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, guides/group-accounts.md, customer-resources/audit-setup.md
-- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays
+- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays, cmc.reach.enabled, cmc.reach.sameCoreOnly
 - primitives: access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage, CMC
 - context notes: privacy-by-design-and-default
 
@@ -5266,7 +5320,25 @@ Per-aspect:
     by you" holds while the mode is `curated` and
     `oauth.clientMetadataDocuments.mode` is `off` (both defaults):
     with metadata documents on, a client may identify itself by a
-    URL whose reach your template sets (see `soc2.CC6.2`).
+    URL whose reach your template sets (see `soc2.CC6.2`). From
+    open-pryv.io 2.0.0-rc.110 a launch context (verified by your
+    OAuth extension) travels encrypted in the signed state and
+    may be bound to one account `[OLNC5]`, `[OLNC7]`. In the
+    release after 2.0.0-rc.110 (not yet released at this walk):
+    a service holding a shared access may exchange it for a
+    read-only session of its resource server, no wider than the
+    access and ended with it `[OAXE4]`, `[OAXE11]`; a client bound
+    to one account reads it without the user present through
+    five-minute sessions usable only through its resource server,
+    authenticated by `private_key_jwt` alone, and an assertion
+    naming a key set (`jku`) other than the registered one is
+    refused for every client `[CCG4]`, `[CCB4]`; and relationship
+    reach gives an application of a requesting account read-only
+    two-hour accesses on its counterparties within each consent as
+    it stands, off by default, while registry clients read nothing
+    of the cross-account namespace `[RAS1]`, `[RFO8]`. Each path is
+    opened by a flag you set per client (see
+    `hipaa-security.164.312(a)(1)`).
   - Administrator access: IMPLEMENTED from open-pryv.io
     2.0.0-rc.91 (roles from 2.0.0-rc.92). Administration acts are
     done by named Pryv accounts holding a role at a scope, through
@@ -5792,7 +5864,7 @@ Per-aspect:
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3, ADRO22, PCR6, KRT6, KRAC1, KRAC4, KRG2, PCB16, PCB17, PSEC1, PSRW1, PSEC4, PSECA, PSSO4, PSOH1, PSRK2, HDN5, HDN9, HDNE, HDNP
+- tests: OCVL4, ADMS8, ADMS10, ADRO10, ADDG1, DCN1, DCN6, DNT1, DNT2, DRAP1, DFRG2, SYAU3, SYPC1, SL20, HSHT, ACTY, BKSR, CN63, CN65, CH07, CH10, ESR1, ESR4, ESR6A, GA10, GA12, GA14, GA20, CN71, CN72, MB35, VC09, CN100, CN102, CNRP1, CNRP6, CNRP7, DSC05, DSU02, CNM2A, CNM2B, RQ32, ASA1, ASA6, SMV1, SMV10, PFR1, PFR2, PFR4, PFR5, PFR6, CO22, XIDN4, XIDG1, XIDFF1, XIDFF2, XIDFF3, XIDFF4, XIDFFS, XIDFF7, XIDFF9, XIDH1, XIDFC1, XIDFC4, XIDFR7, XIDBK1, ALRT1, BKAL1, AL12, SDB3, AL08, ACST3, ACST4, ACST5, ACST18, ACST15A, AL13, AL03, OPSE5, OPSE16, OPSE17, OE31, OSUB3, OPSE1, OXD08, OTX05, OCAK7, OPUE2, OPIU3, OCMD03B, OCMD03G, ADRI09, ADRU3, BKSM2, BKSM4, RSFC1, SKHA1, SKHA3, WHSG2, WHSG5, WHSG6, WHSR1, CFE2, CFE5, CFE8, CFC3, CFC7, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP2, HRAP3, HRAP6, HRAP7, DNSZ18, LK25, ICAP1, ICAP2, DRDS6, DRDS9, DCAP8, DCAL2, VECD1, SLGCG, SLGCH, DCEP3, DCEP6, CPWR1, MSBAB, MSBAC, CSPF1, CSPF3, CSPFG, OFRR1, OFRR2, OFRR3, CAPH1, CAPH2, CAPH5, CAPHD, CAPHF, CAPHG, CAPHI, CAPHJ, CAPHK, CMAP2, CMAP4, CMAP6, LGC1, LGC2, LGC4, LGC5, LGC7, LGC8, LGC9, LGCD, LGCE, LGU1, LGU2, LGU3, LGR1, LGR7, LGR9, CSV1, CSV2, CSV3, CSV6, LGCG, LGCH, LGRE, LGUE, LGUF, LGUG, LGUH, LGUI, LGRL, LGRM, LGRN, LGRO, ZFRF2, HARP1, ZKRW1, ZSCE2, ZSCE3, DEU04, DUPG1, PRKY1, PRKY2, PRKY3, PRKY4, PRKY5, PRKY6, PRKY7, PRKE1, PRKE2, PRKE3, PRCL1, PRCL2, PRCL3, PRCL4, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, DUCX1, DUCX2, DUCX3, DUCX4, RAPV3, RAPV4, RAPV6, RAPV10, RADP4, RADP7, RADP9, RAEP2, DVF01, DVF02, DV2C1, DV2C2, DRET1, DAUD3, ADRO22, PCR6, KRT6, KRAC1, KRAC4, KRG2, PCB16, PCB17, PSEC1, PSRW1, PSEC4, PSECA, PSSO4, PSOH1, PSRK2, HDN5, HDN9, HDNE, HDNP, OLNC5, OLNC7, OAXE4, OAXE11, CCG4, CCB4, RAS1, RFO8
 - docs: customer-resources/auth-oauth2.md, customer-resources/adapter-routes.md, customer-resources/administrators.md, customer-resources/platform-configuration.md
 - config keys: auth.adminAccessKeyScope, auth.keyRoot, admin.lockdown, oauth.clientRegistration.mode, hostedSites.<name>.hsts, storages.platform.integrityCheckIntervalMs, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, accesses.maxAliasesPerAccount, oauth.audienceBoundSessions, oauth.stateKey, oauth.perUserIssuer, oauth.clientMetadataDocuments.mode, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, admin.lockdown.permissions.refused, cmc.allowedPeerHosts, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, platform.configStore.cacheFile, core.secretsKey
 - primitives: permissions, system-streams, randomAlias, letsEncrypt-integration, multi-core-mTLS, encryption-at-rest-user-data, encryption-at-rest-secrets, shared-secrets, backup-restore, MFA, data-residency, delegation, CMC, external-id-index, account-auto-deletion, webhooks, platform-administrators, oauth-control-levels
@@ -9257,6 +9329,92 @@ to rc.81 `false` was the default). **Adapter routes** (rc.73, off unless
 you run, with no authentication by the core: the sidecar must
 authenticate every request (see `iso-27001.A.8.26`).
 
+**Launch context of an authorization** (open-pryv.io
+2.0.0-rc.110; registry clients, only when your OAuth extension
+implements the `verifyLaunch` hook). An app started from another
+system may name that context (`launch`); the extension verifies it,
+and may bind it to one account, by a salted digest of the account's
+internal id or by a name of its address resolved by the core at
+each consent step. An account the launch is not bound to is refused
+at the signed-in consent offer and at the accept, before anything
+is written `[OLNC7]`, `[OLNC20]`, `[OLNC23]`, `[OLNC25]`; a launch is
+used for one consent, and stays used for 24 hours at least
+`[OLNC8]`, `[OLNC9]`, `[OLNC27]`. The verified context travels
+sealed in the signed state and is recorded on the sessions of that
+authorization (`clientData.oauth.launch`), written by the server
+only `[OLNC5]`, `[OLNC15]`; on the wire only the account's personal
+access reads it, not the session nor an access it created
+`[OLNC16]`. The launch widens nothing: the grammar parses the
+client's maximum scope without it. What stays yours: the extension
+(trusted code in the core) decides what the context means; bind the
+launch whenever its context names a subject (by digest when the
+issuer holds the account id; by name, with an expiry of minutes,
+since a username freed by an account deletion may be registered
+again), and put no direct identifier in the context beyond what
+you need back.
+
+**Shared-access exchange, a client bound to one account,
+relationship reach** (the release after 2.0.0-rc.110, not yet
+released at this walk). Three access paths, each opened only by a
+flag the operator sets on a registry client's registration (a vetted
+field):
+- **Exchanging a shared access** (`--can-exchange-access`). A
+  confidential client holding the token of a plain shared access
+  trades it at the token exchange for a read-only session of the
+  same account, issued for one of its resource servers (refused at
+  the data API while `oauth.audienceBoundSessions` is on), holding
+  at most what the access and the asked scope both cover;
+  `create-only` gives nothing, and the session can create no access,
+  webhook or shared secret `[OAXE4]`, `[OAXE5]`, `[OAXE18]`,
+  `[OAXE19]`, `[OAXE25]`. Personal, app, OAuth-created and
+  plugin-marked accesses are refused `[OAXE7]`. The session lasts at
+  most the client's `accessExchangeTTL` (up to 90 days, not capped
+  by `oauth.accessTokenTTL`) and never past the access's expiry; it
+  is deleted with the access and when the owner changes the access's
+  permissions or expiry `[OAXE11]`, `[OAXE12]`, `[OAXE13]`,
+  `[OAXE17]`. Residual: a session minted for a stream below one the
+  access holds keeps that stream if it is later moved elsewhere in
+  the tree, until the session's next exchange, an update of the
+  access or its expiry; move streams out of a shared access's reach
+  knowing that, or update the access.
+- **`client_credentials` for a client bound to one account**
+  (`--account-binding`). The client serves one account, the one the
+  operator names with `bind` or else the first that consents; any
+  other account is refused at the consent `[CCG1]`, `[CCG12]`. With
+  its `private_key_jwt` key it obtains, without the user present,
+  sessions of at most five minutes holding what that account's grant
+  holds (or less), usable only through its resource server's token
+  exchange; they end or narrow with the grant `[CCG2]`, `[CCG4]`,
+  `[CCG6]`, `[CCG8]`. Only the operator releases the binding
+  (`unbind`) `[CCB8]`. Bind the account before pointing a backend at
+  the client, or check with `show` whom the first consent bound.
+- **Relationship reach** (`cmc.reach.enabled`, off by default; a
+  registry client also needs `--allow-feature relationshipReach`).
+  Where a cross-account relationship carries the `reach` term
+  (both the offer and the accept said so, on a delegable invite), an
+  access of the requesting account holding the feature permission
+  `relationshipReach: allowed` (the one feature permission never
+  held by default) may list those relationships under ids that
+  carry no identity and obtain, on the accepting account, a
+  read-only access of two hours at most within the consent grant as
+  it stands (read live) `[RFO5]`, `[RRO5]`, `[RAS1]`, `[RAS3]`,
+  `[RRM5]`. The accepting core admits it only with its own switch on,
+  names the requesting account and the application on it, forbids
+  it to create accesses, webhooks or shared secrets, and lets only
+  the account's personal access change its permissions or expiry
+  `[RST1]`, `[RST3]`, `[RST4]`, `[RST7]`; on a relationship with
+  reach, every access created through the grant must name who it is
+  for `[RST5]`. It ends with the consent, with a narrowing (narrowed
+  with the grant), when the accepting account turns reach off, and
+  when the access that reached it ends or loses the feature
+  `[RSW1A]`, `[RSW3A]`, `[RAS6A]`, `[RSW4A]`, `[RSW4B]`. A registry
+  client's consent, and any OAuth session holding the feature,
+  reads, lists and writes nothing under the cross-account namespace
+  `:_cmc:`, whatever its permissions `[RFO8]`, `[RFO13]`,
+  `[RFO13B]`. Same-core relationships only unless you turn
+  `cmc.reach.sameCoreOnly` off; every core of a platform must run
+  that release before the switch is set on any of them.
+
 **Delegate-account token class.** Account delegation
 (`open-pryv.io/components/delegation/`) adds a delegate token:
 an owner-equivalent personal token one account holds over
@@ -9544,8 +9702,8 @@ Three bounds apply. The group's core issues it only to a
 membership access (personal and delegate tokens are refused
 too, `cmc-member-access-not-member`), only for a patient
 relationship under the member's team streams, only for named
-data streams within what the patient's offer granted (never
-`*`, never a `:_cmc:` stream), with a lifetime within per-core
+data streams within the patient's consent grant as it stands when
+the member asks (never `*`, never a `:_cmc:` stream), with a lifetime within per-core
 bounds and never beyond the membership's own expiry, and one mint
 at a time per membership and patient (per worker process)
 `[GA12]`, `[GA14]`, `[GA15]`, `[CMCMA]`. Two budgets per
@@ -9558,7 +9716,17 @@ either budget the ask is answered `429` with `Retry-After`
 (open-pryv.io 2.0.0-rc.79; before it, every ask counted against
 `ratePerMinute`, per worker process) `[GA16]`, `[GA17]`, `[MA20]`,
 `[MA22]`. The budgets pace a membership, they do not narrow its
-reach: what ends it is its expiry and its revocation. The
+reach: what ends it is its expiry and its revocation. The bound
+is read on the patient's core through the grant at each ask (from
+open-pryv.io 2.0.0-rc.110): a stream the patient added by a later
+scope update can be asked, one the patient withdrew cannot, a
+stream the grant masks with `none` never can, and an ask beyond the
+bound fails the trigger (`cmc-member-access-permissions-not-subset`)
+`[GAB1]`, `[GAB2]`, `[GAB3]`, `[HMA05]`; a grant the patient deleted
+fails it before anything is minted `[GAB6]`. Up to 2.0.0-rc.109 the
+bound was the patient's offer as first accepted, so a stream added
+later was refused. From the same release an offer whose permissions
+hold a `none` mask is refused when written `[VRNM1]`. The
 patient's core refuses anything beyond the grant, and accepts
 from a delegable grant only the exact member stamp, which it
 completes itself `[MB10]`, `[MB12]`. The access cannot manage
@@ -9612,8 +9780,8 @@ Pattern 3.
 
 **Evidence**
 
-- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3
-- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst
+- tests: AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3, GAB1, GAB2, GAB3, GAB6, HMA05, VRNM1, OLNC5, OLNC7, OLNC8, OLNC9, OLNC15, OLNC16, OLNC20, OLNC23, OLNC25, OLNC27, OAXE4, OAXE5, OAXE7, OAXE11, OAXE12, OAXE13, OAXE17, OAXE18, OAXE19, OAXE25, CCG1, CCG2, CCG4, CCG6, CCG8, CCG12, CCB8, RFO5, RFO8, RFO13, RFO13B, RRO5, RRM5, RAS1, RAS3, RAS6A, RST1, RST3, RST4, RST5, RST7, RSW1A, RSW3A, RSW4A, RSW4B
+- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.reach.enabled, cmc.reach.sameCoreOnly, cmc.reach.maxTtl
 - primitives: access, permissions, system-streams, delegation, CMC
 - context notes: per-engine-isolation, delegation-model, workforce-access-patterns
 
@@ -9669,6 +9837,18 @@ the membership access. A patient core older than that release
 stores `sentBy` without these checks. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
+**Relationship reach** (the release after 2.0.0-rc.110, not yet
+released at this walk; off unless `cmc.reach.enabled`). An access
+an application of the requesting account obtains on a
+counterparty's account through reach is its own access, named
+after the requesting account and the application, with
+`clientData.cmc.role: 'reach-child'` naming them, rebuilt by the
+accepting core from the authenticated grant `[RAS2]`, `[RST4]`;
+the accepting account's trail records its create naming the
+requesting account and the application, and its calls under its
+own access id `[RAS10]`. `actor`, the application's display name, is
+the requesting core's word about its own application.
+
 **Administrators** (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96).
 Administration acts are no longer attributable only to "whoever
 holds the admin key": an administrator acts through a session
@@ -9687,7 +9867,7 @@ Access ids are cuids; composite ids `<cuid>:<serial>` appear once
 
 **Evidence**
 
-- tests: AA01, UZEV, GA10, GA13, MB10, MB11, MB12, ADMS8, SYAU1, SYAU3, ADMR8, ADDG1, MBCH3, MBCH4, MBCH6, MBCHA
+- tests: AA01, UZEV, GA10, GA13, MB10, MB11, MB12, ADMS8, SYAU1, SYAU3, ADMR8, ADDG1, MBCH3, MBCH4, MBCH6, MBCHA, RAS2, RST4, RAS10
 - config keys: cmc.memberAccess.allowNameOnly, auth.adminAccessKeyScope
 - primitives: access, audit, system-streams, CMC, platform-administrators
 - context notes: workforce-access-patterns, access-versioning
@@ -10283,6 +10463,36 @@ that the client stopped reading was recorded as a success; it is
 now recorded as an error with id `client-closed-request`. The call
 was always in the trail; only its outcome was wrong `[AUAB3]`.
 
+**Launch contexts** (open-pryv.io 2.0.0-rc.110). With a launch
+context, `oauth.consent.shown` and `oauth.consent.granted` record
+`launch: true` and `launchId` (a hash prefix of the launch's
+one-use key; `granted` also `launchReach: true` when the launch
+names a relationship), and `oauth.consent.refused` takes the
+reasons `launch-refused`, `launch-used`, `launch-expired` and
+`launch-wrong-account`; never the context nor the one-use key
+`[OLNC18]`.
+
+**Shared-access exchange, a client bound to one account,
+relationship reach** (the release after 2.0.0-rc.110, not yet
+released at this walk). In the subject's trail:
+`oauth.token.access_exchanged` (the caller, the shared access and
+the session it became, the resource and the granted scope, never a
+token nor the account's name) `[OAXE21]`; `oauth.client.account_bound`
+(a client bound to the account by its first consent or by the
+operator's `bind`) and `oauth.token.issued.client_credentials` with
+`bound: true` `[CCG11]`; on the requesting account `cmc.reach.minted`
+and `cmc.reach.reused`, and on the accepting account the create of
+the reach access, naming the requesting account and the
+application, never a token, an endpoint or the counterparty's name
+`[RAS10]`, `[RRM13]`. Another account refused by a bound client is
+an `oauth.consent.refused` with `client-bound-elsewhere` on the
+platform trail, naming the attempting account in `attemptedBy`
+`[CCG1]`. In syslog only:
+`oauth.token.access_exchange_refused`,
+`oauth.token.client_credentials_refused` and
+`oauth.client.account_unbound` (each with its reason, never a token
+or an assertion) and `cmc.reach.refused`.
+
 Account delegation extends the per-record attribution: a record
 produced by a delegate token, or by an app access a delegate
 granted on the controlled account, carries
@@ -10561,7 +10771,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13
 - docs: customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -11110,6 +11320,24 @@ and client assertions are bound to that host, and only the account
 the host names can consent there (`issuer-account-mismatch` in the
 audit trail) `[OPIS4]`, `[OPIS5]`, `[OPIS6]`, `[OPIU3]`.
 
+**A client bound to one account; the `jku` of an assertion** (the
+release after 2.0.0-rc.110, not yet released at this walk). A
+registry client registered with `--account-binding` reads one
+account without the user present (see 164.312(a)(1)); it
+authenticates by `private_key_jwt` only, never a secret, with one
+fixed audience `[CCB1]`, and every request is checked in order: the
+assertion (single-use `jti`, the token endpoint as `aud`, not
+expired), the client active, the binding, the bound account on this
+core and not suspended, its live grant made after the client's
+current registration `[CCB3]`, `[CCB4]`, `[CCB5]`, `[CCG10]`. For
+every client, an assertion whose header names a key set (`jku`)
+other than the client's registered `jwks_uri` is now refused
+(`invalid_client`), and with an inline key set any `jku` is refused;
+the keys were and are always read from the registered set
+`[CCB4]`. That key is the only credential of an unattended reader
+of the account: keep it in a `jwks_uri` your operator can rotate,
+and watch `oauth.token.client_credentials_refused`.
+
 **Sender-constrained tokens (DPoP).** A delegated app may opt into
 RFC 9449 DPoP: it proves possession of a client-held key on each
 request, and the token is bound to that key's thumbprint (issued
@@ -11243,7 +11471,7 @@ endpoint `[CSPFA]`, `[RCON21]`.
 
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5, RAPV3, RAPV4, RAPV10, RADP4, RADP5, RADP9
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5, RAPV3, RAPV4, RAPV10, RADP4, RADP5, RADP9, CCB1, CCB3, CCB4, CCB5, CCG10
 - docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
 - config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, access.requirePollChallenge, access.requireDecideProof
 - primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
@@ -12730,6 +12958,31 @@ at the API by default since open-pryv.io 2.0.0-rc.82
 `[OTXE02]`. Detail on
 `hipaa-security.164.312(a)(1)`.
 
+**Launch context of an authorization** (open-pryv.io
+2.0.0-rc.110). A registry client may name the context it was
+started from (`launch`), verified by your OAuth extension; the
+extension may bind it to one account, and any other account is
+refused at the consent before anything is written `[OLNC7]`; the
+context is used for one consent `[OLNC8]` and recorded on the
+sessions by the server only `[OLNC15]`. It widens nothing: the
+client's maximum scope is parsed without it. Detail on
+`hipaa-security.164.312(a)(1)`.
+
+**Shared-access exchange, a client bound to one account,
+relationship reach** (the release after 2.0.0-rc.110, not yet
+released at this walk). Three access paths, each gated by a flag
+you set on the client's registration: a service holding a shared
+access may trade it for a read-only session no wider than the
+access, ended with it `[OAXE4]`, `[OAXE11]`; a client bound to one
+account obtains, without the user present, five-minute sessions
+holding what that account's grant holds, usable only through its
+resource server `[CCG1]`, `[CCG4]`; an application of a requesting
+account may obtain two-hour read-only accesses on its
+counterparties' accounts within each consent grant as it stands,
+where both sides agreed to the `reach` term and the operator turned
+it on (`cmc.reach.enabled`, off by default) `[RAS1]`, `[RAS3]`,
+`[RST1]`. Detail on `hipaa-security.164.312(a)(1)`.
+
 **Delegate-account token class.** Account delegation
 (`open-pryv.io/components/delegation/`) adds an owner-equivalent
 delegate token one account holds over another. It is bound by the
@@ -12834,8 +13087,14 @@ sharing one account, the rule Pryv enforces is: a member obtains
 an access on a patient account only through a membership the
 group's administrator approved, only for patient relationships
 under the member's team streams, only for named data streams
-within the patient's offer (the patient's core re-checks them
-against the grant and stamps the member on the access), and only
+within the patient's consent grant as it stands when the member
+asks (from open-pryv.io 2.0.0-rc.110, read on the patient's core
+through the grant: the offer as accepted plus the patient's later
+scope changes, a stream the grant masks with `none` never askable;
+up to 2.0.0-rc.109 the bound was the offer as first accepted, so a
+stream the patient added later was refused) `[GAB1]`, `[GAB2]`,
+`[GAB3]` (the patient's core re-checks them against the grant and
+stamps the member on the access), and only
 for a bounded time (24 h by default, 60 s to 7 d,
 `cmc.memberAccess.*`, never beyond the membership's expiry)
 `[GA12]`, `[GA14]`, `[GA15]`, `[MB10]`, `[CMCMA]`; the access
@@ -12879,9 +13138,9 @@ existence does not show `[MGU11]`. Detail on
 
 **Evidence**
 
-- tests: MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7, DNSZ1, DNSZ2, DNSZ18, LK24, CSERD1, CSERD2, DEU04, DUPG1, DUPG5, DDG05, DCRC, PCH3, PCH6, DVF01, DV2C1, DRET1, DGTS2, DVF08, PCR5, PCR11, PCK6, PCK14
+- tests: MGR2, MGC2, MSA17, MGV1, MGV2, MGV3, MGV4, MGV5, MGV6, MGV7, MGV8, MSP4, MSP5, MSA5, MSA7, MSA10, MSA6, MSA12, MGU6, MSP1, MGU11, SL18, SL19, ADRO1, ADRO4, ADRO5, ADRO8, ADRO13, ADSC3, ADSC4, ADMS17, OCVL12, OCVL19, AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CMCGA, CMCMA, GA12, GA14, GA15, GA20, GA24, MB10, CNRP1, CNRP6, CNRP7, DSC05, ASA3, ASA6, SMV1, SMV4, SMV10, OE31, OSUB3, OACR1, AL13, OPUE2, OTX05, OTXE02, DCN1, DCN2, DCN3, DCN4, DCN6, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, GA1C, RVGT1, RVGT2, HRRP4, MBCH1, MBCH2, HRAP1, HRAP3, HRAP4, HRAP7, DNSZ1, DNSZ2, DNSZ18, LK24, CSERD1, CSERD2, DEU04, DUPG1, DUPG5, DDG05, DCRC, PCH3, PCH6, DVF01, DV2C1, DRET1, DGTS2, DVF08, PCR5, PCR11, PCK6, PCK14, GAB1, GAB2, GAB3, OLNC7, OLNC8, OLNC15, OAXE4, OAXE11, CCG1, CCG4, RAS1, RAS3, RST1
 - docs: guides/account-delegation.md
-- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions, core.hosting
+- config keys: cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, oauth.audienceBoundSessions, auth.adminAccessKeyScope, admin.localPolicy.acceptReplicatedGrants, admin.localPolicy.requireLocalScope, oauth.clientRegistration.mode, managedStorage.active, managedStorage.userAccess.permissions, core.hosting, cmc.reach.enabled
 - primitives: access, permissions, system-streams, delegation, CMC, platform-administrators, oauth-control-levels, managed-storage
 - context notes: delegation-model, workforce-access-patterns
 
@@ -14659,6 +14918,19 @@ socket.io connection are each audited under their own method;
 before, two such calls could swap their method id in the audit
 row and the access usage counts `[SKMC]`. Full list on
 `hipaa-security.164.312(b)`.
+From open-pryv.io 2.0.0-rc.110 a consent made with a launch context
+records `launch: true` and a hash prefix of its one-use key, never
+the context, with the refusal reasons `launch-refused`,
+`launch-used`, `launch-expired`, `launch-wrong-account` `[OLNC18]`.
+In the release after 2.0.0-rc.110 (not yet released at this walk):
+`oauth.token.access_exchanged`, `oauth.client.account_bound` and
+the issuance of a bound client's sessions in the subject's trail,
+`oauth.token.access_exchange_refused`,
+`oauth.token.client_credentials_refused` and
+`oauth.client.account_unbound` in syslog, and the reach records
+`cmc.reach.minted` / `cmc.reach.reused` (`cmc.reach.refused` in
+syslog); never a token, an assertion, an endpoint or an account
+name `[OAXE21]`, `[CCG11]`, `[RAS10]`, `[RRM13]`.
 
 **From open-pryv.io 2.0.0-rc.90**: the creation
 of an account is the first record of its own trail
@@ -14825,7 +15097,7 @@ Full pattern at
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7, PSRW7, PSEC5, PSRWB, PSCL3, PSRW6, PSRWA, PSSO3, PSSO4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG5, PSRK4, PSECL5
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7, PSRW7, PSEC5, PSRWB, PSCL3, PSRW6, PSRWA, PSSO3, PSSO4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG5, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, RAS10, RRM13
 - docs: customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -20697,6 +20969,24 @@ review or suspended is refused everywhere, the data API included
 valid for at most 30 days `[OCAK14]`; logos are shown only from
 hosts listed in `oauth.logoHosts` `[ORF4]`.
 
+**Three new registration flags, each a vetted field** (the release
+after open-pryv.io 2.0.0-rc.110, not yet released at this walk).
+`--can-exchange-access` (with `--access-exchange-ttl`, at most 90
+days) lets a confidential client with an audience list exchange
+shared accesses for sessions of its resource servers `[OAXC1]`,
+`[OAXU7]`; `--account-binding` registers a client that serves one
+account and obtains `client_credentials` sessions for it: only with
+`private_key_jwt`, one fixed audience and the consent grant type;
+the operator names the account with `bind`, releases it with
+`unbind` (refused while the account holds a live grant, unless
+`--force`), and `show` prints it `[CCB1]`, `[CCB8]`, `[CCB13]`;
+`--allow-feature relationshipReach` lets a client's offers hold the
+relationship-reach feature permission `[RFO4]`. A change of any of
+them puts an active client under review as other vetted fields do.
+Without `bind`, the first account that consents is bound (the
+client id is public): bind first, or check `show` before you point
+a backend at the client.
+
 **Correction and opt-in: client metadata documents (open-pryv.io
 2.0.0-rc.74).** "Curated only" holds while
 `oauth.clientMetadataDocuments.mode` is `off`, the default. With
@@ -20861,7 +21151,7 @@ credentials on every patient account and records the outcome
 
 **Evidence**
 
-- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9, DVF01, DV2C1, DRET1, DRO01, DAUD1, DAUD3
+- tests: OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9, DVF01, DV2C1, DRET1, DRO01, DAUD1, DAUD3, OAXC1, OAXU7, CCB1, CCB8, CCB13, RFO4
 - docs: customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md
 - config keys: oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, account.emailVerification.requireAtRegistration
 - derives from: iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)
@@ -21139,6 +21429,32 @@ the revoke stays refused even if the id is registered again
 `[OCR02]`, `[OCMD18]`. Deleting an address alias withdraws the
 grant that adopted it (rc.76) `[OPAL4]`.
 
+**Removal reaches the new access paths** (the release after
+open-pryv.io 2.0.0-rc.110, not yet released at this walk). A
+session obtained by exchanging a shared access is deleted with the
+access and when the owner changes the access's permissions or
+expiry (not re-cut: the service exchanges again for a session cut
+to the access as it now stands), is inactive once the access
+expires or the service loses `--can-exchange-access`, and
+`purge-grants` of the service deletes its sessions and leaves the
+shared accesses alone `[OAXE11]`, `[OAXE12]`, `[OAXE17]`,
+`[OAXE21]`, `[OAXE24]`. The sessions of a client bound to one
+account hang on that account's grant: the grant deleted ends them
+and the sessions derived from them at once, a narrowing re-cuts
+them at once, and a revoke, suspension or purge of the client or a
+suspension of the account applies as to any session; the binding
+itself outlives the grant (nobody else takes the client meanwhile)
+and only the operator's `unbind` releases it `[CCG6]`, `[CCG7]`,
+`[CCG8]`, `[CCB8]`. A relationship-reach access on a counterparty's
+account ends with the consent, is narrowed with the grant, is
+deleted when the counterparty turns reach off and when the access
+or grant that reached it is deleted, expires or loses the feature
+permission or the anchor that covered the relationship; a delete
+the counterparty's core did not take is retried, and every path
+only shortens a lifetime of two hours at most `[RSW1A]`,
+`[RSW3A]`, `[RAS6A]`, `[RSW4A]`, `[RSW4B]`, `[RSW4C]`, `[RSW4D]`,
+`[RSW6]`, `[RSW8]`.
+
 **Revocation, refresh and client tombstones (open-pryv.io
 2.0.0-rc.102, `246f648c`, `a04cba2d`).** Access tokens of the `client_credentials` grant issued
 from that release on can be revoked at `/oauth2/revoke` and read
@@ -21219,7 +21535,7 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26, ADRO22, PCR3, PCR4, PCR11, PCK13
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26, ADRO22, PCR3, PCR4, PCR11, PCK13, OAXE11, OAXE12, OAXE17, OAXE21, OAXE24, CCG6, CCG7, CCG8, CCB8, RSW1A, RSW3A, RAS6A, RSW4A, RSW4B, RSW4C, RSW4D, RSW6, RSW8
 - docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
 - config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs, oauth.clientSecretCacheSeconds
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3
@@ -22350,10 +22666,21 @@ per-call record, which stays the audit log. Since rc.86
 `audit.getSummary` gives the owner the same audit log counted per
 hour, day or week for chosen accesses `[ASM2]`, `[ASM3]`: when each
 recipient used its grant, still a summary of the record.
+In the release after open-pryv.io 2.0.0-rc.110 (not yet released at
+this walk) three more disclosure paths are recorded in the
+subject's trail: a shared access traded by a service for a session
+of its resource server (`oauth.token.access_exchanged`, naming the
+service, the shared access and the session) `[OAXE21]`; the
+sessions a client bound to one account obtains without the user
+present (`oauth.token.issued.client_credentials`, `bound: true`)
+`[CCG11]`; and, on a counterparty's account, the create of each
+relationship-reach access, naming the requesting account and its
+application, the requesting account recording `cmc.reach.minted`
+and `cmc.reach.reused` `[RAS10]`.
 
 **Evidence**
 
-- tests: AT01, AT51, AT61, OE07, OTX03, OTXE10, OXI06, AUG1, AUG3, AUG4, ASM2, ASM3
+- tests: AT01, AT51, AT61, OE07, OTX03, OTXE10, OXI06, AUG1, AUG3, AUG4, ASM2, ASM3, OAXE21, CCG11, RAS10
 - derives from: hipaa-privacy.164.528, gdpr.Art.30
 - primitives: audit, audit-event-stream, access
 

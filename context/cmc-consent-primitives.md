@@ -154,6 +154,60 @@ parties are bounded by what the person accepted, and recorded where the
 consent is recorded. Whether to offer chat or system messaging in a given
 offer (and what your consent text says about it) stays your decision.
 
+### The `reach` term (relationship reach)
+
+In the release after open-pryv.io 2.0.0-rc.110 (not yet released at this
+walk; code `components/cmc/src/features.ts`, `reachRoster.ts`,
+`handleReachAccess.ts`, `reachStamp.ts`, `reachSweep.ts`; public description
+in open-pryv.io `components/cmc/README.md`, "Relationship reach") a third
+feature joins `chat` and `systemMessaging`, with the opposite default:
+
+- **Both sides must say yes.** `reach` is true only when the offer
+  (`request.features.reach`) and the accept (`features.reach`) both say
+  `true`, on a delegable offer (`accessType: 'app'`); absent on either side
+  it is false, and a membership never has it `[RCH1]`, `[RCH3]`, `[RCH3B]`,
+  `[RCH3C]`. The resolved value is stamped where the other features are, and
+  on the relationship record.
+- **What it lets the requester do.** An application the requesting account
+  authorized, holding the feature permission `relationshipReach: allowed`
+  (never held by default) and an anchor on the relationship's scope stream,
+  lists the relationships under ids that carry no identity
+  (`cmc.reachRoster`) and obtains a read-only access on the person's account,
+  within the grant as it stands (read live), for two hours at most
+  (`cmc.reachAccess`) `[RRO1]`, `[RRO5]`, `[RAS1]`, `[RAS3]`. The person's
+  core admits it only with its own `cmc.reach.enabled`, names the requesting
+  account and the application on it (`clientData.cmc.role: 'reach-child'`),
+  forbids it to create accesses, webhooks or shared secrets, and lets only the
+  person's own personal access change its permissions or expiry `[RST1]`,
+  `[RST4]`, `[RST7]`. On a relationship with reach, every access created
+  through the grant must name who it is for (`cmc-stamp-required`) `[RST5]`.
+- **The person withdraws it alone.** A `consent/scope-update-cmc` carrying
+  `features: { reach: false }` turns it off, keeping the relationship: the
+  person's core deletes the reach accesses of the grant first, then the
+  requester's copy and record follow; only a new accept turns it on again
+  `[RCH4]`, `[RAS6A]`, `[RAS6B]`. Withdrawing the consent, narrowing the
+  grant, and the end of the application's authorization on the requesting
+  account end or narrow the reach accesses too `[RSW1A]`, `[RSW3A]`,
+  `[RSW4A]`, `[RSW4D]`.
+- **Where the authority sits.** The person's consent grant is the bound; the
+  requesting account decides which of its applications may reach (the
+  feature permission and the anchor, judged on the application's consent
+  grant at each call for an OAuth session) `[RRM3]`; the operator decides
+  whether the feature runs at all (`cmc.reach.enabled`, `false` by default;
+  `cmc.reach.sameCoreOnly`, `true` by default), and every core of a platform
+  must run that release before the switch is set on any of them. `actor`,
+  the application's display name, is the requesting core's word about its
+  own application.
+
+What Pryv does not promise here: the roster ids are not confidential towards
+an application that also holds the requesting account's personal token, and
+they are not stable across an erasure and re-creation of that account or a
+restore from an export made through the API (a core's own backup keeps them);
+reach across cores only when the operator turns `cmc.reach.sameCoreOnly` off.
+
+What stays yours: a consent text that names this term when your offer asks
+for it, and a control in your account UI that turns it off.
+
 ## An account cannot consent to itself
 
 Since open-pryv.io 2.0.0-rc.38 (merge `7aab1e85`,
@@ -401,6 +455,22 @@ rc.74, `origin` since rc.80). The stamp is written by the server and refused
 by `accesses.update`; a grant made before rc.80 gains it at its next consent,
 its sessions at their next refresh. See `UPDATE-TRIGGERS.md` B.9 (walks of
 2026-11-09 and 2026-11-12).
+
+**Launch context, from open-pryv.io 2.0.0-rc.110.** A registry client may
+name the context it was started from (`launch`), verified by the installed
+extension's `verifyLaunch` hook; the consent made with it records the
+verified context on the sessions (`clientData.oauth.launch`, server-owned,
+answered to the account's personal access only), a launch serves one consent,
+and one bound to an account is refused to any other before anything is
+written `[OLNC7]`, `[OLNC8]`, `[OLNC15]`, `[OLNC16]`. The grant itself (the
+consent record) is unchanged. **Lineage and the cross-account namespace, in
+the release after 2.0.0-rc.110** (not yet released at this walk): sessions and
+the accesses they create record their lineage (`clientData.oauth.lineage`,
+server-owned), and an access under a registry client's consent reads, lists
+and writes nothing under `:_cmc:`, whatever its permissions; its entries on
+app scope streams, offered only with `relationshipReach: allowed`, designate
+the relationships it may reach (above, "The `reach` term") `[RFO8]`,
+`[RFO13]`, `[RFO18]`.
 
 Evidence surface: OAuth2 authorization activity is in the audit trail since
 open-pryv.io `07b6d3b6` (`oauth.*` events: consent shown / granted / refused
@@ -797,9 +867,12 @@ Pattern 3. What it means for the consent record:
 - **Gate.** `consent/member-access-cmc` may be written through a
   membership access only (the group's personal and delegate tokens
   are refused too, `cmc-member-access-not-member`); the minted
-  permissions must name data streams within the patient's offer, and
+  permissions must name data streams within the patient's consent grant
+  as it stands when the member asks (from open-pryv.io 2.0.0-rc.110, read
+  on the patient's core through the grant: the offer as accepted plus the
+  patient's later scope changes; before, the offer as first accepted), and
   the patient's core re-checks them against the grant `[GA12]`,
-  `[GA15]`. A membership access is not exempt from the personal-token
+  `[GA15]`, `[GAB1]`, `[GAB2]`. A membership access is not exempt from the personal-token
   gate: it cannot accept patient invites nor widen grants on the
   group's behalf `[GA01]`. A membership a delegate approved is not a
   delegate token for the patient invites the member publishes
