@@ -865,7 +865,7 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3]
     overview: |
       Per-stream permissions are enforced at every API call; an access
       can read or write only the streams its `permissions[]` lists, at
@@ -956,8 +956,7 @@ requirements:
       marker; the marker is forge-guarded on create and update). The
       `:_delegation:*` namespace is plugin-owned and guarded end to
       end (no user create/write/delete, internal subtree read-guarded
-      and excluded from wildcard reads; from the release after
-      open-pryv.io 2.0.0-rc.109, not yet released at this walk, the
+      and excluded from wildcard reads; from open-pryv.io 2.0.0-rc.110, the
       internal subtree is hidden from every read and write of every
       access, the personal one included, whether the plugin is active
       or not, and a permission on it is refused, see the paragraph
@@ -1074,8 +1073,7 @@ requirements:
       subtrees of cross-account consent and account delegation answer
       `404 unknown-resource` to these writes for every access, as to
       reads, and `events.deleteAttachment` applies the refusals of
-      `events.delete`. From the release after open-pryv.io 2.0.0-rc.109
-      (not yet released at this walk) these subtrees are one table of
+      `events.delete`. From open-pryv.io 2.0.0-rc.110 these subtrees are one table of
       hidden regions: they are hidden from every read path for every
       access, the personal one included, whether the plugin is active or
       not (attachments, previews, series, and deletion records that keep
@@ -1494,8 +1492,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [encryption-at-rest-user-data, encryption-at-rest-secrets, letsEncrypt-integration]
-    config_keys: [CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey, auth.keyRoot, core.secretsKey, platform.configStore.secrets, sso.providers, observability.otlp.headers]
-    tests: [ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, KRT1, KRT2, KRAC1, KRG2, PSEC1, PSEC3, PSEC4, PSBK1, PSCL2, PSRW6, PSSO2, PSSO4, PSOH1, PSRK1, PSRK2, PSRK3, PSRK4, PSECL5]
+    config_keys: [CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey, auth.keyRoot, core.secretsKey, platform.configStore.secrets, sso.providers, observability.otlp.headers, auth.keyRootPrevious]
+    tests: [ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, KRT1, KRT2, KRAC1, KRG2, PSEC1, PSEC3, PSEC4, PSBK1, PSCL2, PSRW6, PSSO2, PSSO4, PSOH1, PSRK1, PSRK2, PSRK3, PSRK4, PSECL5, KRC9, KRCJ, KRM1, KYA2, KYA3, KYP1]
     planned:
       - kind: feature
         summary: "End-to-end (server-blind) encryption via proxy re-encryption brings CMEK / BYOK to the Pryv layer"
@@ -1548,18 +1546,21 @@ requirements:
       The root cannot be changed in that release; when it may be
       exposed, set a dedicated key per purpose (details on
       `iso-27001.A.8.24`). Its custody and backup are yours: losing it
-      loses the keys of stored tokens and TOTP secrets. From the release
-      after open-pryv.io 2.0.0-rc.109 (not yet released at this walk) the
+      loses the keys of stored tokens and TOTP secrets. From open-pryv.io 2.0.0-rc.110 the
       command-line tools that read or write data under keys derived from
       the root refuse to run on a root that is not the platform's (or with
       none while the platform recorded one) instead of reading or writing
       under the wrong keys `[KYA3]`, and `bin/keys.js pin` freezes the TOTP
-      key (the transfer-identity key on request) as a dedicated setting
-      equal to the key the root derives, from a root the platform
-      recorded, so a later change of the root keeps every stored TOTP
-      secret readable `[KYP1]`, `[KYA2]`; the pinned keys go in the
-      configuration of every core and are backed up with the other
-      secrets.
+      and transfer-identity keys (with the erasure-ledger key, by
+      default) as dedicated settings equal to the keys the root derives,
+      from a root the platform recorded, so a later change of the root
+      keeps every stored TOTP secret and transfer identity readable
+      `[KYP1]`, `[KYA2]`; the pinned keys go in the configuration of every
+      core and are backed up with the other secrets. A core joined later
+      receives the pinned TOTP and transfer-identity keys in its
+      bootstrap bundle (version 7), which a core of an earlier release
+      refuses `[KRC9]`, `[KRCJ]`. `auth.keyRoot` becomes mandatory in
+      2.0.0-rc.112 (warned from 2.0.0-rc.110) `[KRM1]`.
 
       Access tokens and personal session ids (from open-pryv.io
       2.0.0-rc.92): the core no longer stores them in clear but as a keyed hash plus an
@@ -1616,8 +1617,7 @@ requirements:
       (details on `iso-27001.A.8.24`).
 
       **Sign-in client secrets, telemetry headers, re-key tools**
-      (open-pryv.io, the release after 2.0.0-rc.109, merged on master
-      `784cb817`, not yet released at this walk). The client secrets of a
+      (open-pryv.io 2.0.0-rc.110, merged on master `784cb817`). The client secrets of a
       core's third-party sign-in providers join the encrypted rows, under
       that core's `core.secretsKey` `[PSSO2]`, `[PSSO4]`; the telemetry
       headers are encrypted with the endpoint they were entered for and
@@ -2138,8 +2138,7 @@ requirements:
       `[PSRW7]`; from the shell too, unlike the other platform writes of
       `bin/platform-config.js` (`admin.cli.platformConfig.set` / `.unset`,
       `admin.cli.coreConfig.set` / `.unset`, by fingerprint) `[PSCL3]`;
-      see `iso-27001.A.8.15`. From the release after 2.0.0-rc.109 (merged
-      on master `784cb817`, not yet released at this walk), new trail
+      see `iso-27001.A.8.15`. From open-pryv.io 2.0.0-rc.110 (merged on master `784cb817`), new trail
       records by fingerprint or count only: a core's sign-in providers
       (`system.ssoProviders.set` / `.delete`) `[PSSO4]`, the telemetry
       headers (`system.observability.setHeaders` / `.clearHeaders`)

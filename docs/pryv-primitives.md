@@ -637,9 +637,7 @@ key instead of embedding the credential in a URL
   table of stream regions
   (`open-pryv.io/components/business/src/streams/hiddenRegions.ts`,
   the same rule on every read path, listing and deletion records
-  included, whatever the stream id's `:local:` spelling; from the
-  release after open-pryv.io 2.0.0-rc.109, not yet released at this
-  walk, another access's substream is refused whether it exists or
+  included, whatever the stream id's `:local:` spelling; from open-pryv.io 2.0.0-rc.110, another access's substream is refused whether it exists or
   not) `[NMR3]`, `[NMR6]`, `[NMR7]`, `[NMRE]`, items stay out of wildcard `events.get`, and the events API
   refuses to create, modify, or move `shared-secret/item` events (no
   forged redeemables). A `{ feature: "secretSharing", setting:
@@ -701,9 +699,7 @@ flow.
   `webhooks.rotateSecret`.
 - **Scopes and delegates** (open-pryv.io 2.0.0-rc.100): a webhook or socket.io scope cannot name the
   internal streams of CMC or account delegation (`400`; a stored one is
-  dropped at the next rescope) `[WHSI1]`, `[WHSI2]`, and from the
-  release after open-pryv.io 2.0.0-rc.109 (not yet released at this
-  walk) the notification engine also drops any scoped signal naming
+  dropped at the next rescope) `[WHSI1]`, `[WHSI2]`, and from open-pryv.io 2.0.0-rc.110 the notification engine also drops any scoped signal naming
   such a stream, whatever the scope was prepared with `[HDNF]`; a delegate's
   personal access changes (update, delete, test, rotate) only the
   webhooks it created `[ADCR12]`, `[DPRN3]`.
@@ -958,9 +954,7 @@ per-key purpose label (TLS certificate and ACME account keys: from
   log or the boot cache in clear: a fingerprint instead `[PSRW6]`,
   `[PSRWA]`, `[PSBK1]`.
 
-- **Sign-in client secrets, telemetry headers, re-key** (open-pryv.io, the
-  release after 2.0.0-rc.109; master `784cb817`, not yet released at this
-  walk): a core's third-party sign-in providers are a secret of that core,
+- **Sign-in client secrets, telemetry headers, re-key** (open-pryv.io 2.0.0-rc.110; master `784cb817`): a core's third-party sign-in providers are a secret of that core,
   each issuer sealed with its client secret `[PSSO2]`, `[PSSO4]`; the
   telemetry headers row is sealed with the endpoint it was entered for and
   sent to no other `[PSOH1]`, `[PSOH3]`. Every change of a secret row goes
@@ -1669,8 +1663,7 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `[MC07D]`; `bin/platform-config.js set --secret` (stdin or a private file, never an argument), `secrets
   status`, `seed --with-secrets`, `export --no-secrets`, recorded in the platform trail by fingerprint
   (`admin.cli.platformConfig.set` / `.unset`) `[PSCL1]`, `[PSCL3]`.
-- **Sign-in providers, telemetry headers, the guard on platform rows, re-key** (open-pryv.io, the release
-  after 2.0.0-rc.109, not yet released at this walk): a core's `sso.*` rows and its provider routes, owner only
+- **Sign-in providers, telemetry headers, the guard on platform rows, re-key** (open-pryv.io 2.0.0-rc.110): a core's `sso.*` rows and its provider routes, owner only
   (`coreConfig:security`) with a recent second factor, recorded as `system.ssoProviders.set` / `.delete`
   `[PSSO3]`, `[PSSO5]`; the telemetry headers route, owner only (`config:security` at scope platform), recorded
   as `system.observability.setHeaders` / `.clearHeaders` by count and fingerprint `[PSOH2]`; a platform write of

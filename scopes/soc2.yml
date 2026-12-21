@@ -355,7 +355,7 @@ requirements:
     pryv_primitives: [access, permissions, system-streams, MFA, encryption-at-rest-secrets, letsEncrypt-integration, shared-secrets, delegation, platform-administrators]
     docs: [customer-resources/auth-oauth2.md, customer-resources/administrators.md]
     config_keys: [oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, core.secretsKey]
-    tests: [OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16, PSRW1, PSEC3, PSEC7, PSSO2, PSOH1]
+    tests: [OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16, PSRW1, PSEC3, PSEC7, PSSO2, PSOH1, HDN5, HDN9, HDNE, HDNP]
     derives_from: [iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)]
     planned:
       - kind: enhancement
@@ -514,8 +514,7 @@ requirements:
       second factor, never answered, and applied only towards the
       destination they were entered for `[PSRW1]`, `[PSEC3]`, `[PSEC7]`;
       a core's own credentials under its `core.secretsKey`, which the other
-      cores do not hold. From the release after 2.0.0-rc.109 (merged on
-      master `784cb817`, not yet released at this walk) the same holds for
+      cores do not hold. From open-pryv.io 2.0.0-rc.110 (merged on master `784cb817`) the same holds for
       a core's sign-in provider client secrets (a new issuer needs its
       client secret) and the telemetry headers (sent only to the endpoint
       they were entered for) `[PSSO2]`, `[PSOH1]`. Details on
@@ -531,8 +530,7 @@ requirements:
       forge-protected delegation marker). The `:_delegation:*`
       namespace is plugin-owned and guarded (no user create/write/
       delete; internal subtree read-guarded and excluded from wildcard
-      reads; from the release after open-pryv.io 2.0.0-rc.109, not yet
-      released at this walk, hidden from every read and write of every
+      reads; from open-pryv.io 2.0.0-rc.110, hidden from every read and write of every
       access, the personal one included, whether the plugin is active or
       not, and never grantable `[HDN5]`, `[HDN9]`, `[HDNE]`, `[HDNP]`;
       see `iso-27001.A.8.3`); each delegate's actions are audited on the controlled

@@ -2417,7 +2417,7 @@ unknown-resource` to these writes for every access, personal included, as
 Code `components/business/src/accesses/canReadEvent.ts`
 (`isEventHiddenByGrants`), `components/api-server/src/methods/events.ts`;
 tests `[WRHD]`, `[WRFD]`, `[SRCU]` (`[SRC7]`, `[SRC8]`), `[SRDX]` (`[SRD7]`),
-`[DLIW]`, `[CRFS]`. From the release after 2.0.0-rc.109 the hidden regions
+`[DLIW]`, `[CRFS]`. From 2.0.0-rc.110 the hidden regions
 are one table (`components/business/src/streams/hiddenRegions.ts`); their
 events answer `404 unknown-resource` to `events.getOne` and to the writes by
 id whatever `delegation.active` `[HDN9]`: see the block "Plugin-internal
@@ -6912,7 +6912,7 @@ published with 2.0.0-rc.108 under the same heading, "The key root and
 rotating the admin key" (anchor unchanged), named in "Where the work
 lives".
 
-### Key root: `bin/keys.js`, the root check of the tools, the row in the setup check (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-18)
+### Key root: `bin/keys.js`, the root check of the tools, the row in the setup check (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`, released 2026-12-21; rows walked 2026-12-18)
 
 **Where the work lives.** open-pryv.io master, merge `a671d5f0` (branch
 `feat/key-root-phase2`), to ship in the release after 2.0.0-rc.109
@@ -6983,6 +6983,103 @@ At release:
    check `customer-resources/administrators.md` is in the `docs:` of
    `iso-27001.A.8.24` and A.5.17.
 3. **Withdrawn before release.** Remove the sentences and this block.
+
+**Applied 2026-12-21** (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`):
+step 1 done: the tag contains `a671d5f0`; "the release after
+2.0.0-rc.109" replaced by 2.0.0-rc.110 and "not yet released at this
+walk" removed from `iso-27001.A.8.24`, `A.5.17`, `A.8.9`,
+`hipaa-security.164.312(a)(2)(iv)` and `gdpr.Art.17`; the codes of the
+table joined the rows' `tests:`, each found in the tag's test files
+(`components/business/test/unit/keys-keyStatus.test.js`,
+`components/api-server/test/keys-cli-seq.test.js`); heading renamed. The
+pin sentence was brought in line with the tag at the same time: in
+2.0.0-rc.110 `bin/keys.js pin` pins the TOTP, transfer-identity and
+erasure-ledger keys by default (`DEFAULT_PIN_IDS`, the tool's help), so
+the "identity on request, links mailed before stop working" wording of
+this walk is gone (see the next block). Step 2 open: dev-site2 had not
+published the release at this update (the published change log still
+ends at 2.0.0-rc.109).
+
+### Key root: the previous root, pins in the bootstrap bundle, per-core progress rows, the mandatory release named (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`, released 2026-12-21; rows walked 2026-12-21)
+
+**Where the work lives.** open-pryv.io master `cb0be19a` (branch
+`feat/key-root-phase3-a`, merged with master `784cb817`), shipped in
+2.0.0-rc.110 (tag on `ad6e2664`, released 2026-12-21). The account
+transfer stays out of that release (release branch commit `523f9cb1`):
+the transfer-link part of this work (claim and decline links verified
+under every candidate key, `transferLinkKeys`, tests `[KRC8]`, `[KRCL]`)
+is not in the tag and is not stated on any row; it is walked with the
+account transfer when that ships. Code:
+`components/business/src/keys/keyRoot.ts` (`readKeyRootPrevious`,
+`KEY_ROOT_MANDATORY_FROM`, `describeKeyRoot`),
+`components/business/src/keys/keyRootGuard.ts` (progress rows
+`key-root/core/<coreId>`, `KEY_ROOT_CHANGE_NOT_DECLARED`,
+`KEY_ROOT_PREVIOUS_BEFORE_RECORDING`),
+`components/business/src/keys/keyStatus.ts` (`DEFAULT_PIN_IDS`: all
+three pinnable purposes),
+`components/business/src/bootstrap/{Bundle,resolveContext,cliOps,applyBundle}.ts`
+(bundle version 7). Public evidence: CHANGELOG-v2 `## 2.0.0-rc.110`
+"Upcoming BREAKING: `auth.keyRoot` mandatory from 2.0.0-rc.112" and "Key
+root: the previous root, pins in the bootstrap bundle, per-core progress
+rows", CHANGELOG-v2-back, `INSTALL.md` "The key root",
+`SINGLE-TO-MULTIPLE.md` step 4. Developer site: dev-site2 `main`
+`833d2f9` (unpublished at this walk): `customer-resources/administrators.md`
+"The key root and rotating the admin key",
+`customer-resources/single-node-to-cluster.md` step 4, the change log.
+
+What changes for the implementer: `auth.keyRoot` becomes mandatory in
+2.0.0-rc.112 (at the latest 2.0.0), warned now at boot, by
+`bin/check-config.js` and by the `key-root` setup check; a new secret
+`auth.keyRootPrevious` prepares a declared change of the root (this
+release cannot declare one, and refuses a configuration that tries);
+each core start records a progress row in the platform store; `bin/keys.js
+pin` pins the TOTP, transfer-identity and erasure-ledger keys by default;
+the bootstrap bundle (version 7) carries `auth.keyRootPrevious` and the
+pinned TOTP and transfer-identity keys to a joining core.
+
+**Documentation mismatch in the tag** (not a row error, recorded for the
+maintainers): CHANGELOG-v2 `## 2.0.0-rc.110` says `bin/keys.js pin` pins
+"TOTP secrets and the erasure ledger by default" and that the version 7
+bundle carries "the pinned TOTP key"; the tag's code pins all three by
+default (`DEFAULT_PIN_IDS`, the tool's help) and the bundle also carries
+the transfer-identity key (`[KRCJ]`, `[KRCN]`, `[KRCB]`). The rows state
+the code. The tool's help and the `keys status` note also speak of claim
+and decline links, which the tag does not have.
+
+**No Section A slug, no `planned:` chip, no proposal**, no tier shift;
+`reviewed_at` left unchanged. The walk was made after the release: the
+codes joined the rows' `tests:` at once, each found in the tag's test
+files (`components/business/test/unit/keys-keyRootChange.test.js`,
+`bootstrap-Bundle.test.js`, `bootstrap-resolveContext.test.js`,
+`bootstrap-cliOps.test.js`, `bootstrap-applyBundle.test.js`,
+`components/api-server/test/check-config-cli.test.js`). The codes with a
+lowercase suffix (`KRC3a`, `KRC3b`, `KRC3c`, `KRC9a`, `KRC9b`) are not cited:
+the validator reads upper-case codes only.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | new bullet "The previous root, pins in the bootstrap bundle, the mandatory release named" in "The key root apart from the admin key"; the pin sentence of "Tools and pins" (all three by default) | `KRC1`, `KRC3`, `KRC9`, `KRCB`, `KRCC`, `KRCJ`, `KRCN`, `KRM1`, `KRM2` | `auth.keyRootPrevious` |
+| iso-27001 | A.5.17 | key inventory: pins by default, a joined core receives them in its bundle (a bundle is as sensitive as the keys it carries), `auth.keyRootPrevious` | `KRC1`, `KRCJ` | `auth.keyRootPrevious` |
+| hipaa-security | 164.312(a)(2)(iv) | "The key root": pins of the TOTP and transfer-identity keys by default, carried by the version 7 bundle, `auth.keyRoot` mandatory in 2.0.0-rc.112 | `KRC9`, `KRCJ`, `KRM1` | `auth.keyRootPrevious` |
+| gdpr | Art.17 | erasure ledger: the pinned ledger key reaches a joined core in its bundle (the field it already had) | `KRC9` | none |
+
+Section B:
+- **B.11**: new config key `auth.keyRootPrevious` (secret, YAML only,
+  platform-wide, `NEVER_IN_STORE`, must differ from `cluster.peerKey`);
+  new platform store rows `key-root/core/<coreId>` written by core starts
+  (no API method, no audit action, read by nothing in this release);
+  bootstrap bundle version 7 (a core of an earlier release refuses it).
+- **B.1 to B.10**: none (no API method, no event type, no audit action).
+
+At release (DONE 2026-12-21, the walk being made after it):
+1. **Release.** Done: 2.0.0-rc.110 named in every sentence; the tag
+   contains `cb0be19a`; every code above is in the tag's test files.
+2. **Developer site.** When dev-site2 publishes the pages named above,
+   check `customer-resources/administrators.md` is in the `docs:` of
+   `iso-27001.A.8.24` and A.5.17, and add
+   `customer-resources/single-node-to-cluster.md` to A.5.17.
+3. **Account transfer.** When the account transfer ships, walk its
+   transfer-link part (`[KRC8]`, `[KRCL]`) with it.
 
 ### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
@@ -7914,7 +8011,7 @@ worker logs is recorded in the tag; the A.8.15 sentence stays. Open
 point 2 is closed by the tag: `services.email.from.name` / `.address`
 are `appliesAt: 'live'` there (no row cited it).
 
-### Secrets in the platform store, second part: a core's third-party sign-in providers, telemetry headers bound to their endpoint, the destination guard on platform rows, re-key tools (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-21)
+### Secrets in the platform store, second part: a core's third-party sign-in providers, telemetry headers bound to their endpoint, the destination guard on platform rows, re-key tools (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`, released 2026-12-21; rows walked 2026-12-21)
 
 **Where the work lives.** open-pryv.io master, branch
 `feat/platform-config-secrets-b` merged with its review fixes (head
@@ -8100,7 +8197,17 @@ At release:
 4. **Withdrawn before release.** Remove the sentences, the codes and the
    config keys added above, the two primitive bullets and this block.
 
-### Plugin-internal streams: one rule on every read and write path (open-pryv.io, the release after 2.0.0-rc.109, not yet released at this walk; rows walked 2026-12-16)
+**Applied 2026-12-21** (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`):
+step 1 done: the tag contains `784cb817`; "the release after
+2.0.0-rc.109" replaced by 2.0.0-rc.110 and "not yet released at this
+walk" removed from `iso-27001.A.8.24`, `A.5.17`, `A.8.9`, `A.8.15`,
+`A.8.2`, `hipaa-security.164.312(a)(2)(iv)`, `164.312(b)`,
+`gdpr.Art.32`, `soc2.CC6.1`, the two primitive bullets and the B.11
+entry; every code of the table is in the tag's test files; heading
+renamed. Step 2 open: dev-site2 had not published the release at this
+update (the published change log still ends at 2.0.0-rc.109).
+
+### Plugin-internal streams: one rule on every read and write path (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`, released 2026-12-21; rows walked 2026-12-16)
 
 **Where the work lives.** open-pryv.io master, merge `ad7a32e7` (2026-12-17,
 branch `feat/hidden-regions` head `c1581f40`, deleted), held out of
@@ -8226,6 +8333,24 @@ At release:
    `guides/account-delegation.md` and `guides/cross-account-messaging.md`
    to the `docs:` of `iso-27001.A.8.3` and A.5.15 where relevant.
 4. **Withdrawn before release.** Remove the sentences and this block.
+
+**Applied 2026-12-21** (open-pryv.io 2.0.0-rc.110, tag on `ad6e2664`):
+step 2 done: the tag contains `ad7a32e7` and `3711779a`; "the release
+after 2.0.0-rc.109" replaced by 2.0.0-rc.110 and "not yet released at
+this walk" / "at this note's update" removed from `iso-27001.A.8.3` (two
+places), `A.5.15`, `hipaa-security.164.312(a)(1)` (two places),
+`gdpr.Art.32`, `soc2.CC6.1`, `context/delegation-model.md`,
+`context/webhooks-signal-only.md`, the `webhooks` and `shared-secrets`
+primitive bullets and the rc.92 block pointer; the codes cited in the
+prose joined the rows' `tests:` (`iso-27001.A.8.3`: `HDN3`..`HDNK`,
+`HDNO`, `HDNP`, `PVX3`, `HFX3`, `VC11`, `NMR1`..`NMRG`;
+`hipaa-security.164.312(a)(1)`: the same without `VC11`, which its prose
+does not cite; `gdpr.Art.32` and `soc2.CC6.1`: `HDN5`, `HDN9`, `HDNE`,
+`HDNP`; `A.5.15` cites none), each found in the tag's test files
+(`components/api-server/test/hidden-regions.test.js` among others);
+heading renamed. Step 3 open:
+dev-site2 had not published the release at this update (the published
+change log still ends at 2.0.0-rc.109).
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -12512,8 +12637,7 @@ entry "Secrets in the platform store":
 No response header changes.
 
 **Walked 2026-12-21 for the secrets in the platform store, second part
-(open-pryv.io master `784cb817`, the release after 2.0.0-rc.109, not yet
-released at this walk)**, rows in the Section A entry "Secrets in the
+(open-pryv.io master `784cb817`, released in 2.0.0-rc.110)**, rows in the Section A entry "Secrets in the
 platform store, second part":
 - **New per-core store keys** `sso.enabled`, `sso.landingPageURL`,
   `sso.callbackBaseURL` and the secret `sso.providers` (owner only,
