@@ -107,8 +107,7 @@ on two compliance-relevant axes:
   answers an invalid `content` / `clientData` condition `400` as `events.get`
   does (it answered `500`) `[WHRF1]`..`[WHRF3]`, and a rescope that fails for a
   reason other than a refusal keeps the stored scopes instead of dropping them
-  for good `[WHRP1]`..`[WHRP3]`. From the release after open-pryv.io
-  2.0.0-rc.109 (not yet released at this note's update) the notification engine
+  for good `[WHRP1]`..`[WHRP3]`. From open-pryv.io 2.0.0-rc.110 the notification engine
   also drops any scoped signal naming such a stream, whatever the scope was
   prepared with `[HDNF]`: a scoped subscription is never told of a change in
   these streams.

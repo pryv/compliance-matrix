@@ -385,8 +385,7 @@ routes, and no `delegation/*`-typed event may be written by any token
 `{streamId}`, and logical `{any|all|not}`), because its mirror events carry a
 control-channel bearer that must never reach a client; and a wildcard `*`
 event read excludes the hidden plugin-internal namespaces so a broad read
-cannot exfiltrate them either. From the release after open-pryv.io
-2.0.0-rc.109 (not yet released at this note's update) the subtree is a hidden
+cannot exfiltrate them either. From open-pryv.io 2.0.0-rc.110 the subtree is a hidden
 region, declared in one table with the cross-account messaging one
 (`open-pryv.io/components/business/src/streams/hiddenRegions.ts`): no read path
 returns it to any access, the personal one included, whether the plugin is
