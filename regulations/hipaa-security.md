@@ -1722,7 +1722,7 @@ once every core runs it, read under both roots meanwhile and under
 the new one only after `finish` `[KRC5]`, `[KRC6]`, `[KRC7]`,
 `[KRCO]`, `[KRSU1]`, `[KRCA1]`, `[KRCA5]`; a backup made before the
 change restores after it with its tokens sealed under the new root
-`[KRBK]`. TOTP secrets and transfer identities stay under the keys
+`[KRBK]`. TOTP secrets and the erasure ledger stay under the keys
 pinned from the former root (stated): a core under the new root
 refuses to start without those pins `[KRCA2]`.
 
@@ -1833,6 +1833,7 @@ migrations `20261130_120000` (rebind) and `20261130_120100`
 **Evidence**
 
 - tests: ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, KRT1, KRT2, KRAC1, KRG2, PSEC1, PSEC3, PSEC4, PSBK1, PSCL2, PSRW6, PSSO2, PSSO4, PSOH1, PSRK1, PSRK2, PSRK3, PSRK4, PSECL5, KRC9, KRCJ, KRM1, KYA2, KYA3, KYP1, KRC5, KRC6, KRC7, KRCO, KRSU1, KRCA1, KRCA5, KRBK, KRCA2
+- docs: customer-resources/administrators.md#changing-the-key-root
 - config keys: CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey, auth.keyRoot, core.secretsKey, platform.configStore.secrets, sso.providers, observability.otlp.headers, auth.keyRootPrevious
 - primitives: encryption-at-rest-user-data, encryption-at-rest-secrets, letsEncrypt-integration
 
