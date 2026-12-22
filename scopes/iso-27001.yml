@@ -175,8 +175,8 @@ requirements:
       `hipaa-security.164.312(a)(1)`.
 
       **Shared-access exchange, a client bound to one account,
-      relationship reach** (the release after 2.0.0-rc.110, not yet
-      released at this walk). Three access paths, each gated by a flag
+      relationship reach** (open-pryv.io 2.0.0-rc.111). Three access
+      paths, each gated by a flag
       you set on the client's registration: a service holding a shared
       access may trade it for a read-only session no wider than the
       access, ended with it `[OAXE4]`, `[OAXE11]`; a client bound to one
@@ -2103,7 +2103,7 @@ requirements:
       records `launch: true` and a hash prefix of its one-use key, never
       the context, with the refusal reasons `launch-refused`,
       `launch-used`, `launch-expired`, `launch-wrong-account` `[OLNC18]`.
-      In the release after 2.0.0-rc.110 (not yet released at this walk):
+      From open-pryv.io 2.0.0-rc.111:
       `oauth.token.access_exchanged`, `oauth.client.account_bound` and
       the issuance of a bound client's sessions in the subject's trail,
       `oauth.token.access_exchange_refused`,

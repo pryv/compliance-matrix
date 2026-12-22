@@ -970,8 +970,8 @@ requirements:
       you need back.
 
       **Shared-access exchange, a client bound to one account,
-      relationship reach** (the release after 2.0.0-rc.110, not yet
-      released at this walk). Three access paths, each opened only by a
+      relationship reach** (open-pryv.io 2.0.0-rc.111). Three access
+      paths, each opened only by a
       flag the operator sets on a registry client's registration (a vetted
       field):
       - **Exchanging a shared access** (`--can-exchange-access`). A
@@ -1447,8 +1447,8 @@ requirements:
       stores `sentBy` without these checks. See
       `context/workforce-access-patterns.md`, Pattern 3.
 
-      **Relationship reach** (the release after 2.0.0-rc.110, not yet
-      released at this walk; off unless `cmc.reach.enabled`). An access
+      **Relationship reach** (open-pryv.io 2.0.0-rc.111; off unless
+      `cmc.reach.enabled`). An access
       an application of the requesting account obtains on a
       counterparty's account through reach is its own access, named
       after the requesting account and the application, with
@@ -2064,8 +2064,8 @@ requirements:
       `[OLNC18]`.
 
       **Shared-access exchange, a client bound to one account,
-      relationship reach** (the release after 2.0.0-rc.110, not yet
-      released at this walk). In the subject's trail:
+      relationship reach** (open-pryv.io 2.0.0-rc.111). In the subject's
+      trail:
       `oauth.token.access_exchanged` (the caller, the shared access and
       the session it became, the resource and the granted scope, never a
       token nor the account's name) `[OAXE21]`; `oauth.client.account_bound`
@@ -2903,8 +2903,8 @@ requirements:
       the host names can consent there (`issuer-account-mismatch` in the
       audit trail) `[OPIS4]`, `[OPIS5]`, `[OPIS6]`, `[OPIU3]`.
 
-      **A client bound to one account; the `jku` of an assertion** (the
-      release after 2.0.0-rc.110, not yet released at this walk). A
+      **A client bound to one account; the `jku` of an assertion**
+      (open-pryv.io 2.0.0-rc.111). A
       registry client registered with `--account-binding` reads one
       account without the user present (see 164.312(a)(1)); it
       authenticates by `private_key_jwt` only, never a secret, with one

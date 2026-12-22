@@ -8429,7 +8429,7 @@ mint answering a failed trigger) and B.9 (OAuth2) carry pointers to this
 entry; B.2 to B.8, B.10, B.11: none (no method, no event type, no
 configuration key).
 
-### Shared-access exchange, `client_credentials` for a client bound to one account, relationship reach (open-pryv.io master, the release after 2.0.0-rc.110, not yet released; rows walked 2026-12-21)
+### Shared-access exchange, `client_credentials` for a client bound to one account, relationship reach (open-pryv.io 2.0.0-rc.111, tag on `064bcd67`, released 2026-12-22; rows walked 2026-12-21)
 
 **Where the work lives.** open-pryv.io master after 2.0.0-rc.110 (merged
 2026-12-21), to ship in the next release (version name unconfirmed at this
@@ -8563,6 +8563,18 @@ At release:
 3. **Withdrawn before release.** Remove the sentences, the codes and the
    config keys added above, the primitive bullets, the context section and
    this block.
+
+**Applied 2026-12-22** (open-pryv.io 2.0.0-rc.111, tag on `064bcd67`):
+step 1 done: "the release after 2.0.0-rc.110" replaced by 2.0.0-rc.111
+and "not yet released at this walk" removed from
+`hipaa-security.164.312(a)(1)`, `164.312(a)(2)(i)`, `164.312(b)`,
+`164.312(d)`, `iso-27001.A.5.15`, `A.8.15`, `soc2.CC6.2`, `CC6.3`,
+`P6.2`, `gdpr.Art.7`, `Art.25`, `Art.32`, the two primitive bullets
+(`CMC` "Relationship reach", `clientData` `oauth.lineage` and the
+`reach-child` stamp) and the two places of
+`context/cmc-consent-primitives.md`; every code of the table (with
+`RSW4C` of the `RSW4A`..`RSW4D` range) is in the tag's test files as a
+test title; `npm run validate` clean; heading renamed. Step 2 still open.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

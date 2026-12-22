@@ -268,8 +268,8 @@ events.
   app wrote itself is stored and returned as given. From open-pryv.io
   2.0.0-rc.110 `clientData.oauth.launch`, the launch context of an
   authorization, is server-owned too, and is answered on the wire to the
-  account's personal access only `[OLNC15]`, `[OLNC16]`. In the release
-  after 2.0.0-rc.110 (not yet released at this walk) sessions and the
+  account's personal access only `[OLNC15]`, `[OLNC16]`. From
+  open-pryv.io 2.0.0-rc.111 sessions and the
   accesses they create record their lineage, `clientData.oauth.lineage`
   (`registry`, `cmc` or `access`), refused on `accesses.create` and
   `accesses.update` `[RFO16]`, `[RFO18]`; a relationship-reach access
@@ -1252,8 +1252,8 @@ shared accesses, scope-update via composite-id `accesses.update`.
   patient's consent grant read on the patient's core when the member asks,
   not by the offer as first accepted `[GAB1]`, `[GAB2]`; an offer holding a
   `none` mask is refused when written `[VRNM1]`.
-- **Relationship reach** (the release after open-pryv.io 2.0.0-rc.110, not
-  yet released at this walk; off unless `cmc.reach.enabled`): a consent
+- **Relationship reach** (open-pryv.io 2.0.0-rc.111; off unless
+  `cmc.reach.enabled`): a consent
   term, `reach`, set only when the offer and the accept both say so on a
   delegable offer, and withdrawn alone by the accepting account's scope
   update `[RCH1]`, `[RCH4]`. With it, an access of the requesting account
