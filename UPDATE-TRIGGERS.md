@@ -8668,11 +8668,13 @@ Section B:
 At release (DONE 2026-12-22, the walk being made after it):
 1. **Release.** Done: 2.0.0-rc.111 named in every sentence; the tag contains
    the commits above; every code above is in the tag's test files.
-2. **Developer site.** After dev-site2 `804fe7a` is published, check that
+2. **Developer site.** Done 2026-12-22: published (pryv.github.io `51cfa4fe`),
    https://pryv.github.io/customer-resources/administrators/#changing-the-key-root
-   is live; `customer-resources/administrators.md` is already in the `docs:`
-   of `iso-27001.A.8.24`, `A.5.17` and `gdpr.Art.32`; add it to
-   `hipaa-security.164.312(a)(2)(iv)` if that row has no such link.
+   is live; `customer-resources/administrators.md` is in the `docs:` of
+   `iso-27001.A.8.24`, `A.5.17` and `gdpr.Art.32`, and
+   `administrators.md#changing-the-key-root` was added to
+   `hipaa-security.164.312(a)(2)(iv)` (its detail now names the erasure ledger,
+   not transfer identities, as kept under the pinned keys).
 3. **Account transfer.** When the account transfer ships, walk the
    transfer-link re-send (`[KRLR]`, `[KRLS]`) with it.
 
