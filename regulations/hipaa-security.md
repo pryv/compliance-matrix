@@ -1791,6 +1791,17 @@ shell command, from a key file, without the values being entered
 again or shown `[PSRK1]`..`[PSRK4]`, `[PSECL5]`. As above, these are
 credentials, not ePHI.
 
+**OpenID Connect signing keys and the OAuth extension's options**
+(open-pryv.io 2.0.0-rc.111, tag on `064bcd67`). The private keys that
+sign id tokens can be one encrypted platform row, under a key derived
+from `auth.keyRoot`: generated on a core, never taken nor returned by
+a route, read at each use, and searched for by a canary test in every
+answer, record, log, boot cache and raw row `[PSSK6]`, `[PSSK10]`.
+The OAuth extension's options are an encrypted row too, never
+answered `[PSXO3]`. Neither is ePHI; what changes is that those
+private keys need no longer sit in each core's files. Rotation and
+the waits it needs: `iso-27001.A.8.24`.
+
 Longer-term direction: end-to-end encryption where the server never
 holds plaintext, research direction tracked under internal backlog
 slug `E2E-ENCRYPTION` (proxy re-encryption); per-row impact in
@@ -1832,9 +1843,9 @@ migrations `20261130_120000` (rebind) and `20261130_120100`
 
 **Evidence**
 
-- tests: ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, KRT1, KRT2, KRAC1, KRG2, PSEC1, PSEC3, PSEC4, PSBK1, PSCL2, PSRW6, PSSO2, PSSO4, PSOH1, PSRK1, PSRK2, PSRK3, PSRK4, PSECL5, KRC9, KRCJ, KRM1, KYA2, KYA3, KYP1, KRC5, KRC6, KRC7, KRCO, KRSU1, KRCA1, KRCA5, KRBK, KRCA2
+- tests: ACMEINT, BUNDLEENC, CERTUTILS, AREV3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, KRT1, KRT2, KRAC1, KRG2, PSEC1, PSEC3, PSEC4, PSBK1, PSCL2, PSRW6, PSSO2, PSSO4, PSOH1, PSRK1, PSRK2, PSRK3, PSRK4, PSECL5, KRC9, KRCJ, KRM1, KYA2, KYA3, KYP1, KRC5, KRC6, KRC7, KRCO, KRSU1, KRCA1, KRCA5, KRBK, KRCA2, PSSK6, PSSK10, PSXO3
 - docs: customer-resources/administrators.md#changing-the-key-root
-- config keys: CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey, auth.keyRoot, core.secretsKey, platform.configStore.secrets, sso.providers, observability.otlp.headers, auth.keyRootPrevious
+- config keys: CEV_ENABLED, letsEncrypt.atRestKey, storages.engines.postgresql.ssl, auth.accessTokensKey, auth.keyRoot, core.secretsKey, platform.configStore.secrets, sso.providers, observability.otlp.headers, auth.keyRootPrevious, oauth.signingKeys, oauth.extensionOptions
 - primitives: encryption-at-rest-user-data, encryption-at-rest-secrets, letsEncrypt-integration
 
 **Planned changes**
@@ -2350,7 +2361,13 @@ headers (`system.observability.setHeaders` / `.clearHeaders`)
 `[PSOH4]`, and the shell's re-key commands
 (`admin.cli.platformConfig.rekey`, `admin.cli.coreConfig.rekey`,
 also what was done before a store error stopped the run) `[PSRK4]`,
-`[PSECL5]`; see `iso-27001.A.8.15`. Guide:
+`[PSECL5]`; see `iso-27001.A.8.15`. From open-pryv.io 2.0.0-rc.111
+the acts on the OpenID Connect signing keys are recorded by `kid` and
+public thumbprint, never a private key, with `force` and the guards
+it lifted when forced: `system.oauthSigningKeys.generate` /
+`.promote` / `.retire` from the API, `admin.cli.oauthSigningKeys.*`
+(with `.adopt`) from a core's shell `[PSSK6]`, `[PSSK7]`, `[PSKR1]`;
+see `iso-27001.A.8.15`. Guide:
 "Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -2429,7 +2446,7 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1
 - docs: customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
 - primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
@@ -2961,8 +2978,9 @@ remembered `[OSK4]`, and no secret is kept (counts only `[OSK11]`).
 `jti` burnt `[OCAK26]`. Residual: a heap dump of a worker allows
 guessing at HMAC speed, not bcrypt speed, against the remembered
 entries; client secrets are 256-bit values the server mints.
-OpenID Connect is on when `oauth.signingKeys` lists a key (RS256,
-per core, YAML only): the id token's `sub` is the user's internal
+OpenID Connect is on when `oauth.signingKeys` lists a key (RS256;
+per core in the YAML files, or from open-pryv.io 2.0.0-rc.111 one
+sealed row for the platform: next paragraph): the id token's `sub` is the user's internal
 id or a pairwise alias, never the username, its `nonce` is
 accepted once per client platform-wide, and since rc.70 its
 `auth_time` is the user's last completed sign-in (password,
@@ -2977,6 +2995,23 @@ account host is its own issuer: codes, refresh tokens, id tokens
 and client assertions are bound to that host, and only the account
 the host names can consent there (`issuer-account-mismatch` in the
 audit trail) `[OPIS4]`, `[OPIS5]`, `[OPIS6]`, `[OPIU3]`.
+
+**One set of id-token signing keys for the platform** (open-pryv.io
+2.0.0-rc.111, tag on `064bcd67`). The signing keys can be one sealed
+platform row, read at each use: every core that applies it publishes
+the same JWK Set and signs with the same first key, so an id token
+signed by one core verifies with the key set another serves (a shared
+issuer in front of several cores, a per-user issuer whose account
+moved) `[PSSK2]`, `[PSSK5]`. The core enforces the rotation's waits,
+so a relying party never meets an id token signed with a key it could
+not yet or can no longer fetch: a new key is published at least
+300 s plus two store polls before it signs, and a former key stays
+published `oauth.idTokenTTL` plus two polls plus a minute after it
+stopped signing; both also wait for every core to load the current
+revision `[PSSK3]`, `[PSSK11]`. `force` lifts the waits to retire a
+compromised key at once, recorded (`iso-27001.A.8.15`). A core that
+pins the key keeps its file keys, and its id tokens are not in the
+other cores' key set.
 
 **A client bound to one account; the `jku` of an assertion**
 (open-pryv.io 2.0.0-rc.111). A
@@ -3129,8 +3164,8 @@ endpoint `[CSPFA]`, `[RCON21]`.
 
 **Evidence**
 
-- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5, RAPV3, RAPV4, RAPV10, RADP4, RADP5, RADP9, CCB1, CCB3, CCB4, CCB5, CCG10
-- docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md
+- tests: ADMS2, ADMS3, ADMS8, ADMS9, ADMS10, ADMS14, ADMS18, ADER3, ADCD1, ADCD4, ADDG1, ADDG2, ADDG3, ADDG6, DNT1, DNT2, DRAP1, DRAP2, OAPP3, MA3A, MA4A, MA5A, MA5B, MA6A, MA7A, MA10A, MA11A, MA13B, MA12A, MBKF1, PCS1, MCHK1, DCH02, DCH03, DCH11, CEPB1, CEPI1, CEDB1, PWSL1, OCAK2, OCAK7, OCAK14, OCAK23, OTPA1, OTPA3, OXD01, OXD04, OXN01, OREG17, OXSK1, OREG16, OPIS4, OPIS5, OPIS6, OPIU3, CLIB2, PCLM1, PCLM2, OPCL2, OPCL3, OPCL4, TKMN1, SCTK2, SCTK3, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, TKIN0, TKIN1, TKIN2, TKIN3, TKIN4, TKIN5, TKIN6, TKIN7, TKIN8, TKIN9, TKIM1, TKIR1, TKUP1, TKDL1, TKDL2, TKDL3, TKDL4, TKDL5, TKDN1, TKDN2, TKDN3, TKDN4, TKDN5, TKIA1, TKIA2, TKIA3, TKIA4, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, CSPF1, CSPF3, CSPF4, CSPF5, CSPF6, CSPF8, PIDV3, PIDV8, CHID1, CHID3, CSPFG, CSPFH, CIAV3, CSPF9, CMIN1, CHID4, CBCE2, CSPFA, RCON21, OCAM1, OCAM2, OCAM3, OCAM4, ORKS1, RJWS1, RJWS2, EXU4, EXU5, XFHR1, XFHR2, XFHR3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, OSK1, OSK2, OSK3, OSK4, OSK5, OSK11, CVSC1, OCAK26, SYPF6, SYPF11, SYPF12, SYPF15, SYPF16, SYPF17, PCF3, PCF5, RAPV3, RAPV4, RAPV10, RADP4, RADP5, RADP9, CCB1, CCB3, CCB4, CCB5, CCG10, PSSK2, PSSK3, PSSK5, PSSK11
+- docs: customer-resources/mfa.md#assurance-level-of-each-method, customer-resources/administrators.md, customer-resources/platform-configuration.md#openid-connect-signing-keys-one-set-per-platform
 - config keys: admin.session.requireMfa, admin.session.stepUpMinutes, admin.session.ttlMinutes, services.mfa.mode, services.mfa.attempts.backoff, auth.passwordAttempts, auth.passwordAttempts.perIp, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshTokenAbsoluteTTL, oauth.dpop.clockSkewSeconds, oauth.dpop.keyRevokeCheckSeconds, oauth.signingKeys, oauth.idTokenTTL, oauth.stateKey, oauth.perUserIssuer, auth.passwordCheckConcurrency, auth.passwordCheckQueue, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, oauth.clientSecretCacheSeconds, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, access.requirePollChallenge, access.requireDecideProof
 - primitives: access, MFA, system-streams, delegation, platform-administrators, CMC
 - context notes: delegation-model

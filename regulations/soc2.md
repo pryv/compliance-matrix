@@ -489,8 +489,12 @@ a core's own credentials under its `core.secretsKey`, which the other
 cores do not hold. From open-pryv.io 2.0.0-rc.110 (merged on master `784cb817`) the same holds for
 a core's sign-in provider client secrets (a new issuer needs its
 client secret) and the telemetry headers (sent only to the endpoint
-they were entered for) `[PSSO2]`, `[PSOH1]`. Details on
-`iso-27001.A.8.24` and A.5.17.
+they were entered for) `[PSSO2]`, `[PSOH1]`. From open-pryv.io
+2.0.0-rc.111 the OpenID Connect signing keys can be one sealed
+platform row: generated on a core, no route takes or returns a
+private key, rotated by acts owner only with a recent second factor
+whose waits the core enforces `[PSSK3]`, `[PSSK4]`, `[PSSK6]`.
+Details on `iso-27001.A.8.24` and A.5.17.
 
 **Delegate-account access path.** Account delegation
 (`open-pryv.io/components/delegation/`) lets one account hold an
@@ -541,7 +545,7 @@ through the events API.
 
 **Evidence**
 
-- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16, PSRW1, PSEC3, PSEC7, PSSO2, PSOH1, HDN5, HDN9, HDNE, HDNP
+- tests: OCVL4, ADMS8, ADMS9, ADMS10, ADMS17, ADDG1, DCN1, DCN5, DCN6, DNT1, DNT2, DRAP1, AA01, AA02, ACCP, MA15C, MA11A, SHS02, SHS09, SHS13, ASA1, ASA2, ASA6, CNRP6, CNRP7, ORVK1, OXI01, OXD01, ORI03, OTX05, OCMDE06, OACO1, OPUE2, OPIS4, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, DEU04, DUPG1, DCRC, SYPF7, SYPF9, SYPF12, SYPF16, SYPF17, RAPV3, RAPV6, RAPV10, SN15, RADP4, RADP9, RAEP2, SN16, PSRW1, PSEC3, PSEC7, PSSO2, PSOH1, HDN5, HDN9, HDNE, HDNP, PSSK3, PSSK4, PSSK6
 - docs: customer-resources/auth-oauth2.md, customer-resources/administrators.md
 - config keys: oauth.signingKeys, oauth.clientMetadataDocuments.mode, oauth.perUserIssuer, oauth.clientRegistration.mode, auth.adminAccessKeyScope, admin.session.requireMfa, services.mfa.active, auth.trustedApps, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, core.secretsKey
 - derives from: iso-27001.A.5.15, iso-27001.A.8.5, hipaa-security.164.312(a)(1)
