@@ -8194,7 +8194,8 @@ At release:
 3. **Signing keys and extension options** (the next release, 2.0.0-rc.111
    expected): a later walk of this area adds `oauth.signingKeys` as a
    platform secret and `oauth.extensionOptions`; nothing of them is
-   stated here.
+   stated here. Done 2026-12-22: walked in the entry "OpenID Connect
+   signing keys: one sealed platform row, rotated by the core" (2.0.0-rc.111).
 4. **Withdrawn before release.** Remove the sentences, the codes and the
    config keys added above, the two primitive bullets and this block.
 
@@ -8711,6 +8712,109 @@ the tag's test files (`components/middleware/test/unit/queryParser.test.js`,
 `components/api-server/test/events.get-streams-query.test.js`); no
 developer-site page to add to `docs:` (the reference pages are not
 `docs:` paths).
+
+### OpenID Connect signing keys: one sealed platform row, rotated by the core; the OAuth extension's options in the store (open-pryv.io 2.0.0-rc.111, tag on `064bcd67`, released 2026-12-22; rows walked 2026-12-22)
+
+**Where the work lives.** open-pryv.io master: `a8a1b02a` (the signing keys
+as one platform row, the extension's options in the store), `98adb713`
+(review fixes), `d109e8e3` (the acts refused while a change of the key root
+is declared); all three in the tag. Code:
+`components/oauth2/src/signingKeys.ts` (`signingKeysProblems`,
+`parseSigningKey`, `publicThumbprint`),
+`components/business/src/platformConfig/signingKeysRow.ts` (the acts, their
+waits, `coresBehind`, the public views),
+`components/business/src/platformConfig/schema.ts` (`oauth.signingKeys`,
+`oauth.extensionOptions`), `components/api-server/src/methods/systemAdminOauthKeys.ts`
+and `routes/systemRoutes/oauthSigningKeys.ts`,
+`components/api-server/src/methods/systemPlatformConfig.ts` (the generic PUT
+refused), `components/audit/src/apiMethods/oauthSigningKeys.ts`,
+`components/platform/src/Platform.ts` (core-info `features`),
+`bin/platform-config.js signing-keys`. Public evidence: CHANGELOG-v2
+`## 2.0.0-rc.111` "OpenID Connect signing keys: one set per platform,
+rotated by the core; the OAuth extension's options in the store" and its
+operator notices, CHANGELOG-v2-back, `docs/oauth2.md` ("One set of signing
+keys per platform (the platform store)", `extensionOptions`),
+`config/lockdown-profiles/gitops.yml`. Developer site: dev-site2 `main`
+`1d43dc1`, published (pryv.github.io `51cfa4fe`):
+`customer-resources/platform-configuration.md` ("OpenID Connect signing
+keys: one set per platform", "The OAuth extension's options"), the
+administration reference ("OpenID Connect signing keys"), the change log.
+
+What changes for the implementer: the id-token signing keys can be held once
+for the platform, sealed under the key root, generated on a core (no route
+takes a private key) and rotated by acts whose waits the core enforces; the
+first stored key turns OpenID Connect on on every core that applies the row.
+A platform without signing keys is unchanged until one is generated; a core
+that keeps its own file keys pins the key. The OAuth extension's options can
+be a sealed platform row applied at the next start of the workers.
+
+**No Section A slug, no `planned:` chip, no proposal**: no `COMPLIANCE-`
+backlog item covers this work (checked at this walk: the two `COMPLIANCE-`
+files left are end-to-end encryption and modern MFA methods), no tier shift;
+`reviewed_at` left unchanged. The walk was made after the release: every code
+below is a test title in the tag
+(`components/oauth2/test/signingKeysProblems.test.js`,
+`components/business/test/unit/platformConfig-signingKeys.test.js`,
+`components/api-server/test/system-oauth-signing-keys.test.js`;
+`[PSCL5]`, `[PSRW7]` in `system-platform-config-secrets.test.js`).
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | new paragraph "OpenID Connect signing keys generated on the core, rotated by acts; the OAuth extension's options sealed" (RSA-3072 generated on a core, sealed under the key root, kid and thumbprint only, list checks, a row not applied, one JWK Set for every core, the waits, `force`, refused while a key-root change is declared, moved by `secrets rekey`, extension options bounded, what stays yours) | `PSSK1`, `PSSK1A`, `PSSK2`, `PSSK3`, `PSSK5`, `PSSK6`, `PSSK8`..`PSSK12`, `PSKR1`, `PSKR2`, `PSXO1` | `oauth.signingKeys`, `oauth.extensionOptions` |
+| iso-27001 | A.5.17 | correction: "the OpenID Connect signing keys live in the YAML configuration, never in the platform DB" true up to 2.0.0-rc.110 only; new paragraph "OpenID Connect signing keys and the OAuth extension's options in the store" (generated rather than handled, no route takes one, acts owner only, adopt from the shell, canary, extension options write-only) | `PSSK4`, `PSSK6`, `PSSK7`, `PSSK10`, `PSSK12`, `PSXO2`, `PSXO3` | `oauth.extensionOptions` (`oauth.signingKeys` already listed) |
+| iso-27001 | A.8.9 | new paragraph "OpenID Connect signing keys and the OAuth extension's options" (two platform secret keys, live vs next start, the generic PUT refused, the status view and cores behind, a row not applied, pins, `gitops`, core-info `features`, what stays yours) | `PSSK2`, `PSSK4`, `PSSK7`..`PSSK10`, `PSXO1`, `PSXO2` | `oauth.signingKeys`, `oauth.extensionOptions` |
+| iso-27001 | A.8.15 | new paragraph "OpenID Connect signing keys" (audit ids `system.oauthSigningKeys.*`, `force`, `overridden`, `keyRootChangeDeclared`, platform-trail acts `admin.cli.oauthSigningKeys.*`, `keys.before` on the generic removal, the shell's `set --secret` / `unset`, extension options by fingerprint) | `PSSK6`, `PSSK7`, `PSKR1`, `PSCL5`, `PSXO3` | none |
+| iso-27001 | A.8.2 | new paragraph "OpenID Connect signing keys and the OAuth extension's options" (permissions of the acts, refusals, no new permission or role, `gitops`, the shell not bound by lockdown) | `PSSK4`, `PSXO2` | `oauth.signingKeys`, `oauth.extensionOptions` |
+| hipaa-security | 164.312(a)(2)(iv) | new paragraph "OpenID Connect signing keys and the OAuth extension's options" (encrypted platform rows, never returned, canary; not ePHI) | `PSSK6`, `PSSK10`, `PSXO3` | `oauth.signingKeys`, `oauth.extensionOptions` |
+| hipaa-security | 164.312(b) | platform trail paragraph: the signing-key acts by kid and thumbprint, `force` | `PSSK6`, `PSSK7`, `PSKR1` | none |
+| hipaa-security | 164.312(d) | correction: "per core, YAML only" now "per core in the YAML files, or one sealed platform row"; new paragraph "One set of id-token signing keys for the platform" (one JWK Set, the waits a relying party relies on, `force` for a compromised key, a pinned core) | `PSSK2`, `PSSK3`, `PSSK5`, `PSSK11` | none (`oauth.signingKeys` already listed) |
+| gdpr | Art.32 | encryption-at-rest bullet: the signing keys and the extension's options | `PSSK6`, `PSXO3` | none |
+| soc2 | CC6.1 | "Credentials at rest": the signing keys as one sealed row, acts owner only with enforced waits | `PSSK3`, `PSSK4`, `PSSK6` | none |
+
+`docs:` added: `customer-resources/platform-configuration.md#openid-connect-signing-keys-one-set-per-platform`
+on `iso-27001.A.8.24`, `A.8.9` and `hipaa-security.164.312(d)`;
+`customer-resources/platform-configuration.md#the-oauth-extensions-options`
+on `iso-27001.A.8.9`.
+
+Also updated: `docs/pryv-primitives.md` (`encryption-at-rest-secrets`: new
+bullet "OpenID Connect signing keys, the OAuth extension's options";
+`platform-administrators`: new bullet "OpenID Connect signing keys").
+
+Walked without change:
+- **`iso-27001.A.5.16`**: the id token's `sub` and its signing with a key of
+  `oauth.signingKeys` are unchanged; only where the keys live changes.
+- **`soc2.CC6.1` OAuth2 surface paragraph** ("id tokens when
+  `oauth.signingKeys` lists a key"): still true; the row's "Credentials at
+  rest" paragraph carries the new form.
+- **`iso-27001.A.8.20`, `soc2.CC6.7`**: no new network surface (the JWK Set
+  and discovery routes are those of 2.0.0-rc.69).
+- **`iso-27001.A.8.13`, `hipaa-security.164.308(a)(7)(ii)(A)`** (backup):
+  `bin/backup.js` carries no configuration row, as before; the row travels
+  sealed in the configuration export.
+
+Section B:
+- **B.1**: new routes and audit ids, see the B.1 entry "OpenID Connect
+  signing keys".
+- **B.9**: see the B.9 entry of the same name.
+- **B.11**: see the B.11 entry of the same name.
+- **B.4**: no new primitive (`encryption-at-rest-secrets` and
+  `platform-administrators` extended).
+- **B.10**: emitted surface unchanged.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **The portal wizard.** The CHANGELOG-v2 operator notice of 2.0.0-rc.111
+   names "the portal" among the ways to rotate; the developer site says the
+   portal served by that release (0.15.0) has no wizard yet, a later portal
+   release brings it. No row states a portal wizard.
+2. **The generic `DELETE` of the row** stays possible (it turns OpenID
+   Connect off where the row applied); it is owner only with a second
+   factor and recorded with the kids removed. Stated on A.8.15 only.
+
+At release (DONE 2026-12-22, the walk being made after it): 2.0.0-rc.111
+named in every sentence; the tag contains `a8a1b02a`, `98adb713`,
+`d109e8e3`; every code above is in the tag's test files; the developer-site
+pages were published before the walk (dev-site2 `1d43dc1`, pryv.github.io
+`51cfa4fe`) and are in the `docs:` above.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -10114,6 +10218,32 @@ name:
   `--access-exchange-ttl`, `--account-binding`, `bind`, `unbind`
   (`--force`), `--allow-feature relationshipReach`.
 
+**Walked 2026-12-22 for the OpenID Connect signing keys (open-pryv.io
+2.0.0-rc.111)**, rows in the Section A entry "OpenID Connect signing keys:
+one sealed platform row, rotated by the core":
+- **New routes** `GET /system/admin/oauth/signing-keys` (`config:read`,
+  method `system.oauthSigningKeys.get`, not audited), `POST
+  /system/admin/oauth/signing-keys/generate { force?, ifRev? }`, `POST
+  .../promote { kid, force?, ifRev? }`, `POST .../retire { kid, force?,
+  ifRev? }` (`config:write`, then `config:security` and `oauthClients:write`
+  at scope platform, a recent second factor; methods
+  `system.oauthSigningKeys.generate` / `.promote` / `.retire`).
+- **New error ids** (409): `oauth-signing-key-not-published`
+  (`data.secondsLeft`, `data.cores`), `oauth-signing-key-in-use`
+  (`data.secondsLeft`, `data.last`, `data.cores`), `oauth-signing-keys-full`,
+  `oauth-signing-keys-cores-behind`, `oauth-signing-keys-files-not-adopted`,
+  and `oauth-signing-keys-use-acts` (`data.key`, `data.acts`) on the generic
+  `PUT /system/admin/platform-config/oauth.signingKeys`; the acts also answer
+  `platform-config-key-root-change-declared` (`data.key`) while a change of
+  the key root is declared, and `platform-config-secret-unreadable`.
+- **New platform-trail acts** `admin.cli.oauthSigningKeys.generate`,
+  `.promote`, `.retire`, `.adopt`; the trail record of `set --secret` /
+  `unset` of `oauth.signingKeys` and the audit record of its generic
+  `DELETE` carry the kids and thumbprints.
+- **New CLI**: `bin/platform-config.js signing-keys status | generate |
+  promote <kid> | retire <kid> [--force] | adopt [--force]`.
+- **Core-info row**: `features: ['platform-signing-keys']`.
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -11083,6 +11213,21 @@ Rows and codes: the Section A entry "Shared-access exchange,
 `client_credentials` for a client bound to one account, relationship
 reach". B.1 (methods, fields, error ids), B.8 (token classes) and B.11
 (configuration keys, platform store row) carry their parts.
+
+**Walked 2026-12-22 for the OpenID Connect signing keys (open-pryv.io
+2.0.0-rc.111)**: `oauth.signingKeys` can be one sealed platform row, read at
+each use (discovery, JWK Set, signer, the `openid` gate), replacing the files'
+list on every core that applies it without a restart; the first stored key
+turns OpenID Connect on there. Rotation by acts with waits the core enforces
+(publish 300 s plus two polls before promote, `oauth.idTokenTTL` plus two
+polls plus a minute before retire, every core on the current revision; four
+keys at most); `force` recorded. id tokens, their claims, the JWK Set's
+members (public only) and its cache lifetime are unchanged. The OAuth
+extension's options can be a sealed platform row, handed whole to the
+extension at the next start of the workers. Rows and codes: the Section A
+entry "OpenID Connect signing keys: one sealed platform row, rotated by the
+core". B.1 (routes, error ids, trail acts) and B.11 (store keys) carry their
+parts.
 
 ### B.10 Observability emitted-surface changes
 
@@ -13188,6 +13333,36 @@ name:
 - **Account storage:** the reach key and ledger records live in the hidden
   members stream (`:_cmc:_internal:members`), carried by a core's backup and
   not by an API export.
+No response header changes.
+
+**Walked 2026-12-22 for the OpenID Connect signing keys and the OAuth
+extension's options (open-pryv.io 2.0.0-rc.111)**, rows in the Section A
+entry "OpenID Connect signing keys: one sealed platform row, rotated by the
+core":
+- **`oauth.signingKeys` enters the platform store** (it was in the "never in
+  the store" list of the Section A entry "The services settings in the
+  platform store", 2.0.0-rc.103): a platform secret, scope
+  platform, a closed list of 1 to 4 `{ kid, privateKeyPem, createdAt,
+  signingSince?, signedUntil? }` (no file path in a stored list), owner only
+  with a recent second factor, capability `oauthClients`, read at each use
+  (`live`); changed only by its acts, the generic `PUT` refused `[PSSK10]`,
+  `[PSSK4]`. **Security-relevant**: the first stored key turns OpenID Connect
+  on on every core that applies the row; the key root opens the private keys.
+  In the `config_keys:` of `iso-27001.A.8.24`, `A.8.9`, `A.8.2`,
+  `hipaa-security.164.312(a)(2)(iv)` (already on `iso-27001.A.5.16`,
+  `A.5.17`, `soc2.CC6.1`, `hipaa-security.164.312(d)`).
+- **`oauth.extensionOptions` enters the platform store** (same list): a
+  platform secret, write-only, plain JSON of at most 16 KiB and 8 levels, no
+  `__proto__` / `constructor` / `prototype` member, no `:` in a member name,
+  `early` (applied at the next start of the workers through the boot cache)
+  `[PSXO1]`. In the `config_keys:` of `iso-27001.A.8.24`, `A.5.17`, `A.8.9`,
+  `A.8.2`, `hipaa-security.164.312(a)(2)(iv)`.
+- **Platform DB:** no new row kind (both are platform configuration rows
+  whose value is a sealed object); the core-info row gains `features`.
+- **Files at rest:** the boot cache holds both rows sealed `[PSSK6]`.
+- **Lockdown:** the `gitops` profile lists both keys read-only.
+- **Backup:** unchanged; both travel sealed in the configuration export and
+  are sealed again by `secrets rekey` at a change of the key root.
 No response header changes.
 
 ## Section C: Maintenance reminders

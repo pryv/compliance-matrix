@@ -977,6 +977,13 @@ per-key purpose label (TLS certificate and ACME account keys: from
   key root or `core.secretsKey`, read from a private file, never printed
   `[PSRK1]`..`[PSRK4]`.
 
+- **OpenID Connect signing keys, the OAuth extension's options** (open-pryv.io 2.0.0-rc.111): `oauth.signingKeys`
+  can be one platform secret row, sealed under the key root: RSA-3072 private keys generated on a core, never taken
+  nor returned by a route (`kid` and RFC 7638 thumbprint instead), read at each use so every core publishes the same
+  JWK Set `[PSSK5]`, `[PSSK6]`, `[PSSK10]`; rotated by acts whose waits the core enforces `[PSSK11]`; refused
+  while a change of the key root is declared, unless forced `[PSKR2]`. `oauth.extensionOptions` is an early
+  platform secret applied at the next start of the workers `[PSXO1]`.
+
 - **Compliance role**: protects secrets (Let's Encrypt account keys,
   observability provider licence keys, future CMC keys) at rest.
 - **Envelope versions** (read since open-pryv.io 2.0.0-rc.86, written
@@ -1703,6 +1710,12 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   a destination guarded as a core's (`leftSecrets` for other cores' rows, never removed) `[PSDG1]`..`[PSDG6]`;
   `secrets rekey` / `core secrets rekey` recorded as `admin.cli.platformConfig.rekey` /
   `admin.cli.coreConfig.rekey` `[PSRK4]`.
+- **OpenID Connect signing keys** (open-pryv.io 2.0.0-rc.111): `GET /system/admin/oauth/signing-keys`
+  (`config:read`), `POST .../generate`, `.../promote`, `.../retire` (`config:write`, then `config:security` and
+  `oauthClients:write` at scope platform, a recent second factor, the lockdown of `oauthClients` or of the key)
+  `[PSSK4]`; the generic `PUT` of the row refused (`409 oauth-signing-keys-use-acts`); `force` recorded; audit ids
+  `system.oauthSigningKeys.*` and the shell's `admin.cli.oauthSigningKeys.*` (with `.adopt`), by `kid` and
+  thumbprint `[PSSK6]`, `[PSSK7]`.
 - **Mail templates that carry a one-time secret** (rc.100): written or removed with `config:security` (owner) and a
   recent second factor, `mail:write` alone keeping the other notices
   `[MA61]`, `[MA64]`; placement and host rules (`services.email.templateLinkHosts`),
