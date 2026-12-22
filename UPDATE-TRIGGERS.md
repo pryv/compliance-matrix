@@ -8574,7 +8574,13 @@ and "not yet released at this walk" removed from
 `reach-child` stamp) and the two places of
 `context/cmc-consent-primitives.md`; every code of the table (with
 `RSW4C` of the `RSW4A`..`RSW4D` range) is in the tag's test files as a
-test title; `npm run validate` clean; heading renamed. Step 2 still open.
+test title; `npm run validate` clean; heading renamed. Step 2 done the
+same day: the developer site pages (`customer-resources/auth-oauth2.md`
+§ "Exchanging a shared access", "Client credentials for a client bound to
+one account", "Registry clients and relationship reach";
+`guides/cross-account-messaging.md` § "Relationship reach") are in the
+`docs:` of `hipaa-security.164.312(a)(1)` and `gdpr.Art.7`;
+`soc2.CC6.2` already cites `customer-resources/auth-oauth2.md`.
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
