@@ -8582,6 +8582,134 @@ one account", "Registry clients and relationship reach";
 `docs:` of `hipaa-security.164.312(a)(1)` and `gdpr.Art.7`;
 `soc2.CC6.2` already cites `customer-resources/auth-oauth2.md`.
 
+### Key root: a declared change of the key root, core by core (open-pryv.io 2.0.0-rc.111, tag on `064bcd67`, released 2026-12-22; rows walked 2026-12-22)
+
+**Where the work lives.** open-pryv.io master: `b44a596c` (the declared
+change), `5e6043ee` (history kept, previous root closed after `finish`,
+forced abort), `bb23bc00` and `4047d1c0` (writes refused while declared,
+former-root boot cache dropped at start, local secret fingerprint under the
+row's key), `97c79325` (two cores started by `bin/master.js`), `d109e8e3`
+(the OpenID Connect signing-key acts refused while declared); shipped in
+2.0.0-rc.111 (tag on `064bcd67`, released 2026-12-22). The account transfer
+stays out of that release: the transfer-link re-send built with this work
+(the transfer records mailed again under the link key in effect, the
+`key-root/links/<coreId>` rows, tests `[KRLR]`, `[KRLS]`) is not in the tag
+and is stated on no row; it is walked with the account transfer when that
+ships. Code: `components/business/src/keys/keyRootGuard.ts`
+(`declareKeyRootChange`, `settleKeyRootChange`, `keyRootChangeState`,
+`keyRootChangeDeclared`, the start and tool refusals),
+`components/business/src/keys/keyRoot.ts`
+(`readKeyRootPreviousForPlatformRows`), `components/business/src/keys/keyStatus.ts`,
+`bin/keys.js` (`change-root`, `pin --from-previous-root`),
+`components/business/src/platformConfig/secrets.ts` (`openingKeys`,
+`openWithAny`, `localSecretView`), `bootCache.ts` (`dropCacheOfFormerRoot`),
+`components/business/src/observability/otlpHeaders.ts` (`headersKeys`),
+`bin/access-tokens.js` and `bin/platform-config.js`
+(`--from-key-root-previous`), `bin/observability.js` (`set-header --force`),
+`components/api-server/src/methods/systemPlatformConfig.ts` and
+`systemAdminOps.ts` (the 409 and `force`),
+`components/audit/src/apiMethods/adminOps.ts` (`admin.cli.keyRoot.change`,
+`admin.cli.observability.headersForced`). Public evidence: CHANGELOG-v2
+`## 2.0.0-rc.111` "Key root: a declared change of the key root, core by
+core", CHANGELOG-v2-back, `INSTALL.md` "Changing the key root",
+`SINGLE-TO-MULTIPLE.md`. Developer site: dev-site2 `main` `804fe7a`
+(unpublished at this walk): `customer-resources/administrators.md` "Changing
+the key root" and the `bin/keys.js` / `auth.keyRootPrevious` bullets, the
+change log.
+
+What changes for the implementer: `auth.keyRoot` can be changed without
+stopping the platform, through `bin/keys.js change-root begin | status |
+finish | abort`. Stored tokens, platform secrets, telemetry credentials and
+the ephemeral keys move to the new root; the pinned TOTP, transfer-identity
+and erasure-ledger keys stay those of the former root, and every core under
+the new root needs them, for good. While a change is declared, platform
+secret and telemetry header writes are refused unless forced. Nothing to do
+unless changing the root.
+
+**No Section A slug, no `planned:` chip, no proposal**, no tier shift;
+`reviewed_at` left unchanged. The walk was made after the release: the codes
+joined the rows' `tests:` at once, each found in the tag's test files
+(`components/business/test/unit/keys-keyRootChange.test.js`,
+`platformConfig-bootCache.test.js`, `platformConfig-sealedUpdate.test.js`,
+`components/api-server/test/keys-root-change-seq.test.js`,
+`keys-root-change-2core-seq.test.js`, `key-root-seq.test.js`,
+`system-platform-config-secrets.test.js`,
+`system-observability-headers.test.js`). `[KRC3d]` (lowercase suffix) is not
+cited.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | new bullet "A declared change of the root, core by core" in "The key root apart from the admin key" (the two-value row, the refusals of `begin` / `finish` / `abort`, what moves and how, reads under both roots then under the new one only, writes refused while declared, the pins kept for good, two cores, a restore across the change); the "not changeable" bullet and the previous-root bullet point to it | `KRC2`, `KRC4`, `KRC5`, `KRC6`, `KRC7`, `KRCO`, `KRCR`, `KRCW`, `KRCX`, `PCB23`, `KRBC1`, `KRBC2`, `KRSU1`, `KROH1`, `KROH2`, `KRWR1`..`KRWR4`, `KROB1`, `KRCA1`, `KRCA2`, `KRCA3`, `KRCA5`, `KRCA6`, `KRCA7`, `KRCA9`, `KRBK` | none |
+| iso-27001 | A.8.15 | the steps of a change in the platform trail (`admin.cli.keyRoot.change`, planned before, exit codes 3 and 4), forced writes recorded (`force`, `keyRootChangeDeclared`, `admin.cli.observability.headersForced`) | `KRCA1`, `KRCA7`, `KRCA8`, `KRWR1`..`KRWR4` | none |
+| iso-27001 | A.5.17 | key inventory: both roots during a change, `auth.keyRootPrevious` removed after `finish`, the former root archived with the backups made under it, the pins for good, `pin --from-previous-root`, `status --pin-file` | `KRC4`, `KRCA6` | none |
+| hipaa-security | 164.312(a)(2)(iv) | "The key root": the root can be changed; what is sealed again and when; TOTP secrets and transfer identities stay under the pinned keys | `KRC5`, `KRC6`, `KRC7`, `KRCO`, `KRSU1`, `KRCA1`, `KRCA2`, `KRCA5`, `KRBK` | none |
+| gdpr | Art.17 | erasure ledger: the pinned ledger key survives a change of root; a restore across the change is still checked | `KRC4`, `KRCA2`, `KRBK` | none |
+| gdpr | Art.32 | tokens at rest: the root can be changed; a core under the new root refuses to start without the pins rather than losing TOTP or erasure matches silently | `KRC4`, `KRCA2`, `KRCA9` | none |
+
+Also updated: `docs/pryv-primitives.md` (`encryption-at-rest-secrets`, the
+key root bullet: changeable from 2.0.0-rc.111).
+
+Walked without change:
+- **`iso-27001.A.8.9`**: the `key-root` setup check states a declared change
+  (a `warn`); the row already cites the check, nothing it states changes.
+- **`iso-27001.A.8.5`**, **`A.8.2`**: tokens at rest and the admin key
+  rotation are unchanged; the re-key at a core's switch is stated on A.8.24.
+
+Section B:
+- **B.11**: no new config key (`auth.keyRootPrevious` came with
+  2.0.0-rc.110; it is now read during a change); the `key-root/check` row
+  gains `change` and `changed` (still version 1); no new row kind.
+- **B.1**: no new API method; `PUT /system/admin/platform-config/<key>` and
+  `PUT /system/admin/observability/headers` gain a `force` body parameter and
+  the `409 platform-config-key-root-change-declared` refusal; new
+  platform-trail acts `admin.cli.keyRoot.change` and
+  `admin.cli.observability.headersForced`.
+
+At release (DONE 2026-12-22, the walk being made after it):
+1. **Release.** Done: 2.0.0-rc.111 named in every sentence; the tag contains
+   the commits above; every code above is in the tag's test files.
+2. **Developer site.** After dev-site2 `804fe7a` is published, check that
+   https://pryv.github.io/customer-resources/administrators/#changing-the-key-root
+   is live; `customer-resources/administrators.md` is already in the `docs:`
+   of `iso-27001.A.8.24`, `A.5.17` and `gdpr.Art.32`; add it to
+   `hipaa-security.164.312(a)(2)(iv)` if that row has no such link.
+3. **Account transfer.** When the account transfer ships, walk the
+   transfer-link re-send (`[KRLR]`, `[KRLS]`) with it.
+
+### Query strings: array parameters up to 1000 values, a query beyond the limits refused (open-pryv.io 2.0.0-rc.111, tag on `064bcd67`, released 2026-12-22; rows walked 2026-12-22)
+
+**Where the work lives.** open-pryv.io master `42ea8e14`, shipped in
+2.0.0-rc.111. Code: `components/middleware/src/queryParser.ts` (qs with
+`parameterLimit` and `arrayLimit` 1000, `throwOnLimitExceeded`; the error
+carried to `refuseInvalidQuery`), installed in the API, HFS and previews
+servers. Public evidence: CHANGELOG-v2 `## 2.0.0-rc.111` "Query strings:
+array parameters beyond 20 values". Developer site: dev-site2 `main`
+`804fe7a` (unpublished at this walk): the change log, the reference ("Call
+with HTTP", `events.get` `streams`, `invalid-request-structure`).
+
+What changes for the implementer: a GET with more than 20 values of an array
+parameter works again (up to 1000); a query string of more than 1000
+parameters, or with an array index of 1000 or more, is refused with `400
+invalid-request-structure` (it was cut silently).
+
+**No Section A slug, no chip**, no tier shift. Only one row states input
+handling of query strings: `iso-27001.A.8.26` (the `[QPR2]` sentence). The
+array-limit fix itself (`[QPR4]`, `[QPR5]`, `[QAL1]`, `[QAL2]`) is a
+functional fix and is cited nowhere.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.26 | query strings parsed within stated bounds (1000 parameters, index below 1000), beyond refused instead of cut | `QPR6`, `QPR7`, `QPR8`, `QAL3`, `QAL4` | none |
+
+Walked without change: **`soc2.CC6.6`**, **`iso-27001.A.8.20`**: no new
+network surface. Section B: none.
+
+At release (DONE 2026-12-22, the walk being made after it): the codes are in
+the tag's test files (`components/middleware/test/unit/queryParser.test.js`,
+`components/api-server/test/events.get-streams-query.test.js`); no
+developer-site page to add to `docs:` (the reference pages are not
+`docs:` paths).
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
