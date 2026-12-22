@@ -156,8 +156,7 @@ offer (and what your consent text says about it) stays your decision.
 
 ### The `reach` term (relationship reach)
 
-In the release after open-pryv.io 2.0.0-rc.110 (not yet released at this
-walk; code `components/cmc/src/features.ts`, `reachRoster.ts`,
+From open-pryv.io 2.0.0-rc.111 (code `components/cmc/src/features.ts`, `reachRoster.ts`,
 `handleReachAccess.ts`, `reachStamp.ts`, `reachSweep.ts`; public description
 in open-pryv.io `components/cmc/README.md`, "Relationship reach") a third
 feature joins `chat` and `systemMessaging`, with the opposite default:
@@ -463,8 +462,8 @@ verified context on the sessions (`clientData.oauth.launch`, server-owned,
 answered to the account's personal access only), a launch serves one consent,
 and one bound to an account is refused to any other before anything is
 written `[OLNC7]`, `[OLNC8]`, `[OLNC15]`, `[OLNC16]`. The grant itself (the
-consent record) is unchanged. **Lineage and the cross-account namespace, in
-the release after 2.0.0-rc.110** (not yet released at this walk): sessions and
+consent record) is unchanged. **Lineage and the cross-account namespace, from
+open-pryv.io 2.0.0-rc.111**: sessions and
 the accesses they create record their lineage (`clientData.oauth.lineage`,
 server-owned), and an access under a registry client's consent reads, lists
 and writes nothing under `:_cmc:`, whatever its permissions; its entries on

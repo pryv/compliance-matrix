@@ -2642,9 +2642,8 @@ text names the members' access is yours to write. See
 `context/cmc-consent-primitives.md`, "Group accounts".
 
 A consent term for the applications of the requester (§1, §3,
-relationship reach; the release after open-pryv.io 2.0.0-rc.110,
-not yet released at this walk, and off unless your operator sets
-`cmc.reach.enabled`). A cross-account consent carries `reach` only
+relationship reach; open-pryv.io 2.0.0-rc.111, off unless your
+operator sets `cmc.reach.enabled`). A cross-account consent carries `reach` only
 when the offer and the person's accept both say so, on a delegable
 offer; absent on either side it is false `[RCH1]`, `[RCH3]`. With
 it, an application the requester authorized may obtain short-lived
@@ -4508,8 +4507,8 @@ specific purpose are processed":
     `[SBPS2]`, `[SBPS3]`, `[SBPS6]`, `[SBPSB]`. The default
     names the member, so choosing less is your setting; the
     access a member opens on a patient's data still names the
-    member. Relationship reach (the release after open-pryv.io
-    2.0.0-rc.110, not yet released at this walk) is off at every
+    member. Relationship reach (open-pryv.io 2.0.0-rc.111) is
+    off at every
     level by default: the core switch `cmc.reach.enabled` is
     `false` and `cmc.reach.sameCoreOnly` `true`, the consent term
     is false unless both the offer and the person's accept set it,
@@ -5323,9 +5322,8 @@ Per-aspect:
     URL whose reach your template sets (see `soc2.CC6.2`). From
     open-pryv.io 2.0.0-rc.110 a launch context (verified by your
     OAuth extension) travels encrypted in the signed state and
-    may be bound to one account `[OLNC5]`, `[OLNC7]`. In the
-    release after 2.0.0-rc.110 (not yet released at this walk):
-    a service holding a shared access may exchange it for a
+    may be bound to one account `[OLNC5]`, `[OLNC7]`. From
+    open-pryv.io 2.0.0-rc.111: a service holding a shared access may exchange it for a
     read-only session of its resource server, no wider than the
     access and ended with it `[OAXE4]`, `[OAXE11]`; a client bound
     to one account reads it without the user present through
@@ -9354,8 +9352,8 @@ again), and put no direct identifier in the context beyond what
 you need back.
 
 **Shared-access exchange, a client bound to one account,
-relationship reach** (the release after 2.0.0-rc.110, not yet
-released at this walk). Three access paths, each opened only by a
+relationship reach** (open-pryv.io 2.0.0-rc.111). Three access
+paths, each opened only by a
 flag the operator sets on a registry client's registration (a vetted
 field):
 - **Exchanging a shared access** (`--can-exchange-access`). A
@@ -9837,8 +9835,8 @@ the membership access. A patient core older than that release
 stores `sentBy` without these checks. See
 `context/workforce-access-patterns.md`, Pattern 3.
 
-**Relationship reach** (the release after 2.0.0-rc.110, not yet
-released at this walk; off unless `cmc.reach.enabled`). An access
+**Relationship reach** (open-pryv.io 2.0.0-rc.111; off unless
+`cmc.reach.enabled`). An access
 an application of the requesting account obtains on a
 counterparty's account through reach is its own access, named
 after the requesting account and the application, with
@@ -10473,8 +10471,8 @@ reasons `launch-refused`, `launch-used`, `launch-expired` and
 `[OLNC18]`.
 
 **Shared-access exchange, a client bound to one account,
-relationship reach** (the release after 2.0.0-rc.110, not yet
-released at this walk). In the subject's trail:
+relationship reach** (open-pryv.io 2.0.0-rc.111). In the subject's
+trail:
 `oauth.token.access_exchanged` (the caller, the shared access and
 the session it became, the resource and the granted scope, never a
 token nor the account's name) `[OAXE21]`; `oauth.client.account_bound`
@@ -11320,8 +11318,8 @@ and client assertions are bound to that host, and only the account
 the host names can consent there (`issuer-account-mismatch` in the
 audit trail) `[OPIS4]`, `[OPIS5]`, `[OPIS6]`, `[OPIU3]`.
 
-**A client bound to one account; the `jku` of an assertion** (the
-release after 2.0.0-rc.110, not yet released at this walk). A
+**A client bound to one account; the `jku` of an assertion**
+(open-pryv.io 2.0.0-rc.111). A
 registry client registered with `--account-binding` reads one
 account without the user present (see 164.312(a)(1)); it
 authenticates by `private_key_jwt` only, never a secret, with one
@@ -12969,8 +12967,8 @@ client's maximum scope is parsed without it. Detail on
 `hipaa-security.164.312(a)(1)`.
 
 **Shared-access exchange, a client bound to one account,
-relationship reach** (the release after 2.0.0-rc.110, not yet
-released at this walk). Three access paths, each gated by a flag
+relationship reach** (open-pryv.io 2.0.0-rc.111). Three access
+paths, each gated by a flag
 you set on the client's registration: a service holding a shared
 access may trade it for a read-only session no wider than the
 access, ended with it `[OAXE4]`, `[OAXE11]`; a client bound to one
@@ -14922,7 +14920,7 @@ From open-pryv.io 2.0.0-rc.110 a consent made with a launch context
 records `launch: true` and a hash prefix of its one-use key, never
 the context, with the refusal reasons `launch-refused`,
 `launch-used`, `launch-expired`, `launch-wrong-account` `[OLNC18]`.
-In the release after 2.0.0-rc.110 (not yet released at this walk):
+From open-pryv.io 2.0.0-rc.111:
 `oauth.token.access_exchanged`, `oauth.client.account_bound` and
 the issuance of a bound client's sessions in the subject's trail,
 `oauth.token.access_exchange_refused`,
@@ -20969,8 +20967,8 @@ review or suspended is refused everywhere, the data API included
 valid for at most 30 days `[OCAK14]`; logos are shown only from
 hosts listed in `oauth.logoHosts` `[ORF4]`.
 
-**Three new registration flags, each a vetted field** (the release
-after open-pryv.io 2.0.0-rc.110, not yet released at this walk).
+**Three new registration flags, each a vetted field**
+(open-pryv.io 2.0.0-rc.111).
 `--can-exchange-access` (with `--access-exchange-ttl`, at most 90
 days) lets a confidential client with an audience list exchange
 shared accesses for sessions of its resource servers `[OAXC1]`,
@@ -21429,8 +21427,8 @@ the revoke stays refused even if the id is registered again
 `[OCR02]`, `[OCMD18]`. Deleting an address alias withdraws the
 grant that adopted it (rc.76) `[OPAL4]`.
 
-**Removal reaches the new access paths** (the release after
-open-pryv.io 2.0.0-rc.110, not yet released at this walk). A
+**Removal reaches the new access paths** (open-pryv.io
+2.0.0-rc.111). A
 session obtained by exchanging a shared access is deleted with the
 access and when the owner changes the access's permissions or
 expiry (not re-cut: the service exchanges again for a session cut
@@ -22666,8 +22664,8 @@ per-call record, which stays the audit log. Since rc.86
 `audit.getSummary` gives the owner the same audit log counted per
 hour, day or week for chosen accesses `[ASM2]`, `[ASM3]`: when each
 recipient used its grant, still a summary of the record.
-In the release after open-pryv.io 2.0.0-rc.110 (not yet released at
-this walk) three more disclosure paths are recorded in the
+From open-pryv.io 2.0.0-rc.111 three more disclosure paths are
+recorded in the
 subject's trail: a shared access traded by a service for a session
 of its resource server (`oauth.token.access_exchanged`, naming the
 service, the shared access and the session) `[OAXE21]`; the

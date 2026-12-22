@@ -634,8 +634,8 @@ review or suspended is refused everywhere, the data API included
 valid for at most 30 days `[OCAK14]`; logos are shown only from
 hosts listed in `oauth.logoHosts` `[ORF4]`.
 
-**Three new registration flags, each a vetted field** (the release
-after open-pryv.io 2.0.0-rc.110, not yet released at this walk).
+**Three new registration flags, each a vetted field**
+(open-pryv.io 2.0.0-rc.111).
 `--can-exchange-access` (with `--access-exchange-ttl`, at most 90
 days) lets a confidential client with an audience list exchange
 shared accesses for sessions of its resource servers `[OAXC1]`,
@@ -1094,8 +1094,8 @@ the revoke stays refused even if the id is registered again
 `[OCR02]`, `[OCMD18]`. Deleting an address alias withdraws the
 grant that adopted it (rc.76) `[OPAL4]`.
 
-**Removal reaches the new access paths** (the release after
-open-pryv.io 2.0.0-rc.110, not yet released at this walk). A
+**Removal reaches the new access paths** (open-pryv.io
+2.0.0-rc.111). A
 session obtained by exchanging a shared access is deleted with the
 access and when the owner changes the access's permissions or
 expiry (not re-cut: the service exchanges again for a session cut
@@ -2331,8 +2331,8 @@ per-call record, which stays the audit log. Since rc.86
 `audit.getSummary` gives the owner the same audit log counted per
 hour, day or week for chosen accesses `[ASM2]`, `[ASM3]`: when each
 recipient used its grant, still a summary of the record.
-In the release after open-pryv.io 2.0.0-rc.110 (not yet released at
-this walk) three more disclosure paths are recorded in the
+From open-pryv.io 2.0.0-rc.111 three more disclosure paths are
+recorded in the
 subject's trail: a shared access traded by a service for a session
 of its resource server (`oauth.token.access_exchanged`, naming the
 service, the shared access and the session) `[OAXE21]`; the

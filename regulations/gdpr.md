@@ -1316,9 +1316,8 @@ text names the members' access is yours to write. See
 `context/cmc-consent-primitives.md`, "Group accounts".
 
 A consent term for the applications of the requester (§1, §3,
-relationship reach; the release after open-pryv.io 2.0.0-rc.110,
-not yet released at this walk, and off unless your operator sets
-`cmc.reach.enabled`). A cross-account consent carries `reach` only
+relationship reach; open-pryv.io 2.0.0-rc.111, off unless your
+operator sets `cmc.reach.enabled`). A cross-account consent carries `reach` only
 when the offer and the person's accept both say so, on a delegable
 offer; absent on either side it is false `[RCH1]`, `[RCH3]`. With
 it, an application the requester authorized may obtain short-lived
@@ -3182,8 +3181,8 @@ specific purpose are processed":
     `[SBPS2]`, `[SBPS3]`, `[SBPS6]`, `[SBPSB]`. The default
     names the member, so choosing less is your setting; the
     access a member opens on a patient's data still names the
-    member. Relationship reach (the release after open-pryv.io
-    2.0.0-rc.110, not yet released at this walk) is off at every
+    member. Relationship reach (open-pryv.io 2.0.0-rc.111) is
+    off at every
     level by default: the core switch `cmc.reach.enabled` is
     `false` and `cmc.reach.sameCoreOnly` `true`, the consent term
     is false unless both the offer and the person's accept set it,
@@ -3997,9 +3996,8 @@ Per-aspect:
     URL whose reach your template sets (see `soc2.CC6.2`). From
     open-pryv.io 2.0.0-rc.110 a launch context (verified by your
     OAuth extension) travels encrypted in the signed state and
-    may be bound to one account `[OLNC5]`, `[OLNC7]`. In the
-    release after 2.0.0-rc.110 (not yet released at this walk):
-    a service holding a shared access may exchange it for a
+    may be bound to one account `[OLNC5]`, `[OLNC7]`. From
+    open-pryv.io 2.0.0-rc.111: a service holding a shared access may exchange it for a
     read-only session of its resource server, no wider than the
     access and ended with it `[OAXE4]`, `[OAXE11]`; a client bound
     to one account reads it without the user present through
