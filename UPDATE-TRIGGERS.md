@@ -7061,7 +7061,7 @@ the validator reads upper-case codes only.
 |---|---|---|---|---|
 | iso-27001 | A.8.24 | new bullet "The previous root, pins in the bootstrap bundle, the mandatory release named" in "The key root apart from the admin key"; the pin sentence of "Tools and pins" (all three by default) | `KRC1`, `KRC3`, `KRC9`, `KRCB`, `KRCC`, `KRCJ`, `KRCN`, `KRM1`, `KRM2` | `auth.keyRootPrevious` |
 | iso-27001 | A.5.17 | key inventory: pins by default, a joined core receives them in its bundle (a bundle is as sensitive as the keys it carries), `auth.keyRootPrevious` | `KRC1`, `KRCJ` | `auth.keyRootPrevious` |
-| hipaa-security | 164.312(a)(2)(iv) | "The key root": pins of the TOTP and transfer-identity keys by default, carried by the version 7 bundle, `auth.keyRoot` mandatory in 2.0.0-rc.112 | `KRC9`, `KRCJ`, `KRM1` | `auth.keyRootPrevious` |
+| hipaa-security | 164.312(a)(2)(iv) | "The key root": pins of the TOTP and transfer-identity keys by default, carried by the version 7 bundle, `auth.keyRoot` mandatory since 2.0.0-rc.112 | `KRC9`, `KRCJ`, `KRM1` | `auth.keyRootPrevious` |
 | gdpr | Art.17 | erasure ledger: the pinned ledger key reaches a joined core in its bundle (the field it already had) | `KRC9` | none |
 
 Section B:
@@ -7081,6 +7081,12 @@ At release (DONE 2026-12-21, the walk being made after it):
    `customer-resources/single-node-to-cluster.md` was added to A.5.17.
 3. **Account transfer.** When the account transfer ships, walk its
    transfer-link part (`[KRC8]`, `[KRCL]`) with it.
+4. **The mandatory release.** Done 2026-12-23: 2.0.0-rc.112 (tag on
+   `5ab0a1de`) makes `auth.keyRoot` mandatory; "becomes mandatory in
+   2.0.0-rc.112" now reads "mandatory since 2.0.0-rc.112" on
+   `iso-27001.A.8.24`, `A.5.17` and `hipaa-security.164.312(a)(2)(iv)`
+   (Section A entry "`auth.keyRoot` mandatory, the TOTP secrets moved to a
+   key of their own, ...", 2.0.0-rc.112).
 
 ### Platform configuration: the boot cache, keys read before the store answers, values the boot requires (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
@@ -8547,6 +8553,11 @@ Open points of this walk (not row errors, recorded for the maintainers):
    exchange, an update of the access or its expiry: stated on
    `hipaa-security.164.312(a)(1)`.
 
+Points 2 and 3 are closed by 2.0.0-rc.112 (tag on `5ab0a1de`): no consent
+binds a bound client any more (only the operator's `bind`), and a stream move
+or final deletion ends the exchanged sessions; the rows say so (Section A
+entry of 2.0.0-rc.112).
+
 At release:
 1. **Release.** Replace "the release after 2.0.0-rc.110" with the tagged
    version (the words may be split by line breaks) and remove "not yet
@@ -8805,7 +8816,9 @@ Open points of this walk (not row errors, recorded for the maintainers):
 1. **The portal wizard.** The CHANGELOG-v2 operator notice of 2.0.0-rc.111
    names "the portal" among the ways to rotate; the developer site says the
    portal served by that release (0.15.0) has no wizard yet, a later portal
-   release brings it. No row states a portal wizard.
+   release brings it. No row states a portal wizard. 2.0.0-rc.112 serves
+   portal 0.16.0 by default, which has the signing keys wizard; still no
+   row states it (a portal feature, not a guarantee of the core).
 2. **The generic `DELETE` of the row** stays possible (it turns OpenID
    Connect off where the row applied); it is owner only with a second
    factor and recorded with the kids removed. Stated on A.8.15 only.
@@ -8887,6 +8900,123 @@ Privacy Rule permission is not read as a GDPR lawful basis; the
 convention note gains a `hipaa_permission` entry saying what it records,
 and its `lawful_basis` entry says other regimes reuse that key.
 Suggested names only (no API field), no tier or evidence change.
+
+### `auth.keyRoot` mandatory, the TOTP secrets moved to a key of their own, shared accesses limited to their managing access (opt-in), the relationship reach review, account-bound clients bound by the operator (open-pryv.io 2.0.0-rc.112, tag on `5ab0a1de`, released 2026-12-23; rows walked 2026-12-23)
+
+**Where the work lives.** open-pryv.io tag `2.0.0-rc.112` (release commit
+`5ab0a1de`, released 2026-12-23; the account transfer stays out of the
+release, release branch commit `c75ffc2b`, and is not stated on any row).
+Master commits: `cb2b4a21`, `87e9f45b`, `7e369615`, `f90e5f91` (`auth.keyRoot`
+mandatory); `9ef4873d`, `e5bfb885`, `68d84ce8`, `ea83dfd3`, merge `452f3fb3`
+(the TOTP re-key); merge `033a9c38` (the use-time limit of a shared access,
+forced streams through a token exchange, reach anchors at creation, the CMC
+loop account list); merge `324da491` (the relationship reach review, the
+account binding by the operator, the audience challenge of the previews
+server); `9a13c202` (axios); `0c5d53c9` (portal 0.16.0); `92838721`
+(the secret views). Code: `components/business/src/keys/keyRoot.ts`,
+`keyRootGuard.ts`, `envelopeKeys.ts`, `envelopeRekey.ts`,
+`components/business/src/mfa/totpKeys.ts`, `bin/keys.js` (`rekey-envelopes`),
+`components/business/src/accesses/managingAccess.ts`, `childClipConfig.ts`,
+`reachAnchors.ts`, `AccessLogic.ts`, `scopeAudit.ts`,
+`bin/access-scope-audit.js`, `components/cmc/src/reachChildren.ts`,
+`handleReachAccess.ts`, `reachSweep.ts`, `reachOff.ts`,
+`components/oauth2/src/accountBinding.ts`, `routes/accept.ts`, `offer.ts`,
+`clientAssertion.ts`, `clientSecret.ts`, `dpop.ts`,
+`components/api-server/src/methods/helpers/oauthSessionReconcile.ts`. Public
+evidence: CHANGELOG-v2 `## 2.0.0-rc.112` (operator notices, "BREAKING: a core
+without `auth.keyRoot` refuses to start", "Key root: the TOTP secrets moved to
+a key of their own without loss", "Accesses: a shared access can be limited to
+its managing access when it is used (opt-in in this release)", "Relationship
+reach, shared-access exchange and account-bound clients: fixes from an
+implementer's review"), CHANGELOG-v2-back, `INSTALL.md` ("The key root",
+"Moving the TOTP secrets to a key of their own"), `docs/oauth2.md`. Developer
+site (published before this walk, dev-site2 `8d1e40a`, pryv.github.io
+`7cfa6e82`): `customer-resources/administrators.md` ("Moving the TOTP secrets
+to a key of their own", "Limiting shared accesses to their managing access"),
+`customer-resources/auth-oauth2.md` ("Client credentials for a client bound to
+one account", "Registry clients and relationship reach"),
+`customer-resources/admin-recovery.md`, the change log.
+
+What changes for the implementer: a core without `auth.keyRoot` refuses to
+start (BREAKING, announced since 2.0.0-rc.110); the TOTP key is recorded at
+the first start and a core whose TOTP key changed without the former one in
+the new secret `services.mfa.methods.totp.secretsKeyPrevious` refuses to start,
+while `bin/keys.js rekey-envelopes` moves the TOTP secrets to a new key
+without re-enrolment; the new per-core setting `accesses.childClip` (`off` by
+default in this release, planned to become `enforce`) holds a shared access at
+each call to what its app access holds; a client registered with
+`--account-binding` is bound by the operator's `bind` only (BREAKING: bind
+before upgrading); at most `cmc.reach.maxLivePerGrant` (32) live reach accesses
+per relationship on the accepting core; exchanged sessions end at a stream move
+or final deletion; client-assertion and DPoP `jti` burnt for as long as they
+are accepted.
+
+**No Section A slug, no `planned:` chip, no proposal** covers this work
+(checked: the `MFA-MODERN-METHODS` chips are about new methods, not the TOTP
+key). No tier shift; `reviewed_at` left unchanged. The walk was made after the
+release: every code below is in the tag's test files as a test title (a
+`describe` for `CCUT`, `CCVT`, `OFSU`), and joined the rows' `tests:` at once.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.24 | "Checks" bullet (warned up to 2.0.0-rc.111, refused since 2.0.0-rc.112); "mandatory release" bullet now "mandatory since 2.0.0-rc.112" with the tools' refusal; the exposed-root remedy and the pinned-keys sentence point to the TOTP re-key; new bullet "The TOTP secrets moved to a key of their own" | `KRM3`, `KRM4`, `KRE1`..`KRE4`, `KRE6`, `KREA1`..`KREA3`, `KREA5`..`KREA9`, `KRER1`, `KRER2`, `RQOS1` | `services.mfa.methods.totp.secretsKeyPrevious` |
+| iso-27001 | A.5.17 | key inventory: `auth.keyRoot` mandatory since 2.0.0-rc.112; `secretsKeyPrevious` one more secret, the TOTP key not edited in place | `KRM1`, `KRE1`, `KREA3` | `services.mfa.methods.totp.secretsKeyPrevious` |
+| iso-27001 | A.8.15 | new paragraph: `admin.cli.keys.envelopesRekeyed` (check values and counts only) | `KREA1`, `KREA3` | none |
+| iso-27001 | A.8.3 | new paragraph "A shared access limited to its managing access when it is used" (opt-in, what it covers, what is not re-cut, `off` as before, forced streams through an exchange and the reach anchor rule whatever the setting, the audit tool first); developer-site link | `CCV07`, `CCUT`, `CCVT`, `CCU06`, `CCU09`, `CCU13`, `CCU18`..`CCU21`, `CCU23`..`CCU27`, `CCU25B`..`CCU25E`, `CCU30`..`CCU34`, `CCV12`, `ADP3`, `ADR6`, `OAXE30`..`OAXE33`, `OFSU`, `ALRA1`, `RRO9`, `RRO10`, `HSRA1`, `ACCV10E`, `ACCV10F` | `accesses.childClip` |
+| hipaa-security | 164.312(a)(2)(iv) | "mandatory since 2.0.0-rc.112" (tools refuse too); the TOTP re-key and its start refusal; developer-site link | `KRM4`, `KRE1`, `KREA1`, `KREA3`, `KRER1` | `services.mfa.methods.totp.secretsKeyPrevious` |
+| hipaa-security | 164.312(a)(1) | exchange bullet: the moved-stream residual closed (sessions end at a move or final deletion); bound-client bullet: no consent binds, refresh and codes of the bound account only, the upgrade step; reach bullet: the cap, reach off during a create, expired reach accesses deleted, the anchor rule; new paragraph "A shared access limited to its managing access when it is used" | `AXM1`, `AXM2`, `AXM6`, `AXM7`, `ABND1`, `ABND2`, `ABND5`..`ABND7`, `ABND9`, `RCAP1`..`RCAP6`, `ROR1`, `ROR3`, `RSW9`, `RRX1`, `CCUT`, `CCU19`, `CCU20`, `CCU25`, `CCU31`, `ACCV10E` | `cmc.reach.maxLivePerGrant`, `accesses.childClip` |
+| hipaa-security | 164.312(b) | `oauth.client.account_bound` written by `bind` only from 2.0.0-rc.112; refusal reason `client-not-bound`; `admin.cli.keys.envelopesRekeyed` | `ABND1`, `KREA1`, `KREA3` | none |
+| hipaa-security | 164.312(d) | the TOTP key start refusal and the re-key (two built-in methods); `private_key_jwt` `jti` burnt through the clock tolerance; DPoP `jti` burnt to the end of the window; bound client: the binding checked at refresh and code exchange | `CAJ1`..`CAJ4`, `ABND1`, `ABND5`, `ABND9`, `KREA1`, `KREA3`, `KREA7` | `services.mfa.methods.totp.secretsKeyPrevious` |
+| soc2 | CC6.2 | bound clients: only `bind` binds from 2.0.0-rc.112, the boot warning, the upgrade step (the "first account that consents is bound" sentence now in the past) | `ABND1`, `ABND6`..`ABND9` | none |
+| soc2 | CC6.3 | removal: exchanged sessions end at a stream move, expired reach accesses deleted by the pass or the next call, reach off with an unreadable list retried; new paragraph "Removal of an app access reaches the shared accesses it created" (opt-in) | `AXM1`, `AXM7`, `RSW9`, `RRX1`, `RRX5`, `RAS6D`, `CCU19`, `CCU20`, `CCU26`, `CCU27` | `accesses.childClip` |
+
+Also updated in this file: the 2.0.0-rc.110 key root entry (row of
+`hipaa-security.164.312(a)(2)(iv)` "mandatory since", new At release step 4),
+the 2.0.0-rc.111 shared-access entry (open points 2 and 3 closed), the
+2.0.0-rc.111 signing keys entry (open point 1: portal 0.16.0).
+
+Walked without change:
+- **`iso-27001.A.8.9`, `A.8.2`** (platform configuration): the secret views no
+  longer report a shipped default (`oauth.signingKeys: []`, `{}`, empty SMS
+  endpoints, ...) as a value of the core's files, and `seed --with-secrets`
+  skips an empty value `[PSDF1]`, `[PSDF2]`. Display and seed only; what a core
+  applies is unchanged, and no row states the old display. Not cited.
+- **`iso-27001.A.8.13`, `hipaa-security.164.308(a)(7)(ii)(A)`** (backup): a
+  restore re-seals a TOTP secret under the key in effect; stated on A.8.24 and
+  164.312(a)(2)(iv).
+- **`gdpr.Art.25`**: `accesses.childClip` is off by default in this release, so
+  it is not a by-default measure yet; walk again when the default flips to
+  `enforce`.
+- **`gdpr.Art.7`, `Art.32`, `iso-27001.A.5.15`**: the relationship-reach and
+  bound-client paragraphs point to `hipaa-security.164.312(a)(1)`, which holds
+  the changes; no sentence of theirs is wrong (none states the first-consent
+  binding).
+- **The CMC loop account list** (kept 10 minutes, `[CMLU]`): a cost fix; the
+  erasure records are still read at each call, so no erasure statement changes.
+- **Dependencies** (axios through `overrides`, six domutils advisories accepted
+  in the runtime audit's allowlist, mail templates only): no row tracks
+  advisories one by one (`soc2.CC7.1`, `iso-27001.A.8.8` describe the audit
+  gate, unchanged).
+- **Portal 0.16.0** by default: a portal feature, no row.
+
+Section B:
+- **B.1**: see the B.1 entry of this release (refusal reasons, the CLI).
+- **B.9**: see the B.9 entry of this release.
+- **B.11**: see the B.11 entry of this release.
+- **B.4**: no new primitive. **B.10**: emitted surface unchanged.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **`accesses.childClip` default.** When a later release flips the default to
+   `enforce`, rewrite the opt-in wording on `iso-27001.A.8.3`,
+   `hipaa-security.164.312(a)(1)`, `soc2.CC6.3` and walk `gdpr.Art.25`.
+2. **Not re-cut** at the switch: sessions already exchanged and webhooks keep
+   their reach until expiry or re-exchange (stated on A.8.3 with the remedy).
+
+At release: DONE (the walk was made after it): 2.0.0-rc.112 named in every
+sentence; every code above found in the tag's test files; the developer-site
+pages were published before the walk and are in the `docs:` of
+`iso-27001.A.8.3` and `hipaa-security.164.312(a)(2)(iv)` (A.8.24,
+`164.312(a)(1)` and `soc2.CC6.2` already cite the pages concerned).
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -10316,6 +10446,27 @@ one sealed platform row, rotated by the core":
   promote <kid> | retire <kid> [--force] | adopt [--force]`.
 - **Core-info row**: `features: ['platform-signing-keys']`.
 
+**Walked 2026-12-23 for open-pryv.io 2.0.0-rc.112** (tag on `5ab0a1de`), rows
+in the Section A entry "`auth.keyRoot` mandatory, the TOTP secrets moved to a
+key of their own, ...":
+- **No new API method.** Changed answers: `/oauth2/authorize/offer` and
+  `/accept` refuse a consent for an account-bound client while none is bound
+  (403 `access_denied`, `reason: 'client-not-bound'`); the refresh and code
+  grants of such a client answer `invalid_grant` for an account it is not
+  bound to; `cmc.reachAccess` answers 429 `cmc-reach-rate-limited` with
+  `data.reason: 'accepting-core-cap'` and `Retry-After: 60` (a create past the
+  cap: `cmc-reach-stamp-refused`, `data.reason: 'too-many'`); `accesses.create`
+  and `accesses.update` refuse (`forbidden`) a shared access holding
+  `relationshipReach: allowed` on a relationship scope its app access does not
+  anchor; with `accesses.childClip: enforce` a shared access whose app access
+  expired or was deleted answers "Access has expired."
+- **New platform-trail act** `admin.cli.keys.envelopesRekeyed` (`bin/keys.js
+  rekey-envelopes run` / `forget`: check values and counts only).
+- **New CLI**: `bin/keys.js rekey-envelopes prepare | status | run | forget`
+  (`--purpose totp`, `--accept-unopened`, `--lose-previous`, `--yes`);
+  `bin/access-scope-audit.js` new sections; `bin/oauth-client.js bind` is the
+  only writer of a binding.
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -11300,6 +11451,23 @@ extension at the next start of the workers. Rows and codes: the Section A
 entry "OpenID Connect signing keys: one sealed platform row, rotated by the
 core". B.1 (routes, error ids, trail acts) and B.11 (store keys) carry their
 parts.
+
+**Walked 2026-12-23 for open-pryv.io 2.0.0-rc.112** (tag on `5ab0a1de`):
+**BREAKING** for registry clients registered with `--account-binding`: no
+consent binds the client any more, only the operator's `bind`; until then
+every consent is refused (`client-not-bound`), and the refresh and code grants
+read the binding (none, or another account: `invalid_grant`, the refused chain
+ends); the core warns at boot for an account-bound client with no binding. A
+`private_key_jwt` assertion's `jti` stays burnt until `ceil(exp)` plus the
+clock-skew tolerance (it was until `exp`); a DPoP proof's `jti` at least to the
+end of its `iat` window. A stream moved, or deleted for good, ends the sessions
+exchanged from the account's shared accesses and their resource-server copies;
+a session bound to a resource server is refused by the previews server with
+its `WWW-Authenticate` challenge, as at the API and the series (`[RGD2]`,
+`[RGD1]`, not cited: the refusal stood, the header was missing at the
+previews). A shared access's forced streams
+reach the session its exchange mints. Rows and codes: the Section A entry
+"`auth.keyRoot` mandatory, the TOTP secrets moved to a key of their own, ...".
 
 ### B.10 Observability emitted-surface changes
 
@@ -13436,6 +13604,42 @@ core":
 - **Backup:** unchanged; both travel sealed in the configuration export and
   are sealed again by `secrets rekey` at a change of the key root.
 No response header changes.
+
+**Walked 2026-12-23 for open-pryv.io 2.0.0-rc.112** (tag on `5ab0a1de`), rows
+in the Section A entry "`auth.keyRoot` mandatory, the TOTP secrets moved to a
+key of their own, ...":
+- **`auth.keyRoot` mandatory** (BREAKING): a core without it exits 1 at start;
+  `bin/check-config.js` reports an error, the `key-root` setup check is
+  `blocking`; the tools that check the root refuse to run (`bin/keys.js
+  status` excepted). No new key.
+- **New configuration key `services.mfa.methods.totp.secretsKeyPrevious`**
+  (secret, YAML only, platform-wide, empty by default, fingerprinted like
+  `secretsKey`; refused without `secretsKey`, equal to it, or not 32 bytes).
+  **Security-relevant**: a core refuses to start when its TOTP key changed
+  without the former value here, or when it is removed before the re-key of
+  that core is recorded done. In the `config_keys:` of `iso-27001.A.8.24`,
+  `A.5.17`, `hipaa-security.164.312(a)(2)(iv)`, `164.312(d)`.
+- **New configuration key `accesses.childClip`** (`off` | `enforce`, per core,
+  `off` by default in this release, planned `enforce`; a per-core row of the
+  platform store can only set `enforce`, read at each call; any other value
+  counts as `enforce` and is warned about). **Security-relevant**: `enforce`
+  limits every shared access an app access manages. In the `config_keys:` of
+  `iso-27001.A.8.3`, `hipaa-security.164.312(a)(1)`, `soc2.CC6.3`.
+- **New configuration key `cmc.reach.maxLivePerGrant`** (32, YAML only, read at
+  each create; a positive integer, anything else the default). In the
+  `config_keys:` of `hipaa-security.164.312(a)(1)`.
+- **Platform DB:** new row kind `key-root/envelopes/<core id>` (the TOTP key's
+  check value at the last start and the re-key state), written by core starts
+  (insert-if-absent or compare-and-set) and `bin/keys.js rekey-envelopes` only.
+  `accesses.deletionRecords.retentionDays`: the purge keeps the deletion record
+  of an access a live shared access names as its managing access.
+- **Account storage:** the reach ledger record gains two optional fields
+  (`storedDigest`, `boundDigest`).
+- **Backup:** `bin/backup.js --restore` with `secretsKeyPrevious` set seals a
+  TOTP secret found under the previous key under the key in effect.
+Response headers: the previews server now sends the `WWW-Authenticate`
+challenge it lacked when refusing an audience-bound session (as the API
+already did); nothing else.
 
 ## Section C: Maintenance reminders
 

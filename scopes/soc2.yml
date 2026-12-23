@@ -585,7 +585,7 @@ requirements:
     pryv_primitives: [access, system-streams, audit, delegation, CMC, oauth-control-levels, platform-administrators]
     docs: [customer-resources/auth-oauth2.md, customer-resources/oauth-app-review.md, customer-resources/oauth-review.md, guides/publish-an-app.md]
     config_keys: [oauth.logoHosts, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.client, access.logoHosts, access.requesterDisplay, oauth.clientRegistration.mode, oauth.clientRegistration.whoMayRegister, oauth.clientRegistration.levels, oauth.clientRegistration.audiences, oauth.clientRegistration.limits, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, account.emailVerification.requireAtRegistration]
-    tests: [OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9, DVF01, DV2C1, DRET1, DRO01, DAUD1, DAUD3, OAXC1, OAXU7, CCB1, CCB8, CCB13, RFO4]
+    tests: [OCVL3, OCVL4, OCVL5, OCVL12, OCVL13, OCVL14, OCVL15, OCVL19, OCVL20, OCVL21, OAPP2, OAPP3, OAPP5, OAPP6, OAPP7, OAPP8, ADMO2, ADMO3, ADMS8, ADMS13, ADMS15, ADMS24, ADMR2, AA01, AA02, ACCP, UZEV, DCH01, DCH12, CMCGA, GA01, GA10, GA11, GA12, GA20, GA22, GA23, MA50, OCLI19, ORF1, OCAK14, ORF4, OCMD01, OCMD05, OCMDE03, OCMDE06, OCMDE13, RQDE, RQDF, RQDG, RQDH, RQDN, RQDO, DCAL2, DCAL3, DCAL5, DCAL6, DCAL9, DCAL13, DCEP1, DCEP3, DCEP4, DCEP5, DCEP6, DCEP7, DCEP11, DCEP12, DCEP15, DCEP16, DCEV1, DCEV2, PCSX3, PCSX4, DUCX1, DUCX2, DUCX3, DUCX4, DUCR1, DCMW6, SYPF17, PSV9, DVF01, DV2C1, DRET1, DRO01, DAUD1, DAUD3, OAXC1, OAXU7, CCB1, CCB8, CCB13, RFO4, ABND1, ABND6, ABND7, ABND8, ABND9]
     derives_from: [iso-27001.A.5.16, iso-27001.A.5.18, hipaa-security.164.308(a)(3)(ii)(C)]
     overview: |
       The full credential lifecycle is Pryv primitives: registration
@@ -670,9 +670,16 @@ requirements:
       `--allow-feature relationshipReach` lets a client's offers hold the
       relationship-reach feature permission `[RFO4]`. A change of any of
       them puts an active client under review as other vetted fields do.
-      Without `bind`, the first account that consents is bound (the
-      client id is public): bind first, or check `show` before you point
-      a backend at the client.
+      In 2.0.0-rc.111, without `bind`, the first account that consented
+      was bound (the client id is public). From open-pryv.io 2.0.0-rc.112
+      (tag on `5ab0a1de`) only `bind` binds: until then every consent is
+      refused (`client-not-bound`), the tool's texts and `update
+      --account-binding` print the bind step, and the core warns at boot
+      for each such client left unbound `[ABND1]`, `[ABND6]`, `[ABND7]`,
+      `[ABND8]`. Before upgrading from 2.0.0-rc.111, `show` each such
+      client and `bind` every one not bound yet: otherwise its consents are
+      refused and its refresh tokens and codes answer `invalid_grant`,
+      which ends their chains `[ABND9]`.
 
       **Correction and opt-in: client metadata documents (open-pryv.io
       2.0.0-rc.74).** "Curated only" holds while
@@ -849,8 +856,8 @@ requirements:
     draft: true
     pryv_primitives: [access, permissions, system-streams, audit, delegation, CMC, platform-administrators, oauth-control-levels]
     docs: [customer-resources/admin-roles.md, customer-resources/oauth-review.md]
-    config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs, oauth.clientSecretCacheSeconds]
-    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26, ADRO22, PCR3, PCR4, PCR11, PCK13, OAXE11, OAXE12, OAXE17, OAXE21, OAXE24, CCG6, CCG7, CCG8, CCB8, RSW1A, RSW3A, RAS6A, RSW4A, RSW4B, RSW4C, RSW4D, RSW6, RSW8]
+    config_keys: [oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs, oauth.clientSecretCacheSeconds, accesses.childClip]
+    tests: [ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26, ADRO22, PCR3, PCR4, PCR11, PCK13, OAXE11, OAXE12, OAXE17, OAXE21, OAXE24, CCG6, CCG7, CCG8, CCB8, RSW1A, RSW3A, RAS6A, RSW4A, RSW4B, RSW4C, RSW4D, RSW6, RSW8, AXM1, AXM7, RSW9, RRX1, RRX5, RAS6D, CCU19, CCU20, CCU26, CCU27]
     derives_from: [iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3]
     overview: |
       Least privilege is native: an access carries only the
@@ -1134,7 +1141,24 @@ requirements:
       the counterparty's core did not take is retried, and every path
       only shortens a lifetime of two hours at most `[RSW1A]`,
       `[RSW3A]`, `[RAS6A]`, `[RSW4A]`, `[RSW4B]`, `[RSW4C]`, `[RSW4D]`,
-      `[RSW6]`, `[RSW8]`.
+      `[RSW6]`, `[RSW8]`. From open-pryv.io 2.0.0-rc.112 (tag on
+      `5ab0a1de`): a stream moved or deleted for good ends the sessions
+      exchanged from the account's shared accesses and their copies
+      `[AXM1]`, `[AXM7]`; an expired reach access is deleted on the
+      counterparty's account by the requesting core's pass (a failed
+      delete retried for a day past its expiry) or by the next call
+      `[RSW9]`, `[RRX1]`, `[RRX5]`; when the counterparty turns reach off
+      and the accesses cannot be listed again, the scope update fails and
+      is retried rather than leave a child `[RAS6D]`.
+
+      **Removal of an app access reaches the shared accesses it created
+      (open-pryv.io 2.0.0-rc.112, opt-in).** With `accesses.childClip:
+      enforce` on a core, a shared access created by an app access stops
+      working once that app access is deleted or expired, and narrowing
+      the app access narrows it at the very next call, also on other
+      workers within `caching.accessMaxAgeSeconds` `[CCU19]`, `[CCU20]`,
+      `[CCU26]`, `[CCU27]`; `off` by default in that release (see
+      `iso-27001.A.8.3`, with the audit to run first).
 
       **Revocation, refresh and client tombstones (open-pryv.io
       2.0.0-rc.102, `246f648c`, `a04cba2d`).** Access tokens of the `client_credentials` grant issued

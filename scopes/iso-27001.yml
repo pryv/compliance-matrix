@@ -697,7 +697,7 @@ requirements:
 
   - ref: A.8.3
     title: A.8.3 Information access restriction
-    docs: [guides/account-delegation.md, guides/cross-account-messaging.md]
+    docs: [guides/account-delegation.md, guides/cross-account-messaging.md, customer-resources/administrators.md#limiting-shared-accesses-to-their-managing-access]
     text: |
       Access to information and other associated assets shall be
       restricted in accordance with the established topic-specific
@@ -706,7 +706,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [access, permissions, stream]
-    tests: [AA01, AA02, ACCP, SMV1, SMV2, SMV3, SMV4, SMV5, SMV10, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, PFI1, PFI2, PFI3, FSIH1, FSIH2, FSIH3, FSIH4, FSRT1, FSRT2, FSRT3, FSRT4, SCFS1, SCFS2, SCFB1, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3, VC11]
+    config_keys: [accesses.childClip]
+    tests: [AA01, AA02, ACCP, SMV1, SMV2, SMV3, SMV4, SMV5, SMV10, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, PFI1, PFI2, PFI3, FSIH1, FSIH2, FSIH3, FSIH4, FSRT1, FSRT2, FSRT3, FSRT4, SCFS1, SCFS2, SCFB1, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3, VC11, CCV07, CCUT, CCVT, CCU19, CCU20, CCU24, CCU06, CCU09, CCU30, CCU26, CCU27, CCU25, CCU25B, CCU34, CCU18, CCU33, CCV12, CCU23, CCU13, CCU32, CCU21, ADP3, ADR6, CCU31, OAXE30, OAXE31, OAXE32, OAXE33, OFSU, CCU25C, CCU25D, CCU25E, ALRA1, RRO9, RRO10, HSRA1, ACCV10E, ACCV10F]
     overview: |
       Per-stream permissions are the technical access-restriction
       primitive. Stream design (which data lives where) is the
@@ -804,6 +805,56 @@ requirements:
       streams their creator holds, with the streams each lacks, then
       recreate them or update them with the access that created them
       `[SCFS1]`, `[SCFS2]`, `[SCFB1]`.
+
+      **A shared access limited to its managing access when it is used**
+      (open-pryv.io 2.0.0-rc.112, tag on `5ab0a1de`; opt-in in that
+      release). New per-core setting `accesses.childClip` (`off` |
+      `enforce`; **`off` by default in that release, planned to become
+      `enforce` by default later**; a per-core row of the platform store can
+      only set `enforce`) `[CCV07]`. With `enforce`, a shared access created
+      by an app access (or through an OAuth session: by that session's
+      consent grant) is held, at each call, to what that app access holds
+      at that moment: per stream the narrower of the two levels, the app
+      access's carve-outs and forced streams, and its `webhooks`,
+      `secretSharing` and `accessCreation` restrictions; it stops working
+      once the app access has expired or was deleted, whatever its own
+      expiry `[CCUT]`, `[CCVT]`, `[CCU19]`, `[CCU20]`, `[CCU24]`. This
+      covers the shared accesses created before carve-outs, forced streams
+      and restrictions were handed down at creation, a stream moved under
+      a shared stream afterwards `[CCU06]`, `[CCU09]`, high-frequency
+      series `[CCU30]`, other workers within `caching.accessMaxAgeSeconds`
+      `[CCU26]`, `[CCU27]`, the webhooks of the shared access (inactive
+      while the app access forbids them), its token exchange (a session
+      limited to the app access, expiring no later) and relationship reach
+      `[CCU25]`, `[CCU25B]`, `[CCU34]`, `[CCU18]`. A storage failure reading
+      the managing access refuses the call, never serves it unlimited
+      `[CCU33]`, `[CCV12]`. Not concerned: shared accesses created by the
+      account owner, `selfRevoke` and `selfAudit` `[CCU23]`, `[CCU13]`;
+      stored permissions and their answers are unchanged `[CCU32]`; a
+      shared access whose creator left no trace is not limited and is
+      listed by the audit tool `[CCU21]`. The deletion record of an app
+      access a live shared access names is kept by the purge `[ADP3]`,
+      `[ADR6]`. Not re-cut when the setting is turned on or the app access
+      is narrowed outside the API: exchanged sessions keep their reach
+      until they expire or are exchanged again, and a webhook keeps the
+      scopes it was prepared with (it signals, reads nothing); an
+      `accesses.update` of the app access with its own permissions rewrites
+      the shared accesses that reach further. With `off`, a shared access
+      keeps the permissions stored at its creation, as in earlier
+      releases `[CCU31]`. Whatever the setting, from that release: a
+      shared access keeps its forced streams through a token exchange (the
+      session and its resource-server copy read only inside them; they
+      read outside them before) `[OAXE30]`, `[OAXE31]`, `[OAXE32]`,
+      `[OAXE33]`, `[OFSU]`, `[CCU25C]`, `[CCU25D]`, `[CCU25E]`; and an app
+      access can no longer create or update a shared access holding
+      `relationshipReach: allowed` on a relationship scope the app access
+      does not anchor itself `[ALRA1]`, `[RRO9]`, `[RRO10]`, `[HSRA1]`.
+      What stays yours: run `node bin/access-scope-audit.js` (read only)
+      on a core before setting `enforce` there, whose new sections list
+      the shared accesses lacking a restriction their creator holds,
+      outliving their creator, orphaned, reaching unanchored relationship
+      scopes, and what `enforce` would narrow or refuse `[ACCV10E]`,
+      `[ACCV10F]`; then decide, core by core, when to set it.
 
   - ref: A.8.5
     title: A.8.5 Secure authentication
@@ -1815,7 +1866,7 @@ requirements:
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md]
     config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7, PSRW7, PSEC5, PSRWB, PSCL3, PSRW6, PSRWA, PSSO3, PSSO4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG5, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, RAS10, RRM13, KRCA1, KRCA7, KRCA8, KRWR1, KRWR2, KRWR3, KRWR4, PSSK6, PSSK7, PSKR1, PSCL5, PSXO3]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7, PSRW7, PSEC5, PSRWB, PSCL3, PSRW6, PSRWA, PSSO3, PSSO4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG5, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, RAS10, RRM13, KRCA1, KRCA7, KRCA8, KRWR1, KRWR2, KRWR3, KRWR4, PSSK6, PSSK7, PSKR1, PSCL5, PSXO3, KREA1, KREA3]
     overview: |
       Per-user audit log captures the API calls on an account (scope in
       the `audit` primitive; calls without a user go to the syslog
@@ -2125,6 +2176,14 @@ requirements:
       `[PSCL5]`. The writes of `oauth.extensionOptions` are recorded as any
       secret row, by fingerprint `[PSRW7]`; a canary written as a member
       name or a value is found in no record `[PSXO3]`.
+
+      **TOTP secrets moved to a key of their own** (open-pryv.io
+      2.0.0-rc.112, tag on `5ab0a1de`; see A.8.24). `bin/keys.js
+      rekey-envelopes run` and `forget` are recorded in the platform trail
+      as `admin.cli.keys.envelopesRekeyed`: the purpose, the check values
+      of the keys (16 hex characters, revealing nothing of a key) and the
+      counts of rows moved, left, unopened or recorded as lost; never a key
+      nor a secret `[KREA1]`, `[KREA3]`.
 
       **OAuth2 events added in open-pryv.io 2.0.0-rc.66 to 2.0.0-rc.77**:
       `oauth.nonce.reused`, `oauth.token.exchanged` (subject's trail),
@@ -2496,8 +2555,8 @@ requirements:
     pryv_effort_saved: high
     draft: true
     pryv_primitives: [letsEncrypt-integration, encryption-at-rest-secrets, multi-core-mTLS, backup-payload-encryption]
-    config_keys: [letsEncrypt.atRestKey, auth.accessTokensKey, auth.keyRoot, platform.configStore.cacheFile, core.secretsKey, platform.configStore.secrets, auth.keyRootPrevious, oauth.signingKeys, oauth.extensionOptions]
-    tests: [ACMEINT, ATRENC, BUNDLEENC, AREV1, AREV2, AREV3, BNEV1, BKSM4, SCTK1, SCTK2, CLCX1, CLCX2, CLCX3, WHSG1, WHSG8, WHSR5, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, CVWS2B, KRT1, KRT2, KRT3, KRT4, KRT5, KRT6, KRT7, KRT8, KRT9, KRG1, KRG2, KRG3, KRG4, KRG5, KRG6, KRAC1, KRAC2, KRAC3, KRAC4, PLKR1, PLKR2, CKKR1, PCB12, PCBW6, PCB21, PSBK1, PSEC1, PSEC3, PSEC4, PSECA, PSMG2, PSECI, PSEC5, PSBK2, PSECL1, PSECL2, PSECL3, PSECL4, PSECL5, PSRK1, PSRK2, PSRK3, PSRK4, PSOH1, PSOH3, PSECM, PSBK4, KRC1, KRC3, KRC9, KRCB, KRCC, KRCJ, KRCN, KRM1, KRM2, KYA1, KYA2, KYA3, KYA4, KYC1, KYP1, KYP2, KYP3, KYP4, KYS1, KYT1, KYT2, KRC2, KRC4, KRC5, KRC6, KRC7, KRCO, KRCR, KRCW, KRCX, PCB23, KRBC1, KRBC2, KRSU1, KROH1, KROH2, KRWR1, KRWR2, KRWR3, KRWR4, KROB1, KRCA1, KRCA2, KRCA3, KRCA5, KRCA6, KRCA7, KRCA9, KRBK, PSSK1, PSSK1A, PSSK2, PSSK3, PSSK5, PSSK6, PSSK8, PSSK9, PSSK10, PSSK11, PSSK12, PSKR1, PSKR2, PSXO1]
+    config_keys: [letsEncrypt.atRestKey, auth.accessTokensKey, auth.keyRoot, platform.configStore.cacheFile, core.secretsKey, platform.configStore.secrets, auth.keyRootPrevious, oauth.signingKeys, oauth.extensionOptions, services.mfa.methods.totp.secretsKeyPrevious]
+    tests: [ACMEINT, ATRENC, BUNDLEENC, AREV1, AREV2, AREV3, BNEV1, BKSM4, SCTK1, SCTK2, CLCX1, CLCX2, CLCX3, WHSG1, WHSG8, WHSR5, TKPA1, TKPA2, TKPA3, TKPA4, TKPA5, TKPA6, TKBT1, TKBT2, TKBT3, TKBT4, TKAR, TKST1, TKST2, TKST3, TKST4, TKST5, TKST6, TKST7, TKST8, TKST9, TKSS1, TKSS2, TKSS3, TKSS4, TKSS5, TKMG1, TKMG2, TKMG3, TKMG4, TKMG5, TKMG6, TKMG7, TKMG8, TKTL1, TKTL2, TKTL3, TKTL4, TKTL5, TKTL6, TKTL7, TKSQ1, TKSQ2, TKSQ3, TKAP2, PCCD1, PCCD2, PCCD3, PCCD4, PCCD5, PCCD7, PCCD8, PCCD9, PCCD10, PCCD11, PCCD12, PCCD13, PCCD14, PCCD15, PCHS1, PCWH1, PCWH2, PCWH3, PCWH4, PCWH5, PCWH6, PCWH7, PCWH8, PCWH9, PCRQ1, PCRQ2, PCRQ3, PCRQ4, PCRQ5, PCRQ6, PCRQ7, PCRQ8, PCRQ9, PCRQ10, PCRQ11, PCRQ12, PCST1, PCST2, PCST3, PCST4, PCST5, PCST6, PCDR1, PCDR2, PCDR3, PCDR4, PCDR5, PCDR6, PCDR7, PCDR8, PCDR10, PCDR11, PCDR12, PCDR13, PCDR14, PCSB1, PCSB2, PCSB3, PCSB4, PCSB5, PCSB6, PCSB7, PCSB8, PCSB9, PCSB10, PCPB1, PCPB2, CVWS2B, KRT1, KRT2, KRT3, KRT4, KRT5, KRT6, KRT7, KRT8, KRT9, KRG1, KRG2, KRG3, KRG4, KRG5, KRG6, KRAC1, KRAC2, KRAC3, KRAC4, PLKR1, PLKR2, CKKR1, PCB12, PCBW6, PCB21, PSBK1, PSEC1, PSEC3, PSEC4, PSECA, PSMG2, PSECI, PSEC5, PSBK2, PSECL1, PSECL2, PSECL3, PSECL4, PSECL5, PSRK1, PSRK2, PSRK3, PSRK4, PSOH1, PSOH3, PSECM, PSBK4, KRC1, KRC3, KRC9, KRCB, KRCC, KRCJ, KRCN, KRM1, KRM2, KYA1, KYA2, KYA3, KYA4, KYC1, KYP1, KYP2, KYP3, KYP4, KYS1, KYT1, KYT2, KRC2, KRC4, KRC5, KRC6, KRC7, KRCO, KRCR, KRCW, KRCX, PCB23, KRBC1, KRBC2, KRSU1, KROH1, KROH2, KRWR1, KRWR2, KRWR3, KRWR4, KROB1, KRCA1, KRCA2, KRCA3, KRCA5, KRCA6, KRCA7, KRCA9, KRBK, PSSK1, PSSK1A, PSSK2, PSSK3, PSSK5, PSSK6, PSSK8, PSSK9, PSSK10, PSSK11, PSSK12, PSKR1, PSKR2, PSXO1, KRM3, KRM4, KRE1, KRE2, KRE3, KRE4, KRE6, KREA1, KREA2, KREA3, KREA5, KREA6, KREA7, KREA8, KREA9, KRER1, KRER2, RQOS1]
     planned:
       - kind: feature
         summary: "End-to-end encryption adds a customer-key flow (CMEK / BYOK) to the cryptography catalogue"
@@ -2572,19 +2631,22 @@ requirements:
       - **Checks.** The boot refuses a root that is not a string, a
         placeholder (in production, also a short or published value), or
         equal to `auth.filesReadTokenSecret`, `cluster.peerKey` or the
-        rqlite password; it warns at every start while the root is unset
-        (it becomes mandatory in a later release) and while it equals the
-        admin key `[KRT4]`; `bin/check-config.js` says the same `[CKKR1]`;
-        the setup checks show `key-root` (`warn` until it is set apart)
-        `[KRT7]`. The startup snapshot carries a fingerprint of the root
+        rqlite password; up to 2.0.0-rc.111 it warned at every start while
+        the root was unset (since 2.0.0-rc.112 such a core refuses to
+        start, see the bullet on the mandatory release below), and it warns
+        while the root equals the admin key `[KRT4]`; `bin/check-config.js`
+        says the same `[CKKR1]`; the setup checks show `key-root` (since
+        2.0.0-rc.112 `blocking` while unset, `warn` while equal to the
+        admin key) `[KRT7]`. The startup snapshot carries a fingerprint of the root
         when it is set `[PLKR1]`. `bin/init.js` generates it for new
         installs; bootstrap bundles (version 6) carry it to a joining core.
       - **Not changeable in this release.** A change of root is refused
         at start, and `bin/access-tokens.js rekey` serves
         `auth.accessTokensKey`, not the root. When the root may be known
         to someone else, the remedy is a dedicated key per purpose kept
-        at rest (tokens with `rekey`, TOTP secrets with re-enrolment,
-        transfer identities, the ledger key, the telemetry credential
+        at rest (tokens with `rekey`, TOTP secrets with re-enrolment, or
+        from 2.0.0-rc.112 without it by `bin/keys.js rekey-envelopes`, last
+        bullet below, transfer identities, the ledger key, the telemetry credential
         rotated); the pseudonymous store-key hashes and SMS counters stay
         on the root. The server's `SINGLE-TO-MULTIPLE.md` ("Rotating the
         admin key", "Taking the stored data off an exposed root") and the
@@ -2626,13 +2688,18 @@ requirements:
         root it was made from.
       - **The previous root, pins in the bootstrap bundle, the mandatory
         release named (open-pryv.io 2.0.0-rc.110, merged on master
-        `cb0be19a`).** `auth.keyRoot` becomes mandatory in 2.0.0-rc.112
-        (at the latest 2.0.0): a core without it will then refuse to
-        start. 2.0.0-rc.110 refuses nothing for it; the boot warning,
-        `bin/check-config.js` and the `key-root` setup check name that
-        release `[KRM1]`, `[KRM2]`. Before upgrading to it, set
-        `auth.keyRoot` to the current admin key value on every core
-        (nothing stored changes), then rotate the admin key. New secret
+        `cb0be19a`).** `auth.keyRoot` is mandatory since 2.0.0-rc.112
+        (tag on `5ab0a1de`): a core without it refuses to start (exit 1,
+        master and workers, its configuration check naming the setting
+        and the steps), `bin/check-config.js` reports it as an error and
+        the `key-root` setup check as `blocking` `[KRM1]`, `[KRM2]`; the
+        command-line tools that check the root refuse to run without it,
+        before they read the store, `bin/keys.js status` excepted so the
+        state can still be shown `[KRM3]`, `[KRM4]`. 2.0.0-rc.110 and
+        2.0.0-rc.111 refused nothing for it and warned. Before upgrading to
+        2.0.0-rc.112, on the release the platform runs, set `auth.keyRoot`
+        to the current admin key value on every core and restart (nothing
+        stored changes), then rotate the admin key. New secret
         `auth.keyRootPrevious` (platform-wide, YAML only, empty by
         default, a string used as is): the root the platform ran under
         before `auth.keyRoot`, preparing a declared change of the root
@@ -2690,7 +2757,9 @@ requirements:
         platform-config-key-root-change-declared`) unless forced, since the
         cores still under the other root could not open it `[KRWR1]`,
         `[KRWR2]`, `[KRWR3]`, `[KRWR4]`, `[KROB1]`. **The pinned keys stay
-        those of R1**: TOTP secrets and ledger hashes are not moved, so a
+        those of R1**: TOTP secrets and ledger hashes are not moved by the
+        change (from 2.0.0-rc.112 the TOTP secrets can be moved off the pin
+        on their own, next bullet), so a
         holder of R1 and a copy of the data still reads those; a core
         under R2 refuses to start without the three pins, or with pins
         made from a root its data was not written under, for good, through
@@ -2707,6 +2776,47 @@ requirements:
         under the pinned key `[KRBK]`. Archiving R1 offline with the
         backups made under it, and rotating the credentials themselves when
         R1 may have leaked with the stores, are yours.
+      - **The TOTP secrets moved to a key of their own (open-pryv.io
+        2.0.0-rc.112, tag on `5ab0a1de`).** `bin/keys.js rekey-envelopes
+        prepare | status | run | forget` moves the stored TOTP secrets to a
+        new random key of their own (`services.mfa.methods.totp.secretsKey`),
+        core running, without losing an enrolment. The former key goes in
+        the new secret `services.mfa.methods.totp.secretsKeyPrevious`
+        (platform-wide, YAML only, read and never written under; refused
+        without `secretsKey`, equal to it, or not 32 bytes) `[KRE1]`; codes
+        verify under either key while it is set and new enrolments go under
+        the key in effect, also through the API during the move, a
+        re-enrolment or a consumed code racing the run kept as it should
+        `[KRE2]`, `[KREA7]`, `[KREA5]`; each secret is sealed again under the
+        new key only once opened, with a round trip checked before a write
+        guarded by the stored value, so an interrupted run loses nothing and
+        a second run completes `[KRE4]`, `[KRE6]`, `[KREA1]`, `[KREA6]`. A
+        missing or wrong previous key and a damaged row are refused or left
+        listed, never lost unless you say so (`run --accept-unopened`,
+        `forget --purpose totp --yes`, `--lose-previous` for rows the
+        previous key still opens) `[KREA2]`. Done before a change of the
+        root, TOTP needs no pin and leaves the former root for good; after
+        one, it takes TOTP off the pin. Each core records in the platform
+        store row `key-root/envelopes/<core id>` the check value of the TOTP
+        key in effect at its last start (16 hex characters of an HMAC under
+        a derived key) and the state of a re-key; only core starts and
+        `bin/keys.js` write it. From that release a core refuses to start
+        when its TOTP key changed (the dedicated key edited, or the root it
+        derives from moved) without the former value in
+        `secretsKeyPrevious`, when `secretsKeyPrevious` is removed before
+        the re-key of that core is recorded done, and, while a re-key is
+        open, with another key than the way back; before, such a core
+        started and every enrolled user's codes failed silently `[KRE3]`,
+        `[KREA3]`. The first start on that release records the
+        key in effect: change neither the TOTP key nor the root in the
+        restart that brings it. A backup made before the re-key restores
+        with its TOTP secrets sealed under the key in effect `[KRER1]`,
+        `[KRER2]`. On a core that spawns its own rqlited the tool starts it
+        only on a core that has run, is not running and as the data
+        directory's owner, and stops it after, also on a signal `[RQOS1]`,
+        `[KREA8]`, `[KREA9]`. `run` and `forget` are recorded in the
+        platform trail (A.8.15). TOTP only in that release: the
+        erasure-ledger key stays pinned.
       Add `auth.keyRoot` to your key inventory (A.5.17): its custody,
       its backup with the other platform secrets (losing it loses the
       keys of stored tokens and TOTP secrets) and the decision to set it
@@ -4169,9 +4279,9 @@ requirements:
     facilitation_mode: infrastructure
     draft: true
     pryv_primitives: [system-streams, MFA, encryption-at-rest-secrets, shared-secrets]
-    config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, auth.keyRoot, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof, core.secretsKey, platform.configStore.secrets, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints, sso.providers, observability.otlp.headers, auth.keyRootPrevious, oauth.extensionOptions]
+    config_keys: [oauth.refreshRetireGraceSeconds, oauth.signingKeys, oauth.stateKey, sso.stateKey, auth.accessTokensKey, auth.keyRoot, storages.engines.rqlite.auth.password, cluster.peerKey, cluster.peerAuth, oauth.clientSecretCacheSeconds, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, access.requirePollChallenge, access.requireDecideProof, core.secretsKey, platform.configStore.secrets, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints, sso.providers, observability.otlp.headers, auth.keyRootPrevious, oauth.extensionOptions, services.mfa.methods.totp.secretsKeyPrevious]
     docs: [customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md, customer-resources/administrators.md, customer-resources/single-node-to-cluster.md, customer-resources/auth-sso.md, customer-resources/observability.md]
-    tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9, KRT4, CKKR1, KRAC1, KRG2, PLKR1, PSRW1, PSRW6, PSRWA, PSCL1, PSCL4, PSCL5, PSEC7, PSEC8, PSRW3, PSBK3, PSEC4, PSECH, MC07D, PSSO2, PSSO3, PSSO4, PSSO5, PSOH2, PSOH4, PSOH5, PSDG1, PSDG2, PSDG3, PSDG4, PSDG5, PSDG6, PSRK1, PSRK2, PSRK3, PSRK4, KRC1, KRCJ, KYA1, KYA2, KYS1, KRC4, KRCA6, PSSK4, PSSK6, PSSK7, PSSK10, PSSK12, PSXO2, PSXO3]
+    tests: [ORET1, ORL04, ORL12, OCAK14, OCAK2, OCAK7, OCAK23, OXK01, OXSK1, CKOC2, TKMN1, SCTK2, SCTK3, BV41, BV42, BV43, INWZC, CKPA1, PCSN1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, INWR1, INWR8, OC12, OC14, PCSX3, PCSX4, OSK2, OSK11, SYPF1, SYPF4, SYPF12, SMXA1, SMXA2, SMXA3, PCF4, PCF9, PSV7, RAPV1, RAPV3, RAPV10, RADP1, RADP9, KRT4, CKKR1, KRAC1, KRG2, PLKR1, PSRW1, PSRW6, PSRWA, PSCL1, PSCL4, PSCL5, PSEC7, PSEC8, PSRW3, PSBK3, PSEC4, PSECH, MC07D, PSSO2, PSSO3, PSSO4, PSSO5, PSOH2, PSOH4, PSOH5, PSDG1, PSDG2, PSDG3, PSDG4, PSDG5, PSDG6, PSRK1, PSRK2, PSRK3, PSRK4, KRC1, KRCJ, KYA1, KYA2, KYS1, KRC4, KRCA6, PSSK4, PSSK6, PSSK7, PSSK10, PSSK12, PSXO2, PSXO3, KRM1, KRE1, KREA3]
     planned:
       - kind: enhancement
         summary: "Reference MFA plugins broaden the authentication-information catalogue"
@@ -4337,8 +4447,8 @@ requirements:
       (stored tokens when `auth.accessTokensKey` is empty, TOTP secrets,
       the erasure ledger, transfer identities, store-key hashes,
       telemetry credentials). Optional in that release (empty: the admin
-      key, with a warning at every start; mandatory in a later release),
-      platform-wide, YAML only, distinct from `auth.filesReadTokenSecret`,
+      key, with a warning at every start); mandatory since 2.0.0-rc.112, a
+      core without it refusing to start `[KRM1]`; platform-wide, YAML only, distinct from `auth.filesReadTokenSecret`,
       `cluster.peerKey` and the rqlite password `[KRT4]`, `[CKKR1]`.
       Setting it to the current admin key value changes no stored data,
       after which `auth.adminAccessKey` becomes an ordinary rotatable
@@ -4371,7 +4481,15 @@ requirements:
       pinned data's root, needed in `auth.keyRootPrevious`) rebuilds them
       after a change, and `status --pin-file` tells a pin file of the
       right root from one made from the new root (exit 2) `[KRC4]`,
-      `[KRCA6]`.
+      `[KRCA6]`. From open-pryv.io 2.0.0-rc.112
+      `services.mfa.methods.totp.secretsKeyPrevious` (empty unless the TOTP
+      secrets are being moved to a new key, platform-wide, YAML only) is
+      one more secret of the same custody `[KRE1]`: put it on every core
+      while `bin/keys.js rekey-envelopes` moves the secrets, and remove it
+      once `rekey-envelopes status` says every core is done. The TOTP key
+      itself is no longer a value to edit in place: a core whose TOTP key
+      changed without the former one in that setting refuses to start
+      `[KREA3]` (A.8.24).
 
       **Cluster credentials (open-pryv.io 2.0.0-rc.93; opt-in on
       existing platforms).** Two more secrets for your key inventory
