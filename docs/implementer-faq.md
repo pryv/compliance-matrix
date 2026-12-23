@@ -680,7 +680,7 @@ cannot).
   data path" sections.
 - `gdpr.Art.44` detail block extended with the architecture-as-
   enforcement framing + CMC counterparty nuance.
-- `swiss-nlpd.Art.34` detail block extended with the same.
+- `swiss-nlpd.Art.16` detail block extended with the same.
 - `context/core-affinity-architecture.md` (filed in Q11) is the
   full mechanism reference, already cited from the relevant
   rows.

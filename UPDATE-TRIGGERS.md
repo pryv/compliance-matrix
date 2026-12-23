@@ -2035,7 +2035,7 @@ joined `tests:` at the release, see below):
 | iso-27001 | A.8.14 | reads without an answer: bounded wait, `503` + `Retry-After`, DNS `SERVFAIL`, `readWaitMs` |
 | gdpr | Art.3 | a hosting no core serves is refused instead of a placement on the receiving core |
 | gdpr | Art.45 | same, one sentence |
-| swiss-nlpd | Art.34 | registration placement for a CH hosting |
+| swiss-nlpd | Art.16 | registration placement for a CH hosting |
 
 Also updated: `docs/pryv-primitives.md` (`data-residency`: the refusal).
 
@@ -2069,7 +2069,7 @@ primitive name open-pryv.io 2.0.0-rc.90. Test codes added to `tests:`:
 | iso-27001 | A.8.14 | `RQNR1`..`RQNR8`, `PNAH1`..`PNAH3`, `IGNA1`, `ORNA1`, `DNNA1`..`DNNA4` (and `config_keys` `storages.engines.rqlite.readWaitMs`) |
 | gdpr | Art.3 | `MCHR1`, `MC05E`, `MC05F`, `MC05G` |
 | gdpr | Art.45 | `MCHR1`, `MC05E` |
-| swiss-nlpd | Art.34 | `MCHR1`, `MC05E`, `MC05F` |
+| swiss-nlpd | Art.16 | `MCHR1`, `MC05E`, `MC05F` |
 
 ### Mail switches are flat booleans (open-pryv.io 2.0.0-rc.91; rows walked 2026-11-26)
 
@@ -7356,7 +7356,7 @@ and joined the rows' `tests:` at the walk.
 |---|---|---|---|
 | gdpr | Art.3 | new paragraph "A core whose address is not known yet": a registration for a just-joined core's hosting answers 503 instead of being created on the receiving core; hostings listing | `DLRF1`, `DLCU1`, `DLCU2` |
 | gdpr | Art.45 | the same, one sentence | `DLRF1` |
-| swiss-nlpd | Art.34 | the same for a CH hosting | `DLRF1` |
+| swiss-nlpd | Art.16 | the same for a CH hosting | `DLRF1` |
 | iso-27001 | A.8.14 | new paragraph "DNSless multi-core: the join, and no wrong core address"; `storages.engines.rqlite.joinAddresses` added to `config_keys:` | `DLJN1`..`DLJN9`, `DLJNA`..`DLJNE`, `DLCU1`, `DLCU2`, `DLRF1`, `DLRC1`, `DLXC1`, `DLAC1` |
 | iso-27001 | A.8.9 | new paragraph "Service URLs of a core without `dns.domain`": derived service URLs, the two boot refusals (not mirrored by `bin/check-config.js` at this walk), the setup-code info line | `DLSU1`, `DLSV1`, `DLSV2`, `DLSC1` |
 | iso-27001 | A.8.20 | the DNSless join keeps Raft mTLS and credentials; a join list without `core.ip` refused | `DLJN3`, `DLJND` |
@@ -7399,7 +7399,7 @@ At release:
    another release, replace "2.0.0-rc.108" in the rows, the primitives
    and this heading. Remove "not yet released at this walk" / "not yet
    released at this note's update" (the words may be split by line
-   breaks) from `gdpr.Art.3`, `gdpr.Art.45`, `swiss-nlpd.Art.34`,
+   breaks) from `gdpr.Art.3`, `gdpr.Art.45`, `swiss-nlpd.Art.16`,
    `iso-27001.A.8.14`, `A.8.9` (twice: also "at this walk" after
    `bin/check-config.js`; reword it if that tool mirrors the two checks
    by then), `A.8.20`, `hipaa-security.164.308(a)(7)(ii)(B)` and the two
@@ -7416,7 +7416,7 @@ At release:
 step 1 done: the tag contains `b704f3aa`, released as 2.0.0-rc.108, so
 no version replaced; "not yet released at this walk" / "not yet released
 at this note's update" removed from `gdpr.Art.3`, `gdpr.Art.45`,
-`swiss-nlpd.Art.34`, `iso-27001.A.8.14`, `A.8.9`, `A.8.20`,
+`swiss-nlpd.Art.16`, `iso-27001.A.8.14`, `A.8.9`, `A.8.20`,
 `hipaa-security.164.308(a)(7)(ii)(B)` and the two primitive places (9
 places); heading renamed. `A.8.9`, the "at this walk" after
 `bin/check-config.js`: the tag's `bin/check-config.js` mirrors the two
@@ -8815,6 +8815,55 @@ named in every sentence; the tag contains `a8a1b02a`, `98adb713`,
 `d109e8e3`; every code above is in the tag's test files; the developer-site
 pages were published before the walk (dev-site2 `1d43dc1`, pryv.github.io
 `51cfa4fe`) and are in the `docs:` above.
+
+### Swiss revised FADP: article numbering checked against SR 235.1 (rows walked 2026-12-23)
+
+Reported by an implementer: several `swiss-nlpd` rows carried article
+numbers of the former FADP or of GDPR. Every row was checked against the
+official text of SR 235.1, status 2023-09-01
+(<https://www.fedlex.admin.ch/eli/cc/2022/491/en>, German and French
+authentic versions alongside). The consolidation in force (status
+2025-07-07; an intermediate one has status 2025-04-01) differs, for the
+cited articles, only by Art. 24 para. 5bis (in force 2025-04-01: the
+FDPIC may forward a breach notification to the Federal Office for
+Cybersecurity with the controller's consent), now in the `Art.24` text.
+No code change, no chip, no tier shift on the rows that only moved.
+
+| Former ref | Now | Official title (context in brackets) | What happened |
+|---|---|---|---|
+| Art.34 | Art.16 | Principles (cross-border disclosure) | renumbered; evidence, tests and config keys kept; the former Art.16 cross-link row merged into it |
+| Art.16 (cross-link) | Art.16 | same | removed, merged into the row above |
+| Art.35 | Art.17 | Exceptions (cross-border disclosure) | renumbered; `transfer_exception` examples now `art_17_*` |
+| Art.17 | Art.20 | Exceptions from the duty to provide information and restrictions | renumbered; suggested key now `art20_basis` |
+| Art.18 | Art.19 | Duty to provide information when collecting personal data | merged into Art.19 paras. 3-5 (Art.18 of the Act is publication in electronic form) |
+| Art.23 | Art.7 | Data protection by design and data protection by default | "by default" content merged into Art.7 para. 3 |
+| Art.23 | Art.23 | Consultation of the FDPIC | row reworked to the article's subject (was facilitated / medium / primitive, now out-of-scope, as `gdpr.Art.36`) |
+| Art.15 | Art.24 | Notifications of data security breaches | processor-to-controller content merged into Art.24 para. 3 |
+| Art.15 | Art.15 | Duties of the representative | row reworked to the article's subject |
+| Art.30 | Art.31 | Grounds for justification | justification content merged into Art.31 |
+| Art.30 | Art.30 | Breaches of personality rights | row reworked to the article's subject (mode storage, now primitive) |
+| Art.31 | Art.31 | Grounds for justification | text was limited to sensitive data with grounds not in the Act; now para. 1 and the para. 2 list |
+| Art.32 | Art.32 | Legal rights | title and text corrected; mapping (correction, deletion) unchanged |
+| Art.29 | Art.29 | Restrictions on the right to data portability | row reworked (was "official registers", out-of-scope; now facilitated / low / storage); public registers noted under Art.2 |
+| Art.33 | Art.67 | (untitled; heading of Chapter 9: Conclusion of International Treaties) | renumbered (Art.33 of the Act is joint processing by federal bodies) |
+
+Texts corrected without a renumbering: Art.2 (exclusions, first-instance
+administrative proceedings), Art.4 (supervision, exemptions, binding
+measures in Art. 49-51), Art.6 (storage limitation is para. 4, not
+Art. 32), Art.8 (minimum requirements issued by the Federal Council in
+the Data Protection Ordinance), Art.9 (processor conditions), Art.14
+(offering goods or services or monitoring condition), Art.12 (the record
+exception is Art. 24 of the Data Protection Ordinance: fewer than 250
+employees, unless sensitive data on a large scale or high-risk
+profiling), Art.21, Art.24 (paras. 3, 5, 5bis), Art.25 (the para. 2
+list), Art.26, Art.28. Titles aligned with the official English titles.
+
+Citations updated: `scopes/iso-27701.yml`, `context/core-affinity-architecture.md`,
+`context/cross-border-platformdb-implications.md`,
+`context/transfer-basis-convention.md`, `docs/implementer-faq.md`,
+`references/swiss-nlpd/source.md`, `scripts/backfill-pryv-effort-saved.js`
+and the earlier entries of this file that named `swiss-nlpd.Art.34` (now
+`Art.16`).
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 

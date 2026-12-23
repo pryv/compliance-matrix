@@ -138,7 +138,7 @@ them data-plane forwarding):
 | Access expiry (Art.7, Art.13) | Single-core. An access valid on its home core cannot be replayed on a peer. |
 | Right-to-erasure (Art.17) | Single-core run of `auth.delete`. The Q8 PG-audit gap is the same shape, engine-dependent, not cross-core-dependent. The account's external ids are released by its home core in the same deletion (local rows and the platform `ext-id/` rows that point at the core). |
 | Right-of-access (Art.15) | Subject's `pryv-account-backup` run hits one `apiEndpoint`. CMC-shared data on a peer's core needs a separate run with the counterparty's credentials (the subject's name on the peer account is the counterparty's username, not theirs). |
-| Data residency (Art.44 / Swiss nLPD Art.34) | Per-user `core.url` determines the jurisdiction. Choice happens at registration; "migrate user to another core" is not a Pryv-native primitive (would require a `backup → restore` to peer core). |
+| Data residency (Art.44 / Swiss nLPD Art.16) | Per-user `core.url` determines the jurisdiction. Choice happens at registration; "migrate user to another core" is not a Pryv-native primitive (would require a `backup → restore` to peer core). |
 | TLS / cert (Art.32 §1(d) / iso A.8.24) | Each core terminates TLS on its own machine. Peers materialize the same cert from rqlite but the active handshake is core-local. |
 | Clock sync (iso A.8.17) | No cross-core agreement needed; intra-core misalignment is the failure mode (cert validity window, audit ordering within a core). Operator NTP. |
 | Multi-core data residency for compliance review | An auditor reviewing user X needs to identify X's home core via PlatformDB (`user-core/X`), then run their review against that one core. Same for a forensic investigation. |

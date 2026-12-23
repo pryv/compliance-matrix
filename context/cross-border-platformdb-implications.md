@@ -221,7 +221,7 @@ justifies the investment).
 - `gdpr.Art.32` `planned:` chip added for `PLATFORMDB-AT-REST-
   ENCRYPTION` (concrete encryption-at-rest evidence) +
   `PLATFORMDB-PII-HASHING` (concrete pseudonymisation evidence).
-- `swiss-nlpd.Art.34` cross-references via `derives_from`.
+- `swiss-nlpd.Art.16` cross-references via `derives_from`.
 - `iso-27001.A.8.11` (data masking) `planned:` chip for
   `PLATFORMDB-PII-HASHING`.
 - `iso-27001.A.8.24` (use of cryptography) `planned:` chip for
