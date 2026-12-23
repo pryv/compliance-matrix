@@ -8865,6 +8865,16 @@ Citations updated: `scopes/iso-27701.yml`, `context/core-affinity-architecture.m
 and the earlier entries of this file that named `swiss-nlpd.Art.34` (now
 `Art.16`).
 
+### `clientData` key for the transfer basis unified on `transfer_basis` (2026-12-23)
+
+Two places suggested `clientData.cross_border_basis` for the legal basis
+of a cross-border disclosure, where `context/client-data-conventions.md`,
+`context/transfer-basis-convention.md` and the other scopes use
+`clientData.transfer_basis`. Renamed in `swiss-nlpd.Art.16` (detail) and
+`docs/implementer-faq.md`. Suggested names only (no API field), no tier
+or evidence change. The older `transfer_safeguard` string stays named in
+the convention note as history.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
