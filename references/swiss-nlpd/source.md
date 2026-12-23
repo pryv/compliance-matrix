@@ -32,7 +32,8 @@ matrix_language: EN (Swiss official languages DE/FR/IT also available)
 - Art. 7 — Data protection by design and by default
 - Art. 8 — Data security
 - Art. 19-21 — Information / transparency
-- Art. 24 — Notification of data security breaches
+- Art. 24: Notifications of data security breaches (para. 5bis, forwarding
+  to the Federal Office for Cybersecurity, in force since 2025-04-01)
 - Art. 22 — Data Protection Impact Assessment (the GDPR-equivalent DPIA;
   corrected 2026-05-19 — initial draft of this reference file misfiled
   the DPIA anchor as Art. 35-36).
@@ -47,7 +48,9 @@ matrix_language: EN (Swiss official languages DE/FR/IT also available)
 
 Numbering check: rows were verified on 2026-12-23 against the official
 text, status 2023-09-01 (Art. 1-74, plus Art. 44a, 47a and 72a inserted by
-the FDPIC employment amendment). Former-FADP and GDPR numbers do not carry
+the FDPIC employment amendment). Later consolidations (status 2025-04-01
+and 2025-07-07, the one in force) differ, for the cited articles, only by
+Art. 24 para. 5bis. Former-FADP and GDPR numbers do not carry
 over: e.g. the duty to inform exceptions are Art. 20, the FDPIC
 consultation Art. 23, international treaties Art. 67.
 
@@ -56,7 +59,8 @@ consultation Art. 23, international treaties Art. 67.
 - Switzerland is **not** in the EU/EEA — GDPR does not directly apply, but
   most Swiss controllers processing EU data face both regimes.
 - Federal Council adequacy: Switzerland has GDPR-adequacy; EU→CH transfers
-  unrestricted. CH→EU follows GDPR.
+  unrestricted. CH to EU follows Art. 16 para. 1 FADP (EU/EEA states are on
+  the Federal Council's list, DPO Annex 1), not GDPR.
 
 ## Related
 

@@ -14,8 +14,10 @@ changelog:
     change: initial draft, article-level mapping. Many articles parallel GDPR; derives_from gdpr.Art.X used where the Swiss provision tracks the EU regime, with overrides where Swiss specifics diverge (Art. 24 breach timeline, Art. 5 broader sensitive-data definition, Art. 22 DPIA numbering).
   - date: "2026-12-23"
     change: >-
-      Article numbering checked row by row against the official text of SR 235.1
-      (status 2023-09-01). Several rows carried numbers of the former FADP or of
+      Article numbering checked row by row against the official text of SR 235.1,
+      status 2023-09-01; the consolidation in force (status 2025-07-07) differs,
+      for the cited articles, only by Art. 24 para. 5bis (in force 2025-04-01),
+      now in the Art.24 text. Several rows carried numbers of the former FADP or of
       GDPR. Renumbered: disclosure abroad Art.34 to Art.16 (merged with the former
       Art.16 cross-link row), its exceptions Art.35 to Art.17, the exceptions to
       the duty to inform Art.17 to Art.20, international treaties Art.33 to Art.67.
@@ -253,7 +255,9 @@ requirements:
       quickly as possible. Para. 4: notification to the affected subject
       only when necessary for their protection or upon FDPIC request;
       para. 5 allows it to be limited, delayed or dispensed with in
-      defined cases.
+      defined cases. Para. 5bis (in force since 2025-04-01): with the
+      controller's consent, the FDPIC may forward the notification to the
+      Federal Office for Cybersecurity for analysis of the incident.
     coverage: facilitated
     pryv_effort_saved: high
     facilitation_mode: evidence
@@ -292,8 +296,13 @@ requirements:
       Any person may request information from the controller as to
       whether personal data concerning them are being processed.
       Controller must provide the information necessary to enable the
-      subject to assert their rights, including processing purpose,
-      categories, recipients, retention, source, automated decisions.
+      subject to assert their rights, in every case: the controller's
+      identity and contact details, the personal data processed as such,
+      the purpose, the retention period (or its criteria), the available
+      information on the source, any automated individual decision and
+      its logic, and the recipients with the disclosure-abroad
+      information of Art. 19 para. 4. Free of charge as a rule, in
+      general within 30 days.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -305,12 +314,13 @@ requirements:
       Same implementation as GDPR Art. 15: subject holding a personal
       token reads everything via the standard Pryv API (events, streams,
       accesses with history, audit, attachments) in the canonical
-      data-types JSON shape. revFADP Art. 25 §2 lists an extended
-      minimum-information set (purpose, categories, recipients,
-      retention, source, automated decisions), same artefacts as
-      GDPR + a Swiss-specific "source" duty that maps to
-      `event.clientData.source` when data wasn't from the subject
-      directly.
+      data-types JSON shape. revFADP Art. 25 para. 2 lists the minimum
+      information (controller identity, the data as such, purpose,
+      retention, source, automated decisions, recipients and
+      disclosure abroad), the same artefacts as GDPR Art. 15: the
+      "source" item maps to `event.clientData.source` when data wasn't
+      from the subject directly, the disclosure-abroad item to the
+      basis recorded under `Art.16` / `Art.17`.
 
   - ref: Art.28
     title: Right to data portability
@@ -331,7 +341,7 @@ requirements:
     overview: |
       Same implementation as GDPR Art. 20: `events.get` + `streams.get`
       return canonical JSON validated against `data-types` schemas.
-      For controller-to-controller transmission (§2), the CMC capability-
+      For controller-to-controller transmission (para. 2), the CMC capability-
       access flow mints a URL the receiving controller can read; no
       operational lift on the subject's side.
 
@@ -426,8 +436,9 @@ requirements:
       bind each subject's data to a hosting whose jurisdiction matches
       your transfer regime. For CH data, route subjects to a CH
       hosting and Art. 16 is moot (no disclosure abroad). For
-      legitimate transfers (e.g., CH → EU with adequacy + appropriate
-      safeguards), the per-user `hosting` field exposes which
+      legitimate transfers (e.g., CH → EU under the Federal Council's
+      adequacy decision, or elsewhere with Art. 16 para. 2 guarantees),
+      the per-user `hosting` field exposes which
       jurisdiction the data sits in, recoverable for audit.
     detail: |
       Cross-account / CMC disclosures across hostings inherit the
@@ -585,20 +596,16 @@ requirements:
       The FDPIC states any objection within two months (extendable by
       one) and proposes suitable measures. A private controller may
       dispense with the consultation if it consulted its data protection
-      officer (Art. 10).
-    coverage: facilitated
-    pryv_effort_saved: low
-    facilitation_mode: evidence
+      officer (Art. 10, under the conditions of its para. 3).
+    coverage: out-of-scope
     draft: true
-    pryv_primitives: [audit, data-residency, access]
     derives_from: [swiss-nlpd.Art.22, gdpr.Art.36]
     overview: |
-      The consultation is a regulatory step you take on the back of
-      your Art. 22 assessment. Pryv contributes the same inputs as to
-      the DPIA (where each subject's data lives, the access and audit
-      artefacts describing the processing), which is what the FDPIC
-      or your data protection officer will ask to see. The
-      consultation itself and its outcome remain yours.
+      The consultation is your procedural step as controller, taken on
+      the back of your Art. 22 assessment; no software role. The
+      technical evidence the FDPIC or your data protection officer
+      will ask for is what `Art.22` already describes (as for GDPR
+      Art. 36).
 
   - ref: Art.26
     title: Limitations on the right to information
@@ -618,8 +625,9 @@ requirements:
       When a controller invokes
       Art. 26 to restrict / refuse / defer a DSAR, the rationale is
       recorded as a `dsar/restricted` event on a designated stream
-      with `clientData.art26_basis` capturing the §1 letter (a / b /
-      c). Audit log anchors the decision in time. Whether a given
+      with `clientData.art26_basis` capturing the paragraph and letter
+      relied on (para. 1 lit. a-c, or para. 2 lit. a). Audit log anchors
+      the decision in time. Whether a given
       restriction is justified is the controller's legal judgement.
 
   - ref: Art.67
@@ -667,7 +675,7 @@ requirements:
     text: |
       Each controller + processor shall maintain a record of
       processing activities (exceptions for SMEs whose processing
-      poses low risk). Register content parallels GDPR Art. 30.
+      poses a negligible risk). Register content parallels GDPR Art. 30.
     coverage: implemented
     pryv_effort_saved: high
     draft: true
@@ -678,11 +686,15 @@ requirements:
     overview: |
       Same primitive-set mapping as GDPR Art. 30: access + clientData
       + audit + CMC + data-residency form the technical register
-      substrate. Swiss-specific note: the SME exception (Data
-      Protection Ordinance) drops the record obligation for legal
-      entities with fewer than 250 employees whose processing poses a
-      negligible risk. The register substrate is available regardless;
-      whether it's required is operator-side legal judgement.
+      substrate. Swiss-specific note: under Art. 24 of the Data
+      Protection Ordinance (DPO, SR 235.11), undertakings and other
+      private organisations with fewer than 250 employees on 1 January,
+      and natural persons, are exempt from the record unless they
+      process sensitive personal data on a large scale or carry out
+      high-risk profiling. A deployment processing health data at scale
+      therefore stays under the record duty whatever its headcount. The
+      register substrate is available regardless; whether it's required
+      is operator-side legal judgement.
 
   - ref: Art.20
     title: Exceptions from the duty to provide information and restrictions

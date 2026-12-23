@@ -8822,10 +8822,14 @@ Reported by an implementer: several `swiss-nlpd` rows carried article
 numbers of the former FADP or of GDPR. Every row was checked against the
 official text of SR 235.1, status 2023-09-01
 (<https://www.fedlex.admin.ch/eli/cc/2022/491/en>, German and French
-authentic versions alongside). No code change, no chip, no tier shift on
-the rows that only moved.
+authentic versions alongside). The consolidation in force (status
+2025-07-07; an intermediate one has status 2025-04-01) differs, for the
+cited articles, only by Art. 24 para. 5bis (in force 2025-04-01: the
+FDPIC may forward a breach notification to the Federal Office for
+Cybersecurity with the controller's consent), now in the `Art.24` text.
+No code change, no chip, no tier shift on the rows that only moved.
 
-| Former ref | Now | Official title | What happened |
+| Former ref | Now | Official title (context in brackets) | What happened |
 |---|---|---|---|
 | Art.34 | Art.16 | Principles (cross-border disclosure) | renumbered; evidence, tests and config keys kept; the former Art.16 cross-link row merged into it |
 | Art.16 (cross-link) | Art.16 | same | removed, merged into the row above |
@@ -8833,7 +8837,7 @@ the rows that only moved.
 | Art.17 | Art.20 | Exceptions from the duty to provide information and restrictions | renumbered; suggested key now `art20_basis` |
 | Art.18 | Art.19 | Duty to provide information when collecting personal data | merged into Art.19 paras. 3-5 (Art.18 of the Act is publication in electronic form) |
 | Art.23 | Art.7 | Data protection by design and data protection by default | "by default" content merged into Art.7 para. 3 |
-| Art.23 | Art.23 | Consultation of the FDPIC | row reworked to the article's subject (was facilitated / medium / primitive, now facilitated / low / evidence) |
+| Art.23 | Art.23 | Consultation of the FDPIC | row reworked to the article's subject (was facilitated / medium / primitive, now out-of-scope, as `gdpr.Art.36`) |
 | Art.15 | Art.24 | Notifications of data security breaches | processor-to-controller content merged into Art.24 para. 3 |
 | Art.15 | Art.15 | Duties of the representative | row reworked to the article's subject |
 | Art.30 | Art.31 | Grounds for justification | justification content merged into Art.31 |
@@ -8841,15 +8845,18 @@ the rows that only moved.
 | Art.31 | Art.31 | Grounds for justification | text was limited to sensitive data with grounds not in the Act; now para. 1 and the para. 2 list |
 | Art.32 | Art.32 | Legal rights | title and text corrected; mapping (correction, deletion) unchanged |
 | Art.29 | Art.29 | Restrictions on the right to data portability | row reworked (was "official registers", out-of-scope; now facilitated / low / storage); public registers noted under Art.2 |
-| Art.33 | Art.67 | Conclusion of international treaties | renumbered (Art.33 of the Act is joint processing by federal bodies) |
+| Art.33 | Art.67 | (untitled; heading of Chapter 9: Conclusion of International Treaties) | renumbered (Art.33 of the Act is joint processing by federal bodies) |
 
 Texts corrected without a renumbering: Art.2 (exclusions, first-instance
 administrative proceedings), Art.4 (supervision, exemptions, binding
 measures in Art. 49-51), Art.6 (storage limitation is para. 4, not
 Art. 32), Art.8 (minimum requirements issued by the Federal Council in
 the Data Protection Ordinance), Art.9 (processor conditions), Art.14
-(offering goods or services or monitoring condition), Art.21, Art.26,
-Art.28. Titles aligned with the official English titles.
+(offering goods or services or monitoring condition), Art.12 (the record
+exception is Art. 24 of the Data Protection Ordinance: fewer than 250
+employees, unless sensitive data on a large scale or high-risk
+profiling), Art.21, Art.24 (paras. 3, 5, 5bis), Art.25 (the para. 2
+list), Art.26, Art.28. Titles aligned with the official English titles.
 
 Citations updated: `scopes/iso-27701.yml`, `context/core-affinity-architecture.md`,
 `context/cross-border-platformdb-implications.md`,
