@@ -370,7 +370,7 @@ requirements:
     derives_from: [gdpr.Art.44, gdpr.Art.46, gdpr.Art.49]
     overview: |
       Per GDPR Art. 44 /
-      Swiss nLPD Art. 34 mapping, the data-residency primitive
+      Swiss nLPD Art. 16 mapping, the data-residency primitive
       constrains where data lives; cross-jurisdictional transfers
       record the legal basis on the transferring access's
       `clientData.transfer_basis`. The jurisdiction-mapping

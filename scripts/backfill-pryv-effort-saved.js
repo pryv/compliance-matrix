@@ -58,7 +58,7 @@ const OVERRIDES = {
   // PIPEDA
   'pipeda.Principle.4.5': 'medium',    // limit use/disclosure/retention
   // Swiss nLPD
-  'swiss-nlpd.Art.34': 'high'          // disclosure abroad: auth.hostings
+  'swiss-nlpd.Art.16': 'high'          // disclosure abroad: auth.hostings
 };
 
 const scopeFiles = await glob(path.join(SCOPES_DIR, '*.yml'));
