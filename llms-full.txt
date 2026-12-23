@@ -876,7 +876,7 @@ Art. 6 + (if applicable) Art. 9 GDPR legal basis used.
 **What Pryv does for you**
 
 Pryv pattern:
-`access.clientData.legal_basis` captures the Art. 6 basis per
+`access.clientData.lawful_basis` captures the Art. 6 basis per
 access; for sensitive data,
 `clientData.special_category_basis` captures the Art. 9
 paragraph. Both travel with the access into the audit log so
@@ -7531,7 +7531,7 @@ operationally driven by the circumstances (subpoena, public-
 health request, etc.). Pryv's contribution is durability: every
 such disclosure must still go through an access, and the audit
 log captures it. Recording the §512 category and rationale in
-`access.clientData.legal_basis` makes the disclosure
+`access.clientData.hipaa_permission` makes the disclosure
 justification recoverable later.
 
 **Detail**
@@ -7540,7 +7540,7 @@ Recommended pattern: mint a purpose-specific access per §512
 invocation (`clientData.disclosure_category: "law_enforcement"`,
 `clientData.statute: "..."` etc.), execute the disclosure, and
 revoke the access. The audit trail then shows the full lifecycle
-attached to the legal-basis claim.
+attached to the permission claim.
 
 **Evidence**
 
@@ -8185,8 +8185,8 @@ representative revokes every app access granted that way
 A lighter-weight alternative where full owner-equivalence is not
 wanted: the representative holds a scoped `app` / `shared`
 access instead, with `clientData.representative_relationship` +
-`clientData.legal_basis` capturing the relationship and
-`accesses.update` / `accesses.delete` narrowing or removing it.
+`clientData.hipaa_permission` (the §164.502(g) provision relied
+on) capturing the relationship and `accesses.update` / `accesses.delete` narrowing or removing it.
 The "abuse / neglect / endangerment" determination is clinical /
 legal judgement either way.
 
@@ -23491,11 +23491,11 @@ activities.
 Same approach as GDPR Art. 6 / Art. 9:
 legal-ground determination is your programmatic decision; Pryv
 preserves the cited ground per access in
-`access.clientData.legal_ground` so the justification travels
+`access.clientData.lawful_basis` so the justification travels
 with the technical authorization and lives in the audit trail.
 The Swiss-specific grounds (consent, law, overriding interest and
 the Art. 31 para. 2 list) drive the vocabulary your implementer
-uses for the `legal_ground` values.
+uses for the `lawful_basis` values.
 
 **Detail**
 

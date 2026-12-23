@@ -167,7 +167,7 @@ Art. 6 + (if applicable) Art. 9 GDPR legal basis used.
 **What Pryv does for you**
 
 Pryv pattern:
-`access.clientData.legal_basis` captures the Art. 6 basis per
+`access.clientData.lawful_basis` captures the Art. 6 basis per
 access; for sensitive data,
 `clientData.special_category_basis` captures the Art. 9
 paragraph. Both travel with the access into the audit log so

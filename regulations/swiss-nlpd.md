@@ -370,11 +370,11 @@ activities.
 Same approach as GDPR Art. 6 / Art. 9:
 legal-ground determination is your programmatic decision; Pryv
 preserves the cited ground per access in
-`access.clientData.legal_ground` so the justification travels
+`access.clientData.lawful_basis` so the justification travels
 with the technical authorization and lives in the audit trail.
 The Swiss-specific grounds (consent, law, overriding interest and
 the Art. 31 para. 2 list) drive the vocabulary your implementer
-uses for the `legal_ground` values.
+uses for the `lawful_basis` values.
 
 **Detail**
 
