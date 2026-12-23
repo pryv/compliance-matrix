@@ -8875,6 +8875,19 @@ of a cross-border disclosure, where `context/client-data-conventions.md`,
 or evidence change. The older `transfer_safeguard` string stays named in
 the convention note as history.
 
+### `clientData` key for the legal basis unified on `lawful_basis`; HIPAA uses `hipaa_permission` (2026-12-23)
+
+`context/client-data-conventions.md` names the legal-basis key
+`clientData.lawful_basis` (used by `gdpr`, `iso-27701` and the docs).
+Outliers renamed: `legal_ground` on `swiss-nlpd.Art.31` (2 places) and
+`legal_basis` on `diga.A1.1.1` (1) now read `lawful_basis`. On
+`hipaa-privacy.164.512` and `hipaa-privacy.164.502(g)` the former
+`legal_basis` (2 places) is now `clientData.hipaa_permission`, so a
+Privacy Rule permission is not read as a GDPR lawful basis; the
+convention note gains a `hipaa_permission` entry saying what it records,
+and its `lawful_basis` entry says other regimes reuse that key.
+Suggested names only (no API field), no tier or evidence change.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
