@@ -4004,6 +4004,7 @@ requirements:
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [hipaa-security.164.308(a)(7)(ii)(A), hipaa-security.164.308(a)(7)(ii)(B)]
     config_keys: [platform.configStore.cacheFile, platform.configStore.startWithoutStore, storages.engines.rqlite.readyTimeoutMs]
+    docs: [customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer]
     tests: [PCB16, PCB17, SDMS1, SDMS2, SDMS3, SDMS4, SDMS6, SDMS8]
     overview: |
       Pryv's HA primitives

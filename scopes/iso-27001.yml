@@ -5133,6 +5133,7 @@ requirements:
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)]
     config_keys: [storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs, storages.engines.rqlite.bootstrapCluster, platform.configStore.cacheFile, storages.engines.rqlite.joinAddresses, platform.configStore.startWithoutStore, storages.engines.rqlite.readyTimeoutMs]
+    docs: [customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer]
     tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2, DN78, DN79, RQJN1, RQJN2, RQJN3, RQJN4, RQJN5, OTX30, PCB15, PCB16, PCB17, DLJN1, DLJN2, DLJN3, DLJN4, DLJN5, DLJN6, DLJN7, DLJN8, DLJN9, DLJNA, DLJNB, DLJNC, DLJND, DLJNE, DLCU1, DLCU2, DLRF1, DLRC1, DLXC1, DLAC1, SDMS1, SDMS2, SDMS3, SDMS4, SDMS6, SDMS8, BCRC3, RQNL1, RQNL2, RQNL3, RQNL4, RQNL5, RQNL6, DBNL1, SDCU1, SDCU2, SDCU3, SDCU4, KRSD1, KRSD2, KRSD3, KRSD4, KRSD5, KRSD6]
     overview: |
       Multi-core Raft replication

@@ -9061,11 +9061,11 @@ starts on its boot cache while the platform store does not answer",
 cluster credential warnings, platform trail refusal, PostgreSQL role", "The
 server and the `bin/` tools: `--config`", "Access usage counters: a batched
 call counted once"), CHANGELOG-v2-back, `config/default-config.yml`
-(`platform.configStore.startWithoutStore`), `INSTALL.md`. Developer site:
-dev-site2 `main` `a4caa87` holds "Starting while the platform store does not
-answer" and the switch in `customer-resources/platform-configuration.md`,
-not published at this walk (pryv.github.io `7cfa6e82`, change log first
-section rc.112): see At release.
+(`platform.configStore.startWithoutStore`), `INSTALL.md`. Developer site
+(dev-site2 `a4caa87`, published as pryv.github.io `7f9af85e` on 2026-12-28,
+after the rows were walked): `customer-resources/platform-configuration.md`,
+"Starting while the platform store does not answer" and the switch
+`platform.configStore.startWithoutStore`, the change log.
 
 What changes for the implementer: the promise of 2.0.0-rc.108 ("store down
 at boot") was true for worker processes only; from this release a whole core
@@ -9152,13 +9152,15 @@ Open points of this walk (not row errors, recorded for the maintainers):
    serves unchecked until the store answers, then stops (stated on A.8.24
    with the switch as the control).
 
-At release: rows walked after the release (2.0.0-rc.113 named in every
-sentence, every code above in the tag's test files). One step open:
-1. **Developer site.** When dev-site2 publishes 2.0.0-rc.113 (main `a4caa87`
-   or later), add `customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer`
-   to the `docs:` of `iso-27001.A.8.14` and
-   `hipaa-security.164.308(a)(7)(ii)(C)`, check the anchor on the live site,
-   and name the page in "Where the work lives".
+At release: DONE. Rows walked after the release (2.0.0-rc.113 named in every
+sentence, every code above in the tag's test files). Step 1, the developer
+site, done 2026-12-28: once dev-site2 `a4caa87` was published (pryv.github.io
+`7f9af85e`), the anchor `#starting-while-the-platform-store-does-not-answer`
+was checked on the live page (200) and
+`customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer`
+added to the `docs:` of `iso-27001.A.8.14` and
+`hipaa-security.164.308(a)(7)(ii)(C)`; the page is named in "Where the work
+lives".
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
