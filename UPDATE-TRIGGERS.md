@@ -7291,6 +7291,16 @@ done: the developer site pages named in "Where the work lives" and in
 needed, the `mac` key of the tag is still keyed from `auth.adminAccessKey`
 and the core id (`bootCache.ts`), as A.8.24 says.
 
+**Correction 2026-12-28** (open-pryv.io 2.0.0-rc.113, tag on `97c7b903`):
+"store down at boot" held for worker processes only from 2.0.0-rc.108 to
+2.0.0-rc.112; a master restarted while the store did not answer waited and
+stopped. The rows of the table above that state the restart
+(`iso-27001.A.8.14`, `A.8.9`, `hipaa-security.164.308(a)(7)(ii)(C)`,
+`gdpr.Art.32`, the primitive bullet) now say so and describe the full start
+of 2.0.0-rc.113; and the file is emptied, no longer removed, after a restore
+to no row nor revision (A.8.9, A.8.13). See the 2.0.0-rc.113 entry at the end
+of Section A.
+
 ### DNSless multi-core: the Raft join of a new core, service URLs, registration placement (open-pryv.io 2.0.0-rc.108, tag on `2c3078a7`, released 2026-12-16; rows walked 2026-12-15)
 
 **Where the work lives.** open-pryv.io master `b704f3aa` (fast-forward,
@@ -9018,6 +9028,138 @@ pages were published before the walk and are in the `docs:` of
 `iso-27001.A.8.3` and `hipaa-security.164.312(a)(2)(iv)` (A.8.24,
 `164.312(a)(1)` and `soc2.CC6.2` already cite the pages concerned).
 
+### A core starts on its boot cache while the platform store does not answer, the revoked OAuth clients read fail-closed, trail-less writes of `bin/platform-config.js` refused, `--config` checked everywhere, configuration history masked at read, cluster credential warnings (open-pryv.io 2.0.0-rc.113, tag on `97c7b903`, released 2026-12-27; rows walked 2026-12-28)
+
+**Where the work lives.** open-pryv.io tag `2.0.0-rc.113` (release commit
+`4634ddf3`, tag commit `97c7b903`, released 2026-12-27, deployed on the
+pryv.me cores and the sandbox 2026-12-27/28; the account transfer stays out
+of the release, release branch commit `59627dab`, and is not stated on any
+row). Cut base on master `d06bde05` (merge of the boot-cache start, which
+also carries the operator hardening `1472ccd2` and the fail-closed revoked
+caches `8bd74e98`); `4c557428` (one `--config` check for the server and the
+`bin/` tools); `ad1d9800`, merge `7cccb797` (`bin/oauth-client.js
+--config`); `ccde2222` (history masked at read); `2bb514d0` (secret views:
+deep emptiness); `de769138` (batched calls counted once); `bf8fe828` (reset
+link username); `09cbc4e5` (portal 0.17.0). Code:
+`components/business/src/platformConfig/bootCache.ts` (mark `checked`, gate
+`storeDownStartRefusal`), `storeDownStart.ts`, `localSwitch.ts`
+(`startWithoutStore`), `components/business/src/keys/keyPosture.ts`,
+`storages/engines/rqlite/src/rqliteProcess.ts`, `DBrqlite.ts`,
+`storages/interfaces/platformStorage/noAnswer.ts`,
+`components/platform/src/Platform.ts`, `components/middleware/src/checkUserCore.ts`,
+`components/oauth2/src/revokedClientsCache.ts`, `revokedKeysCache.ts`,
+`components/business/src/admin/setupChecks.ts` (`cluster-credentials`,
+`storeDownStartSince`), `storages/engines/rqlite/src/auth.ts`,
+`components/business/src/auth/peerSignature.ts`, `bin/platform-config.js`
+(`refusedUntrailed`), `components/utils/src/configFileFlag.ts`,
+`components/api-server/src/methods/systemPlatformConfig.ts`,
+`systemCoreConfig.ts`, `bin/access-scope-audit.js`,
+`components/api-server/src/methods/helpers/updateAccessUsageStats.ts`.
+Public evidence: CHANGELOG-v2 `## 2.0.0-rc.113` (operator notices, "A core
+starts on its boot cache while the platform store does not answer",
+"Configuration history: values masked when read", "Operator hardening:
+cluster credential warnings, platform trail refusal, PostgreSQL role", "The
+server and the `bin/` tools: `--config`", "Access usage counters: a batched
+call counted once"), CHANGELOG-v2-back, `config/default-config.yml`
+(`platform.configStore.startWithoutStore`), `INSTALL.md`. Developer site:
+dev-site2 `main` `a4caa87` holds "Starting while the platform store does not
+answer" and the switch in `customer-resources/platform-configuration.md`,
+not published at this walk (pryv.github.io `7cfa6e82`, change log first
+section rc.112): see At release.
+
+What changes for the implementer: the promise of 2.0.0-rc.108 ("store down
+at boot") was true for worker processes only; from this release a whole core
+restarted while the rqlite platform store does not answer starts on its boot
+cache, once it has had one start with the store up on this release under the
+same key settings, with its key root checked the moment the store answers
+(exit 1 on a mismatch), OAuth sessions and DPoP-bound accesses refused until
+then, and a per-core switch `platform.configStore.startWithoutStore`
+(default `true`) to keep the former start. A process that never read the
+revoked OAuth clients, revoked DPoP keys or a client's status no longer
+accepts the tokens of a revoked or suspended client (fail open, fixed).
+`bin/platform-config.js` refuses a write it cannot record in the platform
+trail (run it as the server's `node` user; `--force` where taken). The
+server and every `bin/` tool refuse a bad `--config` in every form. The
+configuration histories mask a value by the key's current definition. A
+platform without rqlite credentials, or a multi-core node on
+`cluster.peerAuth: adminKey`, is warned (nothing refused). Batched calls
+are counted once in the access usage counters.
+
+**No Section A slug, no `planned:` chip, no proposal** covers this work
+(checked: the 17 chips are the account transfer, `E2E-ENCRYPTION` and
+`MFA-MODERN-METHODS`, none about this work). No tier shift; `reviewed_at` left unchanged. Every code
+below is a test title in the tag's test files.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.14 | store-down paragraph: **correction** (rc.108 to rc.112, a full start did not hold); the master's start on its boot cache from rc.113 (wait, gate, workers, skipped steps, OAuth and DPoP refused, multi-core own-index fallback, key-root check then restart or exit 1, the switch, out of scope); what stays yours (one store-up start per core, restored copies, `reconcile-user-cores --dry-run`) | `SDMS1`..`SDMS4`, `SDMS6`, `SDMS8`, `BCRC3`, `RQNL1`..`RQNL6`, `DBNL1`, `SDCU1`..`SDCU4`, `KRSD1`..`KRSD6` | `platform.configStore.startWithoutStore`, `storages.engines.rqlite.readyTimeoutMs` |
+| iso-27001 | A.8.9 | boot cache: a store with no row gives an empty file at revision 0 (was removed); the mark `checked` (written, carried, removed), the switch; rollback ignores the mark; history and revert bullet: values masked at read, not revertible, stored entries unchanged | `BCRC1`, `BCRC2`, `BCRC4`, `BCRC5`, `SYPC32`, `PCR14` | `platform.configStore.startWithoutStore` |
+| iso-27001 | A.8.24 | new bullet "A start while the platform store does not answer" (mark under a root-derived HMAC of the key settings, `KEY ROOT NOT CHECKED`, `key-root` blocking, re-check, FATAL and exit 1, no time limit, no mark without a verdict) | `BCRC1`, `BCRC3`..`BCRC5`, `SDMS2`, `SDMS3`, `SDMS7`, `SCSD1`, `KRSD1`, `KRSD3`, `KRSD5`, `MSEC1` | `platform.configStore.startWithoutStore` |
+| iso-27001 | A.8.13 | the boot cache emptied (was removed) after a restore to no row nor revision | none (`PCB14` already cited, title changed) | none |
+| iso-27001 | A.8.15 | rows of one core: the trail-less write refused (exit 1), `--force` where taken (exit 3), the acts concerned, run as `node` | none (`PCK18` already cited, rewritten) | none |
+| iso-27001 | A.8.18 | `--config` checked by the server and every `bin/` tool in every form; `bin/oauth-client.js --config` on every command; `bin/platform-config.js` trail refusal | `CFFL1`..`CFFL7`, `BTCF1`..`BTCF3`, `OCCF1`..`OCCF5`, `PCK18` | none |
+| iso-27001 | A.8.20 | cluster credentials: rqlite without a password and `cluster.peerAuth: adminKey` warned (boot, check-config, setup check `cluster-credentials`) | `RQAW1`, `CKRC1`, `CKRC2`, `ADCC1`, `ADCC2` | none (already there) |
+| iso-27001 | A.8.3 | `bin/access-scope-audit.js` reads `accesses.childClip` as the server does | `ASAPC` | none |
+| hipaa-security | 164.308(a)(7)(ii)(C) | correction (a full restart did not hold up to rc.112); the start from rc.113; the emergency-mode procedure (one store-up start, `key-root` check, restored copies, reconcile) | `SDMS1`..`SDMS4`, `SDMS6`, `SDMS8` | `platform.configStore.startWithoutStore`, `storages.engines.rqlite.readyTimeoutMs` |
+| hipaa-security | 164.312(b) | `bin/platform-config.js core` trail-less writes refused from rc.113; `usage`: batched calls counted twice up to rc.112 | `AUS07`, `BTRK` | none |
+| soc2 | CC6.3 | removal: the fail-open on revoked / suspended clients fixed (fail-closed before the first read); a core started on its boot cache refuses OAuth sessions and DPoP-bound accesses | `RKFC1`, `RKFC2` | none |
+| gdpr | Art.32 | §1(b): the store-down restart held for workers only up to rc.112; a whole core from rc.113 | `SDMS1`, `SDMS2` | `platform.configStore.startWithoutStore` |
+| gdpr | Art.15 | `usage`: a batched call counted twice up to rc.112, once from rc.113 | `AUS07`, `BTRK` | none |
+
+Also updated: `docs/pryv-primitives.md` (`platform-administrators`, bullet
+"Boot cache and values the boot requires": the master's start from
+rc.113).
+
+Walked without change:
+- **`iso-27001.A.8.6`** (account quotas of the cache during an outage,
+  `[PCB15]`): unchanged; A.8.14 holds the start.
+- **`iso-27001.A.5.30`, `soc2.A1.2`, `hipaa-security.164.308(a)(7)(ii)(B)`**:
+  they derive from `iso-27001.A.8.14`, corrected there.
+- **`iso-27001.A.5.17`, `gdpr.Art.32` encryption in transit** (cluster
+  credentials): the inventory and the opt-in are unchanged; the new
+  warnings are on A.8.20.
+- **`soc2.P*`, `iso-27001.A.8.15` "Analysis by the account owner"**
+  (`usage`): no batch statement there; `gdpr.Art.15` and
+  `hipaa-security.164.312(b)` carry the correction.
+- **`hipaa-security.164.312(a)(1)`, `164.312(d)`** (OAuth sessions,
+  DPoP): the fail-open fix is a removal-effectiveness fix, on
+  `soc2.CC6.3`; no sentence of theirs states the cache's behaviour.
+- **The per-core secret views** (`[PSDF1]`, `[PSDF2]`: a list or object
+  whose every leaf is empty is no value): display and seed only, as at
+  rc.112. Not cited.
+- **The PostgreSQL role** (least privilege, `INSTALL.md`; the CI runs the
+  suites as such a role, `[ACCL9]` through an admin role): an install
+  recommendation, no row states the role's privileges; candidate for
+  `iso-27001.A.8.2` if a later release enforces it.
+- **The password-reset link** carries the username (`[RSLK8]`): sent to the
+  account's own address, no row states the link's content.
+- **Portal 0.17.0, event types 1.6.2, `[AAPR21]`** (test only): no row.
+
+Section B:
+- **B.1**: see the B.1 entry of this release.
+- **B.9**: see the B.9 entry of this release.
+- **B.11**: see the B.11 entry of this release.
+- **B.4**: no new primitive (`platform-administrators` extended). **B.10**:
+  emitted surface unchanged.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **SECURITY-AUDIT revision 50** (108 findings: the platform-config trail
+   check counted Low, the revoked-OAuth-client fail-open counted Medium) is
+   not on open-pryv.io master at this walk (master `d06bde05`, revision 49,
+   the release not merged back yet). No row cites the audit report's
+   revision; nothing to change here when it lands.
+2. **Residual of a key root changed while the store was down**: the core
+   serves unchecked until the store answers, then stops (stated on A.8.24
+   with the switch as the control).
+
+At release: rows walked after the release (2.0.0-rc.113 named in every
+sentence, every code above in the tag's test files). One step open:
+1. **Developer site.** When dev-site2 publishes 2.0.0-rc.113 (main `a4caa87`
+   or later), add `customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer`
+   to the `docs:` of `iso-27001.A.8.14` and
+   `hipaa-security.164.308(a)(7)(ii)(C)`, check the anchor on the live site,
+   and name the page in "Where the work lives".
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -10467,6 +10609,33 @@ key of their own, ...":
   `bin/access-scope-audit.js` new sections; `bin/oauth-client.js bind` is the
   only writer of a binding.
 
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.113** (tag on `97c7b903`), rows
+in the Section A entry "A core starts on its boot cache while the platform
+store does not answer, ...":
+- **No new API method.** Changed answers: `GET
+  /system/admin/platform-config/history` and `GET
+  /system/admin/core-config/:coreId/history` mask each value by the key's
+  definition at the read (`{ set: true, fingerprint }`, `{ set: true }` for an
+  unknown key; such an entry not revertible); `GET /system/setup/checks`
+  gains the check `cluster-credentials` (`warn`) and shows `key-root`
+  `blocking` while a core started on its boot cache has not checked its
+  root; during such a start the OAuth endpoints and DPoP-bound accesses
+  answer 503, and on a multi-core platform a name outside this core's users
+  index answers 503; a process that never read the revoked clients or keys
+  answers the store's error (503) for an OAuth token instead of accepting
+  it. Access usage: `calls` / `usage` count a batched call once.
+- **No new audit method id, no new platform-trail act.** `bin/platform-config.js`
+  refuses (exit 1) a write whose trail record it cannot write; with
+  `--force` (where taken) the record is missing and it exits 3, as before.
+- **CLI**: every `bin/` tool and `bin/master.js` refuse a bad `--config`
+  (missing file or directory, no file, repeated, in every form; exit 1, or 2
+  for `admin.js`, `platform-config.js`, `audit-chain.js`, `erasures.js`,
+  `breach-scope.js`); every tool that takes `--config <file>` takes
+  `--config=<file>`; `bin/oauth-client.js` takes `--config` on every
+  command; `bin/check-config.js` warns about rqlite without a password and
+  `cluster.peerAuth: adminKey`; `bin/access-scope-audit.js` reads
+  `accesses.childClip` from the platform rows.
+
 ### B.2: New event-type formats (`data-types` repo)
 
 **Correction of record 2026-11-25 (no code change).** The matrix said
@@ -11468,6 +11637,20 @@ its `WWW-Authenticate` challenge, as at the API and the series (`[RGD2]`,
 previews). A shared access's forced streams
 reach the session its exchange mints. Rows and codes: the Section A entry
 "`auth.keyRoot` mandatory, the TOTP secrets moved to a key of their own, ...".
+
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.113** (tag on `97c7b903`):
+**fail-open fixed**: a process that never read the revoked OAuth clients,
+the revoked DPoP keys or a client's status (started while the platform
+store did not answer) accepted the tokens of a revoked or suspended client;
+the caches now fail closed (the store's error, 503) until a first read
+succeeds, and keep the last known set during a later outage as before. A
+core started on its boot cache refuses every OAuth session and DPoP-bound
+access until the store answers. `bin/oauth-client.js` takes `--config` on
+every command (the rc.112 `bind` upgrade step could not be run with a
+core's own `--config` before; the environment form was the workaround). No
+grant, token or endpoint change otherwise. Rows and codes: the Section A
+entry "A core starts on its boot cache while the platform store does not
+answer, ..." (`soc2.CC6.3`, `iso-27001.A.8.18`).
 
 ### B.10 Observability emitted-surface changes
 
@@ -13640,6 +13823,39 @@ key of their own, ...":
 Response headers: the previews server now sends the `WWW-Authenticate`
 challenge it lacked when refusing an audience-bound session (as the API
 already did); nothing else.
+
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.113** (tag on `97c7b903`), rows
+in the Section A entry "A core starts on its boot cache while the platform
+store does not answer, ...":
+- **New configuration key `platform.configStore.startWithoutStore`** (per
+  core, files only, boolean, default `true`; a value that is not a boolean
+  stops the boot; governs the master's start only). **Security-relevant**:
+  `true` lets a core serve before its key root is checked (bounded by the
+  mark of a checked start under the same key settings, exit 1 on a mismatch
+  once the store answers); `false` keeps the fail-closed start. In the
+  `config_keys:` of `iso-27001.A.8.14`, `A.8.9`, `A.8.24`,
+  `hipaa-security.164.308(a)(7)(ii)(C)`, `gdpr.Art.32`.
+  `storages.engines.rqlite.readyTimeoutMs` (existing) now also bounds the
+  wait before such a start: named in the `config_keys:` of A.8.14 and
+  164.308(a)(7)(ii)(C).
+- **Files at rest:** the boot cache gains `checked` (release, key posture:
+  an HMAC under a root-derived key of the key settings), covered by its
+  `mac`; written after a start whose key-root check matched, removed when
+  the check refuses a start; a store holding no configuration row gives a
+  file with no value at revision 0 (it was removed). An earlier release
+  ignores the mark and drops it at its next write.
+- **Platform DB:** no new row kind; a master started on its boot cache
+  writes nothing to the store until its key-root verdict.
+- **Warnings, nothing refused:** rqlite platform database without
+  `storages.engines.rqlite.auth.password`, and a multi-core node on
+  `cluster.peerAuth: adminKey` (boot, `bin/check-config.js`, setup check
+  `cluster-credentials`).
+- **Configuration history:** values masked at read by the key's current
+  definition; the stored entries unchanged (a value recorded in clear
+  before its key became sensitive stays in the store and its backups).
+- **Backup:** unchanged. Do not start a core restored from an older copy
+  while the store does not answer (`INSTALL.md`).
+No response header changes.
 
 ## Section C: Maintenance reminders
 

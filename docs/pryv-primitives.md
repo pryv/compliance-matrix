@@ -1683,7 +1683,9 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
 - **Boot cache and values the boot requires** (open-pryv.io 2.0.0-rc.108): each core's master keeps a signed copy of the store values the core applied
   (`platform.configStore.cacheFile`, mode 600, never a sensitive key nor a secret) `[PCB18]`, `[PCBW6]`, read
   by every process at its start before the store answers, so a core restarted while the store is down runs
-  on its last applied configuration `[PCB16]`, and keys read that early can be rows (`integrity.isActive.*`,
+  on its last applied configuration `[PCB16]` (a full start of its master only from 2.0.0-rc.113: the file holds
+  the mark of a checked start, the key root is checked once the store answers, per-core switch
+  `platform.configStore.startWithoutStore` `[SDMS1]`, `[BCRC3]`), and keys read that early can be rows (`integrity.isActive.*`,
   `true` only; per-core log levels, `warn` at the least) `[PCK19]`, `[PCK24]`; removing the row of a value the
   boot requires answers `409 core-config-boot-required` unless forced `[SYPC29]`, and a forced removal is
   recorded with `force: true` `[SYPC31]`, `[PCR12]`; `bin/platform-config.js cache show | clear`.

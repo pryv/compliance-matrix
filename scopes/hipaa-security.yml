@@ -1858,7 +1858,7 @@ requirements:
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md]
     config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK]
     overview: |
       Pryv's per-user audit log records the API calls made on an account
       (over HTTP, batch and socket.io; not high-frequency series or
@@ -2332,9 +2332,13 @@ requirements:
       (`system.coreConfig.set` / `.delete` / `.seed`, with the values
       before and after) `[PCR7]`, and so are those of
       `bin/platform-config.js core` (`admin.cli.coreConfig.set` /
-      `.unset` / `.prune`, with the OS user) `[PCK16]`; the tool writes
-      the row first and ends with exit status 3 when it could not write
-      the record `[PCK18]`. From 2.0.0-rc.108 removing the row of a value the boot requires is refused
+      `.unset` / `.prune`, with the OS user) `[PCK16]`; up to
+      2.0.0-rc.112 the tool wrote the row first and ended with exit status
+      3 when it could not write the record; from 2.0.0-rc.113 such a write
+      (and every other `bin/platform-config.js` act recorded in the
+      platform trail: secrets, imports, re-keys, signing keys) is refused,
+      nothing written, unless `--force` where the command takes it, which
+      writes and exits 3 `[PCK18]`. From 2.0.0-rc.108 removing the row of a value the boot requires is refused
       (`409 core-config-boot-required`) unless forced `[SYPC29]`,
       `[SYPC30]`; a removal asked with `force=true` is recorded with
       `force: true` (`system.platformConfig.delete`,
@@ -2406,7 +2410,10 @@ requirements:
       personal token (or a delegate's personal access), on each access
       and each deletion record, `usage`: approximate lifetime call
       counts per method, summed as reads, writes, session and other
-      calls; a batch counts as its inner calls `[AUG1]`, `[AUG2]`. App
+      calls; a batch counts as its inner calls `[AUG1]`, `[AUG2]` (each
+      inner call was counted twice up to open-pryv.io 2.0.0-rc.112, in
+      `usage` and the `calls` counters; counted once from 2.0.0-rc.113,
+      counters stored before keeping their values) `[AUS07]`, `[BTRK]`. App
       and shared callers never receive it `[AUG3]`; it needs
       `accessTracking.isActive` (on by default). The counts are written
       after each reply and are a summary: the per-call record is the
@@ -3996,8 +4003,8 @@ requirements:
     draft: true
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [hipaa-security.164.308(a)(7)(ii)(A), hipaa-security.164.308(a)(7)(ii)(B)]
-    config_keys: [platform.configStore.cacheFile]
-    tests: [PCB16, PCB17]
+    config_keys: [platform.configStore.cacheFile, platform.configStore.startWithoutStore, storages.engines.rqlite.readyTimeoutMs]
+    tests: [PCB16, PCB17, SDMS1, SDMS2, SDMS3, SDMS4, SDMS6, SDMS8]
     overview: |
       Pryv's HA primitives
       (multi-core cluster + Raft replication + cluster-CA mTLS)
@@ -4013,10 +4020,30 @@ requirements:
       disk, instead of its files alone, so the security settings held
       for it in the store (sign-in policy, allow-lists, integrity checks
       a row turned on) stay in force through the restart `[PCB16]`,
-      `[PCB17]`; see `iso-27001.A.8.14` and A.8.9. In your emergency-mode
-      procedure: keep that file on the core's data volume, and read
-      `system.coreConfig.list` (`bootCache`) to see whether a core
-      started on it and at which revision.
+      `[PCB17]`; see `iso-27001.A.8.14` and A.8.9. **Up to 2.0.0-rc.112
+      this did not hold for a full restart:** the master of a core
+      restarted while the store did not answer waited and stopped, and a
+      worker restarted during an outage did not start, so the core stayed
+      down until the store answered. From 2.0.0-rc.113 (tag on
+      `97c7b903`) the core starts on its boot cache, once
+      `storages.engines.rqlite.readyTimeoutMs` is over, when the file holds
+      the mark of a start of the same release checked against the store
+      with the same key settings `[SDMS1]`, `[SDMS3]`, `[SDMS4]`,
+      `[SDMS6]`; it serves personal, app and shared accesses, refuses
+      OAuth sessions and DPoP-bound accesses (503) and, on a multi-core
+      platform, serves only the accounts of its own users index until the
+      store answers, then checks its key root, or stops (exit 1) when that
+      root is not the platform's `[SDMS2]`, `[SDMS8]`. The per-core
+      setting `platform.configStore.startWithoutStore: false` keeps the
+      former start. In your emergency-mode procedure: give each core one
+      start with the store up after each upgrade, change of a key setting
+      or rollback (a core without it cannot start during an outage);
+      keep that file on the core's data volume; read
+      `system.coreConfig.list` (`bootCache`) to see whether a core started
+      on it and at which revision, and the `key-root` setup check
+      (`blocking` while the root is not checked); never start a core
+      restored from an older copy while the store does not answer, and
+      run `bin/reconcile-user-cores.js --dry-run` after such a period.
 
   - ref: 164.308(a)(7)(ii)(D)
     title: Testing and revision procedures, Addressable
