@@ -699,9 +699,9 @@ requirements:
     pryv_effort_saved: low
     draft: true
     pryv_primitives: [backup-restore, multi-core-mTLS, letsEncrypt-integration]
-    config_keys: [cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses]
+    config_keys: [cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses, cluster.ca.nodeCertDays, cluster.ca.url, letsEncrypt.atRestKeyPrevious]
     docs: [customer-resources/backup.md]
-    tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB]
+    tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB, BE8J3, BE8J4, BE8J7, CJMT4, CJMT8, RMCR1, RMCR4, ARKP1, ARKP10, CRTC3, ARKP16]
     overview: |
       Two layers Pryv gives you, covering different data: (1) cold
       restore from `bin/backup.js --restore`, the only recovery path
@@ -721,6 +721,34 @@ requirements:
       joining core boots via `bin/master.js --bootstrap`. Lets-Encrypt
       certificates replicate across the cluster via rqlite keys, so a
       surviving core can serve TLS without re-issuing.
+
+      **Rebuilding a core, from open-pryv.io 2.0.0-rc.114 (not yet
+      released at this walk).** The bundle (version 8) carries no
+      platform secret and no node key: the rebuilt core generates its
+      own key and receives its certificate and the platform secrets
+      from the core that holds the cluster CA, which must be running and
+      reachable at its join route during the join; a lost answer is
+      asked again and answered again, a CA holder that cannot sign
+      leaves the token unused `[BE8J3]`, `[BE8J4]`, `[BE8J7]`. Node
+      certificates then live `cluster.ca.nodeCertDays` (30 days by
+      default) and each core renews its own through the CA holder, so a
+      core restored after a long outage may come back with an expired
+      certificate: `bin/bootstrap.js reissue-cert` on the CA holder and
+      `request-cert` on the core give it a new one without a new bundle
+      `[CJMT4]`, `[CJMT8]`. Put in your recovery plan: back up the node
+      certificate ledger `node-certs.json` and the join-token store with
+      the CA directory (a CA restored without its ledger forgets every
+      removal of a core); `bin/bootstrap.js remove-core` for a core you
+      do not rebuild `[RMCR1]`, `[RMCR4]`; and, before rolling back to an
+      earlier release (which renews nothing), one-year certificates for
+      every core (`cluster.ca.nodeCertDays: 365`, then `reissue-cert` /
+      `request-cert`). The Let's Encrypt rows survive a change of
+      `letsEncrypt.atRestKey` with `letsEncrypt.atRestKeyPrevious`
+      `[ARKP1]`, `[ARKP10]`; after a lost key, `bin/certificates.js drop`
+      lets the renewer issue afresh `[CRTC3]`, `[ARKP16]`. The bundled
+      rqlite becomes 10.11.1, upgraded and rolled back one core at a time
+      with no data-directory step (`open-pryv.io/INSTALL.md`, "From 10.7.5
+      to 10.11.1").
 
       **Platform DB recovery (open-pryv.io 2.0.0-rc.34).** The bundled
       rqlite is 10.5.1: its snapshot store is crash-safe (under 9.x a
@@ -1858,7 +1886,7 @@ requirements:
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md]
     config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK, SCRM1, RMCR1, RMCRC, CRTC4]
     overview: |
       Pryv's per-user audit log records the API calls made on an account
       (over HTTP, batch and socket.io; not high-frequency series or
@@ -2374,7 +2402,15 @@ requirements:
       rekey-envelopes run` and `forget` (the TOTP secrets moved to a key of
       their own) are recorded as `admin.cli.keys.envelopesRekeyed`, with
       the keys' check values and the counts only `[KREA1]`, `[KREA3]`.
-      Guide:
+      From open-pryv.io 2.0.0-rc.114 (not yet released at this walk) the
+      accepted join of a core by certificate request and the accepted
+      renewal of a node certificate are recorded (`system.cores.join`,
+      `system.cores.cert`: core id, certificate fingerprints and serial),
+      `bin/bootstrap.js remove-core` as `admin.cli.cores.removed`
+      (refused when the record cannot be written) `[SCRM1]`, `[RMCR1]`,
+      `[RMCRC]`, and `bin/certificates.js drop` as
+      `admin.cli.certificates.delete` (row keys and hostnames, never a
+      key) `[CRTC4]`; see `iso-27001.A.8.15`. Guide:
       "Administration audit trail" on the developer site.
 
       **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -3193,8 +3229,8 @@ requirements:
     pryv_effort_saved: medium
     draft: true
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, shared-secrets]
-    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint]
-    tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, PSV6, PSV8, PSV10, PSV11, PSV12, RAPV3, RAPV6, RAPV10, RAL6, RADP4, RAEP1, RAEP2, RAL7]
+    config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, cluster.ca.nodeCertDays]
+    tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, PSV6, PSV8, PSV10, PSV11, PSV12, RAPV3, RAPV6, RAPV10, RAL6, RADP4, RAEP1, RAEP2, RAL7, SCJN1, BE8J12, CJMT1, BV81, BV82, SCCR1, SCCR2, RMCR5]
     overview: |
       You choose where TLS terminates, and you must choose. The core
       serves HTTPS when you configure it to: a certificate at
@@ -3229,6 +3265,23 @@ requirements:
       end entity for TLS server and client authentication, so a core's
       key cannot vouch for another peer `[CLCX2]`, `[CLCX3]`; existing
       CAs and certificates are unchanged.
+
+      **The join and the node certificates in transit (open-pryv.io
+      2.0.0-rc.114, not yet released at this walk).** A joining core
+      sends a certificate request for a key it generated itself; the
+      platform secrets come back encrypted (X25519, AES-256-GCM) to its
+      own ephemeral key and the join token and bound to that request, so
+      whatever ends TLS in front of the CA holder (a proxy, a load
+      balancer) sees no token and no secret and cannot swap the request
+      `[SCJN1]`, `[BE8J12]`, `[CJMT1]`. The bundle itself holds neither
+      `[BV81]`, `[BV82]`. Node certificates live
+      `cluster.ca.nodeCertDays` (30 days by default) and each core renews
+      its own by proof of possession of its current key `[SCCR1]`,
+      `[SCCR2]`, so the Raft mTLS identity of a core that leaves the
+      platform ends within that lifetime once `bin/bootstrap.js
+      remove-core` stopped its renewals `[RMCR5]`. A certificate issued
+      by an earlier release stays valid for its year; rotating the
+      cluster CA ends it sooner. See `iso-27001.A.8.20`.
 
       **Certificates and peers from the platform store** (open-pryv.io
       2.0.0-rc.103, master `8195b08c`).

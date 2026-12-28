@@ -933,6 +933,16 @@ platform DB (rqlite). HKDF-derived key from `auth.adminAccessKey`,
 per-key purpose label (TLS certificate and ACME account keys: from
 `letsEncrypt.atRestKey`).
 
+- **The at-rest key of the certificates rotated** (open-pryv.io
+  2.0.0-rc.114, not yet released at this note's update):
+  `letsEncrypt.atRestKeyPrevious` holds the former key while
+  `letsEncrypt.atRestKey` changes; rows under it are read, and the
+  `certRenewer` core seals them again under the key in effect at its
+  start `[ARKP1]`, `[ARKP10]`. `bin/certificates.js status` reports the
+  key each row opens under; `drop --yes [--account]` removes the rows for
+  a fresh issuance after an exposure (recorded as
+  `admin.cli.certificates.delete`) `[CRTC2]`..`[CRTC4]`.
+
 - **The key root** (open-pryv.io 2.0.0-rc.108): every key derived without a dedicated setting (stored
   tokens and session ids, TOTP secrets, the erasure ledger, transfer
   identities and links, store-key hashes, SMS destination counters,
@@ -1196,6 +1206,23 @@ certificates are unchanged.
   cleared Raft data dir (`join-pending` marker), for DNS joins too
   `[DLJN4]`, `[DLJNC]`. Only the issuing core's address is carried: it
   must be reachable at the new core's first start.
+- **Join by certificate request, node certificates renewed by each core,
+  `remove-core`** (open-pryv.io 2.0.0-rc.114, not yet released at this
+  note's update): bundle version 8 is a request ticket (no platform
+  secret, no node key); the joining core generates its key and gets its
+  certificate and the platform secrets from the CA holder
+  (`POST /system/admin/cores/join`), encrypted to its own ephemeral key
+  and the join token `[SCJN1]`, `[BV81]`, `[BE8J12]`. Node certificates
+  live `cluster.ca.nodeCertDays` (30 days by default) and each core
+  renews its own by proof of possession (`POST /system/admin/cores/cert`)
+  under a node certificate ledger (`node-certs.json`: one new key per
+  certificate, one live line per core id) `[SCCR1]`, `[NCLG3]`,
+  `[CJMT2]`; `reissue-cert` / `request-cert` for an expired certificate
+  `[CJMT4]`; `bin/bootstrap.js remove-core` stops a core's renewals and
+  removes its Raft node, row and DNS entries `[RMCR1]`, `[CJMT5]`. The
+  CA holder must be upgraded first, read its CA directory as the
+  server's user, and stay up (down two thirds of the lifetime, the
+  other cores' certificates start to expire).
 - **Compliance role**: high availability (GDPR Art.32 §1(b) "ongoing
   CIA"); inter-core authentication separate from end-user auth.
 

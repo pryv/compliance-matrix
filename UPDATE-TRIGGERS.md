@@ -9162,6 +9162,166 @@ added to the `docs:` of `iso-27001.A.8.14` and
 `hipaa-security.164.308(a)(7)(ii)(C)`; the page is named in "Where the work
 lives".
 
+### Join by certificate request, node certificates renewed by each core, `remove-core`, the at-rest key rotated, rqlite 10.11.1, background passes (open-pryv.io 2.0.0-rc.114, not yet released at this walk; rows walked 2026-12-28)
+
+**Where the work lives.** open-pryv.io master `6af37805` (not tagged at
+this walk). Join by certificate request: `f3f73952` (bundle version 8 end
+to end), `c543f477`, `f8640319`; node certificates renewed by each core
+`bcb3a2ac` (30-day default), `b40efb32` (one live line per core); core
+removal `33296ae1`, `662c543e`, `560fdf8f`, `2ad3a954`; proof on real
+rqlited `1e2182fd`; CA directory read by the server `25d2a8ad`. Let's
+Encrypt at-rest key: `06103c92` (previous-key fallback), `63996959`
+(reseal every row, exposure procedure), `a3254fe7`, `19d69404` (the
+grant carries the previous key). rqlite 10.11.1: `e7eeda2f`, docs
+`90a55151`. Background passes (issue 186): `94156985`, `5cc3adc3`,
+`4dcf4fc4`, `82648a60`, `de8a66e7`, `f8d687f5`, `9fa5ebbf`, `faf285a8`.
+Code: `components/business/src/bootstrap/{Bundle,JoinGrant,joinHandler,NodeKey,ClusterCA,NodeCertLedger,CertRenewal,certRenewHandler,nodeCertRenewer,cliOps,applyBundle,consumer,TokenStore}.ts`,
+`components/api-server/src/routes/system.ts` (`/admin/cores/join`,
+`/admin/cores/cert`), `routes/coreJoinBudget.ts`, `bin/bootstrap.js`,
+`components/business/src/acme/atRestKeys.ts`, `CertRenewer`,
+`AcmeOrchestrator`, `bin/certificates.js`,
+`components/business/src/platformConfig/secretFingerprints.ts`,
+`storages/engines/rqlite/scripts/setup`, `Dockerfile`,
+`components/business/src/autoDeletion/{sweep,state,deadline}.ts`,
+`components/api-server/src/methods/helpers/storageUsedJob.ts`,
+`sharedSecretsExpiry.ts`. Public evidence: CHANGELOG-v2 `## Unreleased`
+("Let's Encrypt: rotating the at-rest key", "Cluster: join by certificate
+request, node certificates renewed by each core, `remove-core`"),
+CHANGELOG-v2-back `## Unreleased` ("Background passes: no longer a walk
+over every account (issue 186)", "Let's Encrypt: the previous at-rest
+key", "Cluster: join by certificate request, node certificate renewal and
+core removal (internals)", "Bundled rqlite 10.11.1"),
+`SINGLE-TO-MULTIPLE.md` ("How adding a core works", "Node certificates:
+lifetime, renewal and reissue", "Upgrading a multi-core platform to this
+release", "Removing a core", "Rotating `letsEncrypt.atRestKey`", "After
+an exposure", "Rolling back to a release before the join by certificate
+request"), `INSTALL.md` ("From 10.7.5 to 10.11.1", "Cluster security",
+"Container user", the Let's Encrypt settings),
+`config/default-config.yml` (`cluster.ca.nodeCertDays`,
+`cluster.ca.url`). Developer site (dev-site2 commit of 2026-12-28 on
+`main`, not published at this walk):
+`customer-resources/single-node-to-cluster.md` ("How adding a core
+works", "Node certificates: lifetime, renewal and reissue", "Upgrading a
+multi-core platform to 2.0.0-rc.114", "Removing a core (`remove-core`)",
+"Rolling back to a release before 2.0.0-rc.114"),
+`customer-resources/ssl-certificate.md` ("Rotating the at-rest key
+(`letsEncrypt.atRestKeyPrevious`)"), the admin API reference ("Join a
+core (certificate request)", "Renew a node certificate", "List cores",
+"Operator CLIs"), `customer-resources/account-auto-deletion.md`,
+`customer-resources/platform-configuration.md`, `faq-infra.md`.
+
+What changes for the implementer: (1) a core joins with a bundle that
+holds no secret and no key (version 8, BREAKING: a new core runs this
+release), generating its own node key and receiving its certificate and
+the platform secrets from the CA holder, encrypted to its own keys; (2)
+node certificates live 30 days (`cluster.ca.nodeCertDays`) and each core
+renews its own by proof of possession, under a ledger on the CA holder;
+upgrade the CA holder first and give its CA directory to the server's
+user; keep it up; (3) `bin/bootstrap.js remove-core` takes a core out
+(renewals refused, tokens closed, Raft node, rows and DNS removed,
+recorded); (4) `letsEncrypt.atRestKeyPrevious` lets the at-rest key of
+the certificates change without stopping renewals, and
+`bin/certificates.js` reports and drops the rows; (5) rqlite 10.11.1,
+rolled one core at a time with no data-directory step; (6) the
+auto-deletion sweep and the storage-size job no longer walk every
+account at every pass or restart (results unchanged; reminders refused
+for good back off, deletion timing unchanged).
+
+**No Section A slug, no `planned:` chip, no proposal** covers this work
+(checked: the open chips are the account transfer, `E2E-ENCRYPTION` and
+`MFA-MODERN-METHODS`). No tier shift; `reviewed_at` left unchanged. Every
+code below is a test title in a test file of master `6af37805`
+(`components/api-server/test/{system-cores-join,system-cores-cert,system-cores-remove,cluster-join-mtls-seq,certificates-cli,check-config-cli,config-validation-required-when-seq}.test.js`,
+`components/business/test/unit/bootstrap-{Bundle,e2e,TokenStore,NodeCertLedger,removeCore,cliOps,nodeCertRenewer,joinHandler,applyBundle,resolveContext}.test.js`,
+`components/business/test/unit/acme-atRestKeyPrevious.test.js`,
+`storages/engines/rqlite/test/rqliteProcess-cert-reload-integration.test.js`,
+opt-in with `RQLITE_CERT_RELOAD=1`) and joined the rows' `tests:` at the
+walk. Every sentence added names the release with "not yet released at
+this walk" (or "at this note's update" in the primitives).
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.20 | new paragraph "Join by certificate request, short-lived node certificates, removal of a core" (bundle v8, the join route and its MAC, the sealed answer, 30-day certificates renewed by proof of possession, the ledger, `remove-core`, no revocation list, what stays yours) | `SCJN1`..`SCJN7`, `BV81`..`BV83`, `BE8J1`..`BE8J13`, `TKJN1`..`TKJN7`, `CJMT1`..`CJMT7`, `SCCR1`..`SCCR5`, `RQCR1`..`RQCR5`, `NCLG1`..`NCLG9`, `NCLGA`, `NCLGB`, `RMCR1`..`RMCR9`, `RMCRA`..`RMCRF`, `SCRM1`, `NCRCA`, `CKCA1`, `BCAH1`, `BCAH2` | `cluster.ca.nodeCertDays`, `cluster.ca.url` |
+| iso-27001 | A.8.24 | new paragraphs "Rotating the at-rest key of the certificates" and "Node keys generated where they are used" | `ARKP1`..`ARKP16`, `ARKPC1`..`ARKPC3`, `ARKCC`, `ARKCV`, `CRTC1`..`CRTC6`, `ARKJ1`..`ARKJ5`, `BV81`, `BV82`, `BE8J12`, `SCJN1`, `SCCR1`, `SCCR3`, `CJMT2` | `letsEncrypt.atRestKeyPrevious`, `cluster.ca.nodeCertDays` |
+| iso-27001 | A.8.14 | new paragraphs "rqlite 10.11.1" and "The CA holder for node certificates" (expiry if it is down, `reissue-cert` / `request-cert`) | `CJMT4`, `CJMT8` (`DLJNE` already cited) | `cluster.ca.nodeCertDays` |
+| iso-27001 | A.8.15 | new paragraph "Cluster membership and certificate acts" (`system.cores.join`, `system.cores.cert`, `admin.cli.cores.removed`, `admin.cli.certificates.delete`) | `SCRM1`, `RMCR1`, `RMCRC`, `CRTC4`, `ARKP14` | none |
+| hipaa-security | 164.308(a)(7)(ii)(B) | new paragraph "Rebuilding a core, from 2.0.0-rc.114" (the CA holder reachable at the join, expired certificates after an outage, the ledger in the backup, `remove-core`, rollback, the at-rest key rotation, rqlite 10.11.1) | `BE8J3`, `BE8J4`, `BE8J7`, `CJMT4`, `CJMT8`, `RMCR1`, `RMCR4`, `ARKP1`, `ARKP10`, `CRTC3`, `ARKP16` | `cluster.ca.nodeCertDays`, `cluster.ca.url`, `letsEncrypt.atRestKeyPrevious` |
+| hipaa-security | 164.312(e)(1) | new paragraph "The join and the node certificates in transit" | `SCJN1`, `BE8J12`, `CJMT1`, `BV81`, `BV82`, `SCCR1`, `SCCR2`, `RMCR5` | `cluster.ca.nodeCertDays` |
+| hipaa-security | 164.312(b) | the new trail acts | `SCRM1`, `RMCR1`, `RMCRC`, `CRTC4` | none |
+
+Also updated: `docs/pryv-primitives.md` (`multi-core-mTLS` new bullet
+"Join by certificate request, node certificates renewed by each core,
+`remove-core`"; `encryption-at-rest-secrets` new bullet "The at-rest key
+of the certificates rotated").
+
+Walked without change:
+- **`soc2.CC6.1`, `CC6.6`, `CC6.7`, `hipaa-security.164.312(d)`,
+  `164.312(e)(2)(ii)`**: the Raft channel stays mutual TLS on the cluster
+  CA; the new routes are stated on `iso-27001.A.8.20` and
+  `hipaa-security.164.312(e)(1)`.
+- **`gdpr.Art.32`, `hds`, `diga` transit rows**: they cite
+  `multi-core-mTLS`, extended in the primitives; no sentence of theirs
+  states the bundle content or the certificate lifetime.
+- **`iso-27001.A.5.17`**: its key inventory does not list the Let's
+  Encrypt at-rest key; the new secret is on A.8.24.
+- **The background passes** (issue 186: the sweep reads in batches, skips
+  idle schedules, start and end log lines, reminders refused for good back
+  off; the storage-size job not rerun at a restart within its interval;
+  the expired shared secrets scrubbed on the accounts holding them only)
+  `[ADSW32]`..`[ADSW43]`, `[ACXP20]`..`[ACXP22]`, `[STUJ5]`..`[STUJ10]`,
+  `[SSXS4]`, `[SSXS5]`, `[UABR1]`..`[UABR3]`: no row states the retry
+  cadence of a reminder or when the storage figure is recomputed, and
+  deletion timing and the erasure checks are unchanged (`ADSW42`); not
+  cited. Walk again if a row comes to state the reminder schedule after a
+  refusal.
+- **The PostgreSQL stream-filter probe cache, `cmc.reachId`, the
+  stream-list filter fix (issue 187), event types 1.6.3, portal 0.17.1**:
+  walked by their own sessions or no row (results unchanged; no
+  security-relevant setting).
+
+Section B:
+- **B.1**: see the B.1 entry of this release (two new methods, four trail
+  acts, the CLI).
+- **B.11**: see the B.11 entry of this release (three config keys, the
+  ledger and `renewals.json` at rest, bundle version 8, core-info fields).
+- **B.4**: no new primitive (`multi-core-mTLS`, `encryption-at-rest-secrets`
+  extended). **B.9, B.10**: none.
+
+Open points of this walk (not row errors, recorded for the maintainers):
+1. **The developer-site pages** of this release were committed on dev-site2
+   `main` but not published at this walk: their anchors are not in any
+   `docs:` yet (At release step 2).
+2. **Removed core residual**: a removed core keeps its node certificate
+   until its end, up to a year for one issued by an earlier release;
+   stated on A.8.20 with the CA rotation as the control.
+
+At release:
+1. **Release.** This block assumes 2.0.0-rc.114. If the work ships in
+   another release, replace "2.0.0-rc.114" in the rows, the primitives and
+   this heading. Remove "not yet released at this walk" / "not yet
+   released at this note's update" (the words may be split by line breaks)
+   from `iso-27001.A.8.20`, `A.8.24` (twice), `A.8.14` (twice), `A.8.15`,
+   `hipaa-security.164.308(a)(7)(ii)(B)`, `164.312(e)(1)`, `164.312(b)`
+   and the two primitive bullets (`multi-core-mTLS`,
+   `encryption-at-rest-secrets`); also the two "Walked 2026-12-28 for
+   open-pryv.io 2.0.0-rc.114" lines of B.1 and B.11. Check every code of
+   the table is in the tag's test files, run `npm run validate` against
+   the tag's tree, and rename this heading with the tag commit and its
+   date (`open-pryv.io 2.0.0-rc.114, tag on <tag commit>, released
+   <YYYY-MM-DD>; rows walked 2026-12-28`). If a change before the release
+   alters the contract (the routes, the bundle version, the default
+   lifetime, the trail acts), re-walk the paragraphs.
+2. **Developer site.** Once dev-site2 is published, check the anchors on
+   the live pages and add to the `docs:`
+   `customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue`
+   (`iso-27001.A.8.20`, `A.8.14`, `hipaa-security.164.308(a)(7)(ii)(B)`)
+   and `customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious`
+   (`iso-27001.A.8.24`); name the published commit in "Where the work
+   lives".
+3. **Withdrawn before release.** Remove the sentences, the codes and the
+   config keys added above, the primitive bullets, the two Section B
+   blocks and this block.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -10637,6 +10797,35 @@ store does not answer, ...":
   command; `bin/check-config.js` warns about rqlite without a password and
   `cluster.peerAuth: adminKey`; `bin/access-scope-audit.js` reads
   `accesses.childClip` from the platform rows.
+
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.114** (not yet released at
+this walk; master `6af378051`), rows in the Section A entry "Join by
+certificate request, node certificates renewed by each core,
+`remove-core`, the at-rest key rotated, rqlite 10.11.1, background
+passes":
+- **New API methods.** `system.cores.join` (`POST
+  /system/admin/cores/join`, on the CA holder: authenticated by a MAC
+  under a key derived from a join token, no admin key; refusals
+  `400 invalid-body`, `401 join-refused`, `429 too-many-attempts`,
+  `503 ca-unavailable`) and `system.cores.cert` (`POST
+  /system/admin/cores/cert`, on the CA holder: proof of possession of the
+  current node key; `400 invalid-body`, `401 renewal-refused`, the shared
+  `429`, `503 ca-unavailable`). `POST /system/admin/cores/ack` unchanged,
+  for bundles of the earlier form only. `GET /system/admin/cores` gains
+  `nodeCertNotAfter` and `caHolder` per core, and the fingerprint of
+  `letsEncrypt.atRestKeyPrevious` in `secretFingerprints`.
+- **New platform-trail acts.** `system.cores.join`, `system.cores.cert`
+  (accepted only; a refusal is a log line), `admin.cli.cores.removed`
+  (refused, nothing done, when it cannot be written),
+  `admin.cli.certificates.delete`. In `iso-27001.A.8.15` and
+  `hipaa-security.164.312(b)`.
+- **CLI**: `bin/bootstrap.js` `reissue-cert`, `request-cert`,
+  `remove-core` (exit 2 a step left, 3 the record not written),
+  `new-core --keep-accounts`; `new-core` refuses the DNS service names
+  and a core id with assigned accounts and no row; `revoke-token` says
+  which case applies ("unused token(s)"). New tool `bin/certificates.js`
+  (`status`, exit 2 for a row under neither key or unreadable; `drop --yes
+  [--account]`).
 
 ### B.2: New event-type formats (`data-types` repo)
 
@@ -13858,6 +14047,43 @@ store does not answer, ...":
 - **Backup:** unchanged. Do not start a core restored from an older copy
   while the store does not answer (`INSTALL.md`).
 No response header changes.
+
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.114** (not yet released at
+this walk; master `6af378051`), rows in the Section A entry "Join by
+certificate request, node certificates renewed by each core,
+`remove-core`, the at-rest key rotated, rqlite 10.11.1, background
+passes":
+- **New configuration keys.** `cluster.ca.nodeCertDays` (CA holder, files,
+  default **30**; node certificates lived 365 days before; a whole number 1 to 3650, checked at
+  boot and by `bin/check-config.js`; **security-relevant**: the lifetime
+  of a node certificate, and so how long a removed core keeps a valid
+  Raft identity) and `cluster.ca.url` (per core, default `null`, written
+  into `bootstrap-config.yml` at a join by certificate request: where the
+  core renews). `letsEncrypt.atRestKeyPrevious` (SECRET, files only,
+  never in the platform store, base64 of 32 bytes, other than
+  `letsEncrypt.atRestKey`; fingerprinted in `secretFingerprints`; sent to
+  a joining core with the platform secrets). In the `config_keys:` of
+  `iso-27001.A.8.20`, `A.8.24`, `A.8.14`,
+  `hipaa-security.164.308(a)(7)(ii)(B)`, `164.312(e)(1)`.
+- **Files at rest:** the CA holder's node certificate ledger
+  `node-certs.json` (beside `cluster.tokens.path`, 0600: per core id the
+  certificates signed, fingerprints, serials, ends of validity, the deny
+  mark of a removed core); each core's `renewals.json` in its TLS
+  directory (its key generated here, its certificate fingerprints). Back
+  both up with the CA directory (the ledger) or the core's configuration.
+- **Bootstrap bundle version 8**: a request ticket, no platform secret and
+  no node key (BREAKING: a core of an earlier release refuses it).
+- **Platform DB:** each core-info row gains `nodeCertNotAfter`, `caHolder`,
+  `caUrl`; no new row kind. The Let's Encrypt rows may be rewritten under
+  the key in effect by the `certRenewer` core.
+- **Background passes:** the auto-deletion sweep reads in batches and skips
+  accounts with nothing due (deletion timing unchanged); the storage-size
+  job records the end of each complete pass per core as an expiring
+  platform-store entry (`storage-used-last-pass:<core id>`), so a restart
+  within the interval runs no pass. No new configuration key, no schema
+  change.
+- **Backup:** unchanged (the account backup). Response headers: `429`
+  answers of the join and renewal routes carry `Retry-After`.
 
 ## Section C: Maintenance reminders
 
