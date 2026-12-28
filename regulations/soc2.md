@@ -1103,7 +1103,18 @@ created accesses and refresh chains on a core (rc.71) `[ORGP1]`.
 Since rc.74 everything a revoked client was issued up to 5 s after
 the revoke stays refused even if the id is registered again
 `[OCR02]`, `[OCMD18]`. Deleting an address alias withdraws the
-grant that adopted it (rc.76) `[OPAL4]`.
+grant that adopted it (rc.76) `[OPAL4]`. **Fixed in 2.0.0-rc.113
+(fail open; tag on `97c7b903`):** a process that had never read the
+revoked OAuth clients, the revoked DPoP keys or a client's status
+(one started while the platform store did not answer) accepted the
+tokens of a revoked or suspended client; it now refuses them (the
+store's error, 503) until a read succeeds, and a process that read
+them once keeps the last known set during a later outage, as before
+`[RKFC1]`, `[RKFC2]`. A core started on its boot cache while the
+store does not answer (see `iso-27001.A.8.14`) has read none of
+them, so it refuses every OAuth session and every DPoP-bound access
+(503) until the store answers; personal, app and shared accesses
+are served.
 
 **Removal reaches the new access paths** (open-pryv.io
 2.0.0-rc.111). A
@@ -1228,7 +1239,7 @@ removed `[DCH12]`. In open-pryv.io 2.0.0-rc.23.
 
 **Evidence**
 
-- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26, ADRO22, PCR3, PCR4, PCR11, PCK13, OAXE11, OAXE12, OAXE17, OAXE21, OAXE24, CCG6, CCG7, CCG8, CCB8, RSW1A, RSW3A, RAS6A, RSW4A, RSW4B, RSW4C, RSW4D, RSW6, RSW8, AXM1, AXM7, RSW9, RRX1, RRX5, RAS6D, CCU19, CCU20, CCU26, CCU27
+- tests: ADRO1, ADRO2, ADRO4, ADRO5, ADRO6, ADRO7, ADRO10, ADRO11, ASEP1, ASEP2, ASEP5, ASEP7, ASEP8, ASEP9, ASEP10, ASEP11, ASEP12, RCON10, RCON11, RCON12, RCON13, RCON14, RCON15, RCON16, RCON17, RCON18, RCON19, RCON20, ADDG7, ADDG9, ADER4, AA01, AA02, ACCP, DCH06, DCH08, DCH09, DCH12, CMCMA, GA02, GA12, GA14, GA15, GA20, MB21, MB34, SMV1, SMV2, SMV3, SMV4, SMV10, OE31, OSUB3, PMRG2, ORVK1, ORET1, ORL04, ORF1, ORGP1, OCR02, OCMD18, OPAL4, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, ATCX, ATCZ, ATCN, MBCH1, MBCH2, MBCH7, HRAP2, HRAP3, HRAP6, DNSZ1, DNSZ2, OXI09, OXI10, RQLI2, RQLI3, RQLR6, RQLR7, RQLR8, RQLR9, CSPFA, RCON21, CSER1, CSER6, CSER9, CSER11, CSERG2, CSERG6, ACVR1, CCIX1, CCRV1, CCRV2, RVWC1, RTDP1, RTDP2, DPT06, RTSF1, ACTH1, CRTB1, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, BQOC1, OTX30, OTX31, OTX32, OTX33, OTX34, OTX35, OXI11, OXI12, OSK2, OSK3, OSK4, OSK11, CVSC1, OCAK26, ADRO22, PCR3, PCR4, PCR11, PCK13, OAXE11, OAXE12, OAXE17, OAXE21, OAXE24, CCG6, CCG7, CCG8, CCB8, RSW1A, RSW3A, RAS6A, RSW4A, RSW4B, RSW4C, RSW4D, RSW6, RSW8, AXM1, AXM7, RSW9, RRX1, RRX5, RAS6D, CCU19, CCU20, CCU26, CCU27, RKFC1, RKFC2
 - docs: customer-resources/admin-roles.md, customer-resources/oauth-review.md
 - config keys: oauth.refreshRetireGraceSeconds, oauth.clientRevokeCheckSeconds, admin.localPolicy.requireLocalScope, storages.engines.rqlite.localReadFreshnessMs, oauth.clientSecretCacheSeconds, accesses.childClip
 - derives from: iso-27001.A.5.15, iso-27001.A.5.18, iso-27001.A.5.3
