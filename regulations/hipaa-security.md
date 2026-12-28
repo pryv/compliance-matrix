@@ -4155,6 +4155,7 @@ run `bin/reconcile-user-cores.js --dry-run` after such a period.
 **Evidence**
 
 - tests: PCB16, PCB17, SDMS1, SDMS2, SDMS3, SDMS4, SDMS6, SDMS8
+- docs: customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer
 - config keys: platform.configStore.cacheFile, platform.configStore.startWithoutStore, storages.engines.rqlite.readyTimeoutMs
 - derives from: hipaa-security.164.308(a)(7)(ii)(A), hipaa-security.164.308(a)(7)(ii)(B)
 - primitives: multi-core-mTLS, backup-restore, letsEncrypt-integration
