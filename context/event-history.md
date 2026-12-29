@@ -57,6 +57,19 @@ So on the default configuration an erased event leaves only a tombstone, which
 is what an erasure request expects; `keep-everything` trades that for a
 complete record and has to be justified against your erasure obligations.
 
+**How long the tombstone stays.** It is what `events.get` with `modifiedSince`
+and `includeDeletions` returns in `eventDeletions`, and it is kept until the
+account is deleted. From the open-pryv.io release after 2.0.0-rc.114 (merged on
+master `156711c68`, not released yet) `versioning.deletionRecords.retentionDays`
+bounds it: 0, the default, keeps it `[EDP1]`; above 0 (at most 36500 days) a
+pass once a day per core removes the tombstones of events deleted longer ago,
+with their history rows and the files a `keep-everything` record still holds
+`[EDP2]`. A client syncing with a `modifiedSince` older than the period no
+longer learns of those deletions and must read its data again in full; the id
+of a removed tombstone can be used again by an `events.create` (while it is
+kept, 409). The audit rows of the deletions are not touched. A row of the
+platform store may only lengthen the period or turn the purge off `[PDX8B]`.
+
 ## What the audit log records about event changes
 
 The audit log is on by default (`audit.active: true`; scope in the

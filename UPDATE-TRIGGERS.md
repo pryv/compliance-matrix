@@ -14085,6 +14085,59 @@ passes":
 - **Backup:** unchanged (the account backup). Response headers: `429`
   answers of the join and renewal routes carry `Retry-After`.
 
+**Walked 2026-12-30 for the event deletion records retention** (the
+open-pryv.io release after 2.0.0-rc.114, not released at this walk; merged
+on master `156711c68`). One new config key; no new response header. No tier
+shift, no `planned:` chips involved.
+- **`versioning.deletionRecords.retentionDays`** (default 0 = event deletion
+  records kept until the account is deleted, as before; a whole number of
+  days, at most 36500, anything else refuses the boot). Above 0, a pass once
+  a day on each core, in the worker of the account auto-deletion sweep and
+  after a sweep pass (at most 100,000 records a pass, the rest at the next
+  sweep pass), removes the records deleted more than that many days ago,
+  with the event's earlier versions and the files a record still holds
+  (`keep-everything`); accounts under erasure are left out; only the local
+  store is purged. **Platform DB:** a data policy row next to
+  `versioning.deletionMode` (owner only, `config:security`, recent second
+  factor, read at each pass) is lengthen-only: a write that would shorten it
+  on the core it goes through is refused (409 `platform-config-lengthen-only`,
+  `bin/platform-config.js set` too unless `--force`), and a core whose files
+  keep the records longer does not load it. **Interactions:** a sync client
+  with an older `modifiedSince` misses those deletions (and an offline retry
+  of an old `events.create` with its own id re-creates the event); the audit
+  trail of the deletions is untouched; **backup:** a backup restored after a
+  pass brings its records back, the next pass removes them; series points
+  whose drop failed at `events.delete` are not dropped (residual); the CMC
+  relationship record is still found when a deletion record at a lower id
+  was removed `[RLRCE]`. Tests: api-server `[EDPG]` (`[EDP1]` to `[EDP10]`),
+  business `[EDRP]` (`[EDR1]` to `[EDR6]`), `[PDX8B]`.
+  - `gdpr.Art.5` (§1(e)): a sixth built-in purge paragraph; `config_keys`;
+    tests `EDP1`, `EDP2`, `EDP6`, `PDX8B`. `reviewed_at` left unchanged.
+  - `gdpr.Art.25`: "Still in your hands" retention bullet; `config_keys`;
+    tests `EDP1`, `EDP2`.
+  - `iso-27001.A.8.10`: new "Deletion records of events" paragraph;
+    `config_keys`; tests `EDP1`, `EDP2`, `EDP5`, `EDP6`, `EDP9`, `EDP10`,
+    `PDX8B`.
+  - `iso-27701.A.7.4.5`: the one per-record trace purged on request;
+    `config_keys`; tests `EDP1`, `EDP2`.
+  - `soc2.P4.2`: new paragraph (state the period, apps resync past it);
+    `config_keys`; tests `EDP1`, `EDP2`.
+  - `pipeda.Principle.4.5`: one sentence; `config_keys`; tests `EDP1`,
+    `EDP2`.
+  - `hipaa-security.164.316(b)(2)(i)`: new "Event deletion records"
+    paragraph (a `keep-everything` history kept as documentation shortens
+    with the period); `config_keys`; tests `EDP2`, `PDX8B`.
+  - `hds.Activity.6`: overview sentence; `config_keys`.
+  - Context notes: `context/data-retention-operator-owned.md` (background
+    loops list), `context/event-history.md` ("How long the tombstone
+    stays").
+  - Walked without change: `gdpr.Art.17` and `soc2.P4.3` (they claim
+    nothing about the record a deleted event leaves; the erasure of an
+    account removes it as before), `iso-27001.A.8.15`,
+    `hipaa-security.164.312(b)` (audit rows untouched), the backup rows of
+    B.11 (the restore behaviour is the one recorded above, no backup format
+    change), `context/account-backup-coverage.md`.
+
 ## Section C: Maintenance reminders
 
 - **Quarterly review**: run a full pass of authored rows and check
