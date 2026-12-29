@@ -48,7 +48,26 @@ streams.** (Whole accounts: account auto-deletion, since
   `accesses.deletionRecords.retentionDays` ago (default 0: kept
   until the account is deleted). That purge touches access
   records only, never events, streams or audit rows; past it an
-  audit row names such an access by id only. From open-pryv.io
+  audit row names such an access by id only. The release after
+  open-pryv.io 2.0.0-rc.114 (merged on master `156711c68`, not
+  released yet) adds the same kind of opt-in purge for the
+  deletion records of events (what a deleted event leaves so that
+  `events.get` with `modifiedSince` and `includeDeletions` tells
+  syncing clients of the deletion):
+  `versioning.deletionRecords.retentionDays`, default 0 (kept until
+  the account is deleted) `[EDP1]`, else 1 to 36500 days (anything
+  else refuses the boot `[EDP6]`). Once a day per core, after a
+  sweep pass, it removes the records deleted longer ago, with the
+  event's earlier versions and the files a record still holds
+  `[EDP2]`; never a live or trashed event, never an account under
+  erasure `[EDP10]`, never the managed store. A platform-store row
+  may only lengthen the period or turn the purge off `[PDX8B]`. It
+  is not event retention: it removes what is left of events already
+  deleted. Past it, a client syncing with an older `modifiedSince`
+  no longer learns of those deletions and must read its data again
+  in full; the audit rows of the deletions stay; a backup restored
+  after a pass brings its records back until the next pass; series
+  points whose drop failed at the deletion are not removed. From open-pryv.io
   2.0.0-rc.94, after
   each pass of the account auto-deletion sweep (whatever
   `account.autoDeletion.enabled` says), the core discards the shared

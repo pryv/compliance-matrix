@@ -179,7 +179,11 @@ retained `class/format` semantics (data-types schemas), and keeps
 per-event version history when you set
 `versioning.forceKeepHistory: true` (off by default; with
 `versioning.deletionMode: keep-nothing`, the default, a deleted
-event's history is removed with it). For long-term archival, the operator
+event's history is removed with it; from the open-pryv.io release
+after 2.0.0-rc.114, not released yet, what a deleted event kept is
+also removed after `versioning.deletionRecords.retentionDays` when
+you set it above 0, the default 0 keeping it until the account is
+deleted). For long-term archival, the operator
 typically combines Pryv's event store with an external archival
 system (WORM storage, blockchain-anchored hashes etc.), Pryv
 is not an archival product itself but feeds it. Integrity
@@ -188,6 +192,7 @@ archival service.
 
 **Evidence**
 
+- config keys: versioning.deletionRecords.retentionDays
 - primitives: event, stream, backup-restore
 
 ## HDS cross.data-residency: Cross-cutting, data residency in France

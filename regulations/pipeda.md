@@ -136,13 +136,17 @@ policy. From open-pryv.io 2.0.0-rc.106, an opt-in grace (`account.autoDeletion.s
 default 0) suspends a due account and erases it that many days
 later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
 the period your policy states then includes the grace.
-Event-level retention stays your retention job.
+Event-level retention stays your retention job. From the
+open-pryv.io release after 2.0.0-rc.114 (not released yet) the
+deletion records deleted events leave for syncing clients can be
+bounded too: `versioning.deletionRecords.retentionDays` (default
+0, kept until the account is deleted) `[EDP1]`, `[EDP2]`.
 
 **Evidence**
 
-- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1
+- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1, EDP1, EDP2
 - docs: customer-resources/account-auto-deletion.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays
+- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.5, gdpr.Art.17, ccpa.1798.105, iso-27701.A.7.4.5
 - primitives: access, permissions, event, stream, backup-restore, account-auto-deletion
 - context notes: data-retention-operator-owned

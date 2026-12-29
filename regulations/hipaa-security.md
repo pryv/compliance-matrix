@@ -3841,6 +3841,19 @@ database, is not applied; removing the row gives the files back
 `[PCK10]`, `[PCK12]`. Shortening stays a change of the core's own
 files.
 
+**Event deletion records** (the open-pryv.io release after
+2.0.0-rc.114, not released yet). What a deleted event leaves for
+syncing clients, with the earlier versions and files
+`versioning.deletionMode` kept, is kept until the account is
+deleted unless you set `versioning.deletionRecords.retentionDays`
+above 0; a daily pass then removes the records deleted longer ago,
+versions and files included `[EDP2]`. The audit rows of the
+deletions stay (they record the `events.delete` call, not the
+record). Where those kept versions are documentation you must
+retain six years (`keep-everything` chosen for that), keep the
+period at least that long; the platform store only lengthens it
+`[PDX8B]`.
+
 **Account auto-deletion (open-pryv.io 2.0.0-rc.66, `8521c8d5`).**
 An account erased because its holder scheduled it, or because
 your inactivity preset applied, follows `audit.onUserDelete` like
@@ -3956,9 +3969,9 @@ cannot account for it.
 
 **Evidence**
 
-- tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
+- tests: DKP1, ADP1, EDP2, PDX8B, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
-- config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
+- config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, versioning.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
 - primitives: backup-restore, audit, account-auto-deletion
 - context notes: audit-archival-via-custom-datastore
 

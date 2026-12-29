@@ -1723,6 +1723,28 @@ Per-principle breakdown, what Pryv does for you, what you do:
   a record restored from a backup can stay up to one period longer
   than its age says.
 
+  A sixth, in the open-pryv.io release after 2.0.0-rc.114 (merged
+  on master `156711c68`, not released yet): the deletion records of
+  events, what a deleted event leaves so that syncing clients learn
+  of the deletion (`events.get` with `modifiedSince` and
+  `includeDeletions`; its id and deletion time by default, more
+  under `versioning.deletionMode`). They are kept until the account
+  is deleted, as before, unless you set
+  `versioning.deletionRecords.retentionDays` (0, the default, keeps
+  them `[EDP1]`; 1 to 36500 days, anything else refuses the boot
+  `[EDP6]`): a daily pass per core then removes the records deleted
+  more than that many days ago, with the event's earlier versions
+  and the files a record still holds `[EDP2]`. A row of the platform
+  store may only lengthen the period or turn the purge off
+  `[PDX8B]`. Two effects to weigh before you set it: a client
+  syncing with a `modifiedSince` older than the period no longer
+  learns of those deletions, so your apps must then read their data
+  again in full or keep copies of deleted events; and a backup
+  restored after a pass brings the records it holds back until the
+  next pass. The audit rows of the deletions are untouched. Series
+  points whose drop failed at the deletion (the series server down)
+  are not removed by the pass.
+
   Account auto-deletion, since open-pryv.io 2.0.0-rc.66
   (`8521c8d5`): an account is deleted at a date its holder
   picks, or after a period without use of its personal
@@ -1851,10 +1873,10 @@ Per-principle breakdown, what Pryv does for you, what you do:
 
 **Evidence**
 
-- tests: GLHP, UZEV, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6, PTRT2, PTRT3, PTRC2, ASUC1, ASUS1, ASUL1, ASUR1, ASUL14, ASUL15, ATRC1, ATRC2, ATRC8, ATRE1, AATP5, AAPR1, AAPR15
+- tests: GLHP, UZEV, EDP1, EDP2, EDP6, PDX8B, ACXP2, ACXP3, ACXP8, ACXP10, ACXP19, ACAC1, ACAC2, ACAC7, ADSW8, ADSW9, ADSW13, ACST14, LGLU3, CVAD3, URB2, RCRG1, RCRG2, RCRG3, RCRG5, RCRG6, RCRG7, MCUR1, MCUR2, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT4, ADCL3, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, MGW1, MGW2, MGW3, MGD6, PTRT2, PTRT3, PTRC2, ASUC1, ASUS1, ASUL1, ASUR1, ASUL14, ASUL15, ATRC1, ATRC2, ATRC8, ATRE1, AATP5, AAPR1, AAPR15
 - specs: EVENT.BASE, STREAM.BASE
 - docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, accessTracking.isActive, accountErasure.ledger.enabled, accountErasure.ledger.retentionDays, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays, versioning.deletionRecords.retentionDays
 - primitives: access, permissions, clientData, stream, audit, account-auto-deletion, managed-storage
 - samples: scheduled-retention-job
 - context notes: event-history, data-accuracy-structural-vs-semantic, data-retention-operator-owned, access-versioning
@@ -4540,7 +4562,12 @@ by-default settings)**:
     (kept by default until the account is deleted) are purged
     once a day past `accesses.deletionRecords.retentionDays`
     `[ADP1]`, `[ADR5]`; past it an audit row names such an access
-    by id only, so weigh minimisation against attribution.
+    by id only, so weigh minimisation against attribution. The
+    deletion records of events get the same opt-in from the
+    open-pryv.io release after 2.0.0-rc.114 (not released yet),
+    `versioning.deletionRecords.retentionDays` (default 0, kept)
+    `[EDP1]`, `[EDP2]`; past it a client syncing from an older
+    point no longer learns of those deletions (see Art.5 §1(e)).
     Since open-pryv.io 2.0.0-rc.66 (`8521c8d5`), account
     auto-deletion makes the retention of accounts a setting. Its
     default deletes nothing (no operator preset, `[ACCF1]`;
@@ -4634,9 +4661,9 @@ path).
 
 **Evidence**
 
-- tests: ADP1, ADR5, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15, RCH1, RFO5, RAS8A, RAS9, RAS2
+- tests: ADP1, ADR5, EDP1, EDP2, XIDC1, XIDC2, XIDG1, XIDLU1, XIDLU2, XIDFF1, XIDFF3, XIDFF4, XIDAR1, XIDAR3, ACCF1, ACXP2, ACXP13, ADSW12, ADSW13, ACXP8, RQDF, RQDG, MGU2, MGM3, MGM5, MSA12, MGC2, MSA17, MGU10, MGU7, MGU8, MSA10, MGU13, MGU11, PTRC2, MSBA1, MSBA2, MSBA3, MSBA4, MSBA5, MSBA7, SBPS2, SBPS3, SBPS6, SBPSB, ATRC2, ATRC4, ATRC8, AAPR15, RCH1, RFO5, RAS8A, RAS9, RAS2
 - docs: customer-resources/account-auto-deletion.md, customer-resources/admin-audit.md, guides/group-accounts.md, customer-resources/audit-setup.md
-- config keys: accesses.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays, cmc.reach.enabled, cmc.reach.sameCoreOnly
+- config keys: accesses.deletionRecords.retentionDays, versioning.deletionRecords.retentionDays, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.dryRun, account.autoDeletion.maxDeletionsPerPass, access.logoHosts, managedStorage.active, managedStorage.userAccess.permissions, managedStorage.retentionDays, audit.platformTrail.retentionDays, audit.accountTrails.retentionDays, cmc.reach.enabled, cmc.reach.sameCoreOnly
 - primitives: access, permissions, stream, system-streams, external-id-index, account-auto-deletion, managed-storage, CMC
 - context notes: privacy-by-design-and-default
 
@@ -6766,7 +6793,11 @@ retained `class/format` semantics (data-types schemas), and keeps
 per-event version history when you set
 `versioning.forceKeepHistory: true` (off by default; with
 `versioning.deletionMode: keep-nothing`, the default, a deleted
-event's history is removed with it). For long-term archival, the operator
+event's history is removed with it; from the open-pryv.io release
+after 2.0.0-rc.114, not released yet, what a deleted event kept is
+also removed after `versioning.deletionRecords.retentionDays` when
+you set it above 0, the default 0 keeping it until the account is
+deleted). For long-term archival, the operator
 typically combines Pryv's event store with an external archival
 system (WORM storage, blockchain-anchored hashes etc.), Pryv
 is not an archival product itself but feeds it. Integrity
@@ -6775,6 +6806,7 @@ archival service.
 
 **Evidence**
 
+- config keys: versioning.deletionRecords.retentionDays
 - primitives: event, stream, backup-restore
 
 ### HDS cross.data-residency: Cross-cutting, data residency in France
@@ -12214,6 +12246,19 @@ database, is not applied; removing the row gives the files back
 `[PCK10]`, `[PCK12]`. Shortening stays a change of the core's own
 files.
 
+**Event deletion records** (the open-pryv.io release after
+2.0.0-rc.114, not released yet). What a deleted event leaves for
+syncing clients, with the earlier versions and files
+`versioning.deletionMode` kept, is kept until the account is
+deleted unless you set `versioning.deletionRecords.retentionDays`
+above 0; a daily pass then removes the records deleted longer ago,
+versions and files included `[EDP2]`. The audit rows of the
+deletions stay (they record the `events.delete` call, not the
+record). Where those kept versions are documentation you must
+retain six years (`keep-everything` chosen for that), keep the
+period at least that long; the platform store only lengthens it
+`[PDX8B]`.
+
 **Account auto-deletion (open-pryv.io 2.0.0-rc.66, `8521c8d5`).**
 An account erased because its holder scheduled it, or because
 your inactivity preset applied, follows `audit.onUserDelete` like
@@ -12329,9 +12374,9 @@ cannot account for it.
 
 **Evidence**
 
-- tests: DKP1, ADP1, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
+- tests: DKP1, ADP1, EDP2, PDX8B, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
-- config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
+- config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, versioning.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
 - primitives: backup-restore, audit, account-auto-deletion
 - context notes: audit-archival-via-custom-datastore
 
@@ -14557,11 +14602,32 @@ written `[PDX14]`. Still yours: who may run that command on your
 hosts, reviewing those trail records, and keeping the retention at
 least as long as your longest backup retention.
 
+Deletion records of events (the open-pryv.io release after
+2.0.0-rc.114, merged on master `156711c68`, not released yet). A
+deleted event leaves a record for syncing clients (its id and
+deletion time by default; what `versioning.deletionMode` keeps of
+it otherwise), kept until the account is deleted by default
+`[EDP1]`. With `versioning.deletionRecords.retentionDays` above 0
+(at most 36500; anything else refuses the boot `[EDP6]`) a pass
+once a day per core removes the records deleted longer ago, with
+the event's earlier versions and the files a record still holds,
+and never a live or trashed event `[EDP2]`, `[EDP9]`; a pass
+stopped at its limit goes on at the next sweep pass `[EDP5]`, and
+accounts under erasure are left to the erasure `[EDP10]`. Only the
+local store is purged (the managed store keeps its own). In the
+platform store the setting only lengthens: a row shorter than a
+core's own value is refused (`409 platform-config-lengthen-only`)
+or, put straight into the store, not loaded `[PDX8B]`. Still
+yours: the period, written in your retention policy; a backup
+restored after a pass brings its records back until the next
+pass; series points whose drop failed at the deletion are not
+removed by it.
+
 **Evidence**
 
-- tests: MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1, DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F, PCD1, PCD3, PCD5, PCD8, PDX2, PDX6, PDX8, PDX9, PDX10, PDX11, PDX13, PDX14, ERAF1, ERAF4, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ASUS2, ASUS7, ASUL1
+- tests: EDP1, EDP2, EDP5, EDP6, EDP9, EDP10, PDX8B, MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1, DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F, PCD1, PCD3, PCD5, PCD8, PDX2, PDX6, PDX8, PDX9, PDX10, PDX11, PDX13, PDX14, ERAF1, ERAF4, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ASUS2, ASUS7, ASUL1
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.suspension.graceDays, accountErasure.ledger.retentionDays, managedStorage.onUserDelete, managedStorage.retentionDays
+- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.suspension.graceDays, accountErasure.ledger.retentionDays, managedStorage.onUserDelete, managedStorage.retentionDays, versioning.deletionRecords.retentionDays
 - primitives: event, stream, backup-restore, account-auto-deletion, managed-storage
 
 ### ISO 27001 A.8.13: A.8.13 Information backup
@@ -19954,7 +20020,14 @@ opt-in grace (`account.autoDeletion.suspension.graceDays`, default
 it) and erases it that many days later unless the PII principal
 reactivates it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the documented
 period is then the deadline plus the grace.
-Per-record retention and de-identification stay as above.
+Per-record retention and de-identification stay as above, with one
+trace purged for you on request from the open-pryv.io release
+after 2.0.0-rc.114 (not released yet): the deletion record a
+deleted event leaves (its id and deletion time by default, with
+what `versioning.deletionMode` kept of the event), kept until the
+account is deleted unless `versioning.deletionRecords.retentionDays`
+is above 0, then removed by a daily pass with the event's earlier
+versions and attached files `[EDP1]`, `[EDP2]`.
 
 What the audit trail keeps after the deletion, from open-pryv.io
 2.0.0-rc.91. With `audit.onUserDelete: erase`
@@ -19972,9 +20045,9 @@ under `keep` keeps that trail rather than replacing it, and adds
 
 **Evidence**
 
-- tests: USAD, ACXP2, ACXP3, ACXP8, ACST10, ACST14, ADSW8, AADL1, AADL2, AADL3, ADSW17, AARS5, AARSC, ASUS2, ASUL1, ASUR1
+- tests: EDP1, EDP2, USAD, ACXP2, ACXP3, ACXP8, ACST10, ACST14, ADSW8, AADL1, AADL2, AADL3, ADSW17, AARS5, AARSC, ASUS2, ASUL1, ASUR1
 - docs: customer-resources/account-auto-deletion.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays
+- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.17, gdpr.Art.4, hipaa-security.164.310, hipaa-privacy.164.514, ccpa.1798.105
 - primitives: event, stream, backup-restore, randomAlias, account-auto-deletion
 - context notes: data-retention-operator-owned
@@ -20907,13 +20980,17 @@ policy. From open-pryv.io 2.0.0-rc.106, an opt-in grace (`account.autoDeletion.s
 default 0) suspends a due account and erases it that many days
 later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
 the period your policy states then includes the grace.
-Event-level retention stays your retention job.
+Event-level retention stays your retention job. From the
+open-pryv.io release after 2.0.0-rc.114 (not released yet) the
+deletion records deleted events leave for syncing clients can be
+bounded too: `versioning.deletionRecords.retentionDays` (default
+0, kept until the account is deleted) `[EDP1]`, `[EDP2]`.
 
 **Evidence**
 
-- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1
+- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1, EDP1, EDP2
 - docs: customer-resources/account-auto-deletion.md
-- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays
+- config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.5, gdpr.Art.17, ccpa.1798.105, iso-27701.A.7.4.5
 - primitives: access, permissions, event, stream, backup-restore, account-auto-deletion
 - context notes: data-retention-operator-owned
@@ -23336,11 +23413,21 @@ it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is
 then the period plus the grace. The dry run and the per-pass cap
 cover the suspensions too `[ASUS8]`, `[ASUS9]`.
 
+Deletion records of events (the open-pryv.io release after
+2.0.0-rc.114, not released yet). What a deleted event leaves for
+syncing clients is kept until the account is deleted by default
+`[EDP1]`; `versioning.deletionRecords.retentionDays` (1 to 36500
+days) has a daily pass remove the records deleted longer ago, with
+the event's earlier versions and attached files `[EDP2]`. If you
+set it, state the period in your retention policy and make sure
+your apps read their data again in full when their last sync is
+older than it. Retention of live records stays your scheduled job.
+
 **Evidence**
 
-- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1
+- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1, EDP1, EDP2
 - docs: customer-resources/account-auto-deletion.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.5, iso-27701.A.7.4.7
 - primitives: clientData, event, backup-restore, account-auto-deletion
 - context notes: data-retention-operator-owned

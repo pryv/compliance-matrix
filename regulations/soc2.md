@@ -2197,11 +2197,21 @@ it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is
 then the period plus the grace. The dry run and the per-pass cap
 cover the suspensions too `[ASUS8]`, `[ASUS9]`.
 
+Deletion records of events (the open-pryv.io release after
+2.0.0-rc.114, not released yet). What a deleted event leaves for
+syncing clients is kept until the account is deleted by default
+`[EDP1]`; `versioning.deletionRecords.retentionDays` (1 to 36500
+days) has a daily pass remove the records deleted longer ago, with
+the event's earlier versions and attached files `[EDP2]`. If you
+set it, state the period in your retention policy and make sure
+your apps read their data again in full when their last sync is
+older than it. Retention of live records stays your scheduled job.
+
 **Evidence**
 
-- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1
+- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1, EDP1, EDP2
 - docs: customer-resources/account-auto-deletion.md
-- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays
+- config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.5, iso-27701.A.7.4.7
 - primitives: clientData, event, backup-restore, account-auto-deletion
 - context notes: data-retention-operator-owned
