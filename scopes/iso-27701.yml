@@ -260,7 +260,7 @@ requirements:
     derives_from: [gdpr.Art.17, gdpr.Art.4, hipaa-security.164.310, hipaa-privacy.164.514, ccpa.1798.105]
     config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays]
     docs: [customer-resources/account-auto-deletion.md]
-    tests: [EDP1, EDP2, USAD, ACXP2, ACXP3, ACXP8, ACST10, ACST14, ADSW8, AADL1, AADL2, AADL3, ADSW17, AARS5, AARSC, ASUS2, ASUL1, ASUR1]
+    tests: [EDP1, EDP2, EDP12, USAD, ACXP2, ACXP3, ACXP8, ACST10, ACST14, ADSW8, AADL1, AADL2, AADL3, ADSW17, AARS5, AARSC, ASUS2, ASUL1, ASUR1]
     overview: |
       Per-user deletion via `system.users.delete` (engine-dependent
       backup behaviour, same notes as GDPR Art. 17). Per-event /
@@ -313,7 +313,11 @@ requirements:
       what `versioning.deletionMode` kept of the event), kept until the
       account is deleted unless `versioning.deletionRecords.retentionDays`
       is above 0, then removed by a daily pass with the event's earlier
-      versions and attached files `[EDP1]`, `[EDP2]`.
+      versions and attached files `[EDP1]`, `[EDP2]`; each pass that
+      removed records is recorded in the core's platform trail, counts
+      only, never a PII principal's account or an event id
+      (`admin.eventDeletionRecords.pruned`, open-pryv.io `5d608d531`)
+      `[EDP12]`.
 
       What the audit trail keeps after the deletion, from open-pryv.io
       2.0.0-rc.91. With `audit.onUserDelete: erase`

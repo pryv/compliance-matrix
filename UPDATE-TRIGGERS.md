@@ -14138,6 +14138,57 @@ shift, no `planned:` chips involved.
     B.11 (the restore behaviour is the one recorded above, no backup format
     change), `context/account-backup-coverage.md`.
 
+**Walked 2026-12-30 for the event deletion records retention follow-ups**
+(open-pryv.io `5d608d531`, branch `fix/deletion-retention-followups`, being
+merged to master at this walk; same release as the walk above, after
+2.0.0-rc.114, not released). No tier shift, no `planned:` chips involved.
+- **Platform trail record of a pass:** a pass that removed records writes
+  `admin.eventDeletionRecords.pruned` (declared in
+  `components/audit/src/apiMethods/adminAudit.ts`, platform trail only,
+  listed in `withoutUser`), subject `system`, after the removals: the
+  retention in days and counts only (records, version rows, accounts,
+  accounts failed, `capped`), no account nor event id. A pass that removed
+  nothing writes none; not written with the audit off; a record not written
+  is a warning, never a failure of the pass. `GET /system/admin/audit` and
+  `bin/admin.js audit` list it. Tests `[EDP12]` (through the real platform
+  trail), `[AUG8]` (the act listed).
+- **Same commit, evidence for the rows above:** SQLite opens a user's
+  database only when its file is there, so an account erased between a
+  check and the open gets no events file again `[EDP11]`; `capped` is true
+  only when a record past the retention is left at the pass limit
+  `[EDP13]`, `[EDR7]`; the sweep chain removes a due record `[EDP7]`
+  (behavioural); `bin/platform-config.js set` refuses a value shorter than
+  the core's files unless `--force` `[PDX8C]`.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| iso-27001 | A.8.15 | new paragraph "Event deletion records retention" (the record, its content, a report after the removals rather than a gate, audit off, listing); config key `versioning.deletionRecords.retentionDays` | `EDP12` |
+| iso-27001 | A.8.10 | deletion records paragraph: sweep chain, CLI lengthen-only refusal, the trail record, cap boundary, SQLite erased account | `EDP7`, `EDP11`, `EDP12`, `EDP13`, `EDR7`, `PDX8C` |
+| hipaa-security | 164.312(b) | platform trail paragraph: the new act after the rc.114 acts; config key `versioning.deletionRecords.retentionDays` | `EDP12` |
+| hipaa-security | 164.316(b)(2)(i) | "Event deletion records": each pass recorded in the platform trail; CLI refusal | `EDP12`, `PDX8C` |
+| gdpr | Art.5 | §1(e) sixth purge: the trail record as Art.5 §2 evidence | `EDP12` |
+| gdpr | Art.25 | retention bullet: the trail record | `EDP12` |
+| iso-27701 | A.7.4.5 | detail: the trail record, no principal's account | `EDP12` |
+| soc2 | P4.2 | detail: the trail record as evidence of operation | `EDP12` |
+| pipeda | Principle.4.5 | detail: the trail record | `EDP12` |
+| hds | Activity.6 | overview: the trail record; `tests:` added | `EDP12` |
+
+Also updated: `context/data-retention-operator-owned.md` (background loops
+list), `context/event-history.md` ("How long the tombstone stays").
+
+Walked without change: `gdpr.Art.30` (the platform trail entry names its
+data subjects as administrators and accounts acted on; the new record holds
+neither), `gdpr.Art.5` §2 bullet and `soc2.CC7.2` (no list of trail acts),
+`docs/pryv-primitives.md` (the platform trail bullet lists the trail's own
+retention record only, not the other passes' reports).
+
+Section B:
+- **B.1** (API methods): no new API method, route or error id. One new
+  audit method id: `admin.eventDeletionRecords.pruned` (platform trail,
+  group `admin-acts`, written by the server).
+- **B.3, B.4**: none (no new engine, no new primitive).
+- **B.2, B.5 to B.10**: none.
+
 ## Section C: Maintenance reminders
 
 - **Quarterly review**: run a full pass of authored rows and check

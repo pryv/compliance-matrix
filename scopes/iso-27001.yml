@@ -1372,7 +1372,7 @@ requirements:
     pryv_primitives: [event, stream, backup-restore, account-auto-deletion, managed-storage]
     config_keys: [storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.suspension.graceDays, accountErasure.ledger.retentionDays, managedStorage.onUserDelete, managedStorage.retentionDays, versioning.deletionRecords.retentionDays]
     docs: [customer-resources/account-auto-deletion.md, customer-resources/backup.md]
-    tests: [EDP1, EDP2, EDP5, EDP6, EDP9, EDP10, PDX8B, MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1, DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F, PCD1, PCD3, PCD5, PCD8, PDX2, PDX6, PDX8, PDX9, PDX10, PDX11, PDX13, PDX14, ERAF1, ERAF4, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ASUS2, ASUS7, ASUL1]
+    tests: [EDP1, EDP2, EDP5, EDP6, EDP7, EDP9, EDP10, EDP11, EDP12, EDP13, EDR7, PDX8B, PDX8C, MGD1, MGD7, MGD9, MGD10, MGN6, MGW1, MGW3, MGO1, MGO2, MGO8, MGO9, USAD, DLN1, DLN4, DLLW1, ACXP3, ACXP8, ADSW8, ADSW19, URB2, RCRG1, RCRG3, RCRG6, RCCR1, RCCR2, RCCR3, ERMK1, ERMK3, PGUG1, PGUG6, PGUG9, ERLG3, ERLG4, ERLG6, ERLA2, ERLA4, ERLA6, ERLT1, ERLT3, ERLT4, ERLR1, ERLR8, AADL1, AADL4, AADLD, ADSW14E, ADSW14F, PCD1, PCD3, PCD5, PCD8, PDX2, PDX6, PDX8, PDX9, PDX10, PDX11, PDX13, PDX14, ERAF1, ERAF4, S3ER1, S3ER2, PGEF3, PGEF4, FSEF2, ERUR1, ERUR2, ERUR3, ERUR4, ASUS2, ASUS7, ASUL1]
     overview: |
       Per-user erasure: `system.users.delete` removes the user's data
       from the live store. Engine-dependent backup behaviour (SQLite
@@ -1532,7 +1532,8 @@ requirements:
       it otherwise), kept until the account is deleted by default
       `[EDP1]`. With `versioning.deletionRecords.retentionDays` above 0
       (at most 36500; anything else refuses the boot `[EDP6]`) a pass
-      once a day per core removes the records deleted longer ago, with
+      once a day per core, after a sweep pass `[EDP7]`, removes the
+      records deleted longer ago, with
       the event's earlier versions and the files a record still holds,
       and never a live or trashed event `[EDP2]`, `[EDP9]`; a pass
       stopped at its limit goes on at the next sweep pass `[EDP5]`, and
@@ -1540,7 +1541,15 @@ requirements:
       local store is purged (the managed store keeps its own). In the
       platform store the setting only lengthens: a row shorter than a
       core's own value is refused (`409 platform-config-lengthen-only`)
-      or, put straight into the store, not loaded `[PDX8B]`. Still
+      or, put straight into the store, not loaded `[PDX8B]`;
+      `bin/platform-config.js set` refuses it too, unless `--force`
+      `[PDX8C]`. From open-pryv.io `5d608d531` (same release): each pass
+      that removed records is recorded in the core's platform trail
+      after the removals (`admin.eventDeletionRecords.pruned`, counts
+      only, see A.8.15) `[EDP12]`; a pass that removed exactly its limit
+      with nothing left is not reported as stopped at it `[EDP13]`,
+      `[EDR7]`; on SQLite an account erased while a pass looks at it gets
+      no events file again `[EDP11]`. Still
       yours: the period, written in your retention policy; a backup
       restored after a pass brings its records back until the next
       pass; series points whose drop failed at the deletion are not
@@ -1892,8 +1901,8 @@ requirements:
     draft: true
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md]
-    config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7, PSRW7, PSEC5, PSRWB, PSCL3, PSRW6, PSRWA, PSSO3, PSSO4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG5, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, RAS10, RRM13, KRCA1, KRCA7, KRCA8, KRWR1, KRWR2, KRWR3, KRWR4, PSSK6, PSSK7, PSKR1, PSCL5, PSXO3, KREA1, KREA3, SCRM1, RMCR1, RMCRC, CRTC4, ARKP14]
+    config_keys: [logs.file, logs.fileSync, audit.platformTrail.filter, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, logs.console.level, logs.file.level, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays, versioning.deletionRecords.retentionDays]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, EDP12, SYAU1, SYAU3, SYAU5, SYAU6, SYAU8, SYAU14, SYAU20, ADMR7, ADMR9, AT01, AT02, AT03, AT51, AT52, AT53, AT61, AT65, OE07, BLGM1, BLGM2, BLGM3, BLGM4, RDL5, RDL8, RDLA, RAL1, UNXR1, PLFP1, BLFM1, XIDAR1, XIDG1, OXN02, OXI06, OTX03, OCMDE13, OPIU3, AUAB3, AUG1, AUG3, ASM1, ASM4, SKMC, AACR1, AACR3, AACR4, AACR7, AACRA, AFGW, AADL1, AADL2, AADL4, AADL5, AADL6, AADLA, AADLF, AARS1, AARS5, AARS9, AARSC, AARSD, DNSZ10, DC11, DC12, DC13, PTRC1, PTRC2, PTRC3, PTRC4, PTRT1, PTRT2, PTRT3, PTRT4, PTRT5, PTRT6, PTRT7, PTRT8, PTRT9, PTRE1, PTRE2, PTRE3, PTRE4, PTRE5, PTRE6, PTRE7, PTRE8, PTRW1, PTRW2, PTRW4, PTRW5, PTRP2, PTRP4, PDX14, BLSP1, BLQK1, PCH7, PCHA4, PCR7, PCK16, PCK18, SYPC29, SYPC30, PCK19, ACH01, ACH07, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACPA2, ACRS1, ACRS7, SYPC31, PCR12, PCK23, PCK24, PCK25, PCB20, ATRC1, ATRC2, ATRC3, ATRC4, ATRC5, ATRC6, ATRC7, ATRC8, ATRC10, AATP1, AATP2, AATP5, AATP8, AATP9, AATP10, AATP11, AATP12, AAPR1, AAPR2, AAPR7, AAPR13, AAPR14, AAPR15, ACH36, AAPU1, AAPU2, AAPU4, AAPU6, AAPU7, PSRW7, PSEC5, PSRWB, PSCL3, PSRW6, PSRWA, PSSO3, PSSO4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG5, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, RAS10, RRM13, KRCA1, KRCA7, KRCA8, KRWR1, KRWR2, KRWR3, KRWR4, PSSK6, PSSK7, PSKR1, PSCL5, PSXO3, KREA1, KREA3, SCRM1, RMCR1, RMCRC, CRTC4, ARKP14]
     overview: |
       Per-user audit log captures the API calls on an account (scope in
       the `audit` primitive; calls without a user go to the syslog
@@ -2237,6 +2246,21 @@ requirements:
       drop` as `admin.cli.certificates.delete` (the row keys and
       hostnames, also what was removed when a removal stops part way,
       never a key) `[CRTC4]`, `[ARKP14]`.
+
+      **Event deletion records retention** (the open-pryv.io release
+      after 2.0.0-rc.114, `5d608d531`, not released yet; see A.8.10). A
+      daily pass of `versioning.deletionRecords.retentionDays` that
+      removed records is recorded in the core's platform trail as
+      `admin.eventDeletionRecords.pruned` (subject `system`, group
+      `admin-acts`): the retention in days and counts only (records and
+      version rows removed, accounts touched, accounts left for the next
+      pass, whether the pass limit was reached), never an account or an
+      event id; a pass that removed nothing writes no record `[EDP12]`.
+      It is a report written after the removals, not a gate as for the
+      trail's own retention: with the audit off nothing is written, and
+      a record that cannot be written is a warning in the server log,
+      the removals staying done. `GET /system/admin/audit` and
+      `bin/admin.js audit` list it.
 
       **OAuth2 events added in open-pryv.io 2.0.0-rc.66 to 2.0.0-rc.77**:
       `oauth.nonce.reused`, `oauth.token.exchanged` (subject's trail),

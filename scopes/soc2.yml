@@ -2111,7 +2111,7 @@ requirements:
     derives_from: [gdpr.Art.5, iso-27701.A.7.4.7]
     config_keys: [account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays]
     docs: [customer-resources/account-auto-deletion.md]
-    tests: [ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1, EDP1, EDP2]
+    tests: [ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1, EDP1, EDP2, EDP12]
     overview: |
       Retention metadata (period, basis, scheduled disposal date) can
       ride on event / access clientData so each record carries its own
@@ -2166,7 +2166,11 @@ requirements:
       the event's earlier versions and attached files `[EDP2]`. If you
       set it, state the period in your retention policy and make sure
       your apps read their data again in full when their last sync is
-      older than it. Retention of live records stays your scheduled job.
+      older than it. Each pass that removed records is recorded in the
+      core's platform trail, counts only
+      (`admin.eventDeletionRecords.pruned`, open-pryv.io `5d608d531`)
+      `[EDP12]`: evidence of operation for your P4.2 attestation.
+      Retention of live records stays your scheduled job.
 
   - ref: P4.3
     title: P4.3, Disposal of personal information
