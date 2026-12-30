@@ -2463,8 +2463,7 @@ renewal of a node certificate are recorded (`system.cores.join`,
 (refused when the record cannot be written) `[SCRM1]`, `[RMCR1]`,
 `[RMCRC]`, and `bin/certificates.js drop` as
 `admin.cli.certificates.delete` (row keys and hostnames, never a
-key) `[CRTC4]`; see `iso-27001.A.8.15`. From the open-pryv.io
-release after 2.0.0-rc.114 (`5d608d531`, not released yet) each
+key) `[CRTC4]`; see `iso-27001.A.8.15`. From open-pryv.io 2.0.0-rc.115 (`5d608d531`, not released yet) each
 daily pass of the event deletion records retention
 (`versioning.deletionRecords.retentionDays`) that removed records
 is recorded after the removals as
@@ -3848,8 +3847,7 @@ database, is not applied; removing the row gives the files back
 `[PCK10]`, `[PCK12]`. Shortening stays a change of the core's own
 files.
 
-**Event deletion records** (the open-pryv.io release after
-2.0.0-rc.114, not released yet). What a deleted event leaves for
+**Event deletion records** (open-pryv.io 2.0.0-rc.115, not released yet). What a deleted event leaves for
 syncing clients, with the earlier versions and files
 `versioning.deletionMode` kept, is kept until the account is
 deleted unless you set `versioning.deletionRecords.retentionDays`

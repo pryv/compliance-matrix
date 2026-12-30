@@ -2197,8 +2197,7 @@ it `[ASUS2]`, `[ASUL1]`, `[ASUR1]`: the retention you state is
 then the period plus the grace. The dry run and the per-pass cap
 cover the suspensions too `[ASUS8]`, `[ASUS9]`.
 
-Deletion records of events (the open-pryv.io release after
-2.0.0-rc.114, not released yet). What a deleted event leaves for
+Deletion records of events (open-pryv.io 2.0.0-rc.115, not released yet). What a deleted event leaves for
 syncing clients is kept until the account is deleted by default
 `[EDP1]`; `versioning.deletionRecords.retentionDays` (1 to 36500
 days) has a daily pass remove the records deleted longer ago, with
