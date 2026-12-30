@@ -2205,11 +2205,15 @@ days) has a daily pass remove the records deleted longer ago, with
 the event's earlier versions and attached files `[EDP2]`. If you
 set it, state the period in your retention policy and make sure
 your apps read their data again in full when their last sync is
-older than it. Retention of live records stays your scheduled job.
+older than it. Each pass that removed records is recorded in the
+core's platform trail, counts only
+(`admin.eventDeletionRecords.pruned`, open-pryv.io `5d608d531`)
+`[EDP12]`: evidence of operation for your P4.2 attestation.
+Retention of live records stays your scheduled job.
 
 **Evidence**
 
-- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1, EDP1, EDP2
+- tests: ACXP2, ACXP3, ACXP8, ACST8, ACST9, ACST14, ADSW13, ASUS2, ASUS8, ASUS9, ASUL1, ASUR1, EDP1, EDP2, EDP12
 - docs: customer-resources/account-auto-deletion.md
 - config keys: account.autoDeletion.inactivity.defaultDays, account.autoDeletion.allowUserOptOut, account.autoDeletion.userOverride, account.autoDeletion.dryRun, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.5, iso-27701.A.7.4.7

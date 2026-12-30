@@ -67,7 +67,9 @@ with their history rows and the files a `keep-everything` record still holds
 `[EDP2]`. A client syncing with a `modifiedSince` older than the period no
 longer learns of those deletions and must read its data again in full; the id
 of a removed tombstone can be used again by an `events.create` (while it is
-kept, 409). The audit rows of the deletions are not touched. A row of the
+kept, 409). The audit rows of the deletions are not touched; each pass that
+removed records is recorded in the core's platform trail, counts only
+(`admin.eventDeletionRecords.pruned`, open-pryv.io `5d608d531`) `[EDP12]`. A row of the
 platform store may only lengthen the period or turn the purge off `[PDX8B]`.
 
 ## What the audit log records about event changes

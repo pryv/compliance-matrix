@@ -65,7 +65,11 @@ streams.** (Whole accounts: account auto-deletion, since
   is not event retention: it removes what is left of events already
   deleted. Past it, a client syncing with an older `modifiedSince`
   no longer learns of those deletions and must read its data again
-  in full; the audit rows of the deletions stay; a backup restored
+  in full; the audit rows of the deletions stay, and each pass that
+  removed records is recorded in the core's platform trail, counts
+  only (`admin.eventDeletionRecords.pruned`, open-pryv.io
+  `5d608d531`, written after the removals; not with the audit off)
+  `[EDP12]`; a backup restored
   after a pass brings its records back until the next pass; series
   points whose drop failed at the deletion are not removed. From open-pryv.io
   2.0.0-rc.94, after

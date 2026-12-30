@@ -2464,7 +2464,14 @@ renewal of a node certificate are recorded (`system.cores.join`,
 (refused when the record cannot be written) `[SCRM1]`, `[RMCR1]`,
 `[RMCRC]`, and `bin/certificates.js drop` as
 `admin.cli.certificates.delete` (row keys and hostnames, never a
-key) `[CRTC4]`; see `iso-27001.A.8.15`. Guide:
+key) `[CRTC4]`; see `iso-27001.A.8.15`. From the open-pryv.io
+release after 2.0.0-rc.114 (`5d608d531`, not released yet) each
+daily pass of the event deletion records retention
+(`versioning.deletionRecords.retentionDays`) that removed records
+is recorded after the removals as
+`admin.eventDeletionRecords.pruned` (subject `system`, the
+retention and counts only, no account nor event id; not written
+with the audit off) `[EDP12]`; see `164.316(b)(2)(i)`. Guide:
 "Administration audit trail" on the developer site.
 
 **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
@@ -2546,9 +2553,9 @@ stalled reader could hold.
 
 **Evidence**
 
-- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK, SCRM1, RMCR1, RMCRC, CRTC4
+- tests: MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, EDP12, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK, SCRM1, RMCR1, RMCRC, CRTC4
 - docs: customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md
-- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays
+- config keys: accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays, versioning.deletionRecords.retentionDays
 - primitives: audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage
 - context notes: content-query-audit-semantics, delegation-model, workforce-access-patterns
 
@@ -3849,10 +3856,15 @@ deleted unless you set `versioning.deletionRecords.retentionDays`
 above 0; a daily pass then removes the records deleted longer ago,
 versions and files included `[EDP2]`. The audit rows of the
 deletions stay (they record the `events.delete` call, not the
-record). Where those kept versions are documentation you must
+record), and from open-pryv.io `5d608d531` (same release) each
+pass that removed records is recorded in the core's platform
+trail (`admin.eventDeletionRecords.pruned`: the period and counts
+only) `[EDP12]`, so your documentation shows when the period was
+applied. Where those kept versions are documentation you must
 retain six years (`keep-everything` chosen for that), keep the
 period at least that long; the platform store only lengthens it
-`[PDX8B]`.
+`[PDX8B]`, and `bin/platform-config.js set` refuses a shorter
+value unless `--force` `[PDX8C]`.
 
 **Account auto-deletion (open-pryv.io 2.0.0-rc.66, `8521c8d5`).**
 An account erased because its holder scheduled it, or because
@@ -3969,7 +3981,7 @@ cannot account for it.
 
 **Evidence**
 
-- tests: DKP1, ADP1, EDP2, PDX8B, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
+- tests: DKP1, ADP1, EDP2, EDP12, PDX8B, PDX8C, ADSW17, ERMK1, ERMK3, ERLG3, ERLG4, ERLT4, ERLA6, AADL1, AADL3, AADL4, AADL6, AARS1, AARS5, AARSC, AARSD, AARSE, AARSG, SQIM2, PTRC1, PTRC4, PTRT3, PTRT4, PTRT5, PTRE2, PTRE6, PTRW1, PTRW4, PTRP2, PCD3, PCD8, PDX8, PDX13, PDX14, PCK10, PCK12, KRAC1, KRAC4, KRG2, ATRC1, ATRC2, ATRC4, ATRC8, ATRE1, AATP5, AAPR15, AAPU2, AAPU4
 - docs: customer-resources/account-auto-deletion.md, customer-resources/backup.md, customer-resources/admin-audit.md, customer-resources/audit-setup.md
 - config keys: audit.onUserDelete, accesses.deletionRecords.retentionDays, versioning.deletionRecords.retentionDays, accountErasure.ledger.retentionDays, accountErasure.ledger.hmacKey, auth.keyRoot, audit.platformTrail.retentionDays, audit.platformTrail.pruneOnlyExported, audit.accountTrails.retentionDays
 - primitives: backup-restore, audit, account-auto-deletion

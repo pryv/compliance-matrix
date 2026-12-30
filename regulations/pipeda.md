@@ -140,11 +140,13 @@ Event-level retention stays your retention job. From the
 open-pryv.io release after 2.0.0-rc.114 (not released yet) the
 deletion records deleted events leave for syncing clients can be
 bounded too: `versioning.deletionRecords.retentionDays` (default
-0, kept until the account is deleted) `[EDP1]`, `[EDP2]`.
+0, kept until the account is deleted) `[EDP1]`, `[EDP2]`, each
+pass that removed records recorded in the core's platform trail,
+counts only (`admin.eventDeletionRecords.pruned`) `[EDP12]`.
 
 **Evidence**
 
-- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1, EDP1, EDP2
+- tests: AA02, ACCP, USAD, ACXP2, ACXP3, ACXP8, ACST14, ADSW9, ASUS2, ASUR1, EDP1, EDP2, EDP12
 - docs: customer-resources/account-auto-deletion.md
 - config keys: storages.userAccountStorage.engine, user-account.delete, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.suspension.graceDays, versioning.deletionRecords.retentionDays
 - derives from: gdpr.Art.5, gdpr.Art.17, ccpa.1798.105, iso-27701.A.7.4.5
