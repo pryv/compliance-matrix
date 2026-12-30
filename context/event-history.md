@@ -59,7 +59,7 @@ complete record and has to be justified against your erasure obligations.
 
 **How long the tombstone stays.** It is what `events.get` with `modifiedSince`
 and `includeDeletions` returns in `eventDeletions`, and it is kept until the
-account is deleted. From the open-pryv.io release after 2.0.0-rc.114 (merged on
+account is deleted. From open-pryv.io 2.0.0-rc.115 (merged on
 master `156711c68`, not released yet) `versioning.deletionRecords.retentionDays`
 bounds it: 0, the default, keeps it `[EDP1]`; above 0 (at most 36500 days) a
 pass once a day per core removes the tombstones of events deleted longer ago,
