@@ -934,7 +934,7 @@ per-key purpose label (TLS certificate and ACME account keys: from
 `letsEncrypt.atRestKey`).
 
 - **The at-rest key of the certificates rotated** (open-pryv.io
-  2.0.0-rc.114, not yet released at this note's update):
+  2.0.0-rc.114):
   `letsEncrypt.atRestKeyPrevious` holds the former key while
   `letsEncrypt.atRestKey` changes; rows under it are read, and the
   `certRenewer` core seals them again under the key in effect at its
@@ -1207,8 +1207,7 @@ certificates are unchanged.
   `[DLJN4]`, `[DLJNC]`. Only the issuing core's address is carried: it
   must be reachable at the new core's first start.
 - **Join by certificate request, node certificates renewed by each core,
-  `remove-core`** (open-pryv.io 2.0.0-rc.114, not yet released at this
-  note's update): bundle version 8 is a request ticket (no platform
+  `remove-core`** (open-pryv.io 2.0.0-rc.114): bundle version 8 is a request ticket (no platform
   secret, no node key); the joining core generates its key and gets its
   certificate and the platform secrets from the CA holder
   (`POST /system/admin/cores/join`), encrypted to its own ephemeral key

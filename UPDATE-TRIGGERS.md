@@ -9162,10 +9162,12 @@ added to the `docs:` of `iso-27001.A.8.14` and
 `hipaa-security.164.308(a)(7)(ii)(C)`; the page is named in "Where the work
 lives".
 
-### Join by certificate request, node certificates renewed by each core, `remove-core`, the at-rest key rotated, rqlite 10.11.1, background passes (open-pryv.io 2.0.0-rc.114, not yet released at this walk; rows walked 2026-12-28)
+### Join by certificate request, node certificates renewed by each core, `remove-core`, the at-rest key rotated, rqlite 10.11.1, background passes (open-pryv.io 2.0.0-rc.114, tag on `8a3c96cfd`, released 2026-12-29; rows walked 2026-12-28)
 
-**Where the work lives.** open-pryv.io master `6af37805` (not tagged at
-this walk). Join by certificate request: `f3f73952` (bundle version 8 end
+**Where the work lives.** open-pryv.io tag `2.0.0-rc.114` (tag commit
+`8a3c96cfd` on the release branch, dated 2026-12-29, deployed on the
+pryv.me platform 2026-12-30); rows walked on master `6af37805`, an
+ancestor of the tag. Join by certificate request: `f3f73952` (bundle version 8 end
 to end), `c543f477`, `f8640319`; node certificates renewed by each core
 `bcb3a2ac` (30-day default), `b40efb32` (one live line per core); core
 removal `33296ae1`, `662c543e`, `560fdf8f`, `2ad3a954`; proof on real
@@ -9199,7 +9201,8 @@ request"), `INSTALL.md` ("From 10.7.5 to 10.11.1", "Cluster security",
 "Container user", the Let's Encrypt settings),
 `config/default-config.yml` (`cluster.ca.nodeCertDays`,
 `cluster.ca.url`). Developer site (dev-site2 commit of 2026-12-28 on
-`main`, not published at this walk):
+`main`, not published at the walk; published with dev-site2 `6b16e09` as
+pryv.github.io `c2ad96e6` on 2026-12-30):
 `customer-resources/single-node-to-cluster.md` ("How adding a core
 works", "Node certificates: lifetime, renewal and reissue", "Upgrading a
 multi-core platform to 2.0.0-rc.114", "Removing a core (`remove-core`)",
@@ -9236,8 +9239,9 @@ code below is a test title in a test file of master `6af37805`
 `components/business/test/unit/acme-atRestKeyPrevious.test.js`,
 `storages/engines/rqlite/test/rqliteProcess-cert-reload-integration.test.js`,
 opt-in with `RQLITE_CERT_RELOAD=1`) and joined the rows' `tests:` at the
-walk. Every sentence added names the release with "not yet released at
-this walk" (or "at this note's update" in the primitives).
+walk. Every sentence added named the release with "not yet released at
+this walk" (or "at this note's update" in the primitives), removed at
+release.
 
 | Scope | Ref | What changed | Tests added | Config keys added |
 |---|---|---|---|---|
@@ -9290,37 +9294,41 @@ Section B:
 Open points of this walk (not row errors, recorded for the maintainers):
 1. **The developer-site pages** of this release were committed on dev-site2
    `main` but not published at this walk: their anchors are not in any
-   `docs:` yet (At release step 2).
+   `docs:` yet (At release step 2; done 2026-12-30).
 2. **Removed core residual**: a removed core keeps its node certificate
    until its end, up to a year for one issued by an earlier release;
    stated on A.8.20 with the CA rotation as the control.
 
-At release:
-1. **Release.** This block assumes 2.0.0-rc.114. If the work ships in
-   another release, replace "2.0.0-rc.114" in the rows, the primitives and
-   this heading. Remove "not yet released at this walk" / "not yet
-   released at this note's update" (the words may be split by line breaks)
-   from `iso-27001.A.8.20`, `A.8.24` (twice), `A.8.14` (twice), `A.8.15`,
-   `hipaa-security.164.308(a)(7)(ii)(B)`, `164.312(e)(1)`, `164.312(b)`
-   and the two primitive bullets (`multi-core-mTLS`,
-   `encryption-at-rest-secrets`); also the two "Walked 2026-12-28 for
-   open-pryv.io 2.0.0-rc.114" lines of B.1 and B.11. Check every code of
-   the table is in the tag's test files, run `npm run validate` against
-   the tag's tree, and rename this heading with the tag commit and its
-   date (`open-pryv.io 2.0.0-rc.114, tag on <tag commit>, released
-   <YYYY-MM-DD>; rows walked 2026-12-28`). If a change before the release
-   alters the contract (the routes, the bundle version, the default
-   lifetime, the trail acts), re-walk the paragraphs.
-2. **Developer site.** Once dev-site2 is published, check the anchors on
-   the live pages and add to the `docs:`
-   `customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue`
-   (`iso-27001.A.8.20`, `A.8.14`, `hipaa-security.164.308(a)(7)(ii)(B)`)
-   and `customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious`
-   (`iso-27001.A.8.24`); name the published commit in "Where the work
-   lives".
-3. **Withdrawn before release.** Remove the sentences, the codes and the
-   config keys added above, the primitive bullets, the two Section B
-   blocks and this block.
+At release: DONE 2026-12-30. The work shipped in 2.0.0-rc.114 as walked
+(tag commit `8a3c96cfd`, 2026-12-29; master `6af37805`, where the rows
+were walked, is an ancestor of the tag), so no paragraph was re-walked
+and nothing was withdrawn.
+1. **Release.** "not yet released at this walk" / "at this note's update"
+   removed from `iso-27001.A.8.20`, `A.8.24` (twice), `A.8.14` (twice),
+   `A.8.15`, `hipaa-security.164.308(a)(7)(ii)(B)`, `164.312(e)(1)`,
+   `164.312(b)`, the two primitive bullets (`multi-core-mTLS`,
+   `encryption-at-rest-secrets`) and the B.1 and B.11 lines, which now
+   name the tag commit; this heading renamed. Every code of the table is
+   in the tag's test files. `npm run validate` against the tag's tree
+   reports the codes of work kept off this release only (the account
+   transfer, `[ASUS10]`, `[ASUS14]`; the event deletion records
+   retention, `[EDP*]`, `[EDR7]`, `[PDX8B]`, `[PDX8C]`), whose rows name
+   a later release; none of this block.
+2. **Developer site.** dev-site2 `6b16e09` published as pryv.github.io
+   `c2ad96e6` on 2026-12-30; the anchors were checked on the live pages
+   (200) and added to the `docs:`:
+   `customer-resources/single-node-to-cluster.md#how-adding-a-core-works`
+   (`iso-27001.A.8.20`, `hipaa-security.164.312(e)(1)`),
+   `#node-certificates-lifetime-renewal-and-reissue` (`iso-27001.A.8.20`,
+   `A.8.14`, `hipaa-security.164.308(a)(7)(ii)(B)`, `164.312(e)(1)`),
+   `#upgrading-a-multi-core-platform-to-200-rc114` (`iso-27001.A.8.14`,
+   `hipaa-security.164.308(a)(7)(ii)(B)`), `#removing-a-core-remove-core`
+   (`iso-27001.A.8.20`, `hipaa-security.164.308(a)(7)(ii)(B)`),
+   `#rolling-back-to-a-release-before-200-rc114`
+   (`hipaa-security.164.308(a)(7)(ii)(B)`), and
+   `customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious`
+   (`iso-27001.A.8.24`, `hipaa-security.164.308(a)(7)(ii)(B)`). The
+   published commit is named in "Where the work lives".
 
 ## Section B: Trigger categories (no specific backlog slug yet)
 
@@ -10798,9 +10806,9 @@ store does not answer, ...":
   `cluster.peerAuth: adminKey`; `bin/access-scope-audit.js` reads
   `accesses.childClip` from the platform rows.
 
-**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.114** (not yet released at
-this walk; master `6af378051`), rows in the Section A entry "Join by
-certificate request, node certificates renewed by each core,
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.114** (tag on `8a3c96cfd`,
+released 2026-12-29; walked on master `6af378051`), rows in the Section A
+entry "Join by certificate request, node certificates renewed by each core,
 `remove-core`, the at-rest key rotated, rqlite 10.11.1, background
 passes":
 - **New API methods.** `system.cores.join` (`POST
@@ -14048,9 +14056,9 @@ store does not answer, ...":
   while the store does not answer (`INSTALL.md`).
 No response header changes.
 
-**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.114** (not yet released at
-this walk; master `6af378051`), rows in the Section A entry "Join by
-certificate request, node certificates renewed by each core,
+**Walked 2026-12-28 for open-pryv.io 2.0.0-rc.114** (tag on `8a3c96cfd`,
+released 2026-12-29; walked on master `6af378051`), rows in the Section A
+entry "Join by certificate request, node certificates renewed by each core,
 `remove-core`, the at-rest key rotated, rqlite 10.11.1, background
 passes":
 - **New configuration keys.** `cluster.ca.nodeCertDays` (CA holder, files,

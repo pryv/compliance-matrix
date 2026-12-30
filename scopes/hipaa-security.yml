@@ -700,7 +700,7 @@ requirements:
     draft: true
     pryv_primitives: [backup-restore, multi-core-mTLS, letsEncrypt-integration]
     config_keys: [cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses, cluster.ca.nodeCertDays, cluster.ca.url, letsEncrypt.atRestKeyPrevious]
-    docs: [customer-resources/backup.md]
+    docs: [customer-resources/backup.md, customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue, customer-resources/single-node-to-cluster.md#upgrading-a-multi-core-platform-to-200-rc114, customer-resources/single-node-to-cluster.md#removing-a-core-remove-core, customer-resources/single-node-to-cluster.md#rolling-back-to-a-release-before-200-rc114, customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious]
     tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB, BE8J3, BE8J4, BE8J7, CJMT4, CJMT8, RMCR1, RMCR4, ARKP1, ARKP10, CRTC3, ARKP16]
     overview: |
       Two layers Pryv gives you, covering different data: (1) cold
@@ -722,8 +722,7 @@ requirements:
       certificates replicate across the cluster via rqlite keys, so a
       surviving core can serve TLS without re-issuing.
 
-      **Rebuilding a core, from open-pryv.io 2.0.0-rc.114 (not yet
-      released at this walk).** The bundle (version 8) carries no
+      **Rebuilding a core, from open-pryv.io 2.0.0-rc.114.** The bundle (version 8) carries no
       platform secret and no node key: the rebuilt core generates its
       own key and receives its certificate and the platform secrets
       from the core that holds the cluster CA, which must be running and
@@ -2402,7 +2401,7 @@ requirements:
       rekey-envelopes run` and `forget` (the TOTP secrets moved to a key of
       their own) are recorded as `admin.cli.keys.envelopesRekeyed`, with
       the keys' check values and the counts only `[KREA1]`, `[KREA3]`.
-      From open-pryv.io 2.0.0-rc.114 (not yet released at this walk) the
+      From open-pryv.io 2.0.0-rc.114 the
       accepted join of a core by certificate request and the accepted
       renewal of a node certificate are recorded (`system.cores.join`,
       `system.cores.cert`: core id, certificate fingerprints and serial),
@@ -3238,6 +3237,7 @@ requirements:
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS, shared-secrets]
     config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, cluster.allowInsecurePeerUrl, cmc.allowedPrivateHosts, adapterRoutes, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.trustedPeers, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays, access.requirePollChallenge, access.requireDecideProof, access.checkApiEndpoint, cluster.ca.nodeCertDays]
     tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, SHS02, SHS12, SHS13, PFR1, PFR4, CO22, OCMD03B, OCMD03G, ADRC03, ADRI13, CLCX1, CLCX2, CLCX3, WHSG2, WHSG3, WHSG5, WHSG6, WHSR1, SSRU1, SSRU2, SSRU3, SSRD1, SSRD2, SSRD3, SSRD4, SSRD5, SSRD6, SSXP1, SSXP2, SSXP3, SSXP4, SSXS1, SSXS2, PIDV1, PIDV6, PIDV7, PIDVA, PIDVF, CIAV4, PIDVC, PIDVE, OFRR1, CAPH9, CAPHD, CAPHF, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, PSV6, PSV8, PSV10, PSV11, PSV12, RAPV3, RAPV6, RAPV10, RAL6, RADP4, RAEP1, RAEP2, RAL7, SCJN1, BE8J12, CJMT1, BV81, BV82, SCCR1, SCCR2, RMCR5]
+    docs: [customer-resources/single-node-to-cluster.md#how-adding-a-core-works, customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue]
     overview: |
       You choose where TLS terminates, and you must choose. The core
       serves HTTPS when you configure it to: a certificate at
@@ -3274,7 +3274,7 @@ requirements:
       CAs and certificates are unchanged.
 
       **The join and the node certificates in transit (open-pryv.io
-      2.0.0-rc.114, not yet released at this walk).** A joining core
+      2.0.0-rc.114).** A joining core
       sends a certificate request for a key it generated itself; the
       platform secrets come back encrypted (X25519, AES-256-GCM) to its
       own ephemeral key and the join token and bound to that request, so

@@ -2232,7 +2232,7 @@ requirements:
       nor a secret `[KREA1]`, `[KREA3]`.
 
       **Cluster membership and certificate acts** (open-pryv.io
-      2.0.0-rc.114, not yet released at this walk; see A.8.20 and A.8.24).
+      2.0.0-rc.114; see A.8.20 and A.8.24).
       The platform trail records an accepted join of a core by
       certificate request (`system.cores.join`: the core id, the issued
       certificate's fingerprint and serial, `replay`, `reissue`,
@@ -2486,6 +2486,7 @@ requirements:
     pryv_primitives: [letsEncrypt-integration, multi-core-mTLS]
     config_keys: [http.ssl.keyFile, http.ssl.certFile, letsEncrypt.enabled, storages.engines.rqlite.tls, hostedSites.<name>.hsts, cmc.allowedPrivateHosts, cluster.allowInsecurePeerUrl, storages.engines.rqlite.auth.password, storages.engines.rqlite.auth.enforce, cluster.peerKey, cluster.peerAuth, cmc.allowedPeerHosts, letsEncrypt.staging, letsEncrypt.email, letsEncrypt.renewBeforeDays, cluster.ca.nodeCertDays, cluster.ca.url]
     tests: [ACMEINT, ACMEORCH, CERTUTILS, FORCERENEWIPC, BUNDLEENC, HSHT, PFR1, PFR2, PFR3, PFR4, CO22, CLCX1, CLCX2, CLCX3, CLCX4, WHSG2, WHSG6, WHSR1, RQAU4, RQAU5, RQAU6, RQAU7, RQAU8, PRSG1, PRSG2, PRSG3, PRSG4, PRSG5, PRSG6, PRSG7, PRSG8, PRSG9, PRSGA, PRSGB, PRSGC, PRAU1, PRAU2, PRAU3, PRAU4, PRAU5, PRAU6, PRAU7, PRAU8, PR2C1, PR2C2, PR2C3, PR2C4, PR2C5, PR2C6, PR2C7, PR2C8, CAPH3, CAPH5, CAPH6, CAPH9, CAPHA, CAPHD, CAPHP, OFRR1, PCSX3, PCSX4, PCSX5, CRDIR, CRDI2, CRDI3, CRDI4, ACMK1, ACMK2, ACMK3, DUCB1, DUCB2, DUCB3, DUCB4, DUCC1, DUCC2, DUCC3, DUCC4, DUCC5, DUCC6, DUCC7, PSV6, PSV8, PSV10, PSV11, PSV12, DLJN3, DLJND, PSR2, RQAW1, CKRC1, CKRC2, ADCC1, ADCC2, SCJN1, SCJN2, SCJN3, SCJN4, SCJN5, SCJN6, SCJN7, BV81, BV82, BV83, BE8J1, BE8J2, BE8J3, BE8J4, BE8J5, BE8J6, BE8J7, BE8J8, BE8J9, BE8J10, BE8J11, BE8J12, BE8J13, TKJN1, TKJN2, TKJN3, TKJN4, TKJN5, TKJN6, TKJN7, CJMT1, CJMT2, CJMT3, CJMT4, CJMT5, CJMT6, CJMT7, SCCR1, SCCR2, SCCR3, SCCR4, SCCR5, RQCR1, RQCR2, RQCR3, RQCR4, RQCR5, NCLG1, NCLG2, NCLG3, NCLG4, NCLG5, NCLG6, NCLG7, NCLG8, NCLG9, NCLGA, NCLGB, RMCR1, RMCR2, RMCR3, RMCR4, RMCR5, RMCR6, RMCR7, RMCR8, RMCR9, RMCRA, RMCRB, RMCRC, RMCRD, RMCRE, RMCRF, SCRM1, NCRCA, CKCA1, BCAH1, BCAH2]
+    docs: [customer-resources/single-node-to-cluster.md#how-adding-a-core-works, customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue, customer-resources/single-node-to-cluster.md#removing-a-core-remove-core]
     overview: |
       TLS in transit once configured: either the core terminates it
       (`http.ssl.*`, with the built-in ACME integration issuing,
@@ -2591,8 +2592,7 @@ requirements:
       earlier release keeps its CA and the node certificates it issued.
 
       **Join by certificate request, short-lived node certificates,
-      removal of a core (open-pryv.io 2.0.0-rc.114, not yet released at
-      this walk).** A core joins with a bundle (version 8) that holds no
+      removal of a core (open-pryv.io 2.0.0-rc.114).** A core joins with a bundle (version 8) that holds no
       platform secret and no node key: it generates its own node key
       (EC P-256), sends a certificate request to the core that holds the
       cluster CA (`POST /system/admin/cores/join`), authenticated by an
@@ -2673,7 +2673,7 @@ requirements:
 
   - ref: A.8.24
     title: A.8.24 Use of cryptography
-    docs: [customer-resources/administrators.md, customer-resources/platform-configuration.md#openid-connect-signing-keys-one-set-per-platform]
+    docs: [customer-resources/administrators.md, customer-resources/platform-configuration.md#openid-connect-signing-keys-one-set-per-platform, customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious]
     text: |
       Rules for the effective use of cryptography, including
       cryptographic key management, shall be defined and implemented.
@@ -2715,7 +2715,7 @@ requirements:
       yours.
 
       **Rotating the at-rest key of the certificates (open-pryv.io
-      2.0.0-rc.114, not yet released at this walk).** Up to
+      2.0.0-rc.114).** Up to
       2.0.0-rc.113 a new `letsEncrypt.atRestKey` left every core unable
       to open the certificate and ACME account rows, and renewals
       stopped. The new secret `letsEncrypt.atRestKeyPrevious` (base64 of
@@ -2740,7 +2740,7 @@ requirements:
       ACME account).
 
       **Node keys generated where they are used (open-pryv.io
-      2.0.0-rc.114, not yet released at this walk).** A bootstrap bundle
+      2.0.0-rc.114).** A bootstrap bundle
       of version 8 carries no platform secret and no node key: the
       joining core generates its node key (EC P-256, mode 0600) and gets
       the secrets in an answer encrypted (X25519, AES-256-GCM) to its own
@@ -5272,7 +5272,7 @@ requirements:
     pryv_primitives: [multi-core-mTLS, backup-restore, letsEncrypt-integration]
     derives_from: [iso-27001.A.5.23, hipaa-security.164.308(a)(7)(ii)(B)]
     config_keys: [storages.engines.rqlite.external, storages.engines.rqlite.readWaitMs, storages.engines.rqlite.localReadFreshnessMs, storages.engines.rqlite.bootstrapCluster, platform.configStore.cacheFile, storages.engines.rqlite.joinAddresses, platform.configStore.startWithoutStore, storages.engines.rqlite.readyTimeoutMs, cluster.ca.nodeCertDays]
-    docs: [customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer]
+    docs: [customer-resources/platform-configuration.md#starting-while-the-platform-store-does-not-answer, customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue, customer-resources/single-node-to-cluster.md#upgrading-a-multi-core-platform-to-200-rc114]
     tests: [PUCC6, RQRC5, RQRC6, RQNR1, RQNR2, RQNR3, RQNR4, RQNR5, RQNR6, RQNR7, RQNR8, PNAH1, PNAH2, PNAH3, IGNA1, ORNA1, DNNA1, DNNA2, DNNA3, DNNA4, RQLR1, RQLR2, RQLR4, RQLI1, RQLI2, RQLI4, ADPU1, MCCU1, ADCLM3, ADER22, ADMRU, ADMS12, CUCB6, OSGL3, OXI04, ORVK4, OTX06, UCRS1, UCRS2, DN78, DN79, RQJN1, RQJN2, RQJN3, RQJN4, RQJN5, OTX30, PCB15, PCB16, PCB17, DLJN1, DLJN2, DLJN3, DLJN4, DLJN5, DLJN6, DLJN7, DLJN8, DLJN9, DLJNA, DLJNB, DLJNC, DLJND, DLJNE, DLCU1, DLCU2, DLRF1, DLRC1, DLXC1, DLAC1, SDMS1, SDMS2, SDMS3, SDMS4, SDMS6, SDMS8, BCRC3, RQNL1, RQNL2, RQNL3, RQNL4, RQNL5, RQNL6, DBNL1, SDCU1, SDCU2, SDCU3, SDCU4, KRSD1, KRSD2, KRSD3, KRSD4, KRSD5, KRSD6, CJMT4, CJMT8]
     overview: |
       Multi-core Raft replication
@@ -5296,8 +5296,8 @@ requirements:
       while versions are mixed): `open-pryv.io/INSTALL.md`, "Upgrading
       the bundled rqlite (9.x to 10.x)".
 
-      **rqlite 10.11.1 (open-pryv.io 2.0.0-rc.114, not yet released at
-      this walk; 10.7.5 from 2.0.0-rc.90 to rc.113).** No data-directory
+      **rqlite 10.11.1 (open-pryv.io 2.0.0-rc.114; 10.7.5 from
+      2.0.0-rc.90 to rc.113).** No data-directory
       step in either direction: 10.7.5 and 10.11.1 nodes replicate,
       forward and send each other snapshots, so a cluster is upgraded one
       core at a time (non-voters first, the leader last) and rolled back
@@ -5310,8 +5310,8 @@ requirements:
       stays yours: the order, the checks between cores, and no join,
       removal or change of role while versions are mixed.
 
-      **The CA holder for node certificates (open-pryv.io 2.0.0-rc.114,
-      not yet released at this walk).** Node certificates live
+      **The CA holder for node certificates (open-pryv.io
+      2.0.0-rc.114).** Node certificates live
       `cluster.ca.nodeCertDays` (30 days by default) and every core renews
       its own through the core that holds the cluster CA: down longer
       than two thirds of that lifetime (20 days by default), the other
