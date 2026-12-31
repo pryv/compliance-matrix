@@ -957,7 +957,16 @@ Pattern 3. What it means for the consent record:
   members the roster of an open link; it tells a member nothing a
   single-use invite's `acceptedBy` did not already (who accepted, the
   invite, the state). Relationships accepted before that release have
-  none, and none is written for them later.
+  none, and none is written for them later. Its id is computable (`cmcrl_`
+  and a digest of the scope stream and the counterparty): from open-pryv.io
+  2.0.0-rc.115 (not released yet) an access that cannot read it is answered
+  `404 unknown-resource` on every by-id call, as for an id that holds
+  nothing, and its deletion record goes only to the personal token and to an
+  access reading the whole store that also reads `:_cmc:apps`; the deletion
+  records of the ledgers and keys go to the personal token only `[CPI2]`,
+  `[CPI5]`, `[DLS8]`. The channel streams and the access names of a
+  relationship are judged the same way (`[CPS2]`, `[CPN1]`); see
+  `iso-27001.A.8.3`, "Ids a caller can compute".
 - **A single-use invite pairs one relationship, retries included**
   (open-pryv.io 2.0.0-rc.101, master `715f193d` and `b0b46f97`). A
   consumed single-use link records

@@ -14197,6 +14197,148 @@ Section B:
 - **B.3, B.4**: none (no new engine, no new primitive).
 - **B.2, B.5 to B.10**: none.
 
+**Walked 2026-12-31 for the Let's Encrypt exposure tooling** (open-pryv.io
+branch `fix/acme-exposure-tooling`, head `e60ac13d3`, being merged to
+master at this walk; same release, after 2.0.0-rc.114, not released). No
+tier shift, no `planned:` chips involved.
+- **Revocation and account deactivation:** `bin/certificates.js retire
+  --account <url> --yes` deactivates the named ACME accounts of the
+  platform store's account row, each at its directory (RFC 8555, section
+  7.3.6; a bare `--account` with `--yes`, or a URL not in the row, is
+  refused); `retire --certificates <folder> --yes` revokes the former
+  certificates set aside, reason `keyCompromise`, each request signed
+  with the certificate's own key, and refuses (nothing done) a
+  certificate stored as live, served by this core (`letsEncrypt.tlsDir`,
+  `http.ssl.certFile`), whose hostname has no served file, or whose names
+  have no certificate row yet; an expired one is left out. Without
+  `--yes` both print the plan and exit 2; a CA refusal is reported and
+  the other acts done (exit 1). Code: `bin/certificates.js`,
+  `components/business/src/acme/AcmeClient.ts` (`deactivateAccount`,
+  `revokeCertificate`), `components/business/src/acme/formerCertificates.ts`.
+- **Platform trail:** two new audit method ids in
+  `components/audit/src/apiMethods/adminOps.ts` (`CLI_ACTS`):
+  `admin.cli.certificates.revoke` (reason, directory, per certificate its
+  serial, names, end of validity, outcome) and
+  `admin.cli.certificates.deactivate` (per account its directory, URL,
+  outcome), never a key; the tool is refused before any act when it
+  cannot write the record, and exits 3 when a record after an act was not
+  written (the refusal path has no test of its own at this walk; code
+  `bin/certificates.js`).
+- **Narrower drops and status:** `drop --yes --hostname <name>` (one
+  certificate row), `drop --yes --account-only` (the account row alone,
+  the certificate rows kept); `status` prints each stored account URL and
+  the fingerprints of the two at-rest keys.
+- **Fingerprints on decoded bytes:** `letsEncrypt.atRestKey`,
+  `letsEncrypt.atRestKeyPrevious` and `accountErasure.ledger.hmacKey` in
+  `secretFingerprints` (`GET /system/admin/cores`, the portal's drift
+  view, `status`); a core of an earlier release shows another value for
+  the same key until every core is upgraded.
+- **CAA guard:** `dns-caa-blocks-certificates` (`POST
+  /system/admin/dns/records`, `/reg/records`) judges RFC 8657
+  `accounturi` pins against the stored account of the directory in use
+  (no stored account: the CA name alone, as before); the 409 `data` names
+  `pinned` and `accounts`.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| iso-27001 | A.8.24 | rc.114 paragraph corrected (no longer "no command revokes"); new paragraph "After an exposure of the keys": retire, refusals, narrower drops, status, fingerprints on decoded bytes, what stays yours | `CRTV1`..`CRTV7`, `CRTC7`..`CRTC9`, `ACFC1`..`ACFC6`, `ACMK4`, `ACMK5`, `PLCF5` |
+| iso-27001 | A.8.15 | new paragraph "Former certificates revoked, ACME accounts deactivated": the two acts, refused without the record, exit 3 | `CRTV1`, `CRTV4`, `CRTV5` |
+| iso-27001 | A.8.20 | new paragraph "CAA records pinning the platform's ACME account": the guard on `accounturi`, the recipe, what stays yours | `CAAP1`..`CAAP3`, `DNSZ19`, `DNCA1` |
+| iso-27001 | A.8.2 | `dns:zone` guard sentence: the pins judged | `DNSZ19` |
+| iso-27001 | A.8.9 | "Files report and secret drift": fingerprints of the two at-rest keys and the ledger key on decoded bytes, mixed-release note | `PLCF5`, `PLCF6` |
+| hipaa-security | 164.312(b) | platform trail paragraph: the two acts after the rc.115 retention record | `CRTV5` |
+| hipaa-security | 164.308(a)(7)(ii)(B) | rebuild paragraph: `drop --account-only`, `retire` after an exposure | `CRTC8`, `CRTV1`, `CRTV4` |
+
+Also updated: `docs/pryv-primitives.md` (`encryption-at-rest-secrets`: a
+bullet on the revocation and deactivation; "DNS zone": the CAA pins).
+
+Walked without change: `hipaa-security.164.312(e)(1)` and
+`164.312(a)(2)(iv)`, `hds.Activity.3.cryptography` (they cite `letsEncrypt.atRestKey` as a
+setting held in the core's files; unchanged), `iso-27001.A.5.17` (the
+cluster credentials' boot-line fingerprints, not `secretFingerprints`),
+`hipaa-security.164.308(a)(8)` (the configuration digest, not the
+fingerprint values), `gdpr.Art.30` (the new records name no data subject).
+
+Section B:
+- **B.1** (API methods): no new API method or route. Two new audit method
+  ids: `admin.cli.certificates.revoke`, `admin.cli.certificates.deactivate`
+  (platform trail, written by the CLI). One changed behaviour of an
+  existing route's guard: `dns-caa-blocks-certificates` on `POST
+  /system/admin/dns/records` and `/reg/records` judges `accounturi` pins
+  (same error id and status, `data.pinned` and `data.accounts` added).
+- **B.11** (security-relevant config, platform DB, backup): no new config
+  key; the fingerprints of three existing secrets change value (decoded
+  bytes); the account rows unchanged (`accountUrl` read from their public
+  part); no backup change.
+- **B.3, B.4**: none (no new engine, no new primitive).
+- **B.2, B.5 to B.10**: none.
+
+**Walked 2026-12-31 for the CMC ids a caller can compute** (open-pryv.io
+2.0.0-rc.115, not released: master `e13dbcea8`, `f9f9db295`, `49fdc3978`,
+`246f702fa`, `d8df3fdac`, not walked until now, then branch
+`fix/cmc-deletions-wholestore`, head `cd3c4399e`, commit `8da0815d8`,
+being merged to master at this walk; same release, after 2.0.0-rc.114).
+No tier shift, no `planned:` chips involved.
+- **By-id answers:** the CMC relationship record (`consent/relationship-cmc`,
+  id `cmcrl_` + a digest of the scope stream and the counterparty)
+  answers `404 unknown-resource` to an access that cannot read it on every
+  call naming an event by id (`events.getOne`, `.update`, `.delete`,
+  `.deleteAttachment`, attachment download, preview, HF series reads and
+  writes), exactly as an id that holds nothing (was `403 forbidden`);
+  random ids keep `403` `[CPI1]`..`[CPI4]`, `[HFX4]`, `[PVX4]`.
+- **Channel streams** (`<scope>:chats:<counterparty-slug>`,
+  `<scope>:collectors:<counterparty-slug>`, their parents): answered as an
+  absent stream to an access that cannot read them (`400
+  unknown-referenced-resource` / `404 unknown-resource`; a `create-only`
+  lister keeps `403`) `[CPS1]`..`[CPS5]`.
+- **Relationship access names** (`cmc-back-channel-*`,
+  `cmc:<x>:<y>@<z>`, `cmc-member:<x>:<y>@<z>`): refused on their shape for
+  every token, whether such an access exists or not (`400
+  invalid-operation`, `data.id` `cmc-reserved-access-name`), in
+  `accesses.create`, `accesses.update`, an accept's `content.accessName`
+  and `POST /reg/access` `cmcInvites[].accessName` `[CPN1]`..`[CPN3]`,
+  `[HA3R]`.
+- **Deletion records** (the refinement of `8da0815d8`): a deletion record
+  at a computable id (a relationship record) is given to the personal
+  token, and to an access reading the whole store only when it reads
+  `:_cmc:apps`; any other access gets `404 unknown-resource` and no entry
+  in the deletions listing (`events.get` with `modifiedSince` and
+  `includeDeletions`); the deletion records of the plugin's hidden events
+  (ledgers, keys) go to the personal token only. Between `f9f9db295` and
+  `8da0815d8` only the personal token got them; before `f9f9db295` every
+  access reading the whole store did. Code:
+  `components/business/src/accesses/computableEventIds.ts`
+  (`computableEventHomeStreamId`),
+  `components/api-server/src/methods/streams/ReadableDeletionsStream.ts`
+  `[CPI5]`, `[DLS8]`.
+
+| Scope | Ref | What changed | Tests added |
+|---|---|---|---|
+| iso-27001 | A.8.3 | new paragraph "Ids a caller can compute" (by-id answers, channel streams, access names, deletion records, what stays yours); hidden regions sentence: the CMC ledgers' and keys' deletion records to the personal token only | `CPI1`..`CPI5`, `HFX4`, `PVX4`, `CPS1`..`CPS5`, `CPN1`..`CPN3`, `HA3R`, `DLS8` |
+| hipaa-security | 164.312(a)(1) | new paragraph "Ids a caller can compute" | `CPI1`, `CPI2`, `CPI4`, `CPI5`, `CPS2`, `CPN1`, `DLS8` |
+
+Also updated: `context/cmc-consent-primitives.md` ("The relationship
+record": its computable id, the by-id answer, who gets its deletion
+record).
+
+Walked without change: `context/code-security-review-2026.md` (the
+"deletion records only for an access reading the whole store" line
+records the rc.50 change, still true for random ids), the `gdpr.Art.7`
+relationship record paragraphs (they describe what the record holds and
+who reads it live; unchanged), `docs/pryv-primitives.md` (the
+CMC primitive lists no answer codes), `context/event-history.md` (the
+deletion records' content and retention, not who gets them).
+
+Section B:
+- **B.1** (API methods): no new API method or route. One new error data
+  id: `cmc-reserved-access-name` (under `invalid-operation`). Changed status
+  codes on existing methods (BREAKING for some clients): `403 forbidden`
+  becomes `404 unknown-resource` or `400 unknown-referenced-resource` at
+  the computable ids, and the deletion records at those ids are withheld
+  from accesses that could not read the record live.
+- **B.3, B.4**: none (no new engine, no new primitive).
+- **B.2, B.5 to B.11**: none.
+
 ## Section C: Maintenance reminders
 
 - **Quarterly review**: run a full pass of authored rows and check

@@ -943,6 +943,20 @@ per-key purpose label (TLS certificate and ACME account keys: from
   a fresh issuance after an exposure (recorded as
   `admin.cli.certificates.delete`) `[CRTC2]`..`[CRTC4]`.
 
+- **After an exposure: revocation and account deactivation**
+  (open-pryv.io 2.0.0-rc.115, not released yet): `bin/certificates.js
+  retire --account <url> --yes` deactivates the named ACME accounts of
+  the account row (RFC 8555, section 7.3.6) and `retire --certificates
+  <folder> --yes` revokes the former certificates set aside (reason
+  `keyCompromise`, signed with each certificate's own key), refusing a
+  certificate still live or served; recorded in the platform trail as
+  `admin.cli.certificates.deactivate` / `.revoke` (URLs, serials, names,
+  outcomes, never a key; refused before any act when the record cannot be
+  written) `[CRTV1]`..`[CRTV7]`. `drop --yes --hostname <name>` and `drop
+  --yes --account-only` narrow a drop `[CRTC7]`, `[CRTC8]`; `status`
+  prints the stored account URLs and the fingerprints of the two at-rest
+  keys, computed on their decoded bytes `[CRTC9]`, `[PLCF5]`.
+
 - **The key root** (open-pryv.io 2.0.0-rc.108): every key derived without a dedicated setting (stored
   tokens and session ids, TOTP secrets, the erasure ledger, transfer
   identities and links, store-key hashes, SMS destination counters,
@@ -1665,7 +1679,9 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   files to the platform store need `dns:zone` (owner only, scope platform,
   recent second factor); guards refuse a write while a core of an earlier
   release runs (`dns-cores-not-ready`), a CAA set stopping the platform's own
-  certificate renewal (`dns-caa-blocks-certificates`) and an NS set delegating
+  certificate renewal (`dns-caa-blocks-certificates`; from rc.115 the RFC 8657
+  `accounturi` pins are judged against the stored ACME account of the
+  directory in use `[DNSZ19]`) and an NS set delegating
   away (`would-lock-out`) unless acknowledged; `GET /system/admin/dns/zone` and
   `POST /system/admin/dns/refresh` (`dns:read`, method ids
   `system.dnsZone.get` / `.refresh`) show what a core serves and a digest to

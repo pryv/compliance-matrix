@@ -701,7 +701,7 @@ requirements:
     pryv_primitives: [backup-restore, multi-core-mTLS, letsEncrypt-integration]
     config_keys: [cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses, cluster.ca.nodeCertDays, cluster.ca.url, letsEncrypt.atRestKeyPrevious]
     docs: [customer-resources/backup.md, customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue, customer-resources/single-node-to-cluster.md#upgrading-a-multi-core-platform-to-200-rc114, customer-resources/single-node-to-cluster.md#removing-a-core-remove-core, customer-resources/single-node-to-cluster.md#rolling-back-to-a-release-before-200-rc114, customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious]
-    tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB, BE8J3, BE8J4, BE8J7, CJMT4, CJMT8, RMCR1, RMCR4, ARKP1, ARKP10, CRTC3, ARKP16]
+    tests: [BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB, BE8J3, BE8J4, BE8J7, CJMT4, CJMT8, RMCR1, RMCR4, ARKP1, ARKP10, CRTC3, ARKP16, CRTC8, CRTV1, CRTV4]
     overview: |
       Two layers Pryv gives you, covering different data: (1) cold
       restore from `bin/backup.js --restore`, the only recovery path
@@ -744,7 +744,14 @@ requirements:
       `request-cert`). The Let's Encrypt rows survive a change of
       `letsEncrypt.atRestKey` with `letsEncrypt.atRestKeyPrevious`
       `[ARKP1]`, `[ARKP10]`; after a lost key, `bin/certificates.js drop`
-      lets the renewer issue afresh `[CRTC3]`, `[ARKP16]`. The bundled
+      lets the renewer issue afresh `[CRTC3]`, `[ARKP16]`. From
+      open-pryv.io 2.0.0-rc.115 (not released yet) `drop --yes
+      --account-only` removes the ACME account row alone, every core
+      keeping its certificates while a new account is registered at the
+      next issuance, and after an exposure `retire` deactivates the
+      former ACME account and revokes the former certificates without an
+      ACME client of yours `[CRTC8]`, `[CRTV1]`, `[CRTV4]`; see
+      `iso-27001.A.8.24`. The bundled
       rqlite becomes 10.11.1, upgraded and rolled back one core at a time
       with no data-directory step (`open-pryv.io/INSTALL.md`, "From 10.7.5
       to 10.11.1").
@@ -893,7 +900,7 @@ requirements:
     pryv_primitives: [access, permissions, system-streams, delegation, CMC]
     docs: [customer-resources/auth-oauth2.md, guides/cross-account-messaging.md]
     config_keys: [cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.maxInFlightPerMembership, cmc.memberAccess.allowNameOnly, cmc.retryLoop.enabled, oauth.clientRevokeCheckSeconds, oauth.audienceBoundSessions, adapterRoutes, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.reach.enabled, cmc.reach.sameCoreOnly, cmc.reach.maxTtl, cmc.reach.maxLivePerGrant, accesses.childClip]
-    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3, GAB1, GAB2, GAB3, GAB6, HMA05, VRNM1, OLNC5, OLNC7, OLNC8, OLNC9, OLNC15, OLNC16, OLNC20, OLNC23, OLNC25, OLNC27, OAXE4, OAXE5, OAXE7, OAXE11, OAXE12, OAXE13, OAXE17, OAXE18, OAXE19, OAXE25, CCG1, CCG2, CCG4, CCG6, CCG8, CCG12, CCB8, RFO5, RFO8, RFO13, RFO13B, RRO5, RRM5, RAS1, RAS3, RAS6A, RST1, RST3, RST4, RST5, RST7, RSW1A, RSW3A, RSW4A, RSW4B, AXM1, AXM2, AXM6, AXM7, ABND1, ABND2, ABND9, ABND5, ABND6, ABND7, RCAP1, RCAP2, RCAP3, RCAP4, RCAP5, RCAP6, ROR1, ROR3, RSW9, RRX1, CCUT, CCU19, CCU20, CCU25, CCU31, ACCV10E]
+    tests: [AA01, AA02, ACCP, DCH01, DCH03, DCH12, DCH15, DCH16, DCH17, DCH18, DCH21, DCH23, OE27, CN62, CN63, CN65, CH07, CH10, MAAC, CMCGA, CMCMA, GA01, GA10, GA11, GA12, GA14, GA15, GA16, GA17, MA20, MA22, GA24, GA31, MB10, MB12, MB13, CNRP1, CNRP6, CNRP7, DSC05, ASA1, ASA2, ASA3, ASA6, CNM2B, RQ32, SMV1, SMV4, OE31, OSUB1, OSUB3, ACSW1, ACSW2, OACR1, OACR2, AL13, OPSE5, OPUE2, OPAL2, ORF1, OTX05, OTXE04, OTXE02, WRHD, WRR1, WRP1, WRD1, WRFD, WRF1, WRF2, WRF3, WRF4, WRF5, SRC7, SRC8, SRD7, DLI1, DLI2, CRFS, CRF1, CRF2, CRF3, CRF4, HMA19, HMA20, HMA21, GA1C, RVGT1, RVGT2, HRRP4, HRRP5, RQRF1, MBCH1, MBCH2, MBCH7, MBCH8, MBCHB, HRAP1, HRAP2, HRAP3, HRAP4, HRAP6, HRAP7, DCN1, DCN2, DCN3, DCN4, DCN5, DCN6, DNT1, DNT2, DNT3, DRAP1, DRAP2, DFRG1, DFRG2, SLGC1, SLGC2, SLGC3, SLGC5, SLGC8, SLGC9, SLGCD, SLGCE, SLGCF, SLGCG, SLGCL, SLGCT, CSERD1, CSERD2, DDK11, DDK12, PFI1, PFI2, PFI3, FSRT1, FSRT2, FSRT3, FSRT4, SCFB1, ZFRF1, ZFRF2, ZSCM1, ZSCM2, ZSCM3, ZSCM4, ZSCE1, ZSCE2, ZSCE3, COSI1, COSI2, ZRVS3, HARP1, HARP2, HARP3, ZKRW1, ZKRW2, ZKFS1, ZKFS2, ZKFS3, ZKIR1, ZKIR2, ZKIR3, ZRVM1, ZRVS1, DEU04, DEU05, DEU06, DUPG1, DUPG2, DUPG3, DUPG4, DUPG5, DDG05, DCRC1, DCRC2, DCRC, DCRC5, DCOL1, PCSX3, PCSX5, PSV3, PSV8, DVER01, DVF01, DVF02, DV2C1, DV2C2, DAUD1, DAUD2, DAUD3, DRET1, DRET2, DRET3, DRET4, DRET5, DCRC6, DCRC7, DRO01, DRO02, DRO03, DRO04, DRO05, HDN3, HDN4, HDN5, HDN6, HDN7, HDN8, HDN9, HDNA, HDNB, HDNC, HDND, HDNE, HDNF, HDNG, HDNH, HDNI, HDNJ, HDNK, HDNO, HDNP, HFX3, NMR1, NMR2, NMR3, NMR4, NMR5, NMR6, NMR7, NMR8, NMR9, NMRA, NMRB, NMRC, NMRD, NMRE, NMRF, NMRG, PVX3, GAB1, GAB2, GAB3, GAB6, HMA05, VRNM1, OLNC5, OLNC7, OLNC8, OLNC9, OLNC15, OLNC16, OLNC20, OLNC23, OLNC25, OLNC27, OAXE4, OAXE5, OAXE7, OAXE11, OAXE12, OAXE13, OAXE17, OAXE18, OAXE19, OAXE25, CCG1, CCG2, CCG4, CCG6, CCG8, CCG12, CCB8, RFO5, RFO8, RFO13, RFO13B, RRO5, RRM5, RAS1, RAS3, RAS6A, RST1, RST3, RST4, RST5, RST7, RSW1A, RSW3A, RSW4A, RSW4B, AXM1, AXM2, AXM6, AXM7, ABND1, ABND2, ABND9, ABND5, ABND6, ABND7, RCAP1, RCAP2, RCAP3, RCAP4, RCAP5, RCAP6, ROR1, ROR3, RSW9, RRX1, CCUT, CCU19, CCU20, CCU25, CCU31, ACCV10E, CPI1, CPI2, CPI4, CPI5, CPS2, CPN1, DLS8]
     overview: |
       Per-stream permissions are enforced at every API call; an access
       can read or write only the streams its `permissions[]` lists, at
@@ -1251,6 +1258,25 @@ requirements:
       by a producer with `create-only` or `contribute` on one stream of
       a series event (no content returned), and `streams.delete` within
       its `manage` scope. See `iso-27001.A.8.3`.
+
+      **Ids a caller can compute** (open-pryv.io 2.0.0-rc.115, not
+      released yet; see `iso-27001.A.8.3`). The relationship record of
+      cross-account consent (`consent/relationship-cmc`), the channel
+      streams of a relationship and the names of its accesses have ids a
+      caller can derive from a scope and a counterparty. An access that
+      cannot read them is answered as for an id that holds nothing
+      (`404 unknown-resource` for the record on every by-id call, the
+      absent-stream answers for the channels, the access names refused on
+      their shape for every token), so an access of the account cannot
+      learn whether a patient has a relationship with a given person
+      `[CPI1]`, `[CPI2]`, `[CPI4]`, `[CPS2]`, `[CPN1]`. The deletion record
+      of a relationship record is given to the personal token, and to an
+      access reading the whole store only when it also reads the app
+      scopes (`:_cmc:apps`); any other access gets `404` and no entry in
+      the deletions listing, and the deletion records of the plugin's
+      ledgers and keys go to the personal token only `[CPI5]`, `[DLS8]`
+      (branch `fix/cmc-deletions-wholestore` head `cd3c4399e`, being
+      merged to master at this walk).
 
       **Forced streams handed down** (open-pryv.io 2.0.0-rc.102,
       `e289f52e`). Up to 2.0.0-rc.101 a
@@ -1885,7 +1911,7 @@ requirements:
     pryv_primitives: [audit, audit-chain, audit-event-stream, external-id-index, platform-administrators, managed-storage]
     docs: [customer-resources/admin-audit.md, customer-resources/audit-setup.md, guides/audit-logs.md]
     config_keys: [accesses.deletionRecords.retentionDays, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, audit.platformTrail.filter, managedStorage.active, audit.platformTrail.retentionDays, audit.chain.active, audit.chain.checkpoint.everyRows, audit.chain.checkpoint.everySeconds, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.keyId, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand, audit.accountTrails.retentionDays, versioning.deletionRecords.retentionDays]
-    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, EDP12, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK, SCRM1, RMCR1, RMCRC, CRTC4]
+    tests: [MGS1, MGS5, MGS6, MGN1, MGN6, MGW3, MGO8, MGA1, EDP12, SYAU1, SYAU2, SYAU3, SYAU4, SYAU5, SYAU6, SYAU8, SYAU9, SYAU12, SYAU13, SYAU14, SYAU18, SYAU20, ADMR7, ADMR9, AT01, AT02, AT51, AT52, AT53, AT61, AT65, OE07, DCH05, GA10, GA20, GA22, GA30, MA41, ADP1, ADR5, XIDAR1, XIDG1, OXN02, OPUE2, OPIU3, OXI06, OTX03, OCMDE13, ORL12, OPAL2, AUAB3, OPUE22, AUG1, AUG2, AUG3, QK5F, ASM1, ASM2, ASM4, ASM9, SKMC, RIDL3, RIDL4, RIDL5, ADCLI, BAUF1, BAUF2, ALRC1, ALRC2, ALRC7, ALRS3, ALRW2, IPAU1, IPAU2, IPAU4, IPAU5, IPAU6, IPAUA, AGPE1, AACR1, AACR2, AACR3, AACR4, AACR5, AACR6, AACR7, AACR8, AACR9, AACRA, AACRB, AACRC, AACRD, AACRE, AADL1, AADL2, AADL3, AADL4, AADL5, AADL6, AADL7, AADL8, AADL9, AADLA, AADLB, AADLD, AADLF, ADSW17, ADSW28, AARS1, AARS2, AARS3, AARS4, AARS5, AARS6, AARS7, AARS8, AARS9, AARSA, AARSC, AARSD, AARSF, MBCH5, MBCH7, MBCH9, RLRC4, RLRC5, RLRC7, DNSZ10, DC11, DC12, PTRT2, PTRT4, PTRT5, PTRE6, PTRP2, PTRP4, ELAC2, MC02C, MA67, PDX14, SYAU25, MCCU2, HASR1, HASR2, ASUR7, ASUR8, ASUL1, ADAR1, ADAR2, ADAR9, ADAR10, PCH7, PCHA4, PCK12, PCR7, PCK16, PCK18, SYPC29, SYPC30, ACH01, ACH02, ACH07, ACH10, ACHV1, PGCL1, ACV01, ACV05, ACVU1, ACCL1, ACCL5, ACKP1, ACKP4, ACCK1, ACPA1, ACRS1, SYPC31, PCR12, PCK23, ATRC1, ATRC2, ATRC3, ATRC4, ATRC8, AAPR1, AAPR14, AAPR15, AATP8, AATP10, AAPU2, AAPU4, PSRW7, PSCL3, PSSO4, PSOH4, PSRK4, PSECL5, OLNC18, OAXE21, CCG11, CCG1, RAS10, RRM13, PSSK6, PSSK7, PSKR1, KREA1, KREA3, ABND1, AUS07, BTRK, SCRM1, RMCR1, RMCRC, CRTC4, CRTV5]
     overview: |
       Pryv's per-user audit log records the API calls made on an account
       (over HTTP, batch and socket.io; not high-frequency series or
@@ -2415,7 +2441,13 @@ requirements:
       is recorded after the removals as
       `admin.eventDeletionRecords.pruned` (subject `system`, the
       retention and counts only, no account nor event id; not written
-      with the audit off) `[EDP12]`; see `164.316(b)(2)(i)`. Guide:
+      with the audit off) `[EDP12]`; see `164.316(b)(2)(i)`. In the same
+      release `bin/certificates.js retire` records the revocation of
+      former certificates as `admin.cli.certificates.revoke` (serials,
+      names, end of validity, outcomes) and the deactivation of ACME
+      accounts as `admin.cli.certificates.deactivate` (account URLs,
+      outcomes), never a key, and is refused before any act when it
+      cannot write the record `[CRTV5]`; see `iso-27001.A.8.15`. Guide:
       "Administration audit trail" on the developer site.
 
       **Managed store (open-pryv.io 2.0.0-rc.97; off unless you set
