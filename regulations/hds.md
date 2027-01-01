@@ -179,7 +179,7 @@ retained `class/format` semantics (data-types schemas), and keeps
 per-event version history when you set
 `versioning.forceKeepHistory: true` (off by default; with
 `versioning.deletionMode: keep-nothing`, the default, a deleted
-event's history is removed with it; from open-pryv.io 2.0.0-rc.115, not released yet, what a deleted event kept is
+event's history is removed with it; from open-pryv.io 2.0.0-rc.115, what a deleted event kept is
 also removed after `versioning.deletionRecords.retentionDays` when
 you set it above 0, the default 0 keeping it until the account is
 deleted, each pass that removed records being recorded in the

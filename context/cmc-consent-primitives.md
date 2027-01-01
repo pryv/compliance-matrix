@@ -959,7 +959,7 @@ Pattern 3. What it means for the consent record:
   invite, the state). Relationships accepted before that release have
   none, and none is written for them later. Its id is computable (`cmcrl_`
   and a digest of the scope stream and the counterparty): from open-pryv.io
-  2.0.0-rc.115 (not released yet) an access that cannot read it is answered
+  2.0.0-rc.115 (released 2026-12-31) an access that cannot read it is answered
   `404 unknown-resource` on every by-id call, as for an id that holds
   nothing, and its deletion record goes only to the personal token and to an
   access reading the whole store that also reads `:_cmc:apps`; the deletion

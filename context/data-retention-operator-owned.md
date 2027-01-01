@@ -48,9 +48,8 @@ streams.** (Whole accounts: account auto-deletion, since
   `accesses.deletionRecords.retentionDays` ago (default 0: kept
   until the account is deleted). That purge touches access
   records only, never events, streams or audit rows; past it an
-  audit row names such an access by id only. The release after
-  open-pryv.io 2.0.0-rc.114 (merged on master `156711c68`, not
-  released yet) adds the same kind of opt-in purge for the
+  audit row names such an access by id only. open-pryv.io
+  2.0.0-rc.115 (released 2026-12-31) adds the same kind of opt-in purge for the
   deletion records of events (what a deleted event leaves so that
   `events.get` with `modifiedSince` and `includeDeletions` tells
   syncing clients of the deletion):

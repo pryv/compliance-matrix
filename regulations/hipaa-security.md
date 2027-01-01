@@ -747,7 +747,16 @@ guides. The bootstrap CLI (`bin/bootstrap.js new-core`) issues an
 encrypted bundle with the cluster CA + rqlite TLS material; the
 joining core boots via `bin/master.js --bootstrap`. Lets-Encrypt
 certificates replicate across the cluster via rqlite keys, so a
-surviving core can serve TLS without re-issuing.
+surviving core can serve TLS without re-issuing. From open-pryv.io
+2.0.0-rc.115 `new-core` refuses to issue a bundle while the
+platform store holds no row for a value the joining core's first
+boot requires, or cannot be read, so a core rebuilt from a fresh
+install no longer fails its first boot with its token spent: seed
+the store from a running core first (the portal's "Take over from
+the files", `bin/platform-config.js seed`), or pass
+`--allow-unseeded-store` when the rebuilt core's own files set
+those values `[BNCU1]`, `[BNCU3]`, `[BNUS1]`, `[BNUS4]`; see
+`iso-27001.A.8.9`.
 
 **Rebuilding a core, from open-pryv.io 2.0.0-rc.114.** The bundle (version 8) carries no
 platform secret and no node key: the rebuilt core generates its
@@ -772,7 +781,7 @@ every core (`cluster.ca.nodeCertDays: 365`, then `reissue-cert` /
 `letsEncrypt.atRestKey` with `letsEncrypt.atRestKeyPrevious`
 `[ARKP1]`, `[ARKP10]`; after a lost key, `bin/certificates.js drop`
 lets the renewer issue afresh `[CRTC3]`, `[ARKP16]`. From
-open-pryv.io 2.0.0-rc.115 (not released yet) `drop --yes
+open-pryv.io 2.0.0-rc.115 `drop --yes
 --account-only` removes the ACME account row alone, every core
 keeping its certificates while a new account is registered at the
 next issuance, and after an exposure `retire` deactivates the
@@ -875,7 +884,7 @@ not join at all. See `iso-27001.A.8.14`.
 
 **Evidence**
 
-- tests: BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB, BE8J3, BE8J4, BE8J7, CJMT4, CJMT8, RMCR1, RMCR4, ARKP1, ARKP10, CRTC3, ARKP16, CRTC8, CRTV1, CRTV4
+- tests: BKSR, BUNDLEENC, BKIC1, BKIC2, BKC7, UASF1, UASF2, BKSM2, BKSM4, BKIS3, RSFC1, RSFC2, RSFC3, BNEV1, AARS1, AARS2, AARS5, AARS7, AARSC, AARSD, AARSE, AARSG, RSCL1, RSCL2, RSCL3, RSCL4, RSCL5, BKUA1, BKUA2, BQMA1, APBF1, APBF2, DLJN4, DLJN6, DLJNA, DLJNB, BE8J3, BE8J4, BE8J7, CJMT4, CJMT8, RMCR1, RMCR4, ARKP1, ARKP10, CRTC3, ARKP16, CRTC8, CRTV1, CRTV4, BNCU1, BNCU3, BNUS1, BNUS4
 - docs: customer-resources/backup.md, customer-resources/single-node-to-cluster.md#node-certificates-lifetime-renewal-and-reissue, customer-resources/single-node-to-cluster.md#upgrading-a-multi-core-platform-to-200-rc114, customer-resources/single-node-to-cluster.md#removing-a-core-remove-core, customer-resources/single-node-to-cluster.md#rolling-back-to-a-release-before-200-rc114, customer-resources/ssl-certificate.md#rotating-the-at-rest-key-letsencryptatrestkeyprevious
 - config keys: cluster.discoveryEnabled, letsEncrypt.certRenewer, storages.engines.rqlite.joinAddresses, cluster.ca.nodeCertDays, cluster.ca.url, letsEncrypt.atRestKeyPrevious
 - primitives: backup-restore, multi-core-mTLS, letsEncrypt-integration
@@ -1287,8 +1296,8 @@ by a producer with `create-only` or `contribute` on one stream of
 a series event (no content returned), and `streams.delete` within
 its `manage` scope. See `iso-27001.A.8.3`.
 
-**Ids a caller can compute** (open-pryv.io 2.0.0-rc.115, not
-released yet; see `iso-27001.A.8.3`). The relationship record of
+**Ids a caller can compute** (from open-pryv.io 2.0.0-rc.115; see
+`iso-27001.A.8.3`). The relationship record of
 cross-account consent (`consent/relationship-cmc`), the channel
 streams of a relationship and the names of its accesses have ids a
 caller can derive from a scope and a counterparty. An access that
@@ -1302,9 +1311,7 @@ of a relationship record is given to the personal token, and to an
 access reading the whole store only when it also reads the app
 scopes (`:_cmc:apps`); any other access gets `404` and no entry in
 the deletions listing, and the deletion records of the plugin's
-ledgers and keys go to the personal token only `[CPI5]`, `[DLS8]`
-(branch `fix/cmc-deletions-wholestore` head `cd3c4399e`, being
-merged to master at this walk).
+ledgers and keys go to the personal token only `[CPI5]`, `[DLS8]`.
 
 **Forced streams handed down** (open-pryv.io 2.0.0-rc.102,
 `e289f52e`). Up to 2.0.0-rc.101 a
@@ -1649,9 +1656,10 @@ value (no stored data changes), then set a new
 `auth.adminAccessKey` on every core; the derived keys stay the same
 `[KRAC1]`, `[KRT2]`. A rotation in the wrong order (the admin key
 changed while `auth.keyRoot` is unset) is refused at start rather
-than silently breaking TOTP sign-in `[KRG2]`. Until `auth.keyRoot`
-is set the core warns at every start; it becomes mandatory in a
-later release. Procedure: "The key root and rotating the admin
+than silently breaking TOTP sign-in `[KRG2]`. Up to 2.0.0-rc.111 a
+core without `auth.keyRoot` warned at every start; from
+2.0.0-rc.112 the key root is mandatory (see 164.312(a)(2)(iv)).
+Procedure: "The key root and rotating the admin
 key" on the developer site; the server's `SINGLE-TO-MULTIPLE.md`,
 "Rotating the admin key".
 
@@ -2489,7 +2497,7 @@ renewal of a node certificate are recorded (`system.cores.join`,
 (refused when the record cannot be written) `[SCRM1]`, `[RMCR1]`,
 `[RMCRC]`, and `bin/certificates.js drop` as
 `admin.cli.certificates.delete` (row keys and hostnames, never a
-key) `[CRTC4]`; see `iso-27001.A.8.15`. From open-pryv.io 2.0.0-rc.115 (`5d608d531`, not released yet) each
+key) `[CRTC4]`; see `iso-27001.A.8.15`. From open-pryv.io 2.0.0-rc.115 each
 daily pass of the event deletion records retention
 (`versioning.deletionRecords.retentionDays`) that removed records
 is recorded after the removals as
@@ -2656,9 +2664,27 @@ still replaces the content whole: two clients editing the same
 event's content concurrently is last-writer-wins, which your app
 resolves if it matters.
 
+**Text that cannot be stored as sent is refused** (from
+open-pryv.io 2.0.0-rc.115). Up to 2.0.0-rc.114 a lone UTF-16
+surrogate in an event's `description` or a stream name was stored
+with U+FFFD in its place, so the stored event no longer matched its
+`integrity`; on PostgreSQL one in `content`, `clientData`, an access
+name or the profile, or a NUL character, answered `500`, and SQLite
+stored the value as sent. Every call now refuses a lone surrogate or
+a NUL in its parameters, at any depth and on every transport, with
+`400 invalid-parameters-format` before anything is written, and
+after the refusals no stored event carries a replacement character
+`[ISUR1]`..`[ISUR6]`, `[ISUR9]`, `[INUL1]`; valid surrogate pairs
+(emoji) are stored and read back unchanged `[ISUR8]`. Values stored
+that way on SQLite by an earlier release are still returned; a
+client that sends one back (a read-modify-write of `clientData`, a
+restore or an import through the API) gets `400`, so replace the
+lone surrogate (for example with U+FFFD) first. See
+`iso-27001.A.8.26`.
+
 **Evidence**
 
-- tests: ESR1, ESR2, ESR3, ESR4, ESR6A, ACH01, ACH03, ACV01, ACV05, ACCL1, ACKP1
+- tests: ESR1, ESR2, ESR3, ESR4, ESR6A, ACH01, ACH03, ACV01, ACV05, ACCL1, ACKP1, ISUR1, ISUR2, ISUR3, ISUR4, ISUR5, ISUR6, ISUR8, ISUR9, INUL1
 - docs: customer-resources/audit-setup.md, guides/audit-logs.md
 - config keys: audit.chain.active, audit.chain.checkpoint.privateKeyFile, audit.chain.checkpoint.anchorFile, audit.chain.checkpoint.anchorCommand
 - primitives: event, audit, audit-chain, permissions, backup-restore
@@ -3879,7 +3905,7 @@ database, is not applied; removing the row gives the files back
 `[PCK10]`, `[PCK12]`. Shortening stays a change of the core's own
 files.
 
-**Event deletion records** (open-pryv.io 2.0.0-rc.115, not released yet). What a deleted event leaves for
+**Event deletion records** (from open-pryv.io 2.0.0-rc.115). What a deleted event leaves for
 syncing clients, with the earlier versions and files
 `versioning.deletionMode` kept, is kept until the account is
 deleted unless you set `versioning.deletionRecords.retentionDays`
