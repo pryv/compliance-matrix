@@ -451,7 +451,7 @@ requirements:
       authorities and the delegation of every name of the platform;
       guards refuse a write while a core of an earlier release runs, a
       CAA set that would stop the platform's own certificate renewal
-      (from open-pryv.io 2.0.0-rc.115, not released yet, judging the
+      (from open-pryv.io 2.0.0-rc.115, judging the
       RFC 8657 `accounturi` pins against the stored ACME account, see
       A.8.20 `[DNSZ19]`) and an NS set that no longer delegates to the
       platform's DNS cores, unless acknowledged. A core's `admin.lockdown.permissions.refused`
@@ -790,10 +790,7 @@ requirements:
       in a stream the access cannot read. Tests `[WRHD]`, `[WRFD]`,
       `[SRCU]`, `[DLIW]`, `[CRFS]`.
 
-      **Ids a caller can compute** (open-pryv.io 2.0.0-rc.115, not
-      released yet: master `e13dbcea8`, `f9f9db295`, `49fdc3978`,
-      `246f702fa`, `d8df3fdac`, then branch `fix/cmc-deletions-wholestore`
-      head `cd3c4399e`, being merged to master at this walk). Cross-account
+      **Ids a caller can compute** (from open-pryv.io 2.0.0-rc.115). Cross-account
       consent derives some ids from what a caller may know: the
       relationship record (`consent/relationship-cmc`, `cmcrl_` and a
       digest of the scope stream and the counterparty), the channel
@@ -1564,7 +1561,7 @@ requirements:
       hosts, reviewing those trail records, and keeping the retention at
       least as long as your longest backup retention.
 
-      Deletion records of events (open-pryv.io 2.0.0-rc.115, merged on master `156711c68`, not released yet). A
+      Deletion records of events (from open-pryv.io 2.0.0-rc.115). A
       deleted event leaves a record for syncing clients (its id and
       deletion time by default; what `versioning.deletionMode` keeps of
       it otherwise), kept until the account is deleted by default
@@ -2286,7 +2283,7 @@ requirements:
       never a key) `[CRTC4]`, `[ARKP14]`.
 
       **Former certificates revoked, ACME accounts deactivated**
-      (open-pryv.io 2.0.0-rc.115, not released yet; see A.8.24).
+      (from open-pryv.io 2.0.0-rc.115; see A.8.24).
       `bin/certificates.js retire --certificates <folder> --yes` is
       recorded as `admin.cli.certificates.revoke` (the reason, the ACME
       directory, and per certificate its serial, names, end of validity
@@ -2298,7 +2295,7 @@ requirements:
       second run records what is already revoked or deactivated, with the
       CA's text `[CRTV1]`, `[CRTV4]`.
 
-      **Event deletion records retention** (open-pryv.io 2.0.0-rc.115, `5d608d531`, not released yet; see A.8.10). A
+      **Event deletion records retention** (from open-pryv.io 2.0.0-rc.115; see A.8.10). A
       daily pass of `versioning.deletionRecords.retentionDays` that
       removed records is recorded in the core's platform trail as
       `admin.eventDeletionRecords.pruned` (subject `system`, group
@@ -2629,9 +2626,8 @@ requirements:
       `letsEncrypt.enabled` (`platform.configStore.localOnly`) on a core
       where a proxy terminates TLS, and the CAA records of the domain.
 
-      **CAA records pinning the platform's ACME account** (open-pryv.io
-      2.0.0-rc.115, not released yet; branch `fix/acme-exposure-tooling`
-      head `e60ac13d3`, being merged to master at this walk). The guard of
+      **CAA records pinning the platform's ACME account** (from
+      open-pryv.io 2.0.0-rc.115). The guard of
       DNS writes (`POST /system/admin/dns/records` and `/reg/records`)
       that refuses a CAA set stopping the platform's own renewal (`409
       dns-caa-blocks-certificates`, passed with `acknowledge:
@@ -2812,9 +2808,7 @@ requirements:
       former ACME account; from 2.0.0-rc.115, see the next paragraph).
 
       **After an exposure of the keys: revocation and account
-      deactivation (open-pryv.io 2.0.0-rc.115, not released yet; branch
-      `fix/acme-exposure-tooling` head `e60ac13d3`, being merged to
-      master at this walk).** The exposure procedure of
+      deactivation (from open-pryv.io 2.0.0-rc.115).** The exposure procedure of
       `letsEncrypt.atRestKey` no longer needs an ACME client of yours.
       `bin/certificates.js retire --account <url> --yes` deactivates the
       ACME accounts named, each at its directory (RFC 8555, section
@@ -3596,8 +3590,8 @@ requirements:
     draft: true
     pryv_primitives: [audit, platform-administrators]
     config_keys: [service.account, auth.passwordResetPageURL, auth.emailVerificationPageURL, access.defaultAuthUrl, access.trustedAuthUrls, access.returnOrigins, access.logoHosts, oauth.consentUrl, oauth.logoHosts, portal.site, portal.url, portal.cors.allowedOrigins, portal.customCapabilities, versioning.forceKeepHistory, versioning.deletionMode, uploads.maxSizeMb, uploads.maxFiles, webhooks.minIntervalMs, webhooks.maxRetries, webhooks.maxPerAccess, webhooks.maxPerUser, webhooks.maxScopes, webhooks.requestTimeoutMs, accessTracking.isActive, user-account.delete, updates.ignoreProtectedFields, auth.usernameChangeLimit, managedStorage.onUserDelete, managedStorage.retentionDays, accountErasure.ledger.retentionDays, account.maxEmails, account.emailVerification.tokenMaxAgeMs, account.emailVerification.resendCooldownMs, account.emailVerification.codeMaxAttempts, account.emailVerification.codeFailuresPerDay, account.emailVerification.requireAtRegistration, account.emailVerification.registrationCodeMaxAgeMs, account.emailVerification.registrationCodeMaxAttempts, account.emailVerification.registrationCodeResendCooldownMs, account.emailVerification.registrationCodeDailyLimit, account.emailVerification.registrationCodeFailuresPerDay, account.emailVerification.registrationProofMaxAgeMs, account.emailVerification.registrationCodesPerIpPerHour, account.emailVerification.addressesPerAccountPerDay, account.storageUsed.intervalHours, account.autoDeletion.enabled, account.autoDeletion.dryRun, account.autoDeletion.inactivity.defaultDays, account.autoDeletion.inactivity.minDays, account.autoDeletion.inactivity.maxDays, account.autoDeletion.inactivity.countAppUse, account.autoDeletion.userOverride, account.autoDeletion.allowUserOptOut, account.autoDeletion.date.minLeadDays, account.autoDeletion.reminders.leadDays, account.autoDeletion.reminders.minNoticeDays, account.autoDeletion.sweepIntervalMs, account.autoDeletion.maxDeletionsPerPass, services.email.enabled, services.email.sendWelcome, services.email.sendResetPassword, services.email.sendVerifyEmail, services.email.sendMfaChange, services.email.sendExternalIdReleased, services.email.sendAccountDeletionScheduled, services.email.sendAccountDeletionReminder, services.email.sendAccountDeletionBlocked, services.email.sendOauthReviewDecision, services.email.maxPerHour, services.email.welcomeTemplate, services.email.resetPasswordTemplate, services.email.verifyEmailTemplate, services.email.emailChallengeTemplate, services.email.mfaChangeTemplate, services.email.externalIdReleasedTemplate, services.email.accountDeletionScheduledTemplate, services.email.accountDeletionReminderTemplate, services.email.accountDeletionBlockedTemplate, services.email.oauthReviewDecisionTemplate, services.email.templateLinkHosts, services.email.from.name, services.email.from.address, letsEncrypt.enabled, letsEncrypt.email, letsEncrypt.renewBeforeDays, letsEncrypt.staging, oauth.accessTokenTTL, oauth.refreshTokenTTL, oauth.refreshReuseGraceSeconds, oauth.refreshRetireGraceSeconds, oauth.idTokenTTL, oauth.developerTerms, oauth.clientRegistration.limits.appsPerAccount, oauth.clientRegistration.limits.creationsPerDay, oauth.clientRegistration.audiences, oauth.clientMetadataDocuments.mode, oauth.clientMetadataDocuments.allowedHosts, oauth.clientMetadataDocuments.deniedHosts, oauth.clientMetadataDocuments.cacheSeconds, oauth.clientMetadataDocuments.staleGraceSeconds, oauth.clientMetadataDocuments.negativeCacheSeconds, oauth.clientMetadataDocuments.fetchTimeoutMs, oauth.clientMetadataDocuments.maxDocumentBytes, oauth.clientMetadataDocuments.fetchesPerMinute, oauth.clientMetadataDocuments.newClientsPerMinute, oauth.clientMetadataDocuments.unconsentedRowSeconds, oauth.clientMetadataDocuments.authMethods, oauth.clientMetadataDocuments.client.launchTypes, oauth.clientMetadataDocuments.client.subjectType, oauth.clientMetadataDocuments.client.maxEntries, oauth.clientMetadataDocuments.client.offlineAccessAllowed, oauth.clientMetadataDocuments.client.accessTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenTTL, oauth.clientMetadataDocuments.client.refreshTokenAbsoluteTTL, oauth.clientMetadataDocuments.client.regions, cmc.trustedPeers, cmc.allowedPeerHosts, cmc.memberAccess.ratePerMinute, cmc.memberAccess.mintBurst, cmc.memberAccess.askRatePerMinute, cmc.memberAccess.askBurst, cmc.memberAccess.chatRatePerMinute, cmc.memberAccess.chatBurst, cmc.memberAccess.defaultTtl, cmc.memberAccess.minTtl, cmc.memberAccess.maxTtl, cmc.memberAccess.allowNameOnly, delegation.maxPendingInvitesReceived, delegation.maxPendingInvitesSent, delegation.accountCreation.followRegistrationPolicy, delegation.accountCreation.maxPerDay, sharedSecrets.enabled, sharedSecrets.maxSizeBytes, sharedSecrets.maxTtl, setup.codeTtlHours, setup.registrationWhilePending, auth.passwordComplexityMinLength, auth.passwordComplexityMinCharCategories, auth.passwordPreventReuseHistoryLength, auth.passwordAgeMinDays, auth.passwordAgeMaxDays, auth.passwordAttempts.freeFailures, auth.passwordAttempts.baseSeconds, auth.passwordAttempts.maxSeconds, auth.passwordAttempts.windowSeconds, auth.passwordAttempts.perIp.maxFailures, auth.passwordAttempts.perIp.windowSeconds, auth.sessionMaxAge, auth.passwordResetRequestMaxAge, auth.trustedApps, admin.session.ttlMinutes, admin.session.stepUpMinutes, admin.session.requireMfa, services.mfa.active, services.mfa.methods.totp.active, services.mfa.allowLoginWhenMethodInactive, services.mfa.attempts.perSession, services.mfa.attempts.perAccountWindowSeconds, services.mfa.attempts.backoff.freeFailures, services.mfa.attempts.backoff.baseSeconds, services.mfa.attempts.backoff.maxSeconds, hostings, core.hosting, caching.isActive, caching.accessMaxAgeSeconds, limits.batch.maxTotalItems, limits.requests.maxInflightPerUser, limits.requests.maxInflightPerAccess, limits.json.maxDepth, limits.json.maxObjectKeys, limits.streams.maxDepth, limits.streams.maxPerAccount, limits.audit.maxConcurrentReadsPerAccess, limits.audit.maxReadWaitMs, limits.routing.unknownNamesPerClientPerMinute, socketIO.maxConnectionsPerAccess, socketIO.maxConnectionsPerUser, socketIO.maxInflightCallsPerConnection, socketIO.maxScopesPerConnection, socketIO.maxMessageBytes, access.maxLiveRequestsPerIp, access.unopenedRequestTtl, access.openedOnlyByAuthPage, access.requesterDisplay, accesses.maxAliasesPerAccount, accesses.deletionRecords.retentionDays, dns.defaultTTL, dns.responseRateLimit.perSecond, dns.responseRateLimit.slip, dns.responseRateLimit.missesPerSecond, cluster.apiWorkers, cluster.hfsWorkers, cluster.previewsWorker, cluster.userCoreCache.positiveTtlMs, cluster.userCoreCache.negativeTtlMs, http.trustedProxies, http.responseIdleTimeoutMs, storages.platform.integrityCheckIntervalMs, auth.passwordCheckConcurrency, auth.passwordCheckQueue, eventFiles.previewsMaxInputPixels, eventFiles.previewsRenderConcurrency, oauth.audienceBoundSessions, platform.configStore.cacheFile, integrity.isActive.events, integrity.isActive.attachments, integrity.isActive.accesses, logs.console.level, logs.file.level, limits.account.maxEvents, limits.account.maxAttachmentBytes, limits.account.maxAccesses, limits.fields.maxClientDataBytes, limits.fields.maxDescriptionBytes, limits.accesses.maxPermissions, limits.events.maxAttachments, limits.events.maxContentBytes, hostedSites, adapterRoutes, core.secretsKey, platform.configStore.secrets, services.email.smtp.host, services.email.smtp.port, services.email.smtp.secure, services.email.url, services.email.smtp.auth, services.email.key, services.mfa.methods.sms.endpoints, services.mfa.defaultMethod, services.mfa.methods.sms.active, services.mfa.methods.sms.mode, services.mfa.methods.sms.contentKeys, services.mfa.methods.sms.codeLength, services.mfa.methods.sms.codeTtlSeconds, services.mfa.methods.sms.sendLimits, sso.enabled, sso.landingPageURL, sso.callbackBaseURL, sso.providers, observability.otlp.headers, oauth.signingKeys, oauth.extensionOptions, platform.configStore.startWithoutStore]
-    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1, CKDS1, CKJA1, PCBC1, PCBC2, PCBC3, PCBC4, PCBC5, PCBC6, PCBC7, PCBC8, PCBC9, PCDF1, PCDF2, PCB20, PCK24, PCR13, PSR1, PSR2, PSR3, PSR4, PSR5, PSR6, PSR8, PSR9, PSR10, PSRA1, PSRA2, PSRA3, PSRA4, PSRA5, PSRA6, PSRA8, PSRA9, PSRA10, HSB4, PCBW7, PSRW1, PSRW8, PSEC2, PLCS5, PSEC8, PLCS7, PSEC7, PSRW3, PSRWB, PSRW9, PSRWC, PSECE, MFCDA, PSEC9, PSRW5, PSECB, PSRW4, PSCL3, PSRW7, PSECF, PSCL2, PSMG1, PSSO1, PSSO2, PSSO3, PSSO4, PSSO5, PSECM, PSBK4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG3, PSDG4, PSDG5, PSDG6, PSCL7, PSCL8, PSRK1, PSRK2, PSRK3, PSRK4, KYA4, KYC1, PSSK2, PSSK4, PSSK7, PSSK8, PSSK9, PSSK10, PSXO1, PSXO2, BCRC1, BCRC2, BCRC4, BCRC5, SYPC32, PCR14, PLCF5, PLCF6]
-    docs: [customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md, customer-resources/auth-sso.md, customer-resources/observability.md, customer-resources/platform-configuration.md#openid-connect-signing-keys-one-set-per-platform, customer-resources/platform-configuration.md#the-oauth-extensions-options]
+    tests: [CFE1, CFE3, CFE5, CFE6, CFE8, CFC1, CFC8, SYPC20, SYPC21, SYPC22, SYPC23, SYPC25, SYPC26, SYPC27, PLCF1, PLCF3, PLCM2, MC07B, MC07C, WRRS1, WRRS2, PCX1, PCX2, PCX3, PCX4, PCX5, PCX6, PCX7, PCX8, PCXA, PCXB, PCXC, PCXD, PCXE, PCXF, PCB1, PCB3, PCB4, PCB5, PCB6, PCB7, PCB8, PCB9, PCBA, PCD1, PCD2, PCD4, PCD5, PCD6, PDX1, PDX2, PDX3, PDX4, PDX5, PDX5B, PDX6, PDX7, PDX9, PDX9B, PDX11, PDX12, CKBV1, CKBV2, CKBV3, CKBV4, CKBV5, CKOI4, BQPC1, PCSX1, PCSX4, PCSX5, PCF1, PCF2, PCF4, PCF5, PCF6, PCF7, PCF8, PCF10, PCF11, SYPF7, SYPF8, SYPF13, PSV1, PSV2, PSV3, PSV4, PSV5, PSV6, PSV7, PSV8, PSV9, PSV10, PSV11, PSV12, PCH1, PCH3, PCH4, PCH5, PCH6, PCH7, PCH8, PCHA1, PCHA2, PCHA3, PCHA5, PLCS17, PLCS18, ACKCL, BCFL6, PCC1, PCC2, PCC3, PCC4, PCC5, PCC6, PCC7, PCK1, PCK2, PCK3, PCK5, PCK6, PCK8, PCK9, PCK11, PCK14, PCK15, PCK16, PCK17, PCR1, PCR2, PCR7, PCR8, PCB10, PCB11, PCB12, PCB13, PCB14, PCB15, PCB16, PCB17, PCB18, PCB19, PCBW1, PCBW2, PCBW3, PCBW4, PCBW5, PCBW6, PCK19, PCK20, PCK22, SYPC29, SYPC30, CVBC1, DLSU1, DLSV1, DLSV2, DLSC1, CKDS1, CKJA1, PCBC1, PCBC2, PCBC3, PCBC4, PCBC5, PCBC6, PCBC7, PCBC8, PCBC9, PCDF1, PCDF2, PCB20, PCK24, PCR13, PSR1, PSR2, PSR3, PSR4, PSR5, PSR6, PSR8, PSR9, PSR10, PSRA1, PSRA2, PSRA3, PSRA4, PSRA5, PSRA6, PSRA8, PSRA9, PSRA10, HSB4, PCBW7, PSRW1, PSRW8, PSEC2, PLCS5, PSEC8, PLCS7, PSEC7, PSRW3, PSRWB, PSRW9, PSRWC, PSECE, MFCDA, PSEC9, PSRW5, PSECB, PSRW4, PSCL3, PSRW7, PSECF, PSCL2, PSMG1, PSSO1, PSSO2, PSSO3, PSSO4, PSSO5, PSECM, PSBK4, PSOH2, PSOH4, PSDG1, PSDG2, PSDG3, PSDG4, PSDG5, PSDG6, PSCL7, PSCL8, PSRK1, PSRK2, PSRK3, PSRK4, KYA4, KYC1, PSSK2, PSSK4, PSSK7, PSSK8, PSSK9, PSSK10, PSXO1, PSXO2, BCRC1, BCRC2, BCRC4, BCRC5, SYPC32, PCR14, PLCF5, PLCF6, INWF1, INWF2, INWF3, INWF4, INWF5, INWF6, INWF7, LK1A, ADSIG, ADSIP, CKSB1, CKSB2, BNCU1, BNCU2, BNCU3, BNUS1, BNUS2, BNUS3, BNUS4, BNUS5]
+    docs: [customer-resources/platform-configuration.md, customer-resources/emails-setup.md, customer-resources/mfa.md, customer-resources/auth-sso.md, customer-resources/observability.md, customer-resources/platform-configuration.md#openid-connect-signing-keys-one-set-per-platform, customer-resources/platform-configuration.md#the-oauth-extensions-options, customer-resources/configuration-without-files.md, customer-resources/configuration-without-files.md#the-setup-check-sign-in-pages, customer-resources/configuration-without-files.md#before-a-second-core-joins]
     overview: |
       Pryv configuration lives in
       `default-config.yml` + `override-config.yml` + `host-config.yml`
@@ -3691,8 +3685,7 @@ requirements:
           fingerprints of its platform-wide secrets (only strong ones), so
           an owner holding `config:security` can see whether the cores
           hold the same secrets without any value leaving them `[PLCF3]`,
-          `[MC07B]`, `[MC07C]`. From open-pryv.io 2.0.0-rc.115 (not
-          released yet) the fingerprints of `letsEncrypt.atRestKey`,
+          `[MC07B]`, `[MC07C]`. From open-pryv.io 2.0.0-rc.115 the fingerprints of `letsEncrypt.atRestKey`,
           `letsEncrypt.atRestKeyPrevious` and
           `accountErasure.ledger.hmacKey` are computed on the decoded key
           bytes, so two spellings of one key (base64 or base64url, with
@@ -4228,6 +4221,56 @@ requirements:
       it) or not readable (`warn`), so a mismatch shows in the setup
       checks, not only as a refused start `[KYC1]`, `[KYA4]`. The command-line tools check the same row before they act
       (see A.8.24).
+
+      **An install without editing: the config file holds the floor**
+      (from open-pryv.io 2.0.0-rc.115; developer site, "Configuration
+      without files"). The install wizard (`bin/init.js`, `init` in the
+      image) can write only the floor of a core's config file
+      (`--files=floor`, answer key `files`, `PRYV_INIT_FILES`): what the
+      core needs before the platform store answers (topology, ports, TLS,
+      storages, secrets, cluster credentials, logs, the portal's hosted
+      site) and the values its first boot requires; the sign-in and
+      consent pages, the account app, the asset definitions, the trusted
+      proxies, the worker counts and the mail service are then set in the
+      portal, as rows of the platform store that apply on every core. An
+      answer given for one of them is still written `[INWF1]`, `[INWF3]`,
+      `[INWF6]`. A scripted run that gives no `files` answer keeps the
+      complete file, as before, and `--files=full` asks for it
+      `[INWF2]`, `[INWF7]`; **BREAKING**: the profiles
+      `production-dnsless` and `production-subdomains` now say `files:
+      floor` `[INWF7]`. The full file is imposed, and an explicit floor
+      refused, without a portal or under a lockdown profile that would
+      not let the portal write one of the settings left to it
+      `[INWF4]`, `[LK1A]`; an interactive run asks, the floor first
+      `[INWF5]`; an existing config file is never rewritten without
+      `--force`. Until those settings are set, `/reg/access` answers
+      `authUrl: null` and `GET /oauth2/authorize` `500`, as on any core
+      without them: the new setup check `sign-in-pages` (`GET
+      /system/setup/checks`) warns while `access.defaultAuthUrl` or
+      `oauth.consentUrl` is unset (a platform row counts), is `info` when
+      only `service.account` is, and `ok` when all three are set
+      `[ADSIG]`; the check `portal` is `ok` when a portal is configured
+      `[ADSIP]`. `bin/check-config.js` lists the lines of keys the store
+      holds by name only (never their value), by what a row does to them
+      on a running core, and reports a missing sign-in page as a note
+      the store may answer, a warning on a core that ignores the store or
+      pins the key `[CKSB1]`, `[CKSB2]`. Before a second core joins,
+      `bin/bootstrap.js new-core` refuses to issue a bundle, before it
+      mints a token or writes anything, while the store holds no row for
+      a value the joining core's first boot requires (`service.name`,
+      `home`, `support`, `terms`, `eventTypes`, `auth.trustedApps`, the
+      pages of the mails that are on) or cannot be read; the message names
+      the keys and how to seed them from the first core (the portal's
+      "Take over from the files", `bin/platform-config.js seed`);
+      `--allow-unseeded-store` issues anyway, with a warning, for a core
+      whose own files set them; not checked on a core that ignores the
+      store `[BNCU1]`..`[BNCU3]`, `[BNUS1]`..`[BNUS5]`. Up to
+      2.0.0-rc.114 such a core failed its first boot after the join, its
+      single-use token spent. Still yours: setting the values left to
+      the portal right after the setup (the portal's after-setup
+      checklist walks them), adding `--files=full` to a production
+      profile run whose automation expects the complete file, and seeding
+      the store before the second core joins.
 
   - ref: A.8.11
     title: A.8.11 Data masking
@@ -5944,7 +5987,7 @@ requirements:
     docs: [customer-resources/adapter-routes.md]
     derives_from: [iso-27001.A.8.25]
     config_keys: [cmc.allowedPrivateHosts, oauth.clientMetadataDocuments.maxDocumentBytes, adapterRoutes, access.returnOrigins, services.email.mergeLanguage, access.requesterDisplay, access.logoHosts, hostedSites]
-    tests: [ACTY, MC04D, RAO3, RAO8, RTO10, RTO12, RSLK7, CKML1, RQDC, RQDD, RQDE, RQDF, RQDG, RQDI, RQDL, RQDM, RQDN, RQDO, RAL5, HTC1, HSPE1, QPR2, PFR1, PFR2, PFR4, PFR5, PFR6, PFR10, CO21, CO22, RQ33, OCMD01, OCMD03B, OCMD03D, OCMD03G, OCMD03H, OCMDE17, ADRI03, ADRI06, ADRI09, ADRI13, ADRC03, ADRC08, ADRU3, ADRU4, MLNG1, MLNG2, DCEP14, ADRU2, PSR2, PSR5, PSR7, PSRA5, PSRA6, PSRA7, PSRA11, QPR6, QPR7, QPR8, QAL3, QAL4]
+    tests: [ACTY, MC04D, RAO3, RAO8, RTO10, RTO12, RSLK7, CKML1, RQDC, RQDD, RQDE, RQDF, RQDG, RQDI, RQDL, RQDM, RQDN, RQDO, RAL5, HTC1, HSPE1, QPR2, PFR1, PFR2, PFR4, PFR5, PFR6, PFR10, CO21, CO22, RQ33, OCMD01, OCMD03B, OCMD03D, OCMD03G, OCMD03H, OCMDE17, ADRI03, ADRI06, ADRI09, ADRI13, ADRC03, ADRC08, ADRU3, ADRU4, MLNG1, MLNG2, DCEP14, ADRU2, PSR2, PSR5, PSR7, PSRA5, PSRA6, PSRA7, PSRA11, QPR6, QPR7, QPR8, QAL3, QAL4, ISUR1, ISUR5, ISUR6, ISUR7, ISUR8, INUL1, INUL2, INUL3, INUL4, ISRT1, ISRT2, ISRT3, ISRT5, OCAU1, DPVU1, QSUR1, QSUR2, QSUR3, QSUR4, PJS1, PJS2, PJS16, SSOC24]
     overview: |
       For the operator running
       Pryv as one of its applications, this compliance matrix IS the
@@ -6011,6 +6054,33 @@ requirements:
       sentences, never headings, buttons, links or the permission list:
       if you build your own page, keep that rule, render the texts as
       plain text and mark a declared name as unverified.
+
+      Input that cannot be stored as text (from open-pryv.io
+      2.0.0-rc.115): a lone UTF-16 surrogate (a `\ud800` to `\udfff`
+      escape that is not part of a valid pair) or a NUL character in any
+      string or object key of a call's parameters, at any depth, is
+      refused with `400 invalid-parameters-format` before the method
+      runs, whatever the transport: HTTP bodies and query strings,
+      multipart event fields, batch calls (refused whole) and socket.io,
+      `subscribe` included `[ISUR1]`, `[ISUR5]`..`[ISUR7]`, `[INUL1]`,
+      `[INUL2]`. The access-request routes, `/reg/records` (after its
+      admin-key check) and the `/system` routes refuse them too, with
+      input nested more than 64 levels deep `[ISRT1]`, `[ISRT2]`,
+      `[ISRT5]`, `[INUL3]`; the OAuth2 endpoints answer their RFC 6749
+      `invalid_request`, and a DPoP proof or client assertion whose `jti`
+      holds one is refused `[ISRT3]`, `[INUL4]`, `[OCAU1]`, `[DPVU1]`;
+      `events.get` conditions holding one are refused `[QSUR1]`..`[QSUR3]`.
+      The message names where the value sits, in printable ASCII, never
+      the value; valid surrogate pairs (emoji) pass `[ISUR8]`, `[QSUR4]`.
+      An answer of a peer server in cross-account consent holding such a
+      value, or nested more than 128 levels, is not used (an offer is
+      refused whole and nothing is created; other answers read as no
+      body, their status still deciding) `[PJS1]`, `[PJS2]`, `[PJS16]`,
+      and an identity provider's subject or email holding one fails the
+      sign-in like any refused one `[SSOC24]`. If your app writes back
+      values it read (a whole `clientData`, a restore or an import through
+      the API), it must replace a lone surrogate stored by an earlier
+      release on SQLite before the write.
 
       Mail sent through Mandrill: since open-pryv.io 2.0.0-rc.90, `services.email.mergeLanguage: handlebars` makes
       Mandrill HTML-escape the variables of `{{VAR}}` templates (names,

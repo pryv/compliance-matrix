@@ -944,7 +944,7 @@ per-key purpose label (TLS certificate and ACME account keys: from
   `admin.cli.certificates.delete`) `[CRTC2]`..`[CRTC4]`.
 
 - **After an exposure: revocation and account deactivation**
-  (open-pryv.io 2.0.0-rc.115, not released yet): `bin/certificates.js
+  (open-pryv.io 2.0.0-rc.115): `bin/certificates.js
   retire --account <url> --yes` deactivates the named ACME accounts of
   the account row (RFC 8555, section 7.3.6) and `retire --certificates
   <folder> --yes` revokes the former certificates set aside (reason
@@ -1731,6 +1731,11 @@ beside the shared admin key (open-pryv.io 2.0.0-rc.91 to 2.0.0-rc.96;
   `true` only; per-core log levels, `warn` at the least) `[PCK19]`, `[PCK24]`; removing the row of a value the
   boot requires answers `409 core-config-boot-required` unless forced `[SYPC29]`, and a forced removal is
   recorded with `force: true` `[SYPC31]`, `[PCR12]`; `bin/platform-config.js cache show | clear`.
+- **The config file's floor** (open-pryv.io 2.0.0-rc.115): `bin/init.js --files=floor` writes only what a core
+  needs before the store answers and the values its first boot requires, the rest being set in the portal as
+  rows (`--files=full`, and a scripted run without a `files` answer, keep the complete file; the production
+  profiles say `floor`) `[INWF1]`, `[INWF7]`; setup check `sign-in-pages` `[ADSIG]`; `bin/bootstrap.js new-core`
+  refuses a store without the values a joining core boots with (`--allow-unseeded-store`) `[BNUS1]`, `[BNCU3]`.
 - **Proxied sites and adapter routes as platform rows** (open-pryv.io 2.0.0-rc.108): `hostedSites` and `adapterRoutes` rows, owner only with a recent second factor, applied at a
   restart of the workers `[PSR1]`, `[PSRA2]`; a row only adds proxied sites (`https://` to a public host name,
   fetched through the outbound-call guard, a short header allow-list) `[PSR2]`, `[PSRA7]`; a site name an

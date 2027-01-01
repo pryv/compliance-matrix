@@ -146,7 +146,7 @@ requirements:
       later unless the individual reactivates it `[ASUS2]`, `[ASUR1]`;
       the period your policy states then includes the grace.
       Event-level retention stays your retention job. From open-pryv.io
-      2.0.0-rc.115 (not released yet) the
+      2.0.0-rc.115 the
       deletion records deleted events leave for syncing clients can be
       bounded too: `versioning.deletionRecords.retentionDays` (default
       0, kept until the account is deleted) `[EDP1]`, `[EDP2]`, each

@@ -9330,6 +9330,127 @@ and nothing was withdrawn.
    (`iso-27001.A.8.24`, `hipaa-security.164.308(a)(7)(ii)(B)`). The
    published commit is named in "Where the work lives".
 
+### Install without editing (the config file's floor), `new-core` refuses an unseeded platform store, input that cannot be stored as text, with the release of the event deletion records retention, the Let's Encrypt exposure tooling and the CMC computable ids (open-pryv.io 2.0.0-rc.115, tag on `a87499abb`, released 2026-12-31; rows walked 2026-12-30 to 2027-01-01)
+
+**Where the work lives.** open-pryv.io tag `2.0.0-rc.115` (tag commit
+`a87499abb` on the release branch, dated 2026-12-31, deployed on the
+pryv.me platform and the sandbox 2027-01-01; the account transfer stays
+out, `bba3db99a`). Walked at this entry: the install wizard's floor
+`a03a296a5`, `accf1bb0a`, `6deac62f3`; the `new-core` check
+`ebbac6520`; the input check `146f8afb0`, `157e3b385`, `4ab4cfe9c`,
+`db87312e9`, `b873a9d9d`. Code: `bin/init.js` (`resolveFilesMode`),
+`components/business/src/admin/{setupChecks,lockdown}.ts`,
+`bin/check-config.js`, `components/business/src/bootstrap/cliOps.ts`,
+`bin/bootstrap.js`, `components/utils/src/loneSurrogates.ts`,
+`components/api-server/src/{API,callLimits}.ts`,
+`components/api-server/src/routes/guardedRoutes.ts`,
+`components/oauth2/src/routes.ts`, `components/cmc/src/peerJson.ts`.
+Public evidence: CHANGELOG-v2 `## 2.0.0-rc.115` ("Install wizard: the
+config file holds the floor, the other settings are set in the portal",
+"`bin/bootstrap.js new-core` refuses a platform store without the values a
+joining core boots with", "A lone UTF-16 surrogate in the parameters of
+any call answers 400", "CMC: an answer from a peer holding a lone UTF-16
+surrogate or a NUL is not used"), CHANGELOG-v2-back `## 2.0.0-rc.115`
+("Install wizard floor: how `bin/init.js` decides what to write", "Input
+check for lone UTF-16 surrogates: where it sits", "Peer JSON and platform
+store keys: lone UTF-16 surrogates and NUL"), `SECURITY-AUDIT.md`
+revision 52 (the input check, `new-core` and `ws` listed as not counted).
+Developer site (dev-site2 `fb847a8`, published as pryv.github.io
+`bfd8826d` on 2027-01-01):
+`customer-resources/configuration-without-files.md`, checked live (200,
+anchors `the-setup-check-sign-in-pages`, `before-a-second-core-joins`).
+The three earlier walks of this release are the B.11 blocks "Walked
+2026-12-30 for the event deletion records retention", "... follow-ups",
+"Walked 2026-12-31 for the Let's Encrypt exposure tooling" and "... for
+the CMC ids a caller can compute", each with its table.
+
+What changes for the implementer: (1) the install wizard can write only
+the floor of the config file, the rest being set in the portal (BREAKING
+for the profiles `production-dnsless` and `production-subdomains`; a
+scripted run without a `files` answer keeps the full file); the setup
+check `sign-in-pages` says what the portal still has to set; (2)
+`new-core` refuses to issue a bundle while the platform store cannot boot
+the joining core (`--allow-unseeded-store`); (3) a lone UTF-16 surrogate
+or a NUL in any parameter answers `400` (SQLite stored them, PostgreSQL
+answered `500`); (4) released with the rows already walked: the event
+deletion records retention, the Let's Encrypt exposure tooling, the CMC
+ids a caller can compute.
+
+**No Section A slug, no `planned:` chip, no proposal** covers this work
+(checked: the open chips are the account transfer, `E2E-ENCRYPTION` and
+`MFA-MODERN-METHODS`). No tier shift; `reviewed_at` left unchanged. Every
+code below is a test title in the tag's test files
+(`components/api-server/test/{init-wizard-cli,bootstrap-new-core-unseeded,input-lone-surrogate,input-lone-surrogate-routes,input-nul,events-query-lone-surrogate,cmc-peer-json-surrogates}.test.js`,
+`components/business/test/unit/bootstrap-cliOps.test.js`, the setup
+checks, lockdown, OAuth2 and SSO unit tests) and joined the rows'
+`tests:` at the walk. No new configuration key.
+
+| Scope | Ref | What changed | Tests added | Config keys added |
+|---|---|---|---|---|
+| iso-27001 | A.8.9 | new paragraph "An install without editing: the config file holds the floor" (the floor, scripted runs, BREAKING profiles, imposed full file, the setup checks `sign-in-pages` and `portal`, `bin/check-config.js` listing, the `new-core` refusal, what stays yours); three developer-site links | `INWF1`..`INWF7`, `LK1A`, `ADSIG`, `ADSIP`, `CKSB1`, `CKSB2`, `BNCU1`..`BNCU3`, `BNUS1`..`BNUS5` | none |
+| hipaa-security | 164.308(a)(7)(ii)(B) | cluster paragraph: `new-core` refuses an unseeded store, seed before a rebuild | `BNCU1`, `BNCU3`, `BNUS1`, `BNUS4` | none |
+| hipaa-security | 164.312(c)(1) | new paragraph "Text that cannot be stored as sent is refused" (U+FFFD in stored text broke `integrity` up to rc.114; values stored on SQLite, writing them back) | `ISUR1`..`ISUR6`, `ISUR8`, `ISUR9`, `INUL1` | none |
+| iso-27001 | A.8.26 | new example "Input that cannot be stored as text" (every transport, the routes outside the dispatcher, OAuth2, `jti`, conditions, peer answers in cross-account consent, SSO claims, what your app writes back) | `ISUR1`, `ISUR5`..`ISUR8`, `INUL1`..`INUL4`, `ISRT1`..`ISRT3`, `ISRT5`, `OCAU1`, `DPVU1`, `QSUR1`..`QSUR4`, `PJS1`, `PJS2`, `PJS16`, `SSOC24` | none |
+
+Also updated: `docs/pryv-primitives.md` (`platform-administrators`
+primitive: a bullet "The config file's floor").
+
+Walked without change:
+- **`ws` 8.23.4** (high advisories, reachable through socket.io) and
+  `js-yaml` 4.3.3 (not reachable): `soc2.CC7.1` and `iso-27001.A.8.8`
+  describe the dependency gate and the advisory process, not versions;
+  the report revision is not cited by any row.
+- **`storages.contentIndexes`** (issue 188: per-account indexes, planner
+  statistics, bounded entries, a rebuild at the first start): a
+  performance change; `iso-27001.A.8.9` ("stays in the files") and
+  `context/content-query-audit-semantics.md` ("PostgreSQL partial
+  indexes") stay true; the audit of the conditions is unchanged.
+- **DNS-01 waits for every nameserver** and **the node certificate
+  renewal retries transient failures**: no row states the propagation
+  wait or the renewal schedule (`iso-27001.A.8.20`, `A.8.14`,
+  `hipaa-security.164.308(a)(7)(ii)(B)` describe who renews and through
+  whom); walk again if a row comes to state them.
+- **The `poll` URL slash, `cmc.reachId` `state` / `delegable`, portal
+  0.18.0, the rqlite key backstop** (keys holding a lone surrogate refused
+  in the platform store's key-value methods): no row states them.
+- **`iso-27001.A.8.6`**: `limits.json.maxDepth` unchanged; the 64-level
+  bound outside the dispatcher is stated on A.8.26.
+
+Section B:
+- **B.1**: see the B.1 entry of this release (a new setup check id, a new
+  `400` on existing methods and routes, the OAuth2 `invalid_request`, the
+  `new-core` refusal and its flag).
+- **B.11**: see the B.11 entry of this release (the config file written
+  by the wizard, the `new-core` check, content indexes on PostgreSQL).
+- **B.3, B.4**: none (no new engine, no new primitive). **B.9**: the
+  OAuth2 endpoints' answer to such input, and the `jti` reason, in the B.1
+  entry. **B.2, B.5 to B.8, B.10**: none.
+
+At release: DONE 2027-01-01. Everything walked for this release shipped
+in the tag (the branch and master commits named by the five walks are
+ancestors of `a87499abb`), so no paragraph was re-walked and nothing was
+withdrawn.
+1. **Release.** "not released yet" removed from, and the release named
+   in, `iso-27001.A.8.2`, `A.8.3`, `A.8.9`, `A.8.10`, `A.8.15` (twice),
+   `A.8.20`, `A.8.24`, `hipaa-security.164.308(a)(7)(ii)(B)`,
+   `164.312(a)(1)` (with its branch note), `164.312(b)`,
+   `164.316(b)(2)(i)`, `gdpr.Art.5`, `Art.25`, `hds.Activity.6`,
+   `iso-27701.A.7.4.5`, `pipeda.Principle.4.5`, `soc2.P4.2`,
+   `context/cmc-consent-primitives.md`, `context/event-history.md`,
+   `context/data-retention-operator-owned.md` (it said "the release after
+   2.0.0-rc.114") and the primitive bullet of
+   `encryption-at-rest-secrets`; the working-branch notes dropped from the
+   rows; the four B.11 headings name the tag.
+   Correction found on the way: `hipaa-security.164.312(a)(2)(ii)` still
+   said `auth.keyRoot` "becomes mandatory in a later release"; it is
+   mandatory since 2.0.0-rc.112 (as `164.312(a)(2)(iv)` says), reworded.
+   `npm run validate` against the tag's tree reports only the account
+   transfer's codes (`[ASUS10]`, `[ASUS14]`), kept off the release.
+2. **Developer site.** pryv.github.io `bfd8826d` (2027-01-01); the
+   links of `iso-27001.A.8.9` are in the table above.
+3. **Security report.** `SECURITY-AUDIT.md` revision 52 (2027-01-01)
+   covers this release; no row cites a revision number, nothing to change.
+
 ## Section B: Trigger categories (no specific backlog slug yet)
 
 These work patterns commonly impact the matrix even without a queued
@@ -10834,6 +10955,33 @@ passes":
   which case applies ("unused token(s)"). New tool `bin/certificates.js`
   (`status`, exit 2 for a row under neither key or unreadable; `drop --yes
   [--account]`).
+
+**Walked 2027-01-01 for open-pryv.io 2.0.0-rc.115** (tag on `a87499abb`,
+released 2026-12-31), rows in the Section A entry "Install without
+editing (the config file's floor), `new-core` refuses an unseeded
+platform store, input that cannot be stored as text" (the other rc.115
+work carries its B.1 lines in its B.11 blocks):
+- **No new API method or route.** `GET /system/setup/checks` gains the
+  check id `sign-in-pages` (`warn`, `info` or `ok`); the check `portal` is
+  `ok` when a portal is configured.
+- **Changed answers of existing methods and routes:** a lone UTF-16
+  surrogate or a NUL in any parameter answers `400
+  invalid-parameters-format` on every method and transport (a batch whole,
+  socket.io `subscribe` included), on `/reg/access`, `/reg/records` (after
+  its admin-key check), the `/system` routes (after their gate) and the HF
+  server; input nested more than 64 levels deep on those routes too; the
+  OAuth2 endpoints answer `400 invalid_request`, and a DPoP proof or client
+  assertion with such a `jti` is refused (`invalid_dpop_proof`,
+  `invalid_client`, reason `jti is not valid Unicode text`). An accept
+  whose peer offer holds one fails with `cmc-handler-offer-read-failed`.
+  No new error id.
+- **No new audit method id.**
+- **CLI**: `bin/init.js --files=floor|full` (answer key `files`,
+  `PRYV_INIT_FILES`; BREAKING for the production profiles);
+  `bin/bootstrap.js new-core` refuses an unseeded or unreadable platform
+  store (exit 1), new flag `--allow-unseeded-store`; `bin/check-config.js`
+  lists the store-backed lines by name and turns the three missing sign-in
+  page warnings into notes where the store may hold them.
 
 ### B.2: New event-type formats (`data-types` repo)
 
@@ -14093,9 +14241,9 @@ passes":
 - **Backup:** unchanged (the account backup). Response headers: `429`
   answers of the join and renewal routes carry `Retry-After`.
 
-**Walked 2026-12-30 for the event deletion records retention** (the
-open-pryv.io release after 2.0.0-rc.114, not released at this walk; merged
-on master `156711c68`). One new config key; no new response header. No tier
+**Walked 2026-12-30 for the event deletion records retention** (open-pryv.io
+2.0.0-rc.115, tag on `a87499abb`, released 2026-12-31; walked on master
+`156711c68`). One new config key; no new response header. No tier
 shift, no `planned:` chips involved.
 - **`versioning.deletionRecords.retentionDays`** (default 0 = event deletion
   records kept until the account is deleted, as before; a whole number of
@@ -14147,9 +14295,8 @@ shift, no `planned:` chips involved.
     change), `context/account-backup-coverage.md`.
 
 **Walked 2026-12-30 for the event deletion records retention follow-ups**
-(open-pryv.io `5d608d531`, branch `fix/deletion-retention-followups`, being
-merged to master at this walk; same release as the walk above, after
-2.0.0-rc.114, not released). No tier shift, no `planned:` chips involved.
+(open-pryv.io 2.0.0-rc.115, tag on `a87499abb`, released 2026-12-31;
+walked on `5d608d531`, branch `fix/deletion-retention-followups`). No tier shift, no `planned:` chips involved.
 - **Platform trail record of a pass:** a pass that removed records writes
   `admin.eventDeletionRecords.pruned` (declared in
   `components/audit/src/apiMethods/adminAudit.ts`, platform trail only,
@@ -14198,8 +14345,8 @@ Section B:
 - **B.2, B.5 to B.10**: none.
 
 **Walked 2026-12-31 for the Let's Encrypt exposure tooling** (open-pryv.io
-branch `fix/acme-exposure-tooling`, head `e60ac13d3`, being merged to
-master at this walk; same release, after 2.0.0-rc.114, not released). No
+2.0.0-rc.115, tag on `a87499abb`, released 2026-12-31; walked on branch
+`fix/acme-exposure-tooling`, head `e60ac13d3`). No
 tier shift, no `planned:` chips involved.
 - **Revocation and account deactivation:** `bin/certificates.js retire
   --account <url> --yes` deactivates the named ACME accounts of the
@@ -14274,10 +14421,10 @@ Section B:
 - **B.2, B.5 to B.10**: none.
 
 **Walked 2026-12-31 for the CMC ids a caller can compute** (open-pryv.io
-2.0.0-rc.115, not released: master `e13dbcea8`, `f9f9db295`, `49fdc3978`,
-`246f702fa`, `d8df3fdac`, not walked until now, then branch
-`fix/cmc-deletions-wholestore`, head `cd3c4399e`, commit `8da0815d8`,
-being merged to master at this walk; same release, after 2.0.0-rc.114).
+2.0.0-rc.115, tag on `a87499abb`, released 2026-12-31; walked on master
+`e13dbcea8`, `f9f9db295`, `49fdc3978`, `246f702fa`, `d8df3fdac`, then
+branch `fix/cmc-deletions-wholestore`, head `cd3c4399e`, commit
+`8da0815d8`).
 No tier shift, no `planned:` chips involved.
 - **By-id answers:** the CMC relationship record (`consent/relationship-cmc`,
   id `cmcrl_` + a digest of the scope stream and the counterparty)
@@ -14338,6 +14485,34 @@ Section B:
   from accesses that could not read the record live.
 - **B.3, B.4**: none (no new engine, no new primitive).
 - **B.2, B.5 to B.11**: none.
+
+**Walked 2027-01-01 for open-pryv.io 2.0.0-rc.115** (tag on `a87499abb`,
+released 2026-12-31), rows in the Section A entry "Install without
+editing (the config file's floor), `new-core` refuses an unseeded
+platform store, input that cannot be stored as text":
+- **No new configuration key.** `files` is an answer key of the install
+  wizard, not a setting of the core.
+- **Files at rest:** the config file the wizard writes may hold the floor
+  only (BREAKING for `production-dnsless` and `production-subdomains`);
+  the settings left out live as platform store rows set in the portal, so
+  a platform installed this way depends on the store (and the boot cache)
+  for its sign-in pages, account app, trusted proxies, worker counts and
+  mail; keep the store's backup with the core's. An existing config file
+  is never rewritten without `--force`.
+- **Platform DB:** no new row kind; `new-core` reads the rows of the values
+  a joining core boots with before it mints a token, and refuses when they
+  are missing or the store cannot be read. The platform store's key-value
+  methods refuse a key holding a lone surrogate (rqlite stored it as
+  U+FFFD, so two keys named one row).
+- **User data:** values holding a lone surrogate or a NUL are no longer
+  stored; those an earlier release stored on SQLite stay and are read
+  (writing them back answers `400`). PostgreSQL `storages.contentIndexes`
+  indexes are rebuilt once at the first start (per account, bounded
+  entries; a process of an earlier release on the same database drops
+  them: upgrade together, remove the declaration before a rollback).
+- **Backup:** unchanged; a restore through the API of a value stored that
+  way on SQLite is refused until the value is replaced.
+No response header changes.
 
 ## Section C: Maintenance reminders
 

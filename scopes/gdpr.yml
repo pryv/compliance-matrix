@@ -401,8 +401,7 @@ requirements:
         a record restored from a backup can stay up to one period longer
         than its age says.
 
-        A sixth, in open-pryv.io 2.0.0-rc.115 (merged
-        on master `156711c68`, not released yet): the deletion records of
+        A sixth, from open-pryv.io 2.0.0-rc.115: the deletion records of
         events, what a deleted event leaves so that syncing clients learn
         of the deletion (`events.get` with `modifiedSince` and
         `includeDeletions`; its id and deletion time by default, more
@@ -3151,7 +3150,7 @@ requirements:
           `[ADP1]`, `[ADR5]`; past it an audit row names such an access
           by id only, so weigh minimisation against attribution. The
           deletion records of events get the same opt-in from open-pryv.io
-          2.0.0-rc.115 (not released yet),
+          2.0.0-rc.115,
           `versioning.deletionRecords.retentionDays` (default 0, kept)
           `[EDP1]`, `[EDP2]`; past it a client syncing from an older
           point no longer learns of those deletions (see Art.5 §1(e)).
